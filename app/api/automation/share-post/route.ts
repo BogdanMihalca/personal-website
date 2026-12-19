@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getCurrentUser, isStaff } from "@/lib/auth-guards";
-import { isAuthorized } from "@/lib/utils";
+import { getCurrentUser, isAuthorized, isStaff } from "@/lib/auth-guards";
 
 export async function POST(request: NextRequest) {
   try {

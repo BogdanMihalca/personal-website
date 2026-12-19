@@ -250,7 +250,8 @@ export default async function PostDetail({ params }: PostDetailPageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData),
+          // Escape "<" so post text cannot close the script tag
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
 

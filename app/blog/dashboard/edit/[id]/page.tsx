@@ -41,7 +41,7 @@ const formSchema = z.object({
   shortDesc: z.string().optional(),
   categoryId: z.number().optional(),
   status: z.nativeEnum(PostStatus),
-  featured: z.boolean().default(false),
+  featured: z.boolean(),
 });
 
 export default function EditPostPage() {

@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { PostStatus } from '@prisma/client';
 import { createPost } from '@/lib/data/posts';
 import { getCategoryBySlug } from '@/lib/data/taxonomy';
-import { isAuthorized } from '@/lib/utils';
+import { isAuthorized } from '@/lib/auth-guards';
 
 export async function POST(request: NextRequest) {
     try {

@@ -1,5 +1,6 @@
 import "server-only";
 
+import { createHash, timingSafeEqual } from "node:crypto";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { UserRole } from "@prisma/client";
@@ -42,6 +43,16 @@ export async function requireStaff(): Promise<CurrentUser> {
 export async function canManageTaxonomy(): Promise<boolean> {
   const user = await getCurrentUser();
   return !!user && TAXONOMY_ROLES.includes(user.role);
+}
+
+/** Checks the automation API key sent as "Authorization: Bearer <key>". */
+export async function isAuthorized(request: Request): Promise<boolean> {
+  const expected = process.env.AUTOMATION_API_KEY;
+  const [type, key] = (request.headers.get("Authorization") ?? "").split(" ");
+  if (!expected || type !== "Bearer" || !key) return false;
+
+  const digest = (value: string) => createHash("sha256").update(value).digest();
+  return timingSafeEqual(digest(key), digest(expected));
 }
 
 /** Staff can act on their own posts; admins can act on any post. */

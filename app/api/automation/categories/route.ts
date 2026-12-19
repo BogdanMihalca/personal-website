@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAllCategories } from '@/lib/data/taxonomy';
-import { isAuthorized } from '@/lib/utils';
+import { isAuthorized } from '@/lib/auth-guards';
 
 export async function GET(request: NextRequest) {
     try {

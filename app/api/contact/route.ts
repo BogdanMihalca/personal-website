@@ -68,15 +68,18 @@ export async function POST(req: NextRequest) {
   }
 
   // ── 3. Field validation ───────────────────────────────────────────────────
-  if (!email || !email.includes("@")) {
+  const isText = (value: unknown, max: number): value is string =>
+    typeof value === "string" && value.trim().length > 0 && value.length <= max;
+
+  if (!isText(email, 254) || !email.includes("@")) {
     return new Response("Invalid email", { status: 400 });
   }
 
-  if (!message) {
+  if (!isText(message, 5000)) {
     return new Response("Invalid message", { status: 400 });
   }
 
-  if (!name) {
+  if (!isText(name, 100)) {
     return new Response("Invalid name", { status: 400 });
   }
 
