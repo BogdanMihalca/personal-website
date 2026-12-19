@@ -60,7 +60,7 @@ export function CommentActions({
 
     setIsDeleting(true);
     try {
-      await deleteCommentByAuthor(comment.id, session.user.id);
+      await deleteCommentByAuthor(comment.id);
       toast.success("Comment deleted successfully");
       router.refresh();
     } catch (error) {
@@ -80,7 +80,7 @@ export function CommentActions({
 
     setIsLiking(true);
     try {
-      const result = await toggleCommentLike(comment.id, session.user.id);
+      const result = await toggleCommentLike(comment.id);
       setHasLiked(result.action === "liked");
       toast.success(
         result.action === "liked"

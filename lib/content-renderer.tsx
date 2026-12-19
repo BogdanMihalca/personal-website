@@ -11,6 +11,13 @@ interface ContentNode {
   marks?: { type: string; attrs?: Record<string, any> }[];
 }
 
+// Only allow web, mail and same-site links; anything else (javascript:, data:) is dropped.
+function safeHref(href: unknown): string {
+  if (typeof href !== "string") return "#";
+  const url = href.trim();
+  return /^(https?:|mailto:|tel:|#|\/(?![/\\]))/i.test(url) ? url : "#";
+}
+
 export function ContentRenderer({
   content,
 }: {
@@ -172,7 +179,7 @@ function renderNode(node: ContentNode): React.ReactNode {
           case "link":
             return (
               <Link
-                href={mark.attrs?.href || "#"}
+                href={safeHref(mark.attrs?.href)}
                 className="text-neon-cyan hover:text-neon-pink underline transition-colors"
               >
                 {acc}

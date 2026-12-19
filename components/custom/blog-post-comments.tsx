@@ -58,7 +58,7 @@ export async function BlogPostComments({
         <div className="mb-8">
           <h3 className="text-zinc-300 mb-3">Leave a comment</h3>
           <Suspense fallback={<CommentFormSkeleton />}>
-            <CommentForm postId={postId} userId={session.user.id} />
+            <CommentForm postId={postId} />
           </Suspense>
         </div>
       ) : (

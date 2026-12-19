@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getCurrentUser, isAuthorized, isStaff } from "@/lib/auth-guards";
 
 export async function POST(request: NextRequest) {
   try {
+    // Called by the automation (API key) and by the dashboard (staff session)
+    if (!(await isAuthorized(request)) && !isStaff(await getCurrentUser())) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const body = await request.json();
 
     // Extract post data

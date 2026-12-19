@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { clientIp, isRateLimited, tooManyRequests } from "@/lib/rate-limit";
 
 /**
  * Contact form API route.
@@ -9,7 +10,9 @@ import { NextRequest } from "next/server";
  *  2. Timing check — legitimate users take at least a few seconds to fill a
  *     form. Submissions faster than MIN_FORM_MS are silently "succeeded"
  *     (fake 200) but never delivered.
- *  3. Basic field validation (unchanged).
+ *  3. Rate limit per visitor.
+ *  4. Basic field validation.
+ *  5. Cloudflare Turnstile, enforced once TURNSTILE_SECRET_KEY is set.
  */
 
 const MIN_FORM_MS = 3000; // 3 seconds — humans are slower than bots
@@ -39,8 +42,34 @@ function logSuspiciousSubmission(
 // Re-usable fake success — bots think they succeeded, we just don't send
 const fakeOk = () => new Response("Message sent", { status: 200 });
 
+async function passesTurnstile(token: unknown, ip: string): Promise<boolean> {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) return true;
+  if (typeof token !== "string" || !token) return false;
+
+  try {
+    const response = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        body: new URLSearchParams({ secret, response: token, remoteip: ip }),
+      }
+    );
+    return (await response.json()).success === true;
+  } catch (error) {
+    console.error("Turnstile check failed:", error);
+    return false;
+  }
+}
+
 export async function POST(req: NextRequest) {
-  const body = await req.json();
+  const ip = clientIp(req.headers);
+  if (isRateLimited(`contact:${ip}`, 5, 10 * 60_000)) return tooManyRequests();
+
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== "object") {
+    return new Response("Invalid request", { status: 400 });
+  }
 
   const {
     email,
@@ -50,6 +79,7 @@ export async function POST(req: NextRequest) {
     _hp,
     // Unix ms timestamp set by the client when the form first renders
     _t,
+    turnstileToken,
   } = body;
 
   // ── 1. Honeypot check ──────────────────────────────────────────────────────
@@ -68,19 +98,27 @@ export async function POST(req: NextRequest) {
   }
 
   // ── 3. Field validation ───────────────────────────────────────────────────
-  if (!email || !email.includes("@")) {
+  const isText = (value: unknown, max: number): value is string =>
+    typeof value === "string" && value.trim().length > 0 && value.length <= max;
+
+  if (!isText(email, 254) || !email.includes("@")) {
     return new Response("Invalid email", { status: 400 });
   }
 
-  if (!message) {
+  if (!isText(message, 5000)) {
     return new Response("Invalid message", { status: 400 });
   }
 
-  if (!name) {
+  if (!isText(name, 100)) {
     return new Response("Invalid name", { status: 400 });
   }
 
-  // ── 4. Deliver message ────────────────────────────────────────────────────
+  // ── 4. Turnstile ──────────────────────────────────────────────────────────
+  if (!(await passesTurnstile(turnstileToken, ip))) {
+    return new Response("Verification failed", { status: 403 });
+  }
+
+  // ── 5. Deliver message ────────────────────────────────────────────────────
   try {
     await fetch(process.env.CONTACT_HOOK_URL as string, {
       method: "POST",

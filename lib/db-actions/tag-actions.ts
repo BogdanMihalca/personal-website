@@ -1,6 +1,8 @@
 'use server'
 
 import { prisma } from "@/lib/prisma"
+import { canManageTaxonomy, requireStaff } from "@/lib/auth-guards"
+import * as taxonomy from "@/lib/data/taxonomy"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
@@ -14,6 +16,10 @@ const tagSchema = z.object({
 import { TagFormState } from "@/lib/types/form-types"
 
 export async function createTag(prevState: TagFormState, formData: FormData) {
+    if (!(await canManageTaxonomy())) {
+        return { success: false, message: 'Not authorized.' }
+    }
+
     const validatedFields = tagSchema.safeParse({
         name: formData.get('name'),
         slug: formData.get('slug'),
@@ -54,6 +60,10 @@ export async function createTag(prevState: TagFormState, formData: FormData) {
 }
 
 export async function updateTag(id: number, prevState: TagFormState, formData: FormData) {
+    if (!(await canManageTaxonomy())) {
+        return { success: false, message: 'Not authorized.' }
+    }
+
     const validatedFields = tagSchema.safeParse({
         name: formData.get('name'),
         slug: formData.get('slug'),
@@ -95,6 +105,10 @@ export async function updateTag(id: number, prevState: TagFormState, formData: F
 }
 
 export async function deleteTag(id: number) {
+    if (!(await canManageTaxonomy())) {
+        return { success: false, message: 'Not authorized.' }
+    }
+
     try {
         const tag = await prisma.tag.findUnique({
             where: { id },
@@ -129,78 +143,9 @@ export async function deleteTag(id: number) {
     }
 }
 
-export async function getAllTags({
-    skip = 0,
-    take = 10,
-    searchQuery = "",
-    returnAll = false,
-}: {
-    skip?: number;
-    take?: number;
-    searchQuery?: string;
-    returnAll?: boolean;
-} = {}) {
-    try {
-        // Build the where clause based on filters
-        const where: Record<string, unknown> = {
-            ...(searchQuery
-                ? {
-                    OR: [
-                        { name: { contains: searchQuery, mode: "insensitive" } },
-                        { slug: { contains: searchQuery, mode: "insensitive" } },
-                    ],
-                }
-                : {}),
-        };
-
-        // Get total count for pagination
-        const totalTags = await prisma.tag.count({ where });
-
-        // If returnAll is true, return all tags without pagination
-        if (returnAll) {
-            const allTags = await prisma.tag.findMany({
-                where,
-                select: {
-                    id: true,
-                    name: true,
-                    slug: true,
-                    _count: {
-                        select: {
-                            posts: true,
-                        },
-                    },
-                },
-                orderBy: {
-                    name: 'asc',
-                },
-            })
-
-            return { tags: allTags, totalTags }
-        }
-
-        // Get paginated tags
-        const tags = await prisma.tag.findMany({
-            where,
-            skip,
-            take,
-            select: {
-                id: true,
-                name: true,
-                slug: true,
-                _count: {
-                    select: {
-                        posts: true,
-                    },
-                },
-            },
-            orderBy: {
-                name: 'asc',
-            },
-        })
-
-        return { tags, totalTags }
-    } catch (error) {
-        console.error('Error fetching tags:', error)
-        throw error
-    }
+export async function getAllTags(
+    params: Parameters<typeof taxonomy.getAllTags>[0] = {}
+) {
+    await requireStaff()
+    return taxonomy.getAllTags(params)
 }

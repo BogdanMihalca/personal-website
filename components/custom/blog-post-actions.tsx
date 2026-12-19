@@ -53,7 +53,7 @@ const BlogPostActions = ({
     setIsLiking(true);
 
     try {
-      await togglePostLike(postId, session.data.user!.id!);
+      await togglePostLike(postId);
     } catch {
       setHasLiked((prev) => !prev);
       setCurrentLikesCount((prev) => (!hasLiked ? prev - 1 : prev + 1));

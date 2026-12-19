@@ -40,7 +40,7 @@ const formSchema = z.object({
   shortDesc: z.string().optional(),
   categoryId: z.number().optional(),
   status: z.nativeEnum(PostStatus),
-  featured: z.boolean().default(false),
+  featured: z.boolean(),
 });
 
 export default function CreatePostPage() {
@@ -107,7 +107,6 @@ export default function CreatePostPage() {
         mainImage: mainImage || undefined,
         featured: values.featured,
         status: values.status,
-        authorId,
         categoryId: values.categoryId,
         tags: selectedTags.length > 0 ? selectedTags : undefined,
       });

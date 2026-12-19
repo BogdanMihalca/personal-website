@@ -3,9 +3,9 @@ import { BlogSidebar } from "@/components/custom/blog-filers-sidebar";
 import { DecoDivider } from "@/components/custom/deco-divider";
 import { GlitchText } from "@/components/custom/glitch-text";
 import { SuspenseCategoryPostsList } from "@/components/custom/blog-post-fetcher";
-import { getFeaturedPosts } from "@/lib/db-actions/post-actions";
-import { getCategoryBySlug } from "@/lib/db-actions/category-actions";
-import { getFilters } from "@/lib/db-actions/filter-actions";
+import { getFeaturedPosts } from "@/lib/data/posts";
+import { getCategoryBySlug } from "@/lib/data/taxonomy";
+import { getFilters } from "@/lib/data/filters";
 import { notFound } from "next/navigation";
 
 interface CategoryPageProps {

@@ -31,8 +31,18 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     providers: [Google, GIthub],
     callbacks: {
         session({ session, user }: any) { //eslint-disable-line
-            session.user.role = user.role || UserRole.USER
-            return session
+            // With database sessions the default object also holds the session
+            // token, which must never reach the browser's JavaScript.
+            return {
+                user: {
+                    id: user.id,
+                    name: user.name,
+                    email: user.email,
+                    image: user.image,
+                    role: user.role || UserRole.USER,
+                },
+                expires: session.expires,
+            }
         }
     }
 })

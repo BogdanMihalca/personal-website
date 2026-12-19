@@ -57,7 +57,6 @@ export function CommentItem({
           {isEditing === comment.id ? (
             <CommentForm
               postId={postId}
-              userId={session.user.id}
               initialContent={comment.content}
               commentId={comment.id}
               onCancel={() => setIsEditing(false)}
@@ -85,7 +84,6 @@ export function CommentItem({
               </p>
               <CommentForm
                 postId={postId}
-                userId={session.user.id}
                 parentId={comment.id}
                 onCancel={() => setIsReplying(false)}
                 onSuccess={() => setIsReplying(false)}
@@ -132,7 +130,6 @@ export function CommentItem({
                       {isEditing === reply.id ? (
                         <CommentForm
                           postId={postId}
-                          userId={session.user.id}
                           initialContent={reply.content}
                           commentId={reply.id}
                           onCancel={() => setIsEditing(false)}

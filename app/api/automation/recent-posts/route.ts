@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isAuthorized } from "@/lib/utils";
-import { getDashboardPosts } from "@/lib/db-actions/post-actions";
+import { isAuthorized } from "@/lib/auth-guards";
+import { getDashboardPosts } from "@/lib/data/posts";
 
 // returns an array of recent posts titles
 export async function GET(request: NextRequest) {

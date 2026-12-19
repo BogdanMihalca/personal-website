@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAllTags } from '@/lib/db-actions/tag-actions';
-import { isAuthorized } from '@/lib/utils';
+import { getAllTags } from '@/lib/data/taxonomy';
+import { isAuthorized } from '@/lib/auth-guards';
 
 export async function GET(request: NextRequest) {
     try {

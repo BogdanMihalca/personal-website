@@ -1,6 +1,8 @@
 'use server'
 
 import { prisma } from "@/lib/prisma"
+import { canManageTaxonomy, requireStaff } from "@/lib/auth-guards"
+import * as taxonomy from "@/lib/data/taxonomy"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
@@ -15,6 +17,10 @@ const categorySchema = z.object({
 
 
 async function createCategory(formData: FormData) {
+    if (!(await canManageTaxonomy())) {
+        return { success: false, message: 'Not authorized.' }
+    }
+
     const validatedFields = categorySchema.safeParse({
         name: formData.get('name'),
         slug: formData.get('slug'),
@@ -59,6 +65,10 @@ async function createCategory(formData: FormData) {
 }
 
 async function updateCategory(id: number, formData: FormData) {
+    if (!(await canManageTaxonomy())) {
+        return { success: false, message: 'Not authorized.' }
+    }
+
     const validatedFields = categorySchema.safeParse({
         name: formData.get('name'),
         slug: formData.get('slug'),
@@ -104,6 +114,10 @@ async function updateCategory(id: number, formData: FormData) {
 }
 
 async function deleteCategory(id: number) {
+    if (!(await canManageTaxonomy())) {
+        return { success: false, message: 'Not authorized.' }
+    }
+
     try {
         const category = await prisma.category.findUnique({
             where: { id },
@@ -138,107 +152,15 @@ async function deleteCategory(id: number) {
     }
 }
 
-async function getAllCategories({
-    skip = 0,
-    take = 10,
-    searchQuery = "",
-    returnAll = false,
-}: {
-    skip?: number;
-    take?: number;
-    searchQuery?: string;
-    returnAll?: boolean;
-} = {}) {
-    try {
-        // Build the where clause based on filters
-        const where: Record<string, unknown> = {
-            ...(searchQuery
-                ? {
-                    OR: [
-                        { name: { contains: searchQuery, mode: "insensitive" } },
-                        { slug: { contains: searchQuery, mode: "insensitive" } },
-                        { description: { contains: searchQuery, mode: "insensitive" } },
-                    ],
-                }
-                : {}),
-        };
-
-        // Get total count for pagination
-        const totalCategories = await prisma.category.count({ where });
-
-        // If returnAll is true, fetch all categories without pagination
-        if (returnAll) {
-            const categories = await prisma.category.findMany({
-                where,
-                select: {
-                    id: true,
-                    name: true,
-                    slug: true,
-                    description: true,
-                    image: true,
-                    _count: {
-                        select: {
-                            posts: true,
-                        },
-                    },
-                },
-                orderBy: {
-                    name: 'asc',
-                },
-            });
-
-            return { categories, totalCategories };
-        }
-
-        // Get paginated categories
-        const categories = await prisma.category.findMany({
-            where,
-            skip,
-            take,
-            select: {
-                id: true,
-                name: true,
-                slug: true,
-                description: true,
-                image: true,
-                _count: {
-                    select: {
-                        posts: true,
-                    },
-                },
-            },
-            orderBy: {
-                name: 'asc',
-            },
-        });
-
-        return { categories, totalCategories };
-    } catch (error) {
-        console.error('Error fetching categories:', error);
-        throw error;
-    }
-}
-
-
-async function getCategoryBySlug(slug: string) {
-    const category = await prisma.category.findUnique({
-        where: {
-            slug,
-        },
-    });
-    if (!category) return null;
-    return {
-        id: category.id,
-        name: category.name,
-        slug: category.slug,
-        description: category.description || "",
-    };
+export async function getAllCategories(
+    params: Parameters<typeof taxonomy.getAllCategories>[0] = {}
+) {
+    await requireStaff()
+    return taxonomy.getAllCategories(params)
 }
 
 export {
     createCategory,
     updateCategory,
-    deleteCategory,
-    getAllCategories,
-    getCategoryBySlug
+    deleteCategory
 }
