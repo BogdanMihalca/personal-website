@@ -53,6 +53,14 @@ const formSchema = z.object({
   }),
 });
 
+interface Turnstile {
+  render: (element: HTMLElement, options: object) => void;
+  reset: () => void;
+}
+
+const getTurnstile = () =>
+  (window as Window & { turnstile?: Turnstile }).turnstile;
+
 const ContactSection = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
@@ -66,6 +74,17 @@ const ContactSection = () => {
     formLoadTime.current = Date.now();
   }, [submitSuccess]);
 
+  // The Turnstile script only draws widgets that exist when it loads, so draw
+  // this one by hand when the visitor arrives from another page.
+  const turnstileRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = turnstileRef.current;
+    const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+    if (element && sitekey && element.childElementCount === 0) {
+      getTurnstile()?.render(element, { sitekey, theme: "dark" });
+    }
+  }, []);
+
   const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(sectionRef, { once: false, margin: "-100px" });
 
@@ -78,7 +97,15 @@ const ContactSection = () => {
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(
+    values: z.infer<typeof formSchema>,
+    event?: React.BaseSyntheticEvent
+  ) {
+    // The Turnstile widget adds this hidden field to the form
+    const turnstileToken = event?.target?.elements?.namedItem?.(
+      "cf-turnstile-response"
+    )?.value;
+
     setIsSubmitting(true);
     setSubmitError("");
 
@@ -92,6 +119,7 @@ const ContactSection = () => {
           ...values,
           _hp: honeypot,
           _t: formLoadTime.current,
+          turnstileToken,
         }),
       });
 
@@ -106,6 +134,8 @@ const ContactSection = () => {
       console.error("Submit error:", error);
     } finally {
       setIsSubmitting(false);
+      // Tokens work once, so get a new one for the next message
+      if (turnstileToken) getTurnstile()?.reset();
     }
   }
 
@@ -290,11 +320,11 @@ const ContactSection = () => {
                   )}
 
                   <div
+                    ref={turnstileRef}
                     className="cf-turnstile"
                     data-sitekey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
                     data-theme="dark"
                     data-size="normal"
-                    data-callback="onSuccess"
                   ></div>
 
                   <div className="pt-2">

@@ -1,4 +1,10 @@
+import { clientIp, isRateLimited, tooManyRequests } from "@/lib/rate-limit";
+
 export async function GET(req: Request) {
+  if (isRateLimited(`moon:${clientIp(req.headers)}`, 30, 60_000)) {
+    return tooManyRequests();
+  }
+
   const url = new URL(req.url);
   const lat = url.searchParams.get("lat");
   const lon = url.searchParams.get("lon");

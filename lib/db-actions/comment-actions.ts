@@ -3,6 +3,7 @@
 import { CommentStatus } from "@prisma/client";
 import { prisma } from "../prisma";
 import { requireStaff, requireUser } from "../auth-guards";
+import { isRateLimited } from "../rate-limit";
 
 async function getAllComments({
     skip = 0,
@@ -189,6 +190,9 @@ async function toggleCommentLike(commentId: number) {
 
 async function createComment(formData: FormData) {
     const { id: userId } = await requireUser();
+    if (isRateLimited(`comment:${userId}`, 10, 60_000)) {
+        throw new Error("Too many comments, please wait a minute");
+    }
     const content = formData.get("content") as string;
     const postId = Number(formData.get("postId"));
     const parentIdValue = formData.get("parentId");
@@ -211,7 +215,7 @@ async function createComment(formData: FormData) {
 
     try {
         const post = await prisma.post.findUnique({
-            where: { id: postId },
+            where: { id: postId, published: true },
         });
 
         if (!post) {
@@ -220,7 +224,7 @@ async function createComment(formData: FormData) {
 
         if (parentId) {
             const parentComment = await prisma.comment.findUnique({
-                where: { id: parentId },
+                where: { id: parentId, postId },
             });
 
             if (!parentComment) {
@@ -237,7 +241,7 @@ async function createComment(formData: FormData) {
                 status: "APPROVED", // Auto-approve for now, in production you might want "PENDING"
             },
             include: {
-                author: true,
+                author: { select: { id: true, name: true, image: true } },
                 _count: {
                     select: {
                         likes: true,

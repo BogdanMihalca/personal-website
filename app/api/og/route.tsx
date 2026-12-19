@@ -7,9 +7,9 @@ export const runtime = "edge";
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const title = searchParams.get("title") || "Blog Post";
-    const subtitle = searchParams.get("subtitle") || "";
-    const category = searchParams.get("category") || "";
+    const title = searchParams.get("title")?.slice(0, 200) || "Blog Post";
+    const subtitle = searchParams.get("subtitle")?.slice(0, 300) || "";
+    const category = searchParams.get("category")?.slice(0, 60) || "";
 
     return new ImageResponse(
       (

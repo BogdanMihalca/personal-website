@@ -509,7 +509,7 @@ async function createPostView(postId: number, { ip, userAgent }: { ip: string, u
 async function togglePostLike(postId: number, userId: string) {
     try {
         const post = await prisma.post.findUnique({
-            where: { id: postId },
+            where: { id: postId, published: true },
         });
 
         if (!post) {
@@ -576,7 +576,7 @@ async function checkUserLikedPost(postId?: number, userId?: string) {
 async function incrementShareCount(postId: number) {
     try {
         const post = await prisma.post.findUnique({
-            where: { id: postId },
+            where: { id: postId, published: true },
         });
 
         if (!post) {
