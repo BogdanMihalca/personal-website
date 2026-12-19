@@ -1,14 +1,12 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @next/next/no-img-element */
-import React from "react";
-import Link from "next/link";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
+import "@/styles/note-body.css";
 
 interface ContentNode {
-  type: string;
+  type?: string;
   content?: ContentNode[];
-  attrs?: Record<string, any>;
+  attrs?: Record<string, unknown>;
   text?: string;
-  marks?: { type: string; attrs?: Record<string, any> }[];
+  marks?: { type: string; attrs?: Record<string, unknown> }[];
 }
 
 // Only allow web, mail and same-site links; anything else (javascript:, data:) is dropped.
@@ -18,242 +16,143 @@ function safeHref(href: unknown): string {
   return /^(https?:|mailto:|tel:|#|\/(?![/\\]))/i.test(url) ? url : "#";
 }
 
-export function ContentRenderer({
-  content,
-}: {
-  content: string | null | undefined;
-}) {
+/** Content arrives as an object or as JSON text. Other text is shown as it is. */
+function parse(content: unknown): ContentNode | null {
   if (!content) return null;
-
+  if (typeof content !== "string") return content as ContentNode;
   try {
-    const parsedContent = JSON.parse(content);
-
-    return renderNode(parsedContent);
-  } catch (error) {
-    console.error("Failed to parse content:", error);
-    return <p className="text-red-500">Error rendering content</p>;
+    const parsed: unknown = JSON.parse(content);
+    if (typeof parsed === "string") return parse(parsed); // encoded twice
+    return parsed as ContentNode;
+  } catch {
+    return {
+      type: "doc",
+      content: content.split(/\n{2,}/).map((text) => ({
+        type: "paragraph",
+        content: [{ type: "text", text }],
+      })),
+    };
   }
 }
 
-function renderNode(node: ContentNode): React.ReactNode {
+const headingLevels = (node: ContentNode): number[] => [
+  ...(node.type === "heading" ? [Number(node.attrs?.level) || 2] : []),
+  ...(node.content ?? []).flatMap(headingLevels),
+];
+
+/** Renders a post written in the dashboard editor. Styles: note-body.css. */
+export function ContentRenderer({ content }: { content: unknown }) {
+  const doc = parse(content);
+  if (!doc) return null;
+
+  // The page title is the only h1, so the top level inside a post becomes h2.
+  const shift = 2 - Math.min(2, ...headingLevels(doc));
+  return <div className="note-body">{renderNode(doc, shift)}</div>;
+}
+
+function renderNode(node: ContentNode, shift: number): ReactNode {
+  const children = node.content?.map((child, i) => (
+    <Fragment key={i}>{renderNode(child, shift)}</Fragment>
+  ));
+  const align = node.attrs?.textAlign;
+  const style: CSSProperties | undefined =
+    align === "center" || align === "right" || align === "justify"
+      ? { textAlign: align }
+      : undefined;
+
   switch (node.type) {
     case "doc":
-      return (
-        <div className="space-y-6">
-          {node.content?.map((child, i) => (
-            <React.Fragment key={i}>{renderNode(child)}</React.Fragment>
-          ))}
-        </div>
-      );
-
+      return children;
     case "paragraph":
-      const textAlign = node.attrs?.textAlign;
-      const alignmentClass = textAlign ? `text-${textAlign}` : "";
-
-      return (
-        <p
-          className={`text-zinc-300 leading-relaxed font-mono ${alignmentClass}`}
-        >
-          {node.content?.map((child, i) => (
-            <React.Fragment key={i}>{renderNode(child)}</React.Fragment>
-          ))}
-        </p>
-      );
-
-    case "heading":
-      const level = node.attrs?.level || 2;
-      const HeadingTag = `h${level}`;
-      const headingClasses =
-        {
-          h1: "text-2xl font-bold text-neon-cyan mb-4 mt-6 border-b border-neon-cyan/30 pb-2",
-          h2: "text-xl font-bold text-neon-cyan mb-3 mt-5",
-          h3: "text-lg font-bold text-neon-pink mb-2 mt-4",
-          h4: "text-base font-bold text-purple-400 mb-2 mt-3",
-          h5: "text-sm font-bold text-cyan-300 mb-2 mt-3",
-          h6: "text-xs font-bold text-zinc-200 mb-2 mt-2 uppercase tracking-wider",
-        }[HeadingTag] || "";
-
-      return React.createElement(
-        HeadingTag,
-        { className: headingClasses },
-        node.content?.map((child, i) => (
-          <React.Fragment key={i}>{renderNode(child)}</React.Fragment>
-        ))
-      );
-
+      return <p style={style}>{children}</p>;
+    case "heading": {
+      const level = Math.min(6, (Number(node.attrs?.level) || 2) + shift);
+      const Heading = `h${level}` as "h2" | "h3" | "h4" | "h5" | "h6";
+      return <Heading style={style}>{children}</Heading>;
+    }
     case "bulletList":
-      return (
-        <ul className="list-disc pl-6 space-y-2 my-4 text-zinc-300">
-          {node.content?.map((child, i) => (
-            <React.Fragment key={i}>{renderNode(child)}</React.Fragment>
-          ))}
-        </ul>
-      );
-
+    case "bullet_list":
+      return <ul>{children}</ul>;
     case "orderedList":
     case "numberedList":
-      return (
-        <ol className="list-decimal pl-6 space-y-2 my-4 text-zinc-300">
-          {node.content?.map((child, i) => (
-            <React.Fragment key={i}>{renderNode(child)}</React.Fragment>
-          ))}
-        </ol>
-      );
-
-    case "bullet_list":
-      return (
-        <ul className="list-disc pl-6 space-y-2 my-4 text-zinc-300">
-          {node.content?.map((child, i) => (
-            <React.Fragment key={i}>{renderNode(child)}</React.Fragment>
-          ))}
-        </ul>
-      );
     case "ordered_list":
-      return (
-        <ol className="list-decimal pl-6 space-y-2 my-4 text-zinc-300">
-          {node.content?.map((child, i) => (
-            <React.Fragment key={i}>{renderNode(child)}</React.Fragment>
-          ))}
-        </ol>
-      );
-
-    case "list_item":
-      return (
-        <li>
-          {node.content?.map((child, i) => (
-            <React.Fragment key={i}>{renderNode(child)}</React.Fragment>
-          ))}
-        </li>
-      );
-
+      return <ol start={Number(node.attrs?.start) || undefined}>{children}</ol>;
     case "listItem":
+    case "list_item":
+      return <li>{children}</li>;
+    case "taskList":
+      return <ul className="task-list">{children}</ul>;
+    case "taskItem":
       return (
         <li>
-          {node.content?.map((child, i) => (
-            <React.Fragment key={i}>{renderNode(child)}</React.Fragment>
-          ))}
+          <input
+            type="checkbox"
+            checked={!!node.attrs?.checked}
+            disabled
+            readOnly
+            aria-label={node.attrs?.checked ? "Done" : "Not done"}
+          />
+          <div>{children}</div>
         </li>
       );
-
     case "blockquote":
-      return (
-        <blockquote className="border-l-4 border-neon-cyan pl-4 py-2 my-4 bg-black/30 text-zinc-300 italic">
-          {node.content?.map((child, i) => (
-            <React.Fragment key={i}>{renderNode(child)}</React.Fragment>
-          ))}
-        </blockquote>
-      );
-
+      return <blockquote>{children}</blockquote>;
     case "codeBlock":
       return (
-        <pre className="bg-black/70 border border-neon-cyan/30 rounded-md p-4 my-4 overflow-x-auto shadow-[inset_0_0_8px_rgba(6,182,212,0.2)]">
-          <code className="text-neon-cyan text-sm font-mono block">
-            {node.content?.map((child, i) => (
-              <React.Fragment key={i}>{renderNode(child)}</React.Fragment>
-            ))}
-          </code>
+        <pre tabIndex={0}>
+          <code>{children}</code>
         </pre>
       );
-
-    case "text":
-      if (!node.marks || node.marks.length === 0) {
-        return node.text || null;
-      }
-
-      return node.marks.reduce((acc, mark) => {
-        switch (mark.type) {
-          case "bold":
-            return <strong className="font-bold text-zinc-100">{acc}</strong>;
-          case "italic":
-            return <em className="italic">{acc}</em>;
-          case "underline":
-            return <u>{acc}</u>;
-          case "strike":
-            return <s className="text-zinc-500">{acc}</s>;
-          case "code":
-            return (
-              <code className="bg-black/70 text-neon-pink px-1.5 py-0.5 rounded text-sm font-mono">
-                {acc}
-              </code>
-            );
-          case "link":
-            return (
-              <Link
-                href={safeHref(mark.attrs?.href)}
-                className="text-neon-cyan hover:text-neon-pink underline transition-colors"
-              >
-                {acc}
-              </Link>
-            );
-          case "highlight":
-            return (
-              <mark className="bg-neon-cyan/20 text-neon-cyan rounded px-1">
-                {acc}
-              </mark>
-            );
-          case "subscript":
-            return <sub>{acc}</sub>;
-          case "superscript":
-            return <sup>{acc}</sup>;
-          default:
-            return acc;
-        }
-      }, <>{node.text || null}</>);
-
-    case "image":
-      return (
-        <div className="my-6 relative">
-          <div className="absolute -inset-1 bg-gradient-to-r from-neon-cyan/20 via-neon-pink/20 to-neon-cyan/20 blur-md opacity-70 -z-10"></div>
-          <figure className="relative border border-zinc-800/50 bg-black/50 rounded-md overflow-hidden">
-            <img
-              src={node.attrs?.src || ""}
-              alt={node.attrs?.alt || ""}
-              className="w-full h-auto rounded-md"
-            />
-            {node.attrs?.caption && (
-              <figcaption className="text-zinc-400 text-sm italic p-2 text-center">
-                {node.attrs.caption}
-              </figcaption>
-            )}
-          </figure>
-        </div>
-      );
-
     case "horizontalRule":
-      return <hr className="my-6 border-t border-zinc-800" />;
-
-    case "taskList":
+      return <hr />;
+    case "hardBreak":
+      return <br />;
+    case "image": {
+      const { src, alt, caption } = node.attrs ?? {};
+      if (typeof src !== "string" || !src) return null;
       return (
-        <ul className="list-none pl-0 space-y-2 my-4 text-zinc-300">
-          {node.content?.map((child, i) => (
-            <React.Fragment key={i}>{renderNode(child)}</React.Fragment>
-          ))}
-        </ul>
+        <figure>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={src}
+            alt={String(alt ?? "")}
+            loading="lazy"
+            decoding="async"
+          />
+          {caption ? <figcaption>{String(caption)}</figcaption> : null}
+        </figure>
       );
-
-    case "taskItem":
-      const checked = node.attrs?.checked;
-
-      return (
-        <li className="flex items-start gap-2">
-          <div
-            className={`mt-1 w-4 h-4 border rounded flex items-center justify-center ${
-              checked
-                ? "bg-neon-cyan/20 border-neon-cyan/50"
-                : "bg-black/30 border-zinc-700"
-            }`}
-          >
-            {checked && <span className="text-neon-cyan text-xs">✓</span>}
-          </div>
-          <div>
-            {node.content?.map((child, i) => (
-              <React.Fragment key={i}>{renderNode(child)}</React.Fragment>
-            ))}
-          </div>
-        </li>
-      );
-
+    }
+    case "text":
+      return renderText(node);
     default:
       return null;
   }
+}
+
+function renderText({ text, marks = [] }: ContentNode): ReactNode {
+  return marks.reduce<ReactNode>((inner, mark) => {
+    switch (mark.type) {
+      case "bold":
+        return <strong>{inner}</strong>;
+      case "italic":
+        return <em>{inner}</em>;
+      case "underline":
+        return <u>{inner}</u>;
+      case "strike":
+        return <s>{inner}</s>;
+      case "code":
+        return <code>{inner}</code>;
+      case "link":
+        return <a href={safeHref(mark.attrs?.href)}>{inner}</a>;
+      case "highlight":
+        return <mark>{inner}</mark>;
+      case "subscript":
+        return <sub>{inner}</sub>;
+      case "superscript":
+        return <sup>{inner}</sup>;
+      default:
+        return inner;
+    }
+  }, text ?? null);
 }

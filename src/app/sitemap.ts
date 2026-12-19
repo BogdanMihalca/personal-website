@@ -1,72 +1,40 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { pages } from "@/content/pages";
+import { work } from "@/content/work";
+import { getNoteCategories } from "@/lib/data/notes";
 import { prisma } from "@/lib/prisma";
+import { siteUrl } from "@/site.config";
+
+// Also refreshed whenever a post changes; see refreshNotes
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_BASE_URL || "https://bogdanmihalca.com";
+  const [posts, categories] = await Promise.all([
+    prisma.post.findMany({
+      where: { published: true },
+      select: { slug: true, updatedAt: true },
+      orderBy: { publishedAt: "desc" },
+    }),
+    getNoteCategories(),
+  ]);
 
-  // Get all published posts directly from Prisma for better type safety
-  const posts = await prisma.post.findMany({
-    where: {
-      published: true,
-      status: "PUBLISHED",
-    },
-    select: {
-      slug: true,
-      updatedAt: true,
-    },
-    orderBy: {
-      publishedAt: "desc",
-    },
-  });
-
-  // Generate sitemap entries for posts
-  const postEntries: MetadataRoute.Sitemap = posts.map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: post.updatedAt,
-    changeFrequency: "weekly" as const,
-    priority: 0.8,
-  }));
-
-  // Static pages
-  const staticPages: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "yearly" as const,
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/blog`,
-      lastModified: new Date(),
-      changeFrequency: "daily" as const,
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/legal/privacy`,
-      lastModified: new Date(),
-      changeFrequency: "yearly" as const,
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/legal/tos`,
-      lastModified: new Date(),
-      changeFrequency: "yearly" as const,
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/legal/cookies`,
-      lastModified: new Date(),
-      changeFrequency: "yearly" as const,
-      priority: 0.3,
-    },
-    {
-      url: `${baseUrl}/legal/data-deletion`,
-      lastModified: new Date(),
-      changeFrequency: "yearly" as const,
-      priority: 0.3,
-    },
+  return [
+    { url: siteUrl, priority: 1 },
+    ...Object.keys(pages).map((path) => ({
+      url: siteUrl + path,
+      priority: path.startsWith("/legal") ? 0.3 : 0.9,
+    })),
+    ...work
+      .filter((item) => item.problem) // placeholders are not indexed
+      .map((item) => ({ url: `${siteUrl}/work/${item.slug}`, priority: 0.9 })),
+    ...categories.map(({ slug }) => ({
+      url: `${siteUrl}/blog/category/${slug}`,
+      priority: 0.5,
+    })),
+    ...posts.map((post) => ({
+      url: `${siteUrl}/blog/${post.slug}`,
+      lastModified: post.updatedAt,
+      priority: 0.8,
+    })),
   ];
-
-  return [...staticPages, ...postEntries];
 }

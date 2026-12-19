@@ -1,0 +1,109 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { ImageResponse } from "next/og";
+import { coordinates, person, station } from "@/site.config";
+
+const font = (file: string) =>
+  readFile(join(process.cwd(), "src/assets/fonts", file));
+const fonts = Promise.all([
+  font("FamiljenGrotesk-SemiBold.ttf"),
+  font("MartianMono-Regular.ttf"),
+]);
+// Handled where the fonts are used; without this a missing file ends the process
+fonts.catch(() => {});
+
+interface ShareCard {
+  label: string;
+  title: string;
+  /** Top right, such as a date */
+  value?: string;
+}
+
+/** The 1200×630 typographic cover used for every page and post. */
+export async function shareCard({ label, title, value }: ShareCard) {
+  const [sans, mono] = await fonts;
+  const text = title.length > 140 ? `${title.slice(0, 139)}…` : title;
+  const size = text.length > 90 ? 62 : text.length > 45 ? 76 : 104;
+
+  return new ImageResponse(
+    <div
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+        padding: "56px 64px",
+        background: "#f9f9f8",
+        color: "#111214",
+        fontFamily: "Familjen",
+      }}
+    >
+      <svg
+        width="1200"
+        height="630"
+        viewBox="0 0 1200 630"
+        style={{ position: "absolute", left: 0, top: 0 }}
+      >
+        <path
+          d="M-20 560 Q 640 300 1220 520"
+          fill="none"
+          stroke="#2346ff"
+          strokeOpacity="0.45"
+          strokeWidth="2"
+          strokeDasharray="10 12"
+        />
+        <circle cx="1010" cy="455" r="18" fill="#2346ff" fillOpacity="0.12" />
+        <circle cx="1010" cy="455" r="8" fill="#2346ff" />
+      </svg>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          fontFamily: "Martian",
+          fontSize: 20,
+          letterSpacing: "0.03em",
+          textTransform: "uppercase",
+          color: "#5c6166",
+        }}
+      >
+        <span>{label}</span>
+        <span>{value ?? ""}</span>
+      </div>
+      <div
+        style={{
+          display: "flex",
+          maxWidth: 1040,
+          fontSize: size,
+          lineHeight: 1.02,
+          letterSpacing: "-0.035em",
+        }}
+      >
+        {text}
+      </div>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "baseline",
+          borderTop: "2px solid #d9dbdd",
+          paddingTop: 24,
+          fontSize: 30,
+        }}
+      >
+        <span>{person.name}</span>
+        <span style={{ fontFamily: "Martian", fontSize: 20, color: "#5c6166" }}>
+          {`${station} · ${coordinates}`}
+        </span>
+      </div>
+    </div>,
+    {
+      width: 1200,
+      height: 630,
+      fonts: [
+        { name: "Familjen", data: sans, weight: 600 },
+        { name: "Martian", data: mono, weight: 400 },
+      ],
+    }
+  );
+}

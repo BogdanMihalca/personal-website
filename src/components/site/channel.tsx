@@ -12,7 +12,14 @@ interface ChannelProps {
 }
 
 /** A page section: mono ID on the left, title from column 4, value on the right. */
-export function Channel({ id, code, name, title, value, children }: ChannelProps) {
+export function Channel({
+  id,
+  code,
+  name,
+  title,
+  value,
+  children,
+}: ChannelProps) {
   return (
     <section
       id={id}

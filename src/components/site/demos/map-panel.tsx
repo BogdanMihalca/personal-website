@@ -20,7 +20,12 @@ export function MapPanel() {
         aria-label="Illustration: a tangled dashed route between six stops, redrawn as one clean loop"
       >
         <defs>
-          <pattern id="map-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+          <pattern
+            id="map-grid"
+            width="40"
+            height="40"
+            patternUnits="userSpaceOnUse"
+          >
             <path d="M40 0H0V40" fill="none" stroke="var(--line)" />
           </pattern>
         </defs>

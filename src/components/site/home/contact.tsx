@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { person } from "@/site.config";
 import { Channel } from "../channel";
 import { CopyEmail } from "../copy-email";
@@ -20,9 +21,9 @@ export function Contact() {
         </a>
         <div className="col-span-9 col-start-4 mt-7 flex flex-wrap gap-3">
           <CopyEmail email={person.email} />
-          <a href="/contact" className="btn">
+          <Link prefetch={false} href="/contact" className="btn">
             Send a message
-          </a>
+          </Link>
           <a href={person.linkedin} className="btn">
             LinkedIn
           </a>

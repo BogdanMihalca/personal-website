@@ -21,12 +21,14 @@ export function Reveal() {
         });
     });
 
-    document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((element) => {
-      if (element.getBoundingClientRect().top > window.innerHeight) {
-        element.dataset.reveal = "wait";
-        observer.observe(element);
-      }
-    });
+    document
+      .querySelectorAll<HTMLElement>("[data-reveal]")
+      .forEach((element) => {
+        if (element.getBoundingClientRect().top > window.innerHeight) {
+          element.dataset.reveal = "wait";
+          observer.observe(element);
+        }
+      });
 
     return () => observer.disconnect();
   }, []);

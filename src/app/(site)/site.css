@@ -173,6 +173,9 @@
     background: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-soft);
   }
+  summary.chip::-webkit-details-marker {
+    display: none;
+  }
   .chip {
     display: inline-flex;
     align-items: center;
@@ -215,6 +218,35 @@
     border-color: transparent;
     padding-inline: 6px;
     color: var(--accent);
+  }
+  .input,
+  .field > :is(input, select, textarea) {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    padding-inline: 12px;
+    font-size: 16px; /* smaller makes iOS zoom in */
+    &::placeholder {
+      color: var(--muted);
+    }
+  }
+  .field {
+    display: block;
+    font-size: 15px;
+    font-weight: 500;
+    > :is(input, select, textarea) {
+      display: block;
+      width: 100%;
+      min-height: 46px;
+      margin-top: 6px;
+      border-color: var(--muted);
+      font-weight: 400;
+    }
+    > textarea {
+      padding-block: 10px;
+      resize: vertical;
+    }
   }
   .text-link {
     color: var(--accent);

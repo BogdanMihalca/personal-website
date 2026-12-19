@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# bogdanmihalca.com
 
-## Getting Started
+Personal site, notes and the small CMS behind them. Next.js (App Router), Tailwind, Prisma with Postgres, Auth.js.
 
-First, run the development server:
+## Run it
+
+You need Node 22 and a running Postgres.
 
 ```bash
+npm install
+npx prisma generate
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The home page and the notes read from the database, so they show the "Interference" page while Postgres is down.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things are
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Path | What |
+| --- | --- |
+| `src/site.config.ts` | City, coordinates, contact details. Change the city here and nowhere else. |
+| `src/content/` | Text for the products, case studies and fixed pages |
+| `src/app/(site)/` | Every public page, and the design tokens in `site.css` |
+| `src/app/(dashboard)/` | The CMS, for signed-in authors and admins |
+| `src/app/api/automation/` | API used to create and share posts |
+| `REDESIGN_PLAN.md` | The spec for the redesign |
 
-## Learn More
+## Environment variables
 
-To learn more about Next.js, take a look at the following resources:
+| Name | Needed for |
+| --- | --- |
+| `DATABASE_URL` | Everything |
+| `AUTH_SECRET`, plus the Google and GitHub keys Auth.js expects | Signing in |
+| `NEXT_PUBLIC_BASE_URL` | Absolute links |
+| `AUTOMATION_API_KEY`, `AUTOMATED_AUTHOR_ID` | The automation API |
+| `SHARE_HOOK_URL` | Sharing posts |
+| `CONTACT_HOOK_URL`, `CONTACT_AUTHENTICATION` | The contact and data deletion forms |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Bot check on the forms |
+| `NEXT_PUBLIC_UMAMI_SRC`, `NEXT_PUBLIC_UMAMI_WEBSITE_ID` | Analytics. Off unless both are set. |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `npm run check-city`: no city facts are hard-coded outside the config
+- `npm run test-city`: builds the site for another city and checks the result. Needs a database.
+- `npm run render-posters`: renders the hero posters again
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Posts sent to the automation API without a `status` are saved as drafts.

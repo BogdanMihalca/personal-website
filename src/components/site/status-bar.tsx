@@ -28,7 +28,9 @@ export function StatusBar() {
         <span className="max-md:hidden">
           <LocalTime timeZone={home.timeZone} />
         </span>
-        {sunsetTime && <span className="max-md:hidden">Sunset {sunsetTime}</span>}
+        {sunsetTime && (
+          <span className="max-md:hidden">Sunset {sunsetTime}</span>
+        )}
         <span>{pass ? `ISS next pass ${pass.time}` : "ISS data resting"}</span>
         <span className="ml-auto text-muted max-lg:hidden">
           All systems nominal

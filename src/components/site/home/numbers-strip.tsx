@@ -1,5 +1,5 @@
 import { person } from "@/site.config";
-import { products } from "./products";
+import { products } from "@/content/work";
 
 export function NumbersStrip({ notesWritten }: { notesWritten: number }) {
   const numbers = [

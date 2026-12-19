@@ -9,7 +9,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "render-posters": "node scripts/render-posters.mjs"
+    "render-posters": "node scripts/render-posters.mjs",
+    "check-city": "node scripts/check-city.mjs",
+    "test-city": "node scripts/test-city.mjs"
   },
   "overrides": {
     "react-is": "^19.0.0-rc-69d4b800-20241021"
@@ -20,7 +22,6 @@
   "dependencies": {
     "@auth/prisma-adapter": "^2.8.0",
     "@hookform/resolvers": "^5.9.2",
-    "@next/third-parties": "^16.3.1",
     "@prisma/client": "^6.6.0",
     "@radix-ui/react-avatar": "^1.1.3",
     "@radix-ui/react-checkbox": "^1.1.4",
@@ -53,8 +54,6 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
-    "embla-carousel-autoplay": "^8.6.0",
-    "embla-carousel-react": "^8.6.0",
     "framer-motion": "^12.5.0",
     "lucide-react": "^0.475.0",
     "next": "^16.5.3",

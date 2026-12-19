@@ -1,16 +1,15 @@
-import { Audiowide, Orbitron } from "next/font/google";
+import { Familjen_Grotesk, Martian_Mono } from "next/font/google";
 
-const audiowide = Audiowide({
+// Downloaded at build time and served from our own domain.
+export const sans = Familjen_Grotesk({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-audiowide",
+  variable: "--font-familjen",
   display: "swap",
 });
 
-const orbitron = Orbitron({
+export const mono = Martian_Mono({
   subsets: ["latin"],
-  variable: "--font-orbitron",
+  axes: ["wdth"],
+  variable: "--font-martian",
   display: "swap",
 });
-
-export { audiowide, orbitron };

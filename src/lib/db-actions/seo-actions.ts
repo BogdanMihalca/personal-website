@@ -2,6 +2,7 @@
 
 import { prisma } from "../prisma";
 import { requirePostAccess } from "../auth-guards";
+import { refreshNotes } from "../data/notes";
 import { SEOData } from "@/components/custom/seo-form";
 
 
@@ -53,8 +54,10 @@ export async function upsertSEOData(postId: number, seoData: SEOData) {
                 keywords: seoData.keywords || null,
                 canonicalUrl: seoData.canonicalUrl || null,
             },
+            include: { post: { select: { slug: true } } },
         });
 
+        refreshNotes(result.post.slug);
         return result;
     } catch (error) {
         console.error("Database error when saving SEO data:", error);

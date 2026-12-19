@@ -8,8 +8,8 @@ export const home = {
   timeZone: "Europe/Madrid",
   previousCities: ["Oradea"], // used once, on About
   scene: {
-    /** Landmark pack; posters live in public/hero/<pack>-*. */
-    pack: "barcelona",
+    /** Landmark pack; posters live in public/hero/<pack>-*. Null: no landmarks. */
+    pack: "barcelona" as string | null,
     summary:
       "A folded-paper model of Barcelona seen from the sea: the Eixample grid, Sagrada Família, Torre Glòries, Montjuïc, Hotel W on the waterfront and the Collserola hills with Tibidabo. Paper planes circle above, a rocket leaves pad LC-01 and the ISS crosses the sky.",
   },
@@ -25,7 +25,12 @@ export const person = {
   languages: ["EN", "RO", "ES"],
   linkedin: "https://www.linkedin.com/in/bogdan-mihalca-76b2b7b3/",
   github: "https://github.com/BogdanMihalca",
+  instagram: "https://www.instagram.com/mihalcabogdan/",
 };
+
+export const siteUrl = (
+  process.env.NEXT_PUBLIC_BASE_URL || "https://bogdanmihalca.com"
+).replace(/\/$/, "");
 
 export const station = `GS-${home.code}`;
 

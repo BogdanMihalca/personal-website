@@ -22,13 +22,29 @@ export function PlatformPanel() {
           strokeWidth="1.4"
         />
         <g fontSize="15" textAnchor="middle" fill="var(--ink)">
-          <rect x="190" y="24" width="140" height="44" rx="8" fill="var(--page)" stroke="var(--ink)" />
+          <rect
+            x="190"
+            y="24"
+            width="140"
+            height="44"
+            rx="8"
+            fill="var(--page)"
+            stroke="var(--ink)"
+          />
           <text x="260" y="51" fontWeight="600">
             Shell
           </text>
           {remotes.map(({ name, x }) => (
             <g key={name}>
-              <rect x={x} y="124" width="120" height="42" rx="8" fill="var(--surface)" stroke="var(--line)" />
+              <rect
+                x={x}
+                y="124"
+                width="120"
+                height="42"
+                rx="8"
+                fill="var(--surface)"
+                stroke="var(--line)"
+              />
               <text x={x + 60} y="150">
                 {name}
               </text>

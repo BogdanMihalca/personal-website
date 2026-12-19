@@ -1,10 +1,9 @@
 import "server-only";
 
+import { refreshNotes } from "@/lib/data/notes";
 import { prisma } from "@/lib/prisma";
 import { PostStatus } from "@prisma/client";
 
-// Post pages pass authors to client components, so emails must not be selected.
-const PUBLIC_AUTHOR = { id: true, name: true, image: true } as const;
 
 
 async function getDashboardPosts({
@@ -80,6 +79,7 @@ async function updatePostStatus(postId: number, status: PostStatus) {
             },
         });
 
+        refreshNotes(post.slug);
         return updatedPost;
     } catch (error) {
         console.error("Error updating post status:", error);
@@ -106,6 +106,7 @@ async function deletePost(postId: number) {
             prisma.post.delete({ where: { id: postId } }),
         ]);
 
+        refreshNotes(post.slug);
         return { success: true };
     } catch (error) {
         console.error("Error deleting post:", error);
@@ -114,369 +115,10 @@ async function deletePost(postId: number) {
 }
 
 
-async function getFeaturedPosts() {
-    const posts = await prisma.post.findMany({
-        where: {
-            published: true,
-            featured: true,
-        },
-        take: 3,
-        orderBy: {
-            publishedAt: "desc",
-        },
-        include: {
-            author: true,
-            category: true,
-            tags: {
-                include: {
-                    tag: true,
-
-                },
-            },
-            _count: {
-                select: {
-                    views: true,
-
-                },
-            },
-        },
-    });
-    if (!posts) return [];
-    return posts.map((post) => ({
-        id: post.id,
-        title: post.title,
-        shortDesc: post.shortDesc || "",
-        slug: post.slug,
-        publishedAt: post.publishedAt,
-        authorName: post.author.name || "Unknown Author",
-        authorImage: post.author.image || "/default-author.jpg",
-        category: post.category?.name || "Uncategorized",
-        tags: post.tags.map((t) => t.tag.name),
-        mainImage: post.mainImage || "/default-post-image.jpg",
-        createdAt: post.published ? (post.publishedAt ? new Date(post.publishedAt).toISOString() : new Date().toISOString()) : new Date(post.createdAt).toISOString(),
-        featured: post.featured,
-        _count: {
-            views: post._count.views || 0,
-        }
-    }));
-}
-
-async function getPosts({
-    skip = 0,
-    categoryFilter = [],
-    tagFilter = [],
-    POSTS_PER_PAGE = 10,
-    searchQuery = "",
-}: {
-
-    searchQuery?: string;
-    page?: number;
-    take?: number;
-    orderBy?: string;
-    order?: string;
-    search?: string;
-    searchParams?: URLSearchParams;
-    skip?: number;
-    categoryFilter?: string[];
-    tagFilter?: string[];
-    searchFilter?: string;
-    baseUrl?: string;
-    POSTS_PER_PAGE?: number;
-}) {
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const where: any = {
-        published: true,
-        ...(searchQuery
-            ? {
-                OR: [
-                    { title: { contains: searchQuery, mode: "insensitive" } },
-                    { shortDesc: { contains: searchQuery, mode: "insensitive" } },
-                ],
-            }
-            : {}),
-        ...(categoryFilter.length > 0
-            ? {
-                category: {
-                    slug: { in: categoryFilter },
-                },
-            }
-            : {}),
-        ...(tagFilter.length > 0
-            ? {
-                tags: {
-                    some: {
-                        tag: {
-                            slug: { in: tagFilter },
-                        },
-                    },
-                },
-            }
-            : {}),
-    };
-
-    const posts = await prisma.post.findMany({
-        where,
-        skip,
-        take: POSTS_PER_PAGE,
-        orderBy: {
-            publishedAt: "desc",
-        },
-        include: {
-            author: true,
-            category: true,
-            tags: {
-                include: {
-                    tag: true,
-                },
-            },
-            _count: {
-                select: {
-                    views: true,
-                }
-            },
-        },
-    })
-
-    if (!posts) return {
-        posts: [],
-        totalPosts: 0,
-        totalPages: 0,
-    }
-    return {
-
-        posts: posts.map((post) => ({
-            id: post.id,
-            title: post.title,
-            shortDesc: post.shortDesc || "",
-            slug: post.slug,
-            publishedAt: post.publishedAt,
-            authorName: post.author.name || "Unknown Author",
-            authorImage: post.author.image || "/default-author.jpg",
-            category: post.category?.name || "Uncategorized",
-            tags: post.tags.map((t) => t.tag.name),
-            mainImage: post.mainImage || "/default-post-image.jpg",
-            createdAt: post.published ? (post.publishedAt ? new Date(post.publishedAt).toISOString() : new Date().toISOString()) : new Date(post.createdAt).toISOString(),
-            featured: post.featured,
-            _count: {
-                views: post._count.views || 0,
-            }
-        })),
-        totalPosts: await prisma.post.count({ where }),
-        totalPages: Math.ceil(await prisma.post.count({ where }) / POSTS_PER_PAGE),
-
-    };
-
-}
-
-async function getMorePostsByAuthor({ authorId, skip = 0, take = 3 }: { authorId: string, skip?: number, take?: number }) {
-    const posts = await prisma.post.findMany({
-        where: {
-            authorId,
-            published: true,
-        },
-        include: {
-            _count: {
-                select: {
-                    likes: true,
-                    views: true,
-
-                },
-            },
-        },
-        skip,
-        take,
-        orderBy: {
-            publishedAt: "desc",
-        },
-    });
-    if (!posts) return [];
-
-    return posts.map((post) => ({
-        id: post.id,
-        title: post.title,
-        shortDesc: post.shortDesc || "",
-        slug: post.slug,
-        publishedAt: post.publishedAt || post.createdAt,
-        mainImage: post.mainImage || "/default-post-image.jpg",
-        likes: post._count.likes || 0,
-        views: post._count.views || 0,
-    }));
-}
-
-async function getPostsByCategory({
-    category,
-    POSTS_PER_PAGE = 4,
-    skip = 0,
-    tagFilter = [],
-    searchQuery = "",
-}: {
-    category: string;
-    POSTS_PER_PAGE?: number;
-    skip?: number;
-    tagFilter?: string[];
-    searchQuery?: string;
-}) {
-    const categoryData = await prisma.category.findUnique({
-        where: {
-            slug: category,
-        },
-        include: {
-            posts: {
-                where: {
-                    published: true,
-                    ...(searchQuery
-                        ? {
-                            OR: [
-                                { title: { contains: searchQuery, mode: "insensitive" } },
-                                { shortDesc: { contains: searchQuery, mode: "insensitive" } },
-                            ],
-                        }
-                        : {}),
-                    ...(tagFilter.length > 0
-                        ? {
-                            tags: {
-                                some: {
-                                    tag: {
-                                        slug: { in: tagFilter },
-                                    },
-                                },
-                            },
-                        }
-                        : {}),
-                },
-                skip,
-                take: POSTS_PER_PAGE,
-                orderBy: {
-                    publishedAt: "desc",
-                },
-                include: {
-                    author: true,
-                    tags: {
-                        include: {
-                            tag: true,
-                        },
-                    },
-                    _count: {
-                        select: {
-                            views: true,
-                            likes: true,
-                        }
-                    }
-                },
-            },
-            _count: {
-                select: {
-                    posts: {
-                        where: { published: true },
-                    },
-                },
-
-            },
-        },
-    });
-    if (!categoryData) return {
-        posts: [],
-        totalPosts: 0,
-        totalPages: 0,
-    }
-
-
-    const posts = categoryData.posts.map((post) => ({
-        id: post.id,
-        title: post.title,
-        shortDesc: post.shortDesc || "",
-        slug: post.slug,
-        publishedAt: post.publishedAt,
-        authorName: post.author.name || "Unknown Author",
-        authorImage: post.author.image || "/default-author.jpg",
-        category: categoryData.name,
-        tags: post.tags.map((t) => t.tag.name),
-        mainImage: post.mainImage || "/default-post-image.jpg",
-        createdAt: post.published ? (post.publishedAt ? new Date(post.publishedAt).toISOString() : new Date().toISOString()) : new Date(post.createdAt).toISOString(),
-        featured: post.featured,
-        _count: {
-            views: post._count.views || 0,
-            likes: post._count.likes || 0,
-        }
-    }));
-    return {
-        posts,
-        totalPosts: categoryData._count.posts,
-        totalPages: Math.ceil(categoryData._count.posts / POSTS_PER_PAGE),
-    };
-
-}
-
-async function getPostBySlug(slug: string) {
-    try {
-        const post = await prisma.post.findUnique({
-            where: {
-                slug,
-                published: true
-            },
-            include: {
-                author: { select: PUBLIC_AUTHOR },
-                category: true,
-                tags: {
-                    include: {
-                        tag: true
-                    }
-                },
-                seo: true,
-                comments: {
-                    where: {
-                        status: "APPROVED",
-                        parentId: null
-                    },
-                    include: {
-                        author: { select: PUBLIC_AUTHOR },
-                        replies: {
-                            where: {
-                                status: "APPROVED"
-                            },
-                            include: {
-                                author: { select: PUBLIC_AUTHOR },
-                                _count: {
-                                    select: {
-                                        likes: true,
-                                    }
-                                }
-
-                            }
-                        },
-                        _count: {
-                            select: {
-                                likes: true
-                            }
-                        }
-                    },
-                    orderBy: {
-                        createdAt: "desc"
-                    }
-                },
-                _count: {
-                    select: {
-                        views: true,
-                        likes: true,
-                        comments: true
-                    }
-                }
-            }
-        });
-
-        return post;
-    } catch (error) {
-        console.error("Error fetching post:", error);
-        return null;
-    }
-}
-
-
 async function createPostView(postId: number, { ip, userAgent }: { ip: string, userAgent: string }) {
     try {
         const post = await prisma.post.findUnique({
-            where: { id: postId },
+            where: { id: postId, published: true },
         });
         if (!post) {
             throw new Error("Post not found");
@@ -697,6 +339,7 @@ async function createPost({
             });
         }
 
+        refreshNotes(post.slug);
         return post;
     } catch (error) {
         console.error("Error creating post:", error);
@@ -805,6 +448,7 @@ async function updatePost({
             },
         });
 
+        refreshNotes(currentPost?.slug, updatedPost.slug);
         return updatedPost;
     } catch (error) {
         console.error("Error updating post:", error);
@@ -816,11 +460,6 @@ export {
     getDashboardPosts,
     updatePostStatus,
     deletePost,
-    getFeaturedPosts,
-    getPosts,
-    getMorePostsByAuthor,
-    getPostsByCategory,
-    getPostBySlug,
     createPostView,
     togglePostLike,
     checkUserLikedPost,

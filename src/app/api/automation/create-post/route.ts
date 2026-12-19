@@ -77,7 +77,8 @@ export async function POST(request: NextRequest) {
             shortDesc: body.shortDesc,
             mainImage: body.mainImage,
             featured: body.featured || false,
-            status: body.status || PostStatus.PUBLISHED,
+            // Automated posts wait for a personal edit unless a status is sent
+            status: body.status || PostStatus.DRAFT,
             authorId,
             categoryId,
             tags: tagIds.length > 0 ? tagIds : undefined,

@@ -46,11 +46,7 @@ export function Nav() {
 
       <div className="flex gap-3 max-lg:ml-auto">
         {/* Opens the notes search until the command palette arrives */}
-        <Link
-          href="/blog"
-          prefetch={false}
-          className="chip"
-        >
+        <Link href="/blog" prefetch={false} className="chip">
           <span className="num text-[11px] font-medium">⌘K</span>
           <span className="text-muted max-md:sr-only">Search</span>
         </Link>
@@ -74,7 +70,10 @@ export function Nav() {
           </div>
           <ul>
             {links.map((link, i) => (
-              <li key={link.href} className="border-b border-line last:border-0">
+              <li
+                key={link.href}
+                className="border-b border-line last:border-0"
+              >
                 <Link
                   href={link.href}
                   prefetch={false}

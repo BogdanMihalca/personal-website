@@ -1,15 +1,20 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@/components/site/analytics";
 import { Nav } from "@/components/site/nav";
 import { Reveal } from "@/components/site/reveal";
 import { SiteFooter } from "@/components/site/site-footer";
 import { StatusBar } from "@/components/site/status-bar";
-import { mono, sans } from "./fonts";
+import { ThemeScript } from "@/components/site/theme-script";
+import { mono, sans } from "@/app/fonts";
+import { person, siteUrl } from "@/site.config";
 import "./site.css";
 
+// The status bar shows today's sunset, so no page may be older than an hour
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_BASE_URL || "https://bogdanmihalca.com"
-  ),
+  metadataBase: new URL(siteUrl),
+  title: { default: person.name, template: `%s · ${person.name}` },
 };
 
 export const viewport: Viewport = {
@@ -18,9 +23,6 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: dark)", color: "#0d0f12" },
   ],
 };
-
-// Runs before the first paint, so a saved theme never flashes the other one.
-const applySavedTheme = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function SiteLayout({
   children,
@@ -32,9 +34,9 @@ export default function SiteLayout({
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: applySavedTheme }} />
+        <ThemeScript />
       </head>
-      <body className="font-sans">
+      <body className="flex min-h-dvh flex-col font-sans">
         <a
           href="#main"
           className="btn btn-primary fixed left-4 top-4 z-50 not-focus:sr-only"
@@ -45,9 +47,12 @@ export default function SiteLayout({
           <StatusBar />
           <Nav />
         </header>
-        <main id="main">{children}</main>
+        <main id="main" className="grow">
+          {children}
+        </main>
         <SiteFooter />
         <Reveal />
+        <Analytics />
       </body>
     </html>
   );

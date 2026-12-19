@@ -1,11 +1,14 @@
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import labels from "@/components/site/home/poster-labels.json";
 import { home, person } from "@/site.config";
 import { Arrow } from "../arrow";
 import { PassCard } from "./pass-card";
 
+const { pack } = home.scene;
+
 const poster = (theme: string, size: string, type: string) =>
-  `/hero/${home.scene.pack}-${theme}-${size}.${type}`;
+  `/hero/${pack}-${theme}-${size}.${type}`;
 
 const posterImage = (theme: string, size: string) =>
   `image-set(url("${poster(theme, size, "avif")}") type("image/avif"), url("${poster(theme, size, "webp")}") type("image/webp"))`;
@@ -55,20 +58,43 @@ const preloads = [
   },
 ]);
 
+/** A city without a landmark pack has no posters: the orbit alone stands in. */
+function OrbitOnly() {
+  return (
+    <svg
+      viewBox="0 0 1440 240"
+      preserveAspectRatio="xMidYMid slice"
+      className="mt-6 block h-[180px] w-full md:h-[240px]"
+      aria-hidden
+    >
+      <path
+        d="M-20 220Q720 -80 1460 220"
+        fill="none"
+        stroke="var(--accent)"
+        strokeOpacity="0.5"
+        strokeWidth="1.5"
+        strokeDasharray="10 12"
+      />
+      <circle cx="900" cy="79" r="6" fill="var(--accent)" />
+    </svg>
+  );
+}
+
 export function Hero() {
   return (
     <div className="overflow-hidden border-b border-line">
-      {preloads.map(({ href, media }) => (
-        <link
-          key={href}
-          rel="preload"
-          as="image"
-          type="image/avif"
-          fetchPriority="high"
-          href={href}
-          media={media}
-        />
-      ))}
+      {pack &&
+        preloads.map(({ href, media }) => (
+          <link
+            key={href}
+            rel="preload"
+            as="image"
+            type="image/avif"
+            fetchPriority="high"
+            href={href}
+            media={media}
+          />
+        ))}
       <div className="wrap grid-12 pt-7 md:pt-14">
         <p className="label col-span-8 mb-5 text-muted">
           {person.role} · {home.city}
@@ -86,28 +112,32 @@ export function Hero() {
           Currently in orbit: WealthDash and PlanFlip.
         </p>
         <div className="col-span-7 mt-[22px] flex flex-wrap items-center gap-3 md:mt-8">
-          <a href="/work" className="btn btn-primary">
+          <Link prefetch={false} href="/work" className="btn btn-primary">
             See the work
-          </a>
+          </Link>
           <a href="/cv.pdf" className="btn">
             Download CV
           </a>
-          <a href="/contact" className="btn btn-text">
+          <Link prefetch={false} href="/contact" className="btn btn-text">
             Work with me
             <Arrow />
-          </a>
+          </Link>
         </div>
         <PassCard />
       </div>
 
-      <div
-        className="poster relative h-[380px] md:mt-2 md:h-[600px]"
-        style={posters}
-        aria-hidden
-      >
-        <SceneLabels size="phone" />
-        <SceneLabels size="desktop" />
-      </div>
+      {pack ? (
+        <div
+          className="poster relative h-[380px] md:mt-2 md:h-[600px]"
+          style={posters}
+          aria-hidden
+        >
+          <SceneLabels size="phone" />
+          <SceneLabels size="desktop" />
+        </div>
+      ) : (
+        <OrbitOnly />
+      )}
       <p className="sr-only">{home.scene.summary}</p>
     </div>
   );
