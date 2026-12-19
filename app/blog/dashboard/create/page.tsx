@@ -107,7 +107,6 @@ export default function CreatePostPage() {
         mainImage: mainImage || undefined,
         featured: values.featured,
         status: values.status,
-        authorId,
         categoryId: values.categoryId,
         tags: selectedTags.length > 0 ? selectedTags : undefined,
       });

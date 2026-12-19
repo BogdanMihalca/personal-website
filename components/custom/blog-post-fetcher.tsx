@@ -1,6 +1,4 @@
-"use server";
-
-import { getPosts, getPostsByCategory } from "@/lib/db-actions/post-actions";
+import { getPosts, getPostsByCategory } from "@/lib/data/posts";
 import { BlogPostList } from "@/components/custom/blog-post-list";
 import { Suspense } from "react";
 import { BlogPostSkeletonList } from "@/components/custom/blog-post-skeleton";

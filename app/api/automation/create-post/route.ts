@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { PostStatus } from '@prisma/client';
-import { createPost } from '@/lib/db-actions/post-actions';
-import { getCategoryBySlug } from '@/lib/db-actions/category-actions';
+import { createPost } from '@/lib/data/posts';
+import { getCategoryBySlug } from '@/lib/data/taxonomy';
 import { isAuthorized } from '@/lib/utils';
 
 export async function POST(request: NextRequest) {

@@ -1,10 +1,13 @@
 "use server";
 
 import { prisma } from "../prisma";
+import { requirePostAccess } from "../auth-guards";
 import { SEOData } from "@/components/custom/seo-form";
 
 
 export async function getSEODataByPostId(postId: number) {
+    await requirePostAccess(postId);
+
     try {
         const seoData = await prisma.postSEO.findUnique({
             where: { postId },
@@ -26,6 +29,8 @@ export async function getSEODataByPostId(postId: number) {
 }
 
 export async function upsertSEOData(postId: number, seoData: SEOData) {
+    await requirePostAccess(postId);
+
     try {
         const result = await prisma.postSEO.upsert({
             where: { postId },

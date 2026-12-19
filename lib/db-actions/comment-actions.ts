@@ -2,6 +2,7 @@
 
 import { CommentStatus } from "@prisma/client";
 import { prisma } from "../prisma";
+import { requireStaff, requireUser } from "../auth-guards";
 
 async function getAllComments({
     skip = 0,
@@ -14,6 +15,8 @@ async function getAllComments({
     status?: CommentStatus;
     searchQuery?: string;
 } = {}) {
+    await requireStaff();
+
     try {
         // Build the where clause based on filters
         const where: Record<string, unknown> = {
@@ -86,6 +89,8 @@ async function getAllComments({
 }
 
 export async function updateCommentStatus(commentId: number, status: CommentStatus) {
+    await requireStaff();
+
     try {
         const comment = await prisma.comment.findUnique({
             where: { id: commentId },
@@ -110,6 +115,8 @@ export async function updateCommentStatus(commentId: number, status: CommentStat
 }
 
 async function deleteComment(commentId: number) {
+    await requireStaff();
+
     try {
         const deletedComment = await prisma.comment.delete({
             where: { id: commentId },
@@ -131,7 +138,9 @@ async function deleteComment(commentId: number) {
     }
 }
 
-async function toggleCommentLike(commentId: number, userId: string) {
+async function toggleCommentLike(commentId: number) {
+    const { id: userId } = await requireUser();
+
     try {
         const comment = await prisma.comment.findUnique({
             where: { id: commentId },
@@ -179,15 +188,15 @@ async function toggleCommentLike(commentId: number, userId: string) {
 }
 
 async function createComment(formData: FormData) {
+    const { id: userId } = await requireUser();
     const content = formData.get("content") as string;
     const postId = Number(formData.get("postId"));
     const parentIdValue = formData.get("parentId");
-    const userId = formData.get("userId") as string;
 
     // Only parse parentId if it exists and is a valid number
     const parentId = parentIdValue ? Number(parentIdValue) : null;
 
-    if (!content || !postId || !userId) {
+    if (!content || !postId) {
         throw new Error("Missing required fields");
     }
     if (content.length < 1 || content.length > 500) {
@@ -198,9 +207,6 @@ async function createComment(formData: FormData) {
     }
     if (isNaN(postId)) {
         throw new Error("Invalid post ID");
-    }
-    if (!userId) {
-        throw new Error("User ID is required");
     }
 
     try {
@@ -248,10 +254,10 @@ async function createComment(formData: FormData) {
 }
 
 async function editComment(formData: FormData) {
+    const { id: userId } = await requireUser();
     const content = formData.get("content") as string;
     const commentId = Number(formData.get("commentId"));
-    const userId = formData.get("userId") as string;
-    if (!content || !commentId || !userId) {
+    if (!content || !commentId) {
         throw new Error("Missing required fields");
     }
     if (content.length < 1 || content.length > 500) {
@@ -259,9 +265,6 @@ async function editComment(formData: FormData) {
     }
     if (isNaN(commentId)) {
         throw new Error("Invalid comment ID");
-    }
-    if (!userId) {
-        throw new Error("User ID is required");
     }
     if (content.length < 1 || content.length > 500) {
         throw new Error("Comment content must be between 1 and 500 characters");
@@ -290,7 +293,9 @@ async function editComment(formData: FormData) {
 }
 
 
-async function deleteCommentByAuthor(commentId: number, authorId: string) {
+async function deleteCommentByAuthor(commentId: number) {
+    const { id: authorId } = await requireUser();
+
     try {
         const comment = await prisma.comment.findUnique({
             where: { id: commentId },

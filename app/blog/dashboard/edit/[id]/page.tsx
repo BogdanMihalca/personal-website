@@ -157,7 +157,6 @@ export default function EditPostPage() {
         mainImage: mainImage || undefined,
         featured: values.featured,
         status: values.status,
-        authorId: session.user.id,
         categoryId: values.categoryId,
         tags: selectedTags.length > 0 ? selectedTags : undefined,
       });

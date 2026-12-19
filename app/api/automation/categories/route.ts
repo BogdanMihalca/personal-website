@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getAllCategories } from '@/lib/db-actions/category-actions';
+import { getAllCategories } from '@/lib/data/taxonomy';
 import { isAuthorized } from '@/lib/utils';
 
 export async function GET(request: NextRequest) {

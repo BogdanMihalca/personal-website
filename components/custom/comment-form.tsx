@@ -26,7 +26,6 @@ const commentSchema = z.object({
 
 interface CommentFormProps {
   postId: number;
-  userId: string;
   parentId?: number | null;
   initialContent?: string;
   commentId?: number | null;
@@ -36,7 +35,6 @@ interface CommentFormProps {
 
 export function CommentForm({
   postId,
-  userId,
   parentId = null,
   initialContent = "",
   commentId = null,
@@ -63,7 +61,6 @@ export function CommentForm({
     try {
       const formData = new FormData();
       formData.append("content", data.content);
-      formData.append("userId", userId);
 
       if (isEditing) {
         formData.append("commentId", commentId.toString());

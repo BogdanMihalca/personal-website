@@ -1,5 +1,3 @@
-"use server";
-
 import { auth } from "@/auth";
 import { BlogPostActions } from "@/components/custom/blog-post-actions";
 import { BlogPostComments } from "@/components/custom/blog-post-comments";
@@ -21,7 +19,7 @@ import {
   checkUserLikedPost,
   createPostView,
   getPostBySlug,
-} from "@/lib/db-actions/post-actions";
+} from "@/lib/data/posts";
 import { formatRelativeTime, getRealIp, getRealUserAgent } from "@/lib/utils";
 import {
   ChevronLeft,
