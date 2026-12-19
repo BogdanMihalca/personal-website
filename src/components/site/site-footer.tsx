@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieSettingsButton } from "./consent/settings-button";
 import { coordinates, person, station } from "@/site.config";
 
 const links = [
@@ -28,6 +29,9 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <li className="empty:hidden">
+              <CookieSettingsButton className="inline-block min-h-6 cursor-pointer uppercase underline-offset-4 hover:underline max-lg:py-1" />
+            </li>
             <li>
               <a
                 href="/blog/rss.xml"

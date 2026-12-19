@@ -1,6 +1,10 @@
 "use server";
 
-import { requirePostAccess, requireStaff, requireUser } from "@/lib/auth-guards";
+import {
+  requirePostAccess,
+  requireStaff,
+  requireUser,
+} from "@/lib/auth-guards";
 import * as posts from "@/lib/data/posts";
 import { PostStatus, UserRole } from "@prisma/client";
 
@@ -17,21 +21,31 @@ export async function getDashboardPosts(
   });
 }
 
-export async function getPostById(postId: number) {
-  await requirePostAccess(postId);
-  return posts.getPostById(postId);
+type Saved = { id: number; slug: string } | { error: "slug-taken" };
+
+// Browsers never see a server error's message, so a taken slug is a result
+async function saved(
+  save: Promise<{ id: number; slug: string }>
+): Promise<Saved> {
+  try {
+    const { id, slug } = await save;
+    return { id, slug };
+  } catch (error) {
+    if (error instanceof posts.SlugTakenError) return { error: "slug-taken" };
+    throw error;
+  }
 }
 
 export async function createPost(
   data: Omit<Parameters<typeof posts.createPost>[0], "authorId">
 ) {
   const user = await requireStaff();
-  return posts.createPost({ ...data, authorId: user.id });
+  return saved(posts.createPost({ ...data, authorId: user.id }));
 }
 
 export async function updatePost(data: Parameters<typeof posts.updatePost>[0]) {
   await requirePostAccess(data.id);
-  return posts.updatePost(data);
+  return saved(posts.updatePost(data));
 }
 
 export async function updatePostStatus(postId: number, status: PostStatus) {

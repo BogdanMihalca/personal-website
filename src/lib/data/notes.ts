@@ -144,6 +144,9 @@ export const getFeedNotes = () =>
     select: { ...noteFields, shortDesc: true },
   });
 
+/** After a like, share or comment: only that note's own page changes. */
+export const refreshNote = (slug: string) => revalidatePath(`/blog/${slug}`);
+
 /** Call after any change to a post, so cached pages do not wait for the hour. */
 export function refreshNotes(...slugs: (string | undefined)[]) {
   revalidatePath("/");

@@ -1,0 +1,258 @@
+/* The Ground Station design system, shared by the site and the dashboard. */
+
+/* Colour tokens. Chalk is the default; Obsidian follows the system setting
+   unless the visitor picked a theme with the toggle (data-theme). */
+:root {
+  color-scheme: light;
+  --page: #f9f9f8;
+  --surface: #ffffff;
+  --line: #d9dbdd;
+  --ink: #111214;
+  --body: #33363b;
+  --muted: #5c6166;
+  --accent: #2346ff;
+  --accent-soft: rgba(35, 70, 255, 0.08);
+
+  /* WealthDash: bright emerald on a cool neutral */
+  --wd: #10b981;
+  --wd-on: #062c20;
+  --wd-bg: #f7fafc;
+  --wd-line: #d8e0e7;
+  --wd-track: #dfe8ee;
+  --wd-muted: #55616c;
+
+  /* PlanFlip: deep forest on a warm neutral */
+  --pf-band: #1d6b53; /* header, the same in both themes */
+  --pf-band-on: #ffffff;
+  --pf: #1d6b53;
+  --pf-on: #ffffff;
+  --pf-bg: #faf6ee;
+  --pf-card: #fffdf8;
+  --pf-line: #e2d9c8;
+  --pf-muted: #6a6152;
+  --pf-flag: #95501a;
+}
+
+/* The Obsidian values appear twice because CSS cannot share one block between
+   a media query and an attribute. Keep both in step. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0d0f12;
+  --surface: #14171b;
+  --line: #262a30;
+  --ink: #eef0f2;
+  --body: #c3c7cc;
+  --muted: #8a9097;
+  --accent: #6f86ff;
+  --accent-soft: rgba(111, 134, 255, 0.12);
+
+  --wd: #34d399;
+  --wd-on: #05261b;
+  --wd-bg: #10161c;
+  --wd-line: #25303a;
+  --wd-track: #1f2a34;
+  --wd-muted: #8c99a5;
+
+  --pf: #4fbf97;
+  --pf-on: #08251b;
+  --pf-bg: #1a1712;
+  --pf-card: #231f18;
+  --pf-line: #39332a;
+  --pf-muted: #a59a88;
+  --pf-flag: #e3a468;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --page: #0d0f12;
+    --surface: #14171b;
+    --line: #262a30;
+    --ink: #eef0f2;
+    --body: #c3c7cc;
+    --muted: #8a9097;
+    --accent: #6f86ff;
+    --accent-soft: rgba(111, 134, 255, 0.12);
+
+    --wd: #34d399;
+    --wd-on: #05261b;
+    --wd-bg: #10161c;
+    --wd-line: #25303a;
+    --wd-track: #1f2a34;
+    --wd-muted: #8c99a5;
+
+    --pf: #4fbf97;
+    --pf-on: #08251b;
+    --pf-bg: #1a1712;
+    --pf-card: #231f18;
+    --pf-line: #39332a;
+    --pf-muted: #a59a88;
+    --pf-flag: #e3a468;
+  }
+}
+
+@theme {
+  --color-*: initial;
+  --breakpoint-*: initial;
+  --breakpoint-md: 45rem; /* 720px: phone to tablet type and padding */
+  --breakpoint-lg: 64rem; /* 1024px: the 12-column channel grid */
+}
+
+@theme inline {
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: var(--font-familjen), system-ui, sans-serif;
+  --font-mono: var(--font-martian), ui-monospace, monospace;
+}
+
+@layer base {
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    @variant md {
+      font-size: 17px;
+    }
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 1312px;
+    margin-inline: auto;
+    padding-inline: 20px;
+    @variant md {
+      padding-inline: 48px;
+    }
+  }
+  /* The 12-column grid. Below 1024px everything stacks. */
+  .grid-12 {
+    @variant lg {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 24px;
+    }
+  }
+  /* Data and labels only, never paragraphs */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.55;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    font-stretch: 87.5%;
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-stretch: 87.5%;
+    font-variant-numeric: tabular-nums;
+  }
+  .dot {
+    display: inline-block;
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  summary.chip::-webkit-details-marker {
+    display: none;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding-inline: 10px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    font-size: 13px;
+    cursor: pointer;
+    &:hover {
+      border-color: var(--muted);
+    }
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    padding-inline: 20px;
+    border: 1px solid var(--ink);
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 150ms;
+    @variant md {
+      height: 46px;
+    }
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+  .btn-primary {
+    background: var(--ink);
+    color: var(--page);
+  }
+  .btn-text {
+    border-color: transparent;
+    padding-inline: 6px;
+    color: var(--accent);
+  }
+  .input,
+  .field > :is(input, select, textarea) {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--ink);
+    padding-inline: 12px;
+    font-size: 16px; /* smaller makes iOS zoom in */
+    &::placeholder {
+      color: var(--muted);
+    }
+  }
+  .field {
+    display: block;
+    font-size: 15px;
+    font-weight: 500;
+    > :is(input, select, textarea) {
+      display: block;
+      width: 100%;
+      min-height: 46px;
+      margin-top: 6px;
+      border-color: var(--muted);
+      font-weight: 400;
+    }
+    > textarea {
+      padding-block: 10px;
+      resize: vertical;
+    }
+  }
+  .text-link {
+    color: var(--accent);
+    font-size: 15px;
+    font-weight: 500;
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+}

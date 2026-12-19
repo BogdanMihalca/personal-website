@@ -1,14 +1,6 @@
 import Link from "next/link";
 import type { Note } from "@/lib/data/notes";
-import { home } from "@/site.config";
-
-export const formatDate = (date: Date) =>
-  new Intl.DateTimeFormat("en-GB", {
-    timeZone: home.timeZone,
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  }).format(date);
+import { formatDate } from "@/lib/format-date";
 
 interface NoteRowsProps {
   notes: Note[];

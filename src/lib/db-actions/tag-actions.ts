@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { canManageTaxonomy, requireStaff } from "@/lib/auth-guards"
 import * as taxonomy from "@/lib/data/taxonomy"
 import { revalidatePath } from "next/cache"
+import { isDuplicate } from "@/lib/prisma-errors"
 import { z } from "zod"
 
 const tagSchema = z.object({
@@ -48,13 +49,12 @@ export async function createTag(prevState: TagFormState, formData: FormData) {
             success: true,
             message: 'Tag created successfully.'
         }
-    } catch {
+    } catch (error) {
         return {
             success: false,
-            message: 'Database Error: Failed to create tag.',
-            errors: {
-                _form: ['Database error. Please try again.']
-            }
+            message: isDuplicate(error)
+                ? 'Another tag already has this name or slug.'
+                : 'Database error. Failed to create tag.',
         }
     }
 }
@@ -93,13 +93,12 @@ export async function updateTag(id: number, prevState: TagFormState, formData: F
             success: true,
             message: 'Tag updated successfully.'
         }
-    } catch {
+    } catch (error) {
         return {
             success: false,
-            message: 'Database Error: Failed to update tag.',
-            errors: {
-                _form: ['Database error. Please try again.']
-            }
+            message: isDuplicate(error)
+                ? 'Another tag already has this name or slug.'
+                : 'Database error. Failed to update tag.',
         }
     }
 }

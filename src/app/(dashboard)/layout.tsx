@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SessionProvider } from "next-auth/react";
+import { Toaster } from "sonner";
 import { mono, sans } from "@/app/fonts";
 import { signOut } from "@/auth";
-import { Toaster } from "@/components/ui/sonner";
+import { ThemeScript } from "@/components/site/theme-script";
+import { ThemeToggle } from "@/components/site/theme-toggle";
 import { getCurrentUser } from "@/lib/auth-guards";
-import { PerformanceProvider } from "@/lib/contexts/performance-mode";
 import { person } from "@/site.config";
-import "../globals.css";
+import "./dashboard.css";
 
 export const metadata: Metadata = {
   title: `Dashboard · ${person.name}`,
@@ -19,36 +19,58 @@ async function logOut() {
   await signOut({ redirectTo: "/" });
 }
 
-/** The CMS. It keeps its own look and is the only place that loads the session. */
+/** The CMS. Same design system as the site, without its public parts. */
 export default async function DashboardRootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await getCurrentUser();
 
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
-      <body className="min-h-screen bg-black font-[family-name:var(--font-familjen)] text-gray-100">
-        <header className="flex items-center gap-6 border-b border-zinc-800 px-4 py-3 text-sm">
-          <Link href="/blog/dashboard" className="mr-auto font-bold">
-            Dashboard
-          </Link>
-          {/* A different root layout, so a plain link */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/blog" className="hover:underline">
-            View site
-          </a>
-          {user && (
-            <form action={logOut}>
-              <button type="submit" className="cursor-pointer hover:underline">
-                Sign out
-              </button>
-            </form>
-          )}
+    <html
+      lang="en"
+      className={`${sans.variable} ${mono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <ThemeScript />
+      </head>
+      <body className="min-h-dvh font-sans">
+        <header className="border-b border-line">
+          <div className="wrap flex h-[60px] items-center gap-3 md:h-[76px]">
+            <Link
+              href="/blog/dashboard"
+              className="mr-auto text-xl font-bold tracking-[-0.02em] whitespace-nowrap"
+            >
+              <span className="max-md:hidden">{person.name}</span>
+              <span className="font-normal text-muted max-md:hidden"> · </span>
+              <span className="md:font-normal md:text-muted">Dashboard</span>
+            </Link>
+            {/* A different root layout, so a plain link */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a href="/blog" className="chip">
+              View site
+            </a>
+            <ThemeToggle />
+            {user && (
+              <form action={logOut}>
+                <button type="submit" className="chip">
+                  Sign out
+                </button>
+              </form>
+            )}
+          </div>
         </header>
-        <SessionProvider>
-          <PerformanceProvider>{children}</PerformanceProvider>
-        </SessionProvider>
-        <Toaster position="bottom-right" />
+        <main className="wrap py-9 md:py-14">{children}</main>
+        <Toaster
+          position="bottom-right"
+          toastOptions={{
+            style: {
+              background: "var(--surface)",
+              color: "var(--ink)",
+              border: "1px solid var(--line)",
+            },
+          }}
+        />
       </body>
     </html>
   );

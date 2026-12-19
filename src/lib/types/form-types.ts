@@ -25,6 +25,17 @@ export interface CategoryFormState extends BaseFormState {
     };
 }
 
+/** A post's own search and sharing texts */
+export interface SEOData {
+  metaTitle?: string;
+  metaDesc?: string;
+  ogTitle?: string;
+  ogDesc?: string;
+  ogImage?: string;
+  keywords?: string;
+  canonicalUrl?: string;
+}
+
 export interface BaseEntity {
     id: number;
     _count?: Record<string, number>;

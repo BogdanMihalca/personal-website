@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/site/consent/settings-button";
 import { LegalPage } from "@/components/site/legal-page";
 import { fixedPageMetadata } from "@/lib/seo";
 
@@ -50,8 +51,34 @@ export default function CookiePolicy() {
       </p>
       <h2>Analytics and Marketing Cookies</h2>
       <p>
-        We do not use analytics, advertising or marketing cookies. That is why
-        there is no cookie banner.
+        These are optional. We load Google Tag Manager only after you allow at
+        least one optional group, and nothing from Google loads before that. If
+        your browser sends the Global Privacy Control signal, we treat it as a
+        no and do not ask.
+      </p>
+      <h3>_ga, _ga_*</h3>
+      <p className="label">Analytics, optional</p>
+      <p>
+        <strong>Purpose:</strong> Google Analytics: which pages are read and how
+        visitors arrive
+      </p>
+      <p>
+        <strong>Duration:</strong> Up to 2 years. We remove them when you turn
+        analytics off.
+      </p>
+      <p>
+        <strong>Provider:</strong> Google
+      </p>
+      <h3>_gcl_*</h3>
+      <p className="label">Advertising, optional</p>
+      <p>
+        <strong>Purpose:</strong> Measures visits that come from ads
+      </p>
+      <p>
+        <strong>Duration:</strong> Up to 90 days
+      </p>
+      <p>
+        <strong>Provider:</strong> Google
       </p>
       <h2>Security &amp; Protection Cookies</h2>
       <p>
@@ -72,7 +99,8 @@ export default function CookiePolicy() {
       </p>
       <h2>Local Storage Data</h2>
       <p>
-        In addition to cookies, we store one preference locally in your browser.
+        In addition to cookies, we store two preferences locally in your
+        browser.
       </p>
       <h3>theme</h3>
       <p className="label">Preference</p>
@@ -86,6 +114,14 @@ export default function CookiePolicy() {
       <p>
         <strong>Duration:</strong> Persistent (until manually cleared)
       </p>
+      <h3>cookieConsent</h3>
+      <p className="label">Preference</p>
+      <p>
+        <strong>Purpose:</strong> Remembers which optional cookies you allowed
+      </p>
+      <p>
+        <strong>Duration:</strong> Persistent (until manually cleared)
+      </p>
       <h2>Legal Basis</h2>
       <h3>Strictly Necessary Cookies</h3>
       <p>
@@ -95,8 +131,17 @@ export default function CookiePolicy() {
         <br />
         <strong>Legal Basis:</strong> Legitimate Interest (Article 6(1)(f) GDPR)
       </p>
+      <h3>Analytics and Marketing Cookies</h3>
+      <p>
+        We use them only if you say yes, and you can take that back at any time.
+        <br />
+        <strong>Legal Basis:</strong> Consent (Article 6(1)(a) GDPR)
+      </p>
       <h2>Managing Your Cookie Preferences</h2>
       <p>You have the right to manage your cookie preferences. Here is how:</p>
+      <p>
+        <CookieSettingsButton className="btn" />
+      </p>
       <ul>
         <li>
           <strong>Browser Settings:</strong> You can configure your browser to
@@ -106,7 +151,8 @@ export default function CookiePolicy() {
       </ul>
       <h2>Third-Party Services</h2>
       <p>
-        We use the following third-party service, which may set its own cookies:
+        We use the following third-party services, which may set their own
+        cookies:
       </p>
       <h3>Cloudflare</h3>
       <p>
@@ -118,6 +164,18 @@ export default function CookiePolicy() {
           rel="noopener noreferrer"
         >
           Cloudflare Privacy Policy
+        </a>
+      </p>
+      <h3>Google Tag Manager and Analytics</h3>
+      <p>
+        Only after you allow it.
+        <br />
+        <a
+          href="https://policies.google.com/privacy"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Google Privacy Policy
         </a>
       </p>
       <h2>Your Rights Under GDPR</h2>

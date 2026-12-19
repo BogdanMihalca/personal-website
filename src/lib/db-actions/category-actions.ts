@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma"
 import { canManageTaxonomy, requireStaff } from "@/lib/auth-guards"
 import * as taxonomy from "@/lib/data/taxonomy"
 import { revalidatePath } from "next/cache"
+import { isDuplicate } from "@/lib/prisma-errors"
 import { z } from "zod"
 
 const categorySchema = z.object({
@@ -53,13 +54,12 @@ async function createCategory(formData: FormData) {
             success: true,
             message: 'Category created successfully.'
         }
-    } catch {
+    } catch (error) {
         return {
             success: false,
-            message: 'Database Error: Failed to create category.',
-            errors: {
-                _form: ['Database error. Please try again.']
-            }
+            message: isDuplicate(error)
+                ? 'Another category already has this name or slug.'
+                : 'Database error. Failed to create category.',
         }
     }
 }
@@ -102,13 +102,12 @@ async function updateCategory(id: number, formData: FormData) {
             success: true,
             message: 'Category updated successfully.'
         }
-    } catch {
+    } catch (error) {
         return {
             success: false,
-            message: 'Database Error: Failed to update category.',
-            errors: {
-                _form: ['Database error. Please try again.']
-            }
+            message: isDuplicate(error)
+                ? 'Another category already has this name or slug.'
+                : 'Database error. Failed to update category.',
         }
     }
 }

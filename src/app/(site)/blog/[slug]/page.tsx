@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Arrow } from "@/components/site/arrow";
 import { CountView } from "@/components/site/count-view";
-import { formatDate } from "@/components/site/note-rows";
+import { formatDate } from "@/lib/format-date";
+import { Discussion } from "@/components/site/discussion";
 import { PageHeader } from "@/components/site/page-header";
 import { ContentRenderer } from "@/lib/content-renderer";
+import { getEngagement } from "@/lib/data/engagement";
 import { getNote } from "@/lib/data/notes";
 import {
   Breadcrumbs,
@@ -14,7 +16,7 @@ import {
   personRef,
   shareImage,
 } from "@/lib/seo";
-import { person, siteUrl } from "@/site.config";
+import { minViewsShown, person, siteUrl } from "@/site.config";
 
 interface NotePageProps {
   params: Promise<{ slug: string }>;
@@ -75,6 +77,7 @@ export default async function NotePage({ params }: NotePageProps) {
 
   const date = note.publishedAt ?? note.createdAt;
   const path = `/blog/${note.slug}`;
+  const engagement = await getEngagement(note.id);
 
   return (
     <article>
@@ -127,6 +130,9 @@ export default async function NotePage({ params }: NotePageProps) {
             </Link>
           )}
           {note.readingTime ? <span>{note.readingTime} min</span> : null}
+          {engagement && engagement.views >= minViewsShown && (
+            <span>{engagement.views.toLocaleString("en-GB")} views</span>
+          )}
         </p>
       </PageHeader>
 
@@ -155,6 +161,17 @@ export default async function NotePage({ params }: NotePageProps) {
               <Arrow />
             </Link>
           </footer>
+
+          {engagement && (
+            <div className="mt-12 max-w-[68ch]">
+              <Discussion
+                postId={note.id}
+                title={note.title}
+                path={path}
+                engagement={engagement}
+              />
+            </div>
+          )}
         </div>
       </div>
       <CountView postId={note.id} />

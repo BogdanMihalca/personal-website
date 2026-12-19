@@ -1,10 +1,14 @@
 import "server-only";
 
-import { refreshNotes } from "@/lib/data/notes";
+import { refreshNote, refreshNotes } from "@/lib/data/notes";
 import { prisma } from "@/lib/prisma";
 import { PostStatus } from "@prisma/client";
 
 
+
+export class SlugTakenError extends Error {
+    message = "Slug is already in use";
+}
 
 async function getDashboardPosts({
     authorId,
@@ -39,9 +43,17 @@ async function getDashboardPosts({
         orderBy: {
             updatedAt: "desc",
         },
-        include: {
-            author: true,
-            category: true,
+        select: {
+            id: true,
+            title: true,
+            slug: true,
+            shortDesc: true,
+            status: true,
+            featured: true,
+            createdAt: true,
+            updatedAt: true,
+            author: { select: { name: true } },
+            category: { select: { name: true } },
             _count: {
                 select: {
                     views: true,
@@ -115,7 +127,7 @@ async function deletePost(postId: number) {
 }
 
 
-async function createPostView(postId: number, { ip, userAgent }: { ip: string, userAgent: string }) {
+async function createPostView(postId: number, { ip, userAgent, referrer }: { ip: string, userAgent: string, referrer?: string }) {
     try {
         const post = await prisma.post.findUnique({
             where: { id: postId, published: true },
@@ -138,6 +150,7 @@ async function createPostView(postId: number, { ip, userAgent }: { ip: string, u
                 postId,
                 ipAddress: ip,
                 userAgent,
+                referrer,
             },
         });
 
@@ -188,30 +201,10 @@ async function togglePostLike(postId: number, userId: string) {
 
 
         }
+        refreshNote(post.slug);
     } catch (error) {
         console.error("Error toggling post like:", error);
         throw error;
-    }
-}
-
-async function checkUserLikedPost(postId?: number, userId?: string) {
-    try {
-        if (!userId || !postId) {
-            return false;
-        }
-        const like = await prisma.postLike.findUnique({
-            where: {
-                postId_userId: {
-                    postId,
-                    userId,
-                }
-            },
-        });
-
-        return like !== null;
-    } catch (error) {
-        console.error("Error checking if user liked post:", error);
-        return false;
     }
 }
 
@@ -234,6 +227,7 @@ async function incrementShareCount(postId: number) {
             },
         });
 
+        refreshNote(post.slug);
         return { success: true, count: post.shareCount + 1 };
     } catch (error) {
         console.error("Error incrementing share count:", error);
@@ -281,7 +275,7 @@ async function createPost({
         });
 
         if (existingPost) {
-            throw new Error("Slug is already in use");
+            throw new SlugTakenError();
         }
 
         let readingTime = 0;
@@ -393,7 +387,7 @@ async function updatePost({
     mainImage?: string;
     featured: boolean;
     status: PostStatus;
-    categoryId?: number;
+    categoryId?: number | null;
     tags?: number[];
 }) {
     try {
@@ -406,7 +400,7 @@ async function updatePost({
         });
 
         if (existingPost) {
-            throw new Error("Slug is already in use");
+            throw new SlugTakenError();
         }
 
         // Calculate reading time
@@ -462,7 +456,6 @@ export {
     deletePost,
     createPostView,
     togglePostLike,
-    checkUserLikedPost,
     incrementShareCount,
     createPost,
     getPostById,

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Analytics } from "@/components/site/analytics";
+import { Consent } from "@/components/site/consent";
 import { Nav } from "@/components/site/nav";
 import { Reveal } from "@/components/site/reveal";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -52,7 +52,7 @@ export default function SiteLayout({
         </main>
         <SiteFooter />
         <Reveal />
-        <Analytics />
+        <Consent />
       </body>
     </html>
   );

@@ -28,6 +28,12 @@ export const person = {
   instagram: "https://www.instagram.com/mihalcabogdan/",
 };
 
+/** Google Tag Manager. Loads only after a visitor allows it. Null: never. */
+export const gtmId: string | null = "GTM-WW7NBMHC";
+
+/** Views are shown on a note once there are this many. */
+export const minViewsShown = 25;
+
 export const siteUrl = (
   process.env.NEXT_PUBLIC_BASE_URL || "https://bogdanmihalca.com"
 ).replace(/\/$/, "");

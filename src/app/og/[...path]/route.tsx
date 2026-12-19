@@ -1,4 +1,4 @@
-import { formatDate } from "@/components/site/note-rows";
+import { formatDate } from "@/lib/format-date";
 import { pages, type PagePath } from "@/content/pages";
 import { findWork } from "@/content/work";
 import { getCategory, getNote } from "@/lib/data/notes";

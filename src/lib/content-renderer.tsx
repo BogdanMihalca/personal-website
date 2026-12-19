@@ -17,12 +17,12 @@ function safeHref(href: unknown): string {
 }
 
 /** Content arrives as an object or as JSON text. Other text is shown as it is. */
-function parse(content: unknown): ContentNode | null {
+export function parseContent(content: unknown): ContentNode | null {
   if (!content) return null;
   if (typeof content !== "string") return content as ContentNode;
   try {
     const parsed: unknown = JSON.parse(content);
-    if (typeof parsed === "string") return parse(parsed); // encoded twice
+    if (typeof parsed === "string") return parseContent(parsed); // encoded twice
     return parsed as ContentNode;
   } catch {
     return {
@@ -42,7 +42,7 @@ const headingLevels = (node: ContentNode): number[] => [
 
 /** Renders a post written in the dashboard editor. Styles: note-body.css. */
 export function ContentRenderer({ content }: { content: unknown }) {
-  const doc = parse(content);
+  const doc = parseContent(content);
   if (!doc) return null;
 
   // The page title is the only h1, so the top level inside a post becomes h2.

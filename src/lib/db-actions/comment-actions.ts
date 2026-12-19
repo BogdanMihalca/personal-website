@@ -4,6 +4,7 @@ import { CommentStatus } from "@prisma/client";
 import { prisma } from "../prisma";
 import { requireStaff, requireUser } from "../auth-guards";
 import { isRateLimited } from "../rate-limit";
+import { refreshNote } from "../data/notes";
 
 async function getAllComments({
     skip = 0,
@@ -106,7 +107,9 @@ export async function updateCommentStatus(commentId: number, status: CommentStat
             data: {
                 status,
             },
+            include: { post: { select: { slug: true } } },
         });
+        refreshNote(updatedComment.post.slug);
 
         return updatedComment;
     } catch (error) {
@@ -119,18 +122,16 @@ async function deleteComment(commentId: number) {
     await requireStaff();
 
     try {
-        const deletedComment = await prisma.comment.delete({
-            where: { id: commentId },
-        });
-
-        // delete all likes and replies associated with the comment
-        await prisma.commentLike.deleteMany({
-            where: { commentId },
-        });
-        await prisma.comment.deleteMany({
-            where: { parentId: commentId },
-        });
-
+        // Replies first: once their parent is gone they can't be found.
+        // Likes go with their comment (onDelete: Cascade).
+        const [, deletedComment] = await prisma.$transaction([
+            prisma.comment.deleteMany({ where: { parentId: commentId } }),
+            prisma.comment.delete({
+                where: { id: commentId },
+                include: { post: { select: { slug: true } } },
+            }),
+        ]);
+        refreshNote(deletedComment.post.slug);
 
         return deletedComment;
     } catch (error) {
@@ -144,12 +145,14 @@ async function toggleCommentLike(commentId: number) {
 
     try {
         const comment = await prisma.comment.findUnique({
-            where: { id: commentId },
+            where: { id: commentId, status: "APPROVED" },
+            include: { post: { select: { slug: true } } },
         });
 
         if (!comment) {
             throw new Error("Comment not found");
         }
+        refreshNote(comment.post.slug);
 
         const existingLike = await prisma.commentLike.findUnique({
             where: {
@@ -193,7 +196,7 @@ async function createComment(formData: FormData) {
     if (isRateLimited(`comment:${userId}`, 10, 60_000)) {
         throw new Error("Too many comments, please wait a minute");
     }
-    const content = formData.get("content") as string;
+    const content = String(formData.get("content") ?? "").trim();
     const postId = Number(formData.get("postId"));
     const parentIdValue = formData.get("parentId");
 
@@ -222,6 +225,7 @@ async function createComment(formData: FormData) {
             throw new Error("Post not found");
         }
 
+        let threadId = parentId;
         if (parentId) {
             const parentComment = await prisma.comment.findUnique({
                 where: { id: parentId, postId },
@@ -230,6 +234,8 @@ async function createComment(formData: FormData) {
             if (!parentComment) {
                 throw new Error("Parent comment not found");
             }
+            // The page shows one level of replies
+            threadId = parentComment.parentId ?? parentComment.id;
         }
 
         const newComment = await prisma.comment.create({
@@ -237,7 +243,7 @@ async function createComment(formData: FormData) {
                 content,
                 postId,
                 authorId: userId,
-                parentId: parentId, // This will be null if no parentId was provided
+                parentId: threadId,
                 status: "APPROVED", // Auto-approve for now, in production you might want "PENDING"
             },
             include: {
@@ -250,6 +256,7 @@ async function createComment(formData: FormData) {
             },
         });
 
+        refreshNote(post.slug);
         return newComment;
     } catch (error) {
         console.error("Error creating comment:", error);
@@ -259,7 +266,7 @@ async function createComment(formData: FormData) {
 
 async function editComment(formData: FormData) {
     const { id: userId } = await requireUser();
-    const content = formData.get("content") as string;
+    const content = String(formData.get("content") ?? "").trim();
     const commentId = Number(formData.get("commentId"));
     if (!content || !commentId) {
         throw new Error("Missing required fields");
@@ -288,7 +295,9 @@ async function editComment(formData: FormData) {
             data: {
                 content,
             },
+            include: { post: { select: { slug: true } } },
         });
+        refreshNote(updatedComment.post.slug);
         return updatedComment;
     } catch (error) {
         console.error("Error editing comment:", error);
@@ -310,22 +319,14 @@ async function deleteCommentByAuthor(commentId: number) {
         if (comment.authorId !== authorId) {
             throw new Error("You are not authorized to delete this comment");
         }
-        // if comment has likes delete them
-        await prisma.commentLike.deleteMany({
-            where: {
-                commentId,
-            },
-        });
-        // if comment has replies delete them
-        await prisma.comment.deleteMany({
-            where: {
-                parentId: commentId,
-            },
-        });
-        // delete the comment
-        await prisma.comment.delete({
-            where: { id: commentId },
-        });
+        const [, deleted] = await prisma.$transaction([
+            prisma.comment.deleteMany({ where: { parentId: commentId } }),
+            prisma.comment.delete({
+                where: { id: commentId },
+                include: { post: { select: { slug: true } } },
+            }),
+        ]);
+        refreshNote(deleted.post.slug);
         return { success: true };
 
     } catch (error) {

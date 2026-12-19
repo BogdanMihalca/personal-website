@@ -1,0 +1,57 @@
+import { gtmId } from "@/site.config";
+import { groups, type Choice } from "./storage";
+
+type Layer = Window & { dataLayer?: unknown[] };
+
+// Google reads the arguments object itself, not an array
+const gtag: (...args: unknown[]) => void = function () {
+  // eslint-disable-next-line prefer-rest-params
+  (window as Layer).dataLayer?.push(arguments);
+};
+
+const states = (choice: Choice | null) =>
+  Object.fromEntries(
+    groups.flatMap(({ id, keys }) =>
+      keys.map((key) => [key, choice?.[id] ? "granted" : "denied"])
+    )
+  );
+
+function loadTagManager() {
+  const layer = ((window as Layer).dataLayer ??= []);
+  gtag("consent", "default", {
+    ...states(null),
+    functionality_storage: "granted",
+    security_storage: "granted",
+  });
+  layer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${gtmId}`;
+  document.head.append(script);
+}
+
+/** Removes Google Analytics cookies after a visitor takes the yes back. */
+function removeAnalyticsCookies() {
+  const parts = location.hostname.split(".");
+  const domains = parts.map((_, i) => parts.slice(i).join("."));
+  for (const cookie of document.cookie.split("; ")) {
+    const name = cookie.split("=")[0];
+    if (!/^_g(a|id|at|cl)/.test(name)) continue;
+    document.cookie = `${name}=; path=/; max-age=0`;
+    for (const domain of domains) {
+      document.cookie = `${name}=; path=/; domain=${domain}; max-age=0`;
+    }
+  }
+}
+
+/** Loads Tag Manager on the first yes and tells it about every change. */
+export function applyChoice(choice: Choice) {
+  const loaded = !!(window as Layer).dataLayer;
+  if (!loaded) {
+    if (!Object.values(choice).some(Boolean)) return;
+    // The default must come first, then the choice, then the container
+    loadTagManager();
+  }
+  gtag("consent", "update", states(choice));
+  if (!choice.analytics) removeAnalyticsCookies();
+}
