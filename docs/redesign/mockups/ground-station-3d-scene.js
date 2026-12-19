@@ -22,7 +22,7 @@ const C = dark ? {
 };
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: SHOT });
-renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 2 : 1.75));
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 1.75));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -109,7 +109,8 @@ for (let i = 0; i < (mobile ? 40 : 70); i++) {
 
 // ---------- landmarks ----------
 const labels = [];
-const label = (text, pos, opts = {}) => (mobile && opts.minor) || labels.push({ text, pos: new THREE.Vector3(...pos), ...opts });
+const landmarks = [];
+const label = (text, pos, opts = {}) => labels.push({ text, pos: new THREE.Vector3(...pos), ...opts, hit: opts.hit && new THREE.Vector3(...opts.hit) });
 
 // Sagrada Família: 4 facade spires, Jesus tower, Mary tower
 {
@@ -122,20 +123,24 @@ const label = (text, pos, opts = {}) => (mobile && opts.minor) || labels.push({ 
   [-0.75, -0.25, 0.25, 0.75].forEach((x, i) => { spire(x, 0.6, 3.0 + (i % 3 ? 0.35 : 0), 0.17); spire(x, -0.6, 2.8 + (i % 3 ? 0.3 : 0), 0.16); });
   spire(0, 0, 4.6, 0.34); spire(0.55, -0.1, 3.7, 0.24);
   g.children.forEach(m => { m.castShadow = m.receiveShadow = true; });
-  label('Sagrada Família', [2.1, 6.1, -6.3]);
+  label('Sagrada Família', [2.1, 6.1, -6.3], { hover: true, hit: [2.1, 2.5, -6.3] });
 }
 // Torre Glòries: a bullet
 {
   const pts = []; for (let i = 0; i <= 16; i++) { const t = i / 16; pts.push(new THREE.Vector2(0.62 * Math.sqrt(Math.max(0, 1 - Math.pow(t, 3.2))) + 0.001, t * 3.9)); }
   const m = add(new THREE.LatheGeometry(pts, 20), M.mark, 8.4, 0, -3.6);
-  label('Torre Glòries', [8.4, 4.2, -3.6]);
+  label('Torre Glòries', [8.4, 4.2, -3.6], { hover: true, hit: [8.4, 1.8, -3.6] });
 }
 // W Hotel: the sail at the end of Barceloneta
 {
-  const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0.9, 0); sh.quadraticCurveTo(0.95, 1.6, 0.05, 2.8); sh.quadraticCurveTo(-0.1, 1.4, 0, 0);
-  const g = new THREE.ExtrudeGeometry(sh, { depth: 0.35, bevelEnabled: false }); g.translate(-0.45, 0, -0.17);
-  const m = add(g, M.mark, -5.6, 0, coast(-5.6) - 0.4); m.rotation.y = -0.7;
-  label('Hotel W', [-5.6, 3.1, coast(-5.6) - 0.4], { minor: true });
+  // a tall sail: straight mast edge, bellied leading edge, sitting on the breakwater at the harbour mouth
+  const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(1.5, 0); sh.bezierCurveTo(1.55, 1.6, 0.9, 3.0, 0.08, 3.9); sh.lineTo(0, 3.9); sh.lineTo(0, 0);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 0.42, bevelEnabled: false, curveSegments: 16 }); g.translate(-0.75, 0, -0.21);
+  const wx = -8.2, wz = coast(-8.2) + 0.2;
+  add(new THREE.BoxGeometry(2.6, 0.3, 1.4), M.mark, wx, 0.15, wz);            // the breakwater plinth
+  const m = add(g, M.mark, wx, 0.3, wz); m.rotation.y = -0.55;
+  landmarks.push(m);
+  label('Hotel W', [wx, 4.4, wz], { hover: true, hit: [wx, 1.8, wz] });
 }
 // Montjuïc + castle, Columbus column at the port
 {
@@ -144,7 +149,7 @@ const label = (text, pos, opts = {}) => (mobile && opts.minor) || labels.push({ 
   add(new THREE.BoxGeometry(1.0, 0.45, 1.0), M.mark, -15.3, 1.85, -1.6);
   add(new THREE.CylinderGeometry(0.06, 0.09, 1.8, 8), M.mark, -10.2, 0.9, coast(-10.2) - 0.6);
   add(new THREE.SphereGeometry(0.12, 8, 6), M.mark, -10.2, 1.85, coast(-10.2) - 0.6);
-  label("Montjuïc", [-15, 2.4, -1.5], { minor: true });
+  label("Montjuïc", [-15, 2.4, -1.5], { hover: true, hit: [-15, 1.2, -1.5] });
 }
 // Collserola ridge, Tibidabo temple and the Collserola tower
 {
@@ -156,7 +161,7 @@ const label = (text, pos, opts = {}) => (mobile && opts.minor) || labels.push({ 
   add(new THREE.ConeGeometry(0.22, 0.9, 8), M.mark, -4.2, 3.5, -12.6);
   add(new THREE.CylinderGeometry(0.03, 0.07, 4.2, 6), M.mark, -9.6, 4.0, -12.6);
   add(new THREE.CylinderGeometry(0.45, 0.45, 0.12, 12), M.mark, -9.6, 4.5, -12.6);
-  label("Tibidabo", [-4.2, 4.2, -12.6], { minor: true });
+  label("Tibidabo", [-4.2, 4.2, -12.6], { hover: true, hit: [-4.2, 2.8, -12.6] });
 }
 
 // ---------- launch complex LC-01 on the Fòrum waterfront ----------
@@ -282,6 +287,25 @@ function updateIss(t) {
   iss.rotation.set(0.3, 0, a);
 }
 
+// ---------- Obsidian: rim light and fine edges keep the paper model crisp on dim screens ----------
+if (dark) {
+  const rim = new THREE.DirectionalLight(0xaab6ff, 1.1); rim.position.set(14, 10, -30); scene.add(rim);
+  const edgeMat = new THREE.LineBasicMaterial({ color: 0x5b6577, transparent: true, opacity: 0.75 });
+  const be = new THREE.EdgesGeometry(blockGeo, 30), bp = be.attributes.position, pos = [], tmp = new THREE.Vector3(), mi = new THREE.Matrix4();
+  for (let i = 0; i < cells.length; i++) {
+    blocks.getMatrixAt(i, mi);
+    for (let k = 0; k < bp.count; k++) { tmp.fromBufferAttribute(bp, k).applyMatrix4(mi); pos.push(tmp.x, tmp.y + 0.002, tmp.z); }
+  }
+  const eg = new THREE.BufferGeometry(); eg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  scene.add(new THREE.LineSegments(eg, edgeMat));
+  scene.traverse(o => {
+    if (o.isMesh && !o.isInstancedMesh && (o.material === M.mark || o.material === M.land)) {
+      const l = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, o.material === M.land ? 40 : 30), edgeMat);
+      o.add(l);
+    }
+  });
+}
+
 // ---------- tiny lit windows on Obsidian ----------
 if (dark) {
   const n = mobile ? 70 : 140, lit = new THREE.InstancedMesh(new THREE.BoxGeometry(0.07, 0.07, 0.07), new THREE.MeshBasicMaterial({ color: C.window }), n);
@@ -303,7 +327,9 @@ function placeLabels() {
     v.project(camera);
     const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h;
     l.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-    l.el.style.opacity = (x < 40 || x > w - 40 || y < 0 || y > h) ? 0 : 1;
+    const onScreen = !(x < 40 || x > w - 40 || y < 0 || y > h);
+    l.el.style.opacity = onScreen && (!l.hover || l === shown) ? 1 : 0;
+    if (l.hit) { v.copy(l.hit).project(camera); l.hx = (v.x * 0.5 + 0.5) * w; l.hy = (-v.y * 0.5 + 0.5) * h; }
   }
 }
 
@@ -323,20 +349,35 @@ canvas.addEventListener('pointermove', e => {
   az = THREE.MathUtils.clamp(drag.az - (e.clientX - drag.x) * 0.005, -0.9, 0.9);
   el = THREE.MathUtils.clamp(drag.el + (e.clientY - drag.y) * 0.003, 0.25, 0.95);
 });
-canvas.addEventListener('pointerup', () => { drag = null; });
+// landmark labels stay hidden until hover (desktop) or tap (touch), so planes and pills never pile up
+let shown = null;
+const nearest = (e, r) => {
+  const b = canvas.getBoundingClientRect(), px = e.clientX - b.left, py = e.clientY - b.top;
+  let best = null, bd = r;
+  for (const l of labels) if (l.hover && l.hx !== undefined) { const d = Math.hypot(l.hx - px, l.hy - py); if (d < bd) { bd = d; best = l; } }
+  return best;
+};
+canvas.addEventListener('pointermove', e => { if (!drag && e.pointerType === 'mouse') shown = nearest(e, 60); });
+canvas.addEventListener('pointerleave', () => { if (!drag) shown = null; });
+canvas.addEventListener('pointerup', e => {
+  const tap = drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6;
+  drag = null;
+  if (tap && e.pointerType !== 'mouse') { const n = nearest(e, 70); shown = n === shown ? null : n; }
+});
 canvas.style.touchAction = 'pan-y';   // vertical swipes still scroll the page on phones
 
 const clock = new THREE.Clock();
 const now = () => T0 + clock.getElapsedTime();
-let nextAuto = 4;
+let nextAuto = 3;            // one launch shortly after load, then every 40 s; tapping LC-01 launches any time
 function frame() {
   const t = now();
-  if (t > nextAuto) { launch(t); nextAuto = t + 14; }
+  if (t > nextAuto) { launch(t); nextAuto = t + 40; }
   updateRockets(t); updatePlanes(t); updateIss(t);
   placeCamera(); renderer.render(scene, camera); placeLabels();
 }
 resize(); addEventListener('resize', resize);
 if (SHOT) {
+  if (Q.get('hover')) shown = labels.find(l => l.text.startsWith(Q.get('hover')));
   launch(T0 - 2.6);         // a rocket a third of the way up
   const still = () => { resize(); updateRockets(T0); updatePlanes(T0); updateIss(T0); placeCamera(); renderer.render(scene, camera); placeLabels(); };
   still(); addEventListener('resize', still); setTimeout(still, 300);
