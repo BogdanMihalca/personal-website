@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async rewrites() {
+    // Until the new CV arrives, /cv.pdf serves the current one
+    return [{ source: "/cv.pdf", destination: "/resume.pdf" }];
+  },
   async headers() {
     return [
       {

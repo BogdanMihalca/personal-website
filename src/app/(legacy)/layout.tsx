@@ -9,11 +9,11 @@ import { Toaster } from "@/components/ui/sonner";
 import { PerformanceProvider } from "@/lib/contexts/performance-mode";
 import type { Metadata } from "next";
 import { SessionProvider } from "next-auth/react";
-import { audiowide } from "./fonts";
+import { audiowide } from "@/app/fonts";
 import { GoogleTagManager } from "@next/third-parties/google";
 import Script from "next/script";
 
-import "./globals.css";
+import "../globals.css";
 
 export const metadata: Metadata = {
   title: "Bogdan Mihalca | Personal Website",

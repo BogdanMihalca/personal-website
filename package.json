@@ -8,7 +8,8 @@
     "dev:tunnel": "concurrently \"npm run tunnel\" \"npm run dev\"",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint .",
+    "render-posters": "node scripts/render-posters.mjs"
   },
   "overrides": {
     "react-is": "^19.0.0-rc-69d4b800-20241021"
@@ -59,18 +60,19 @@
     "next": "^16.5.3",
     "next-auth": "^5.0.0-beta.30",
     "next-themes": "^0.4.6",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-hook-form": "^7.55.0",
     "recharts": "^2.15.3",
     "sonner": "^2.0.3",
+    "suncalc": "^2.1.4",
     "tailwind-merge": "^3.0.2",
-    "three": "^0.174.0",
+    "three": "^0.187.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
-    "@tailwindcss/postcss": "^4.0.14",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
@@ -79,9 +81,11 @@
     "eslint-config-next": "15.1.7",
     "postcss": "^8",
     "prisma": "^6.6.0",
+    "puppeteer-core": "^26.3.0",
     "sass": "^1.86.3",
+    "sharp": "^0.35.6",
     "tailwind-scrollbar": "^4.0.2",
-    "tailwindcss": "^4.0.14",
+    "tailwindcss": "^4.3.5",
     "tailwindcss-animate": "^1.0.7",
     "ts-node": "^10.9.2",
     "typescript": "^5"

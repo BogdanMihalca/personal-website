@@ -1,0 +1,35 @@
+/** The one place that knows where home is. Change it here and rebuild. */
+export const home = {
+  city: "Barcelona",
+  code: "BCN", // status bar label: GS-BCN
+  country: "ES",
+  lat: 41.3874,
+  lon: 2.1686,
+  timeZone: "Europe/Madrid",
+  previousCities: ["Oradea"], // used once, on About
+  scene: {
+    /** Landmark pack; posters live in public/hero/<pack>-*. */
+    pack: "barcelona",
+    summary:
+      "A folded-paper model of Barcelona seen from the sea: the Eixample grid, Sagrada Família, Torre Glòries, Montjuïc, Hotel W on the waterfront and the Collserola hills with Tibidabo. Paper planes circle above, a rocket leaves pad LC-01 and the ISS crosses the sky.",
+  },
+};
+
+export const person = {
+  firstName: "Bogdan",
+  lastName: "Mihalca",
+  name: "Bogdan Mihalca",
+  role: "Full-stack product engineer",
+  email: "contact@bogdanmihalca.com",
+  shippingSince: 2021,
+  languages: ["EN", "RO", "ES"],
+  linkedin: "https://www.linkedin.com/in/bogdan-mihalca-76b2b7b3/",
+  github: "https://github.com/BogdanMihalca",
+};
+
+export const station = `GS-${home.code}`;
+
+const axis = (value: number, positive: string, negative: string) =>
+  `${Math.abs(value).toFixed(2)}°${value >= 0 ? positive : negative}`;
+
+export const coordinates = `${axis(home.lat, "N", "S")} ${axis(home.lon, "E", "W")}`;
