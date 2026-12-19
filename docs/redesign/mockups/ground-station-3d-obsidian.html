@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bogdan Mihalca · Full-stack Product Engineer in Barcelona</title>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=Martian+Mono:wdth,wght@75..112.5,300..600&display=block" rel="stylesheet">
+<style>
+:root{--page:#F9F9F8;--surface:#FFFFFF;--line:#D9DBDD;--ink:#111214;--muted:#5C6166;--accent:#2346FF;--accent-soft:rgba(35,70,255,.08);--body:#33363b;--wd:#10B981;--wd-soft:#E3F7EF;--wd-ink:#065F46;--pf:#1D6B53;--pf-soft:#E4F0EB;--pf-ink:#0F3D2F;--onink:#FFFFFF}
+[data-theme=dark]{--page:#0D0F12;--surface:#14171B;--line:#262A30;--ink:#EEF0F2;--muted:#8A9097;--accent:#6F86FF;--accent-soft:rgba(111,134,255,.12);--body:#C3C7CC;--wd:#34D399;--wd-soft:rgba(52,211,153,.12);--wd-ink:#A7F3D0;--pf:#4FBF97;--pf-soft:rgba(79,191,151,.13);--pf-ink:#C2EBDB;--onink:#0D0F12}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--page);color:var(--ink);font-family:"Familjen Grotesk",system-ui,sans-serif;font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.m{font-family:"Martian Mono",monospace;font-size:11px;letter-spacing:.03em;text-transform:uppercase;font-variation-settings:"wdth" 87.5}
+.mu{color:var(--muted)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1312px;margin:0 auto;padding:0 48px}
+.status{border-bottom:1px solid var(--line);background:var(--surface)}
+.status .wrap{display:flex;gap:28px;align-items:center;height:34px;white-space:nowrap;overflow:hidden}
+.status .live{display:inline-flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 0 3px var(--accent-soft)}
+.status .sp{margin-left:auto}
+nav .wrap{display:flex;align-items:center;height:76px;gap:40px}
+.word{font-weight:700;font-size:20px;letter-spacing:-.02em}
+.word span{font-weight:400;color:var(--muted)}
+.links{display:flex;gap:28px;margin-left:auto;font-size:15px}
+.links a{display:flex;gap:8px;align-items:baseline}
+.links a .m{color:var(--muted);font-size:10px}
+.kbd{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:7px;padding:5px 10px;font-size:13px;background:var(--surface)}
+.kbd b{font-family:"Martian Mono";font-size:11px;font-weight:500}
+.burger{display:none}
+.hero{position:relative;border-bottom:1px solid var(--line);overflow:hidden}
+.hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;padding-top:56px}
+.eyebrow{grid-column:1/9;margin-bottom:20px}
+h1{grid-column:1/9;font-size:128px;line-height:.9;letter-spacing:-.045em;font-weight:600}
+.lede{grid-column:1/7;font-size:22px;line-height:1.45;margin-top:28px;color:var(--body)}
+.lede b{font-weight:600;color:var(--ink)}
+.ctas{grid-column:1/8;display:flex;gap:12px;margin-top:32px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px;border-radius:8px;font-size:15px;font-weight:500;border:1px solid var(--ink)}
+.btn.p{background:var(--ink);color:var(--onink)}
+.btn.g{border-color:transparent;color:var(--accent);padding-left:6px}
+.pass{grid-column:9/13;grid-row:2/5;align-self:start;margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.pass h4{font-size:28px;font-weight:500;letter-spacing:-.02em;line-height:1;margin:10px 0 6px;color:var(--body)}
+.pass .grid{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;gap:8px}
+.pass .grid div b{display:block;font-family:"Martian Mono";font-size:13px;font-weight:400;margin-top:3px;text-transform:none;color:var(--body)}
+.pass-m{display:none}
+.tog{width:34px;height:34px;padding:0;justify-content:center;cursor:pointer}
+.tog svg{width:16px;height:16px}
+.globe-wrap{position:relative;height:640px;margin-top:-190px}
+.globe-wrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.labels{position:absolute;inset:0;pointer-events:none}
+.lbl{position:absolute;left:0;top:0;white-space:nowrap;font-size:10px;color:var(--muted);will-change:transform}
+.lbl span{position:absolute;bottom:14px;left:0;transform:translateX(-50%);background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:3px 6px}
+.lbl i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.lbl i::after{content:"";position:absolute;left:2.5px;bottom:6px;width:1px;height:8px;background:var(--line)}
+.lbl.a{color:var(--accent)}.lbl.a i{background:var(--accent)}
+.lbl.b span{bottom:auto;top:12px}.lbl.b i::after{bottom:auto;top:6px}
+.lbl.pad{pointer-events:auto;cursor:pointer}.lbl.pad span{color:var(--accent);border-color:var(--accent)}
+.hint{position:absolute;left:max(48px,calc((100% - 1312px)/2 + 48px));bottom:16px;font-size:10px}
+.strip{border-top:1px solid var(--line);background:var(--surface);position:relative;z-index:2}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+.strip .wrap div{padding:18px 0;border-left:1px solid var(--line);padding-left:20px}
+.strip .wrap div:first-child{border-left:0;padding-left:0}
+.strip b{display:block;font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
+section{border-bottom:1px solid var(--line)}
+.ch{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;padding:72px 0 28px;align-items:end}
+.ch .id{grid-column:1/4}
+.ch h2{grid-column:4/10;font-size:56px;font-weight:600;letter-spacing:-.035em;line-height:1}
+.ch .r{grid-column:10/13;text-align:right}
+.row{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;padding:36px 0;border-top:1px solid var(--line)}
+.row .meta{grid-column:1/4;display:flex;flex-direction:column;gap:10px}
+.row .txt{grid-column:4/8}
+.row .txt h3{font-size:34px;font-weight:600;letter-spacing:-.025em;line-height:1.05;margin-bottom:12px}
+.row .txt p{color:var(--body);margin-bottom:14px}
+.row .txt .stack{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.tag{border:1px solid var(--line);border-radius:5px;padding:3px 8px;font-size:12px;color:var(--muted);background:var(--surface)}
+.more{color:var(--accent);font-weight:500;font-size:15px}
+.demo{grid-column:8/13;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;position:relative}
+.demo .dl{position:absolute;top:12px;right:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;padding:3px;gap:2px;background:var(--page)}
+.seg span{padding:5px 12px;border-radius:6px;font-family:"Martian Mono";font-size:12px;color:var(--muted)}
+.seg span.on{background:var(--wd);color:#fff}
+.nw{font-size:42px;font-weight:600;letter-spacing:-.03em;margin:16px 0 2px;font-variant-numeric:tabular-nums}
+.pk{display:grid;grid-template-columns:110px 1fr 110px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.pk i{height:6px;border-radius:3px;background:var(--wd-soft);display:block;position:relative;overflow:hidden}
+.pk i u{position:absolute;inset:0 auto 0 0;background:var(--wd);border-radius:3px}
+.pk em{font-style:normal;text-align:right;font-family:"Martian Mono";font-size:12.5px;font-variant-numeric:tabular-nums}
+.cards{display:flex;gap:10px;margin:18px 0 16px}
+.card{width:54px;height:76px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;background:var(--page)}
+.card.sel{background:var(--pf);border-color:var(--pf);color:#fff;transform:translateY(-8px);box-shadow:0 10px 18px -10px rgba(17,18,20,.5)}
+.votes{display:flex;gap:8px;flex-wrap:wrap}
+.vote{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:4px 12px 4px 4px;font-size:13px}
+.vote b{width:24px;height:24px;border-radius:50%;background:var(--page);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px}
+.vote.out{border-color:var(--pf);color:var(--pf)}
+.ai{margin-top:14px;padding:10px 12px;background:var(--pf-soft);border-radius:8px;font-size:14px;color:var(--pf-ink)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.brand i{width:18px;height:18px;border-radius:5px;display:inline-block}
+.cs .demo{padding:0;overflow:hidden}
+.notes .n{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;padding:16px 0;border-top:1px solid var(--line);align-items:baseline}
+.notes .n .d{grid-column:1/3}.notes .n .c{grid-column:3/4}.notes .n .t{grid-column:4/11;font-size:20px;font-weight:500;letter-spacing:-.01em}.notes .n .rt{grid-column:11/13;text-align:right}
+.about{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;padding:20px 0 72px}
+.about .big{grid-column:4/10;font-size:30px;line-height:1.3;letter-spacing:-.02em;font-weight:500}
+.about .big span{color:var(--muted)}
+.facts{grid-column:4/10;display:grid;grid-template-columns:repeat(4,1fr);margin-top:36px;border-top:1px solid var(--line)}
+.facts div{padding-top:14px}
+.facts b{display:block;font-weight:500;margin-top:4px;font-size:15px}
+.contact{padding:20px 0 80px;display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px}
+.contact .mail{grid-column:4/13;font-size:64px;font-weight:600;letter-spacing:-.04em;line-height:1}
+.contact .act{grid-column:4/13;display:flex;gap:12px;margin-top:28px}
+footer .wrap{display:flex;justify-content:space-between;padding:22px 48px;font-size:13px}
+@media (max-width:720px){
+  body{font-size:16px}
+  .wrap{padding:0 20px}
+  .status .wrap{gap:16px;height:30px}
+  .status .hide{display:none}
+  nav .wrap{height:60px;gap:12px}
+  .word span{display:none}
+  .links{display:none}
+  .burger{display:inline-flex;margin-left:0}
+  nav .kbd.k{margin-left:auto}
+  .hero .wrap{display:block;padding-top:28px}
+  h1{font-size:58px;line-height:.92}
+  .lede{font-size:18px;margin-top:18px}
+  .ctas{flex-wrap:wrap;margin-top:22px}
+  .ctas .btn{height:44px}
+  .pass{display:none}
+  .pass-m{display:flex;flex-direction:column;gap:4px;margin-top:22px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:14px}
+  .pass-m .m{font-size:10.5px}
+  .globe-wrap{height:380px;margin-top:0}
+  .hint{left:20px;bottom:10px}
+  .lbl{font-size:9px}
+  .hero .strip .wrap{display:grid;grid-template-columns:1fr 1fr}
+  .strip .wrap div{padding:12px 0}
+  .strip .wrap div{border-left:0;padding-left:0;border-top:1px solid var(--line)}
+  .strip .wrap div:nth-child(-n+2){border-top:0}
+  .strip b{font-size:20px}
+  .strip .wrap div:nth-child(even){border-left:1px solid var(--line);padding-left:14px}
+  .ch{display:block;padding:52px 0 18px}
+  .ch h2{font-size:38px;margin-top:8px}
+  .ch .r{display:none}
+  .row{display:block;padding:26px 0}
+  .row .meta{flex-direction:row;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+  .row .txt h3{font-size:28px}
+  .demo{margin-top:18px}
+  .demo .dl{position:static;display:block;margin-bottom:10px}
+  nav .kbd.k .mu{display:none}
+  .nw{font-size:34px}
+  .pk{grid-template-columns:92px 1fr 92px}
+  .card{width:44px;height:62px;font-size:18px}
+  .notes .n{display:block;padding:14px 0}
+  .notes .n .t{display:block;font-size:18px;margin-top:4px}
+  .notes .n .rt{display:none}
+  .about{display:block;padding-bottom:52px}
+  .about .big{font-size:23px}
+  .facts{grid-template-columns:1fr 1fr;gap:6px 0}
+  .contact{display:block;padding-bottom:56px}
+  .contact .mail{font-size:30px;word-break:break-all}
+  .contact .act{flex-wrap:wrap}
+  footer .wrap{flex-direction:column;gap:6px;padding:18px 20px}
+}
+</style></head><body>
+<div class="status"><div class="wrap m">
+  <span class="live"><i class="dot"></i>GS-BCN</span>
+  <span>41.39°N 2.17°E</span>
+  <span class="hide">19:38 CET</span>
+  <span class="hide">Sunset 17:27</span>
+  <span>ISS next pass 21:14</span>
+  <span class="sp hide mu">All systems nominal</span>
+</div></div>
+<nav><div class="wrap">
+  <a class="word" href="#">Bogdan Mihalca <span>· Ground Station</span></a>
+  <div class="links">
+    <a href="#"><span class="m">01</span>Work</a><a href="#"><span class="m">02</span>Notes</a><a href="#"><span class="m">03</span>About</a><a href="#"><span class="m">04</span>Contact</a>
+  </div>
+  <span class="kbd k"><b>⌘K</b><span class="mu">Search</span></span><span class="kbd tog" title="Switch to Chalk (Obsidian/Chalk)"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></span>
+  <span class="kbd burger">Menu</span>
+</div></nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow m mu">Full-stack product engineer · Barcelona</div>
+    <h1>Bogdan<br>Mihalca</h1>
+    <p class="lede">I build products people trust with their money. <b>Production fintech for clients, my own apps on the side.</b> Currently in orbit: WealthDash and PlanFlip.</p>
+    <div class="ctas"><a class="btn p" href="#">See the work</a><a class="btn" href="#">Download CV</a><a class="btn g" href="#">Work with me →</a></div>
+    <div class="pass-m"><span class="m"><i class="dot" style="margin-right:8px"></i>Next ISS pass over Barcelona · 21:14</span><span class="mu">4 min · max 62° · look south-west</span></div>
+    <aside class="pass">
+      <div class="m mu"><i class="dot" style="margin-right:8px"></i>Next visible ISS pass · Barcelona</div>
+      <h4>21:14</h4>
+      <div class="mu" style="font-size:14px">Look south-west. Brighter than anything but the Moon.</div>
+      <div class="grid m mu"><div>Duration<b>4 min</b></div><div>Max elev.<b>62°</b></div><div>Altitude<b>418 km</b></div></div>
+    </aside>
+  </div>
+  <div class="globe-wrap" id="scene"><canvas></canvas><div class="labels"></div><div class="hint m mu">Drag to look around · tap LC-01 to launch</div></div>
+  <div class="strip"><div class="wrap">
+    <div><span class="m mu">Shipping since</span><b>2021</b></div>
+    <div><span class="m mu">Products live</span><b>2</b></div>
+    <div><span class="m mu">Notes written</span><b>100</b></div>
+    <div><span class="m mu">Languages</span><b>EN · RO · ES</b></div>
+  </div></div>
+</header>
+
+<section><div class="wrap">
+  <div class="ch"><span class="id m mu">CH-01 · Products</span><h2>Things I built and run</h2><span class="r m mu">2 live</span></div>
+
+  <div class="row">
+    <div class="meta"><span class="m"><i class="dot" style="margin-right:8px"></i>Live</span><span class="m mu">Web · iOS</span><span class="m mu">Indie product</span></div>
+    <div class="txt"><h3>WealthDash</h3><p>Multi-currency personal finance and wealth tracking. Money lives in pockets, and every total stays honest when currencies move.</p>
+      <div class="stack"><span class="tag">Next.js</span><span class="tag">Swift</span><span class="tag">Postgres</span><span class="tag">FX rates</span></div>
+      <a class="more" href="#">Read the build story →</a></div>
+    <div class="demo">
+      <span class="dl m mu">Try it · demo data</span><div class="brand" style="margin-bottom:14px"><i style="background:var(--wd)"></i>WealthDash</div>
+      <div class="seg"><span class="on">EUR</span><span>RON</span><span>USD</span></div>
+      <div class="m mu" style="margin-top:18px">Net worth</div>
+      <div class="nw">€48,210.36</div>
+      <div class="pk"><span>Everyday</span><i><u style="width:9%"></u></i><em>€2,140.00</em></div>
+      <div class="pk"><span>Savings</span><i><u style="width:39%"></u></i><em>€18,900.00</em></div>
+      <div class="pk"><span>Investments</span><i><u style="width:54%"></u></i><em>€26,170.36</em></div>
+      <div class="pk"><span>Travel</span><i><u style="width:4%"></u></i><em>€1,000.00</em></div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="meta"><span class="m"><i class="dot" style="margin-right:8px"></i>Live</span><span class="m mu">Web</span><span class="m mu">Indie product</span></div>
+    <div class="txt"><h3>PlanFlip</h3><p>Planning poker for agile teams, with an AI that explains why the estimates disagree instead of just averaging them.</p>
+      <div class="stack"><span class="tag">React</span><span class="tag">WebSockets</span><span class="tag">LLM</span></div>
+      <a class="more" href="#">Read the build story →</a></div>
+    <div class="demo">
+      <span class="dl m mu">Pick a card</span><div class="brand" style="margin-bottom:14px"><i style="background:var(--pf)"></i>PlanFlip</div>
+      <div class="m mu">Story · Export transactions to CSV</div>
+      <div class="cards"><div class="card">1</div><div class="card">2</div><div class="card">3</div><div class="card sel">5</div><div class="card">8</div><div class="card">13</div></div>
+      <div class="votes"><span class="vote"><b>A</b>5</span><span class="vote"><b>M</b>5</span><span class="vote out"><b>J</b>13</span><span class="vote"><b>You</b>5</span></div>
+      <div class="ai">J's 13 probably includes the bank-format edge cases. Split that into its own story.</div>
+    </div>
+  </div>
+</div></section>
+
+<section class="cs"><div class="wrap">
+  <div class="ch"><span class="id m mu">CH-02 · Case studies</span><h2>Production work, names withheld</h2><span class="r m mu">Client confidential</span></div>
+  <div class="row">
+    <div class="meta"><span class="m mu">Logistics SaaS</span><span class="m mu">Frontend lead</span></div>
+    <div class="txt"><h3>Google Maps to Mapbox GL, with route optimisation</h3><p>Moved a live fleet product to Mapbox GL without downtime, and added optimised routing and geo-drawing tools for dispatchers.</p><a class="more" href="#">Read the case study →</a></div>
+    <div class="demo"><svg viewBox="0 0 520 220" width="100%">
+      <g stroke="var(--line)" stroke-width="1"><line x1="0" y1="0" x2="0" y2="220"/><line x1="40" y1="0" x2="40" y2="220"/><line x1="80" y1="0" x2="80" y2="220"/><line x1="120" y1="0" x2="120" y2="220"/><line x1="160" y1="0" x2="160" y2="220"/><line x1="200" y1="0" x2="200" y2="220"/><line x1="240" y1="0" x2="240" y2="220"/><line x1="280" y1="0" x2="280" y2="220"/><line x1="320" y1="0" x2="320" y2="220"/><line x1="360" y1="0" x2="360" y2="220"/><line x1="400" y1="0" x2="400" y2="220"/><line x1="440" y1="0" x2="440" y2="220"/><line x1="480" y1="0" x2="480" y2="220"/><line x1="520" y1="0" x2="520" y2="220"/><line x1="0" y1="0" x2="520" y2="0"/><line x1="0" y1="40" x2="520" y2="40"/><line x1="0" y1="80" x2="520" y2="80"/><line x1="0" y1="120" x2="520" y2="120"/><line x1="0" y1="160" x2="520" y2="160"/><line x1="0" y1="200" x2="520" y2="200"/></g>
+      <path d="M40 180 L210 40 L120 120 L380 60 L250 190 L470 150" fill="none" stroke="#B9BDC2" stroke-width="1.5" stroke-dasharray="4 5"/>
+      <path d="M40 180 L120 120 L210 40 L380 60 L470 150 L250 190" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/>
+      <g fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6"><circle cx="40" cy="180" r="5"/><circle cx="120" cy="120" r="5"/><circle cx="210" cy="40" r="5"/><circle cx="380" cy="60" r="5"/><circle cx="470" cy="150" r="5"/><circle cx="250" cy="190" r="5"/></g>
+      <text x="24" y="24" font-family="Martian Mono" font-size="10.5" fill="var(--muted)">BEFORE 41.2 KM</text><text x="150" y="24" font-family="Martian Mono" font-size="10.5" fill="var(--accent)">OPTIMISED 27.8 KM</text>
+    </svg></div>
+  </div>
+  <div class="row">
+    <div class="meta"><span class="m mu">UK fintech</span><span class="m mu">Platform engineer</span></div>
+    <div class="txt"><h3>Hardening a high-traffic micro-frontend platform</h3><p>Observability across a shell and its remotes, and a strict Content Security Policy that blocks what should never run.</p><a class="more" href="#">Read the case study →</a></div>
+    <div class="demo"><svg viewBox="0 0 520 220" width="100%">
+      <rect x="190" y="20" width="140" height="44" rx="8" fill="var(--page)" stroke="var(--ink)"/><text x="260" y="47" text-anchor="middle" font-family="Familjen Grotesk" font-size="14" font-weight="600" fill="var(--ink)">Shell</text>
+      <g fill="none" stroke="var(--line)" stroke-width="1.4"><path d="M260 64 V96 H90 V120"/><path d="M260 96 V120"/><path d="M260 96 H430 V120"/></g>
+      <g fill="var(--surface)" stroke="var(--line)"><rect x="30" y="120" width="120" height="40" rx="8"/><rect x="200" y="120" width="120" height="40" rx="8"/><rect x="370" y="120" width="120" height="40" rx="8"/></g>
+      <g font-family="Familjen Grotesk" font-size="13" fill="var(--ink)" text-anchor="middle"><text x="90" y="145">Accounts</text><text x="260" y="145">Payments</text><text x="430" y="145">Onboarding</text></g>
+      <rect x="30" y="176" width="460" height="28" rx="6" fill="var(--accent-soft)"/><text x="42" y="194" font-family="Martian Mono" font-size="10.5" fill="var(--accent)">CSP · BLOCKED inline script on /payments · reported 14:02:11</text>
+    </svg></div>
+  </div>
+</div></section>
+
+<section class="notes"><div class="wrap">
+  <div class="ch"><span class="id m mu">CH-03 · Notes</span><h2>Writing</h2><span class="r m mu">Featured · 100 notes · ⌘K to search</span></div>
+  <div class="n"><span class="d m mu">22 Nov 2026</span><span class="c m mu">Security</span><span class="t">Why AI supply chains are leaking secrets</span><span class="rt m mu">5 min</span></div>
+  <div class="n"><span class="d m mu">22 Nov 2026</span><span class="c m mu">Security</span><span class="t">Agentic AI is turning cyberattacks into assembly lines</span><span class="rt m mu">6 min</span></div>
+  <div class="n"><span class="d m mu">01 Nov 2026</span><span class="c m mu">AI</span><span class="t">The AI compute arms race is leaving Earth</span><span class="rt m mu">7 min</span></div>
+  <div class="n" style="padding-bottom:56px"><span class="d m mu">Featured</span><span class="c m mu">AI</span><span class="t">Agentic AI is the new developer platform</span><span class="rt m mu">6 min</span></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="ch"><span class="id m mu">CH-04 · About</span><h2>About</h2><span class="r m mu">Oradea → Barcelona</span></div>
+  <div class="about">
+    <p class="big">I'm a full-stack engineer who cares how products feel, not just whether they pass the tests. <span>I taught kids to code before I wrote code for a living, and I still look up when the ISS goes over.</span></p>
+    <div class="facts m mu"><div>Based<b>Barcelona</b></div><div>Experience<b>Since 2021</b></div><div>Speaks<b>EN · RO · ES</b></div><div>Studied<b>MSc, Oradea</b></div></div>
+  </div>
+</div></section>
+
+<section style="border-bottom:0"><div class="wrap">
+  <div class="ch"><span class="id m mu">CH-05 · Contact</span><h2>Open a channel</h2><span class="r m mu">Hiring or a project</span></div>
+  <div class="contact">
+    <a class="mail" href="#">contact@bogdanmihalca.com</a>
+    <div class="act"><a class="btn p" href="#">Copy email</a><a class="btn" href="#">Send a message</a><a class="btn" href="#">LinkedIn</a><a class="btn" href="#">GitHub</a></div>
+  </div>
+</div></section>
+
+<footer style="border-top:1px solid var(--line);background:var(--surface)"><div class="wrap m mu"><span>© 2026 Bogdan Mihalca</span><span>GS-BCN · 41.39°N 2.17°E · signal ok</span></div></footer>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+<script type="module" src="ground-station-3d-scene.js"></script>
+</body></html>
