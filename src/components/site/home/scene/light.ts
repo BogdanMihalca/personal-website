@@ -1,0 +1,148 @@
+import {
+  Color,
+  DirectionalLight,
+  HemisphereLight,
+  MathUtils,
+  Vector3,
+  type Scene,
+} from "three";
+
+export type Daytime = "dawn" | "day" | "golden" | "night";
+
+interface Look {
+  /** Where the light comes from. East is +x, the sea is +z. */
+  from: Vector3;
+  sun: Color;
+  power: number;
+  sky: Color;
+  ground: Color;
+  fill: number;
+  night: number;
+}
+
+const look = (
+  from: [number, number, number],
+  sun: number,
+  power: number,
+  sky: number,
+  ground: number,
+  fill: number,
+  night: number
+): Look => ({
+  from: new Vector3(...from),
+  sun: new Color(sun),
+  power,
+  sky: new Color(sky),
+  ground: new Color(ground),
+  fill,
+  night,
+});
+
+const looks: Record<Daytime, Look> = {
+  dawn: look([32, 11, 10], 0xffc3a0, 2.5, 0xd5dcfa, 0xb79fa6, 1.45, 0.12),
+  day: look([-18, 34, 18], 0xfff3df, 2.6, 0xe6efff, 0xd8c9b0, 1.6, 0),
+  golden: look([-34, 11, 8], 0xffb87e, 2.7, 0xdfd9ee, 0xb08f80, 1.55, 0.12),
+  night: look([16, 26, -12], 0x9fb3ff, 0.9, 0x55669f, 0x2a2533, 1.15, 1),
+};
+
+/** A mix of two looks: how the light changes while the sun climbs or sinks. */
+export interface Light {
+  from: Daytime;
+  to: Daytime;
+  mix: number;
+}
+
+export const still = (daytime: Daytime): Light => ({
+  from: daytime,
+  to: daytime,
+  mix: 0,
+});
+
+/** The light for a sun this many degrees above the horizon. */
+export function lightFor(altitude: number, morning: boolean): Light {
+  const low = morning ? "dawn" : "golden";
+  return altitude > 4
+    ? { from: low, to: "day", mix: MathUtils.smoothstep(altitude, 6, 20) }
+    : { from: "night", to: low, mix: MathUtils.smoothstep(altitude, -8, 1) };
+}
+
+const copyOf = (a: Look): Look => ({
+  ...a,
+  from: a.from.clone(),
+  sun: a.sun.clone(),
+  sky: a.sky.clone(),
+  ground: a.ground.clone(),
+});
+
+function blend(into: Look, a: Look, b: Look, t: number) {
+  into.from.lerpVectors(a.from, b.from, t);
+  into.sun.lerpColors(a.sun, b.sun, t);
+  into.sky.lerpColors(a.sky, b.sky, t);
+  into.ground.lerpColors(a.ground, b.ground, t);
+  into.power = MathUtils.lerp(a.power, b.power, t);
+  into.fill = MathUtils.lerp(a.fill, b.fill, t);
+  into.night = MathUtils.lerp(a.night, b.night, t);
+}
+
+const SWEEP = 1.6; // seconds
+
+/** Sun and sky. A new light sweeps in instead of jumping. */
+export function createLight(
+  scene: Scene,
+  phone: boolean,
+  night: { value: number }
+) {
+  const sky = new HemisphereLight();
+  const sun = new DirectionalLight();
+  sun.castShadow = true;
+  sun.shadow.mapSize.setScalar(phone ? 1024 : 2048);
+  Object.assign(sun.shadow.camera, {
+    left: -27,
+    right: 27,
+    top: 20,
+    bottom: -20,
+    near: 1,
+    far: 110,
+  });
+  sun.shadow.bias = -0.0008;
+  sun.shadow.normalBias = 0.03;
+  sun.shadow.radius = 4;
+  scene.add(sky, sun);
+
+  const now = copyOf(looks.day);
+  let old = copyOf(now);
+  const goal = copyOf(now);
+  let progress = 1;
+
+  function apply() {
+    sun.position.copy(now.from);
+    sun.color.copy(now.sun);
+    sun.intensity = now.power;
+    sky.color.copy(now.sky);
+    sky.groundColor.copy(now.ground);
+    sky.intensity = now.fill;
+    night.value = now.night;
+  }
+
+  return {
+    set({ from, to, mix }: Light, instant = false) {
+      old = copyOf(now);
+      blend(goal, looks[from], looks[to], mix);
+      progress = instant ? 1 : 0;
+      if (instant) {
+        blend(now, goal, goal, 0);
+        apply();
+      }
+    },
+    /** True while the light is still moving. */
+    update(seconds: number) {
+      if (progress === 1) return false;
+      progress = Math.min(1, progress + seconds / SWEEP);
+      blend(now, old, goal, MathUtils.smootherstep(progress, 0, 1));
+      apply();
+      return true;
+    },
+    isMoving: () => progress < 1,
+    dispose: () => sun.shadow.dispose(),
+  };
+}

@@ -66,12 +66,14 @@ Done on 20 Dec 2026. Results: `docs/redesign/v3-phase-1/`.
 
 ### Phase 2: sunlit city and living demos
 
-- [ ] Coloured city: limestone and terracotta Eixample, terraced hills, moving sea, the five landmarks, a coast that fades into the page, paper grain
-- [ ] Light from the real local time, with a Live, Day, Golden, Night switch
-- [ ] Landmark quips, ISS beam and a live countdown, rocket ripple and counter, barrel rolls, camera hand-off to the thread
-- [ ] Posters rendered again
-- [ ] Demos that play once on view and stop at the first touch; numbers that count up; masked headings; lenis on desktop only
+- [x] Coloured city: limestone and terracotta Eixample, terraced hills, moving sea, the five landmarks, a coast that fades into the page, paper grain
+- [x] Light from the real local time, with a Live, Day, Golden, Night switch
+- [x] Landmark quips, ISS beam and a live countdown, rocket ripple and counter, barrel rolls by real-looking aircraft instead of paper planes (Bogdan, 20 Dec 2026), camera hand-off to the thread
+- [x] Posters rendered again
+- [x] Demos that play once on view and stop at the first touch; numbers that count up; masked headings; lenis on desktop only
 - Gate: Lighthouse mobile 95 or higher, budgets met, no label over text
+
+Done on 20 Dec 2026. Results: `docs/redesign/v3-phase-2/`.
 
 ### Phase 3: human layer, subpages and hardening
 

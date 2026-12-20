@@ -11,7 +11,7 @@ export function CaseStudies() {
           id="case-studies-title"
           className="mt-2 max-w-[16em] text-[34px] leading-[1.02] font-semibold tracking-[-0.035em] md:text-[56px] lg:mt-4 lg:text-[68px]"
         >
-          Production work, names withheld
+          <span className="rise">Production work, names withheld</span>
         </h2>
       </header>
 

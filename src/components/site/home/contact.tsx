@@ -19,7 +19,7 @@ export function Contact() {
             id="contact-title"
             className="mt-3 text-[26px] leading-none font-semibold tracking-[-0.025em] md:text-[32px]"
           >
-            Open a channel
+            <span className="rise">Open a channel</span>
           </h2>
           <a
             href={`mailto:${person.email}`}

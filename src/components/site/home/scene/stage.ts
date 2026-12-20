@@ -1,10 +1,8 @@
 import {
-  DirectionalLight,
-  HemisphereLight,
   Line,
   MathUtils,
   Mesh,
-  PCFSoftShadowMap,
+  PCFShadowMap,
   PerspectiveCamera,
   Scene,
   Vector3,
@@ -12,12 +10,15 @@ import {
   type Material,
 } from "three";
 import { labelled, type CityPack } from "@/scenes/types";
+import { createAircraft } from "./aircraft";
 import { buildCity } from "./city";
-import { createPad, createPlanes, createStation } from "./flight";
-import { createPaper } from "./paper";
+import { createPad, createStation } from "./flight";
+import { createLight, still as stillLight, type Light } from "./light";
+import { createMaterials } from "./materials";
 
 export interface StageOptions {
   pack: CityPack;
+  /** Theme of the page. The light in the scene is separate, see setLight. */
   dark: boolean;
   phone: boolean;
   /** Keeps the picture readable after drawing, for the poster script */
@@ -49,39 +50,22 @@ export function createStage(
     preserveDrawingBuffer: still,
   });
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  renderer.shadowMap.type = PCFShadowMap;
 
   const scene = new Scene();
-  const paper = createPaper(dark);
-  const { sky } = paper.colors;
-  scene.add(new HemisphereLight(sky.top, sky.ground, sky.strength));
-  const sun = new DirectionalLight(0xffffff, paper.colors.sun);
-  sun.position.set(-18, 30, 16);
-  sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(phone ? 1024 : 2048);
-  Object.assign(sun.shadow.camera, {
-    left: -26,
-    right: 26,
-    top: 18,
-    bottom: -18,
-    near: 1,
-    far: 90,
-  });
-  sun.shadow.bias = -0.0006;
-  sun.shadow.radius = 4;
-  scene.add(sun);
-  if (dark) {
-    const rim = new DirectionalLight(0xaab6ff, 1.1);
-    rim.position.set(14, 10, -30);
-    scene.add(rim);
-  }
+  const kit = createMaterials(pack.palette, dark ? 0x6f86ff : 0x2346ff);
+  const { materials, night, clock } = kit;
+  const light = createLight(scene, phone, night);
+  light.set(stillLight(dark ? "night" : "day"), true);
 
-  scene.add(buildCity(pack, paper, phone));
   const padX = phone ? pack.pad.phone : pack.pad.desktop;
-  const padAt = new Vector3(padX, 0, pack.coast(padX) - 1.5);
-  const pad = createPad(scene, paper, padAt);
-  const movePlanes = createPlanes(scene, paper, phone ? 3 : 4);
-  const station = createStation(scene, paper, phone);
+  const { city, monuments } = buildCity(pack, kit, phone, padX);
+  scene.add(city);
+  const shore = pack.coast(padX);
+  const padAt = new Vector3(padX, 0, shore - 1.5);
+  const pad = createPad(scene, kit, padAt, shore + 1.2);
+  const aircraft = createAircraft(scene, kit, phone ? 3 : 4, !phone);
+  const station = createStation(scene, kit, phone);
   const resting = phone ? RESTING.phone : RESTING.desktop;
   station.place(resting);
 
@@ -89,18 +73,30 @@ export function createStage(
   const target = phone ? new Vector3(4, 3.5, -4) : new Vector3(-3.5, 3.2, -4);
   const distance = phone ? 44 : 62;
   const start = phone ? { yaw: -0.2, pitch: 0.6 } : { yaw: -0.16, pitch: 0.52 };
+  /** Where the camera is, and where it is heading */
   const view = { ...start };
+  const goal = { ...start };
+  /** 0 to 1: how far the page has scrolled past the hero */
+  let pulledBack = 0;
+  let pullGoal = 0;
+  /** The chosen landmark. It lifts a little and the camera leans towards it. */
+  let chosen: string | null = null;
+  const lean = new Vector3();
+  const leanGoal = new Vector3();
   const size = { width: 1, height: 1 };
   /** The part of the orbit that is on screen, as angles from its top */
   let arc = { from: -0.2, to: 0.2 };
 
+  const focus = new Vector3();
   function aim({ yaw, pitch }: typeof view) {
+    const away = distance * (1 + pulledBack * 0.16);
+    focus.copy(target).add(lean);
     camera.position.set(
-      target.x + Math.sin(yaw) * Math.cos(pitch) * distance,
-      target.y + Math.sin(pitch) * distance,
-      target.z + Math.cos(yaw) * Math.cos(pitch) * distance
+      focus.x + Math.sin(yaw) * Math.cos(pitch) * away,
+      focus.y + Math.sin(pitch) * away,
+      focus.z + Math.cos(yaw) * Math.cos(pitch) * away
     );
-    camera.lookAt(target);
+    camera.lookAt(focus);
     camera.updateMatrixWorld();
   }
 
@@ -117,8 +113,9 @@ export function createStage(
   }
 
   const landmarks = labelled(pack).map(
-    ({ name, at, label = 3, hover = 1 }) => ({
+    ({ name, quip, at, label = 3, hover = 1 }) => ({
       name,
+      quip,
       label: new Vector3(at[0], label, at[1]),
       hover: new Vector3(at[0], hover, at[1]),
     })
@@ -148,13 +145,35 @@ export function createStage(
       aim(view);
     },
 
-    /** Turns the camera. Limited, so the slab never shows its underside. */
+    /** Turns the camera. Limited, so the model never shows its underside. */
     look(yaw: number, pitch: number) {
-      view.yaw = MathUtils.clamp(yaw, -0.87, 0.87);
-      view.pitch = MathUtils.clamp(pitch, 0.25, 0.95);
-      aim(view);
+      goal.yaw = MathUtils.clamp(yaw, -0.7, 0.7);
+      goal.pitch = MathUtils.clamp(pitch, 0.3, 0.9);
     },
-    view,
+    goal,
+
+    /** The camera steps back while the page scrolls on. */
+    pullBack(share: number) {
+      pullGoal = MathUtils.clamp(share, 0, 1);
+    },
+
+    choose(name: string | null) {
+      chosen = name;
+      const at = landmarks.find((landmark) => landmark.name === name)?.hover;
+      if (at) leanGoal.copy(at).sub(target).multiplyScalar(0.12);
+      else leanGoal.setScalar(0);
+      for (const { outline, name: own } of monuments) {
+        outline.visible = !!own && own === name;
+      }
+    },
+
+    setLight(next: Light, instant = false) {
+      light.set(next, instant);
+      renderer.shadowMap.needsUpdate = true;
+    },
+
+    trick: aircraft.trick,
+    linkStation: station.link,
 
     launch: pad.launch,
     isFlying: pad.isFlying,
@@ -171,19 +190,45 @@ export function createStage(
     /** Compiles the shaders without blocking, so the first frame is quick. */
     prepare: () => renderer.compileAsync(scene, camera),
 
-    render(time: number, planesTime = time) {
+    /**
+     * Draws one frame. Without `seconds` everything that eases jumps to its end,
+     * which is what the posters and a reduced-motion still need.
+     */
+    render(time: number, { seconds = Infinity, flying = time } = {}) {
+      const ease = 1 - Math.exp(-seconds * 7);
+      view.yaw = MathUtils.lerp(view.yaw, goal.yaw, ease);
+      view.pitch = MathUtils.lerp(view.pitch, goal.pitch, ease);
+      pulledBack = MathUtils.lerp(pulledBack, pullGoal, ease);
+      lean.lerp(leanGoal, ease);
+      aim(view);
+      monuments.forEach(({ name, group }, i) => {
+        const base = pack.landmarks[i].base ?? 0;
+        const lift = name && name === chosen ? 0.35 : 0;
+        group.position.y = MathUtils.lerp(group.position.y, base + lift, ease);
+      });
+
+      if (light.update(seconds)) renderer.shadowMap.needsUpdate = true;
+      clock.value = flying;
+      materials.window.opacity = MathUtils.smoothstep(night.value, 0.08, 0.7);
+      materials.beacon.opacity =
+        flying % 2 < 1 ? 0.35 + night.value * 0.65 : 0.12;
+
       pad.update(time);
-      movePlanes(planesTime);
+      aircraft.update(flying, night.value);
       renderer.render(scene, camera);
-      // Moving shadows are too much for phones, so they draw theirs once
+      // Moving shadows are too much for phones: only a new light redraws them
       if (phone) renderer.shadowMap.autoUpdate = false;
     },
 
     anchors: () => ({
       station: project(station.locate(point)),
       pad: project(point.copy(padAt).setY(0.6)),
-      landmarks: landmarks.map(({ name, label, hover }) => ({
+      aircraft: aircraft
+        .positions()
+        .map((position) => project(point.copy(position))),
+      landmarks: landmarks.map(({ name, quip, label, hover }) => ({
         name,
+        quip,
         label: project(point.copy(label)),
         hover: project(point.copy(hover)),
       })),
@@ -196,7 +241,7 @@ export function createStage(
         const used: Material | Material[] = object.material;
         [used].flat().forEach((material) => material.dispose());
       });
-      sun.shadow.dispose();
+      light.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
     },

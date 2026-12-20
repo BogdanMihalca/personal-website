@@ -251,6 +251,27 @@ body:has(.journey) {
   opacity: 0;
 }
 
+/* A trace of paper grain, so the sky is not a flat vector fill */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.025;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Lit up while one points at the ISS in the scene */
+[data-pass-card] {
+  transition:
+    border-color 250ms,
+    box-shadow 250ms;
+  &[data-linked] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+}
+
 /* Demo figures: a strip of ten digits behind a window one line high. Whole
    pixels, or the ninth digit would sit nine rounding errors too high. */
 .rolling-number {
@@ -274,6 +295,72 @@ body:has(.journey) {
 .vote-flip {
   animation: vote-flip 250ms ease-out backwards;
 }
+/* The demos play once when they come into view, see demos/showcase.ts */
+.fill-in {
+  transform-origin: left;
+  animation: fill-in var(--dur-slow) var(--ease-out) backwards;
+}
+@keyframes fill-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+.deal-in {
+  animation: deal-in var(--dur-med) var(--spring) backwards;
+}
+@keyframes deal-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--from-deck), 46px) rotate(14deg);
+  }
+}
+.late {
+  animation: late 250ms ease-out backwards;
+}
+@keyframes late {
+  from {
+    opacity: 0;
+  }
+}
+.draw-route {
+  stroke-dashoffset: 0;
+  animation: draw-route 1100ms ease-in-out backwards;
+}
+@keyframes draw-route {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.packet {
+  opacity: 0;
+  animation: packet 650ms ease-in;
+}
+@keyframes packet {
+  from {
+    opacity: 1;
+    transform: translateX(150px);
+  }
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+.flash {
+  animation: flash 700ms 520ms ease-out backwards;
+}
+@keyframes flash {
+  from {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+    stroke-width: 7;
+  }
+}
 @keyframes vote-flip {
   from {
     opacity: 0;
@@ -284,23 +371,53 @@ body:has(.journey) {
   .rolling-digit::before {
     transition: none;
   }
-  .vote-flip {
+  .vote-flip,
+  .fill-in,
+  .deal-in,
+  .late,
+  .draw-route,
+  .packet,
+  .flash {
     animation: none;
   }
 }
 
-/* Channel headers and rows fade up once. Reveal.tsx sets "wait" only on
+/* Channel headers and rows come up once. motion.ts sets "wait" only on
    elements below the fold, so nothing is hidden without JavaScript. Screens
    only: a printed page never scrolls. */
 @media screen and (prefers-reduced-motion: no-preference) {
   [data-reveal="wait"] {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(14px);
   }
   [data-reveal="in"] {
     transition:
-      opacity 200ms ease-out,
-      transform 200ms ease-out;
+      opacity var(--dur-fast) var(--ease-out),
+      transform var(--dur-med) var(--spring);
     transition-delay: var(--reveal-delay, 0ms);
+  }
+  /* Headings rise out of a hidden line instead of fading */
+  h2:has(> .rise) {
+    overflow: clip;
+    overflow-clip-margin: 0.14em;
+  }
+  .rise {
+    display: block;
+  }
+  [data-reveal="wait"] .rise {
+    transform: translateY(125%);
+  }
+  [data-reveal="in"] .rise {
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+  .btn,
+  .chip {
+    transition:
+      transform var(--dur-fast) var(--spring),
+      opacity 150ms,
+      border-color 150ms;
+    &:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
   }
 }

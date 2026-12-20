@@ -29,10 +29,19 @@ const km = (value: number) => `${value.toFixed(1)} km`;
 
 interface MapDemoProps {
   optimised?: boolean;
+  /** The first route draws itself */
+  drawing?: boolean;
+  /** "off" keeps screen readers quiet while the demo plays by itself */
+  live?: "off";
   onToggle?: () => void;
 }
 
-export function MapDemo({ optimised = false, onToggle }: MapDemoProps) {
+export function MapDemo({
+  optimised = false,
+  drawing = false,
+  live,
+  onToggle,
+}: MapDemoProps) {
   return (
     <figure
       aria-label="Route optimisation example with demo data"
@@ -57,6 +66,19 @@ export function MapDemo({ optimised = false, onToggle }: MapDemoProps) {
           >
             <path d="M40 0H0V40" fill="none" stroke="var(--line)" />
           </pattern>
+          {drawing && (
+            <mask id="map-draw" maskUnits="userSpaceOnUse">
+              <path
+                d={path(asEntered)}
+                pathLength={1}
+                fill="none"
+                stroke="#fff"
+                strokeWidth="6"
+                strokeDasharray="1"
+                className="draw-route"
+              />
+            </mask>
+          )}
         </defs>
         <rect width="520" height="220" fill="url(#map-grid)" />
         <path
@@ -67,6 +89,7 @@ export function MapDemo({ optimised = false, onToggle }: MapDemoProps) {
           strokeDasharray="4 5"
           className="transition-opacity duration-300 motion-reduce:transition-none"
           opacity={optimised ? 0.35 : 1}
+          mask={drawing ? "url(#map-draw)" : undefined}
         />
         <path
           d={path(shortest)}
@@ -95,7 +118,7 @@ export function MapDemo({ optimised = false, onToggle }: MapDemoProps) {
           <p className="label text-muted">
             Demo data · {optimised ? "optimised" : "as entered"}
           </p>
-          <p role="status" className="num text-sm">
+          <p role="status" aria-live={live} className="num text-sm">
             <RollingNumber value={km(optimised ? after : before)} />
             {optimised && (
               <span className="whitespace-nowrap text-muted">

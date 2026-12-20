@@ -42,7 +42,7 @@ async function checkScene(url) {
         () => false
       );
     check(live, "the generic 3D scene draws");
-    const labels = await page.$$eval("[data-scene] .label", (elements) =>
+    const labels = await page.$$eval("[data-scene] > .label", (elements) =>
       elements.map((element) => element.textContent).filter(Boolean)
     );
     check(
@@ -91,7 +91,7 @@ try {
   lon: -9.1393,
   timeZone: "Europe/Lisbon",
   previousCities: ["Oradea"],
-  scene: { pack: null as string | null, summary: "A folded-paper city by the sea." },
+  scene: { pack: null as string | null, summary: "A model city by the sea." },
 };`
   );
   if (moved === config)

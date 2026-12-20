@@ -99,7 +99,7 @@ export async function Hero() {
             media={media}
           />
         ))}
-      <div className="wrap grid-12 pt-7 md:pt-14">
+      <div className="wrap grid-12 pt-6 md:pt-14">
         <p className="label col-span-8 mb-5 text-muted">
           {person.role} · {home.city}
         </p>
@@ -137,7 +137,7 @@ export async function Hero() {
         <PassCard />
       </div>
 
-      <div className="hero-scene relative h-[380px] md:mt-2 md:h-[600px]">
+      <div className="hero-scene grain relative h-[380px] md:mt-2 md:h-[600px]">
         <div
           className={`hero-still absolute inset-0 ${pack ? "poster" : ""}`}
           style={pack ? posters : undefined}
@@ -173,8 +173,11 @@ export async function Hero() {
         <p>{home.scene.summary}</p>
         {landmarks.length > 0 && (
           <ul aria-label="In the scene">
-            {landmarks.map(({ name }) => (
-              <li key={name}>{name}</li>
+            {landmarks.map(({ name, quip }) => (
+              <li key={name}>
+                {name}
+                {quip && `: ${quip}`}
+              </li>
             ))}
           </ul>
         )}

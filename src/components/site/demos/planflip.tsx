@@ -1,4 +1,4 @@
-import type { KeyboardEvent, RefObject } from "react";
+import type { CSSProperties, KeyboardEvent, RefObject } from "react";
 
 // Fixed demo data: the team always votes the same way
 export const cards = [1, 2, 3, 5, 8, 13];
@@ -23,6 +23,10 @@ interface PlanFlipDemoProps {
   picked?: number | null;
   /** Which card the arrow keys are on */
   focused?: number;
+  /** The cards fly in from the deck */
+  dealing?: boolean;
+  /** "off" keeps screen readers quiet while the demo plays by itself */
+  live?: "off";
   deckRef?: RefObject<HTMLDivElement | null>;
   onKeyDown?: (event: KeyboardEvent) => void;
   onPick?: (card: number) => void;
@@ -32,6 +36,8 @@ interface PlanFlipDemoProps {
 export function PlanFlipDemo({
   picked = null,
   focused = 0,
+  dealing = false,
+  live,
   deckRef,
   onKeyDown,
   onPick,
@@ -89,7 +95,13 @@ export function PlanFlipDemo({
               tabIndex={i === focused ? 0 : -1}
               aria-pressed={card === picked}
               onClick={onPick && (() => onPick(card))}
-              className="flex aspect-[5/7] max-h-[76px] w-full cursor-pointer items-center justify-center rounded-lg border border-[var(--pf-line)] bg-[var(--pf-card)] text-lg font-semibold transition-transform duration-200 hover:-translate-y-1 aria-pressed:-translate-y-2 aria-pressed:border-[var(--pf)] aria-pressed:bg-[var(--pf)] aria-pressed:text-[var(--pf-on)] motion-reduce:transition-none md:text-[22px]"
+              style={
+                {
+                  "--from-deck": `${(2.5 - i) * 60}%`,
+                  animationDelay: `${i * 70}ms`,
+                } as CSSProperties
+              }
+              className={`${dealing ? "deal-in" : ""} flex aspect-[5/7] max-h-[76px] w-full cursor-pointer items-center justify-center rounded-lg border border-[var(--pf-line)] bg-[var(--pf-card)] text-lg font-semibold transition-transform duration-200 hover:-translate-y-1 aria-pressed:-translate-y-2 aria-pressed:border-[var(--pf)] aria-pressed:bg-[var(--pf)] aria-pressed:text-[var(--pf-on)] motion-reduce:transition-none md:text-[22px]`}
             >
               {card}
             </button>
@@ -130,11 +142,16 @@ export function PlanFlipDemo({
 
         <p
           role="status"
+          aria-live={live}
           className="mt-4 min-h-[4.5em] border-l-2 border-[var(--pf)] pl-3 text-sm md:min-h-[3em]"
         >
-          {revealed
-            ? explain(picked)
-            : "Pick a card. The team's votes stay hidden until you do."}
+          {revealed ? (
+            <span key={picked} className="late [animation-delay:600ms]">
+              {explain(picked)}
+            </span>
+          ) : (
+            "Pick a card. The team's votes stay hidden until you do."
+          )}
         </p>
       </div>
     </figure>

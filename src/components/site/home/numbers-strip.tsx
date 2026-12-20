@@ -17,7 +17,10 @@ export function NumbersStrip({ notesWritten }: { notesWritten: number }) {
           {numbers.map(([name, value]) => (
             <div key={name}>
               <dt className="label text-muted">{name}</dt>
-              <dd className="mt-1 text-xl leading-[1.1] font-semibold tracking-[-0.02em] tabular-nums md:text-[28px]">
+              <dd
+                data-count={typeof value === "number" ? "" : undefined}
+                className="mt-1 text-xl leading-[1.1] font-semibold tracking-[-0.02em] tabular-nums md:text-[28px]"
+              >
                 {value}
               </dd>
             </div>

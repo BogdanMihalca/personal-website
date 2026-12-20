@@ -1,13 +1,31 @@
 "use client";
 
+import { getPosition } from "suncalc";
 import { useEffect, useRef, useState } from "react";
 import { watchIss } from "@/lib/iss-live";
 import { loadPack } from "@/scenes";
+import { home } from "@/site.config";
+import { lightFor, still, type Daytime, type Light } from "./light";
 import { createStage, POSTER_TIME, type Anchor, type Stage } from "./stage";
 import { useScreen } from "./use-screen";
 
 const FIRST_LAUNCH = 3; // seconds after the scene appears
 const NEXT_LAUNCH = 40;
+const MINUTE = 60_000;
+
+type Choice = "live" | Exclude<Daytime, "dawn">;
+const choices: Choice[] = ["live", "day", "golden", "night"];
+
+/** The light for a choice. Live follows the real sun over the home city. */
+function lightOf(choice: Choice): Light {
+  if (choice !== "live") return still(choice);
+  const altitude = (date: Date) =>
+    getPosition(date, home.lat, home.lon).altitude;
+  const now = new Date();
+  const soon = new Date(+now + 10 * MINUTE);
+  return lightFor(altitude(now), altitude(soon) > altitude(now));
+}
+
 const pill =
   "label absolute top-0 left-0 rounded-sm border border-line bg-surface px-1.5 py-[3px] text-[9px] leading-none whitespace-nowrap text-accent transition-opacity duration-150 md:text-[10px]";
 
@@ -32,8 +50,11 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const stationLabel = useRef<HTMLSpanElement>(null);
   const padLabel = useRef<HTMLButtonElement>(null);
-  const landmarkLabel = useRef<HTMLSpanElement>(null);
+  const landmarkLabel = useRef<HTMLDivElement>(null);
   const launch = useRef(() => {});
+  const relight = useRef<(choice: Choice) => void>(() => {});
+  const [choice, setChoice] = useState<Choice>("live");
+  const [launches, setLaunches] = useState(0);
   const [live, setLive] = useState(false);
 
   useEffect(() => {
@@ -44,6 +65,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
     let stage: Stage | undefined;
     let ticking = 0;
     let trackTimer: ReturnType<typeof setInterval> | undefined;
+    let lightTimer: ReturnType<typeof setInterval> | undefined;
 
     async function start() {
       const city = await loadPack(pack);
@@ -58,6 +80,8 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
           Math.min(devicePixelRatio, phone ? 1.5 : 1.75)
         );
       fit();
+      let light: Choice = "live";
+      scene.setLight(lightOf(light), true);
       await scene.prepare();
       if (signal.aborted) return;
 
@@ -66,16 +90,23 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       let nextLaunch = time + FIRST_LAUNCH;
       let lastFrame = 0;
       let visible = false;
+      let passed = 1; // how far one scrolls until the hero is gone
       let shown: string | null = null;
+      let linked = false;
       let anchors = scene.anchors();
+      const passCard = document.querySelector("[data-pass-card]");
 
-      function draw() {
-        scene.render(time, reducedMotion ? POSTER_TIME : time);
+      /** Without the seconds since the last frame, nothing eases */
+      function draw(seconds?: number) {
+        scene.render(time, {
+          seconds,
+          flying: reducedMotion ? POSTER_TIME : time,
+        });
         anchors = scene.anchors();
         place(stationLabel.current, anchors.station, phone ? -50 : -66);
         place(padLabel.current, anchors.pad, 14);
         const landmark = anchors.landmarks.find(({ name }) => name === shown);
-        if (landmark) place(landmarkLabel.current, landmark.label, -20);
+        if (landmark) placeInside(landmarkLabel.current, landmark.label, frame);
         else if (landmarkLabel.current) hide(landmarkLabel.current);
       }
 
@@ -83,13 +114,14 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         ticking = requestAnimationFrame(tick);
         // 30 frames a second are enough on a phone
         if (phone && now - lastFrame < 32) return;
-        time += Math.min(0.1, (now - lastFrame) / 1000);
+        const seconds = Math.min(0.1, (now - lastFrame) / 1000);
+        time += seconds;
         lastFrame = now;
-        if (!reducedMotion && time > nextLaunch) {
-          scene.launch(time);
-          nextLaunch = time + NEXT_LAUNCH;
+        if (!reducedMotion) {
+          scene.pullBack(scrollY / passed);
+          if (time > nextLaunch) fire();
         }
-        draw();
+        draw(reducedMotion ? undefined : seconds);
         if (reducedMotion && !scene.isFlying()) pause();
       }
       function pause() {
@@ -110,11 +142,22 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         if (!ticking) draw();
       };
 
-      launch.current = () => {
-        scene.launch(time);
+      function fire() {
         nextLaunch = time + NEXT_LAUNCH;
+        if (scene.launch(time)) setLaunches((count) => count + 1);
+      }
+      launch.current = () => {
+        fire();
         resume();
       };
+      relight.current = (next) => {
+        light = next;
+        scene.setLight(lightOf(light), reducedMotion);
+        redraw();
+      };
+      lightTimer = setInterval(() => {
+        if (light === "live") relight.current(light);
+      }, 5 * MINUTE);
 
       // ---- the real station
       watchIss()
@@ -146,17 +189,35 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
             x - (event.clientX - box.left),
             y - (event.clientY - box.top)
           );
-        if (distance(anchors.pad) < 30) return { pad: true, name: null };
+        const none = { pad: false, station: false, craft: -1, name: null };
+        if (distance(anchors.pad) < 30) return { ...none, pad: true };
+        if (distance(anchors.station) < 44) return { ...none, station: true };
+        const craft = anchors.aircraft.findIndex((at) => distance(at) < 30);
+        if (craft >= 0) return { ...none, craft };
         const [best] = anchors.landmarks
           .map(({ name, hover }) => ({ name, away: distance(hover) }))
           .filter(({ away }) => away < reach)
           .sort((a, b) => a.away - b.away);
-        return { pad: false, name: best?.name ?? null };
+        return { ...none, name: best?.name ?? null };
       };
       const show = (name: string | null) => {
         if (name === shown) return;
         shown = name;
-        if (name) landmarkLabel.current!.textContent = name;
+        scene.choose(name);
+        const landmark = anchors.landmarks.find((item) => item.name === name);
+        if (landmark) {
+          const [title, quip] = landmarkLabel.current!.children;
+          title.textContent = landmark.name;
+          quip.textContent = landmark.quip ?? "";
+        }
+        redraw();
+      };
+      /** The beam from the station to the city, and the card about the next pass */
+      const link = (on: boolean) => {
+        if (on === linked) return;
+        linked = on;
+        scene.linkStation(on);
+        passCard?.toggleAttribute("data-linked", on);
         redraw();
       };
 
@@ -164,7 +225,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         "pointerdown",
         (event) => {
           if (event.button !== 0) return;
-          drag = { x: event.clientX, y: event.clientY, ...scene.view };
+          drag = { x: event.clientX, y: event.clientY, ...scene.goal };
           surface.setPointerCapture(event.pointerId);
         },
         { signal }
@@ -179,7 +240,11 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
             );
             redraw();
           } else if (event.pointerType === "mouse") {
-            show(nearest(event, 60).name);
+            const over = nearest(event, 60);
+            show(over.name);
+            link(over.station);
+            surface.style.cursor =
+              over.pad || over.craft >= 0 || over.name ? "pointer" : "";
           }
         },
         { signal }
@@ -192,10 +257,12 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
             Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6;
           drag = null;
           if (!tapped) return;
-          const { pad, name } = nearest(event, 70);
+          const { pad, craft, station, name } = nearest(event, 70);
           if (pad) launch.current();
+          else if (craft >= 0) scene.trick(craft, time);
           else if (event.pointerType !== "mouse") {
             show(name === shown ? null : name);
+            link(station && !linked);
           }
         },
         { signal }
@@ -207,7 +274,9 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       surface.addEventListener(
         "pointerleave",
         (event) => {
-          if (!drag && event.pointerType === "mouse") show(null);
+          if (drag || event.pointerType !== "mouse") return;
+          show(null);
+          link(false);
         },
         { signal }
       );
@@ -224,6 +293,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
 
       const onScreen = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
+        passed = frame.getBoundingClientRect().bottom + scrollY;
         resume();
       });
       onScreen.observe(frame);
@@ -250,6 +320,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
     return () => {
       stop.abort();
       clearInterval(trackTimer);
+      clearInterval(lightTimer);
       stage?.dispose();
     };
   }, [pack, dark, phone, reducedMotion]);
@@ -272,11 +343,14 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       >
         ISS
       </span>
-      <span
+      <div
         ref={landmarkLabel}
         aria-hidden
-        className={`${pill} pointer-events-none opacity-0`}
-      />
+        className="pointer-events-none absolute top-0 left-0 w-max max-w-[230px] rounded-md border border-line bg-surface px-2.5 py-1.5 opacity-0 shadow-md transition-opacity duration-150"
+      >
+        <p className="label text-ink" />
+        <p className="voice text-[17px] leading-tight text-terracotta-ink" />
+      </div>
       <button
         ref={padLabel}
         type="button"
@@ -285,6 +359,31 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       >
         {phone ? "LC-01 · tap" : "LC-01 · tap to launch"}
       </button>
+      <div className="wrap pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-between gap-3">
+        <div
+          role="group"
+          aria-label="Light in the scene"
+          className="label pointer-events-auto flex rounded-full border border-line bg-surface p-0.5 text-[10px]"
+        >
+          {choices.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={name === choice}
+              onClick={() => {
+                setChoice(name);
+                relight.current(name);
+              }}
+              className="min-h-6 cursor-pointer rounded-full px-2.5 text-muted uppercase aria-pressed:bg-ink aria-pressed:text-page"
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <p className="label rounded-full bg-page px-2 text-[10px] text-muted">
+          Launches: <span className="tabular-nums">{launches}</span>
+        </p>
+      </div>
     </div>
   );
 }
@@ -297,6 +396,19 @@ function place(
   if (!label) return;
   label.style.transform = `translate(calc(${x.toFixed(1)}px - 50%), ${(y + dy).toFixed(1)}px)`;
   label.style.opacity = onScreen ? "1" : "0";
+}
+
+/** The same, above the point and never cut off at the sides. */
+function placeInside(
+  label: HTMLElement | null,
+  { x, y, onScreen }: Anchor,
+  frame: HTMLElement
+) {
+  if (!label) return;
+  const half = label.offsetWidth / 2 + 8;
+  const inside = Math.min(Math.max(x, half), frame.clientWidth - half);
+  const top = Math.max(4, y - label.offsetHeight - 6);
+  place(label, { x: inside, y: top, onScreen }, 0);
 }
 
 function hide(label: HTMLElement) {

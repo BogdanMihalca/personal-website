@@ -22,11 +22,17 @@ function roundUp(value: number) {
 
 interface WealthDashDemoProps {
   currency?: Currency;
+  /** Empty, then filling up: how the demo starts when it comes into view */
+  phase?: "still" | "empty" | "filling";
+  /** "off" keeps screen readers quiet while the demo plays by itself */
+  live?: "off";
   onSwitch?: (currency: Currency) => void;
 }
 
 export function WealthDashDemo({
   currency = "EUR",
+  phase = "still",
+  live,
   onSwitch,
 }: WealthDashDemoProps) {
   const rate = rates[currency];
@@ -37,6 +43,8 @@ export function WealthDashDemo({
       currencyDisplay: currency === "RON" ? "code" : "narrowSymbol",
       ...options,
     }).format(euros * rate);
+  const shown = (value: string) =>
+    phase === "empty" ? value.replace(/\d/g, "0") : value;
   const whole = { maximumFractionDigits: 0 };
   const scale = roundUp(largest * rate);
 
@@ -57,9 +65,9 @@ export function WealthDashDemo({
         <div>
           <p className="label text-[var(--wd-muted)]">Net worth</p>
           <p className="text-[34px] leading-tight font-semibold tracking-[-0.03em] md:text-[42px]">
-            <RollingNumber value={format(total)} />
+            <RollingNumber value={shown(format(total))} />
           </p>
-          <p role="status" className="sr-only">
+          <p role="status" aria-live={live} className="sr-only">
             {onSwitch && `Net worth ${format(total)}`}
           </p>
         </div>
@@ -83,7 +91,7 @@ export function WealthDashDemo({
       </div>
 
       <dl className="mt-3">
-        {pockets.map(({ name, euros }) => (
+        {pockets.map(({ name, euros }, i) => (
           <div
             key={name}
             className="grid grid-cols-[88px_1fr_88px] items-center gap-3 border-t border-[var(--wd-line)] py-[9px] text-sm md:grid-cols-[104px_1fr_104px]"
@@ -94,12 +102,15 @@ export function WealthDashDemo({
               className="h-1.5 overflow-hidden rounded-full bg-[var(--wd-track)]"
             >
               <span
-                className="block h-full rounded-full bg-[var(--wd)] transition-[width] duration-300 motion-reduce:transition-none"
-                style={{ width: `${((euros * rate) / scale) * 100}%` }}
+                className={`block h-full rounded-full bg-[var(--wd)] transition-[width] duration-300 motion-reduce:transition-none ${phase === "filling" ? "fill-in" : ""} ${phase === "empty" ? "invisible" : ""}`}
+                style={{
+                  width: `${((euros * rate) / scale) * 100}%`,
+                  animationDelay: `${i * 110}ms`,
+                }}
               />
             </dd>
             <dd className="num text-right text-[12.5px]">
-              <RollingNumber value={format(euros, whole)} />
+              <RollingNumber value={shown(format(euros, whole))} />
             </dd>
           </div>
         ))}

@@ -11,7 +11,7 @@ export const home = {
     /** Landmark pack; posters live in public/hero/<pack>-*. Null: no landmarks. */
     pack: "barcelona" as string | null,
     summary:
-      "A folded-paper model of Barcelona seen from the sea: the Eixample grid, Sagrada Família, Torre Glòries, Montjuïc, Hotel W on the waterfront and the Collserola hills with Tibidabo. Paper planes circle above, a rocket leaves pad LC-01 and the ISS crosses the sky.",
+      "An architectural model of Barcelona seen from the sea: the Eixample grid with its terracotta roofs, Sagrada Família, Torre Glòries, Montjuïc, Hotel W on the waterfront and the Collserola hills with Tibidabo. Planes and a helicopter circle above, a rocket leaves pad LC-01 and the ISS crosses the sky. The light follows the time of day in the city.",
   },
 };
 

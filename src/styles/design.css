@@ -43,6 +43,15 @@
   --pf-flag: #95501a;
 }
 
+/* One way of moving: quick, with a little spring */
+:root {
+  --spring: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 180ms;
+  --dur-med: 450ms;
+  --dur-slow: 800ms;
+}
+
 /* The Obsidian values appear twice because CSS cannot share one block between
    a media query and an attribute. Keep both in step. */
 :root[data-theme="dark"],

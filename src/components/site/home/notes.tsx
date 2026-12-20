@@ -13,7 +13,7 @@ export function Notes({ lead, notes, total }: HomeNotes) {
           id="notes-title"
           className="col-span-6 text-[26px] leading-none font-semibold tracking-[-0.025em] max-lg:mt-2 md:text-[32px]"
         >
-          Writing
+          <span className="rise">Writing</span>
         </h2>
         <p className="label col-span-3 text-right text-muted max-lg:hidden">
           {total} notes

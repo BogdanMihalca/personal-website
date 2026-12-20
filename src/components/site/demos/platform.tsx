@@ -8,10 +8,16 @@ const remotes = [
 interface PlatformDemoProps {
   /** How often the button was pressed */
   attempts?: number;
+  /** "off" keeps screen readers quiet while the demo plays by itself */
+  live?: "off";
   onInject?: () => void;
 }
 
-export function PlatformDemo({ attempts = 0, onInject }: PlatformDemoProps) {
+export function PlatformDemo({
+  attempts = 0,
+  live,
+  onInject,
+}: PlatformDemoProps) {
   const blocked = attempts > 0;
   return (
     <figure
@@ -22,7 +28,7 @@ export function PlatformDemo({ attempts = 0, onInject }: PlatformDemoProps) {
         viewBox="0 0 520 190"
         className="block w-full font-sans"
         role="img"
-        aria-label={`One shell application loading three remote applications.${blocked ? " A script injected into Remote B was stopped." : ""}`}
+        aria-label={`One shell application loading three remote applications.${blocked ? " A script that tried to reach the shell was stopped." : ""}`}
       >
         <path
           d="M260 68V100H90V124M260 100V124M260 100H430V124"
@@ -44,7 +50,7 @@ export function PlatformDemo({ attempts = 0, onInject }: PlatformDemoProps) {
           <text x="260" y="51" fontWeight="600">
             Shell
           </text>
-          {remotes.map(({ name, x }, i) => (
+          {remotes.map(({ name, x }) => (
             <g key={name}>
               <rect
                 x={x}
@@ -53,8 +59,7 @@ export function PlatformDemo({ attempts = 0, onInject }: PlatformDemoProps) {
                 height="42"
                 rx="8"
                 fill="var(--surface)"
-                stroke={blocked && i === 1 ? "var(--alert)" : "var(--line)"}
-                strokeWidth={blocked && i === 1 ? 2 : 1}
+                stroke="var(--line)"
               />
               <text x={x + 60} y="150">
                 {name}
@@ -62,13 +67,37 @@ export function PlatformDemo({ attempts = 0, onInject }: PlatformDemoProps) {
             </g>
           ))}
         </g>
+        {blocked && (
+          <g key={attempts} fill="none" stroke="var(--alert)">
+            <rect
+              className="flash"
+              x="190"
+              y="24"
+              width="140"
+              height="44"
+              rx="8"
+              strokeWidth="2"
+            />
+            <rect
+              className="packet [transform-box:fill-box] [transform-origin:center]"
+              x="334"
+              y="40"
+              width="16"
+              height="12"
+              rx="2"
+              fill="var(--alert)"
+            />
+          </g>
+        )}
       </svg>
       <figcaption className="border-t border-line px-5 py-3">
         <div className="flex items-center justify-between gap-3">
           <p className="label text-muted">
             Simulated ·{" "}
             <span className={blocked ? "text-alert" : ""}>
-              {blocked ? `${attempts} blocked` : "policy active"}
+              {blocked
+                ? `${attempts} blocked · CSP violation`
+                : "policy active"}
             </span>
           </p>
           <button
@@ -79,9 +108,13 @@ export function PlatformDemo({ attempts = 0, onInject }: PlatformDemoProps) {
             Inject script
           </button>
         </div>
-        <div role="log" className="mt-2.5 min-h-[7.5em] text-sm md:min-h-[6em]">
+        <div
+          role="log"
+          aria-live={live}
+          className="mt-2.5 min-h-[7.5em] text-sm md:min-h-[6em]"
+        >
           {blocked ? (
-            <div key={attempts}>
+            <div key={attempts} className="late [animation-delay:450ms]">
               <p className="num text-[12px] [overflow-wrap:anywhere] text-alert">
                 Refused to execute inline script because it violates the
                 directive &quot;script-src &#39;self&#39;&quot;.

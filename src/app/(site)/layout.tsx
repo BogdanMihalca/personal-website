@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Consent } from "@/components/site/consent";
 import { Nav } from "@/components/site/nav";
-import { Reveal } from "@/components/site/reveal";
+import { MotionLoader } from "@/components/site/motion/loader";
 import { SiteFooter } from "@/components/site/site-footer";
 import { StatusBar } from "@/components/site/status-bar";
 import { ThemeScript } from "@/components/site/theme-script";
@@ -51,7 +51,7 @@ export default function SiteLayout({
           {children}
         </main>
         <SiteFooter />
-        <Reveal />
+        <MotionLoader />
         <Consent />
       </body>
     </html>

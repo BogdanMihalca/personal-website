@@ -1,15 +1,19 @@
-/** A spot on the slab: x runs west to east, z runs from the hills to the sea. */
+/** A spot on the ground: x runs west to east, z runs from the hills to the sea. */
 export type Spot = [x: number, z: number];
 
 export type LandmarkKind =
-  "spires" | "bullet" | "sail" | "castle-hill" | "column" | "temple" | "mast";
+  "spires" | "bullet" | "sail" | "fortress" | "column" | "temple" | "mast";
 
 export interface Landmark {
   kind: LandmarkKind;
   at: Spot;
+  /** Height of the ground it stands on */
+  base?: number;
   scale?: number;
   /** Shown on hover or tap. Leave it out for landmarks without a label. */
   name?: string;
+  /** A short remark under the name */
+  quip?: string;
   /** Height of the label, and of the point one hovers */
   label?: number;
   hover?: number;
@@ -22,10 +26,22 @@ export interface Hill {
 
 /** A city for the hero scene. `home.scene.pack` in site.config.ts picks one. */
 export interface CityPack {
-  /** Where the land ends, for every x between -22 and 22 */
+  /** Where the land ends, for every x between -34 and 34 */
   coast: (x: number) => number;
+  palette: {
+    ground: string;
+    wall: string;
+    roofs: string[];
+    courtyard: string;
+    hill: string;
+    tree: string;
+    sand: string;
+    shore: string;
+    deep: string;
+    stone: string;
+  };
   grid: {
-    /** Cut corners, like the blocks of the Eixample */
+    /** Blocks with cut corners around a courtyard, like the Eixample */
     chamfered: boolean;
     columns: [from: number, to: number];
     rows: [from: number, to: number];

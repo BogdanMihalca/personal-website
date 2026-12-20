@@ -1,5 +1,6 @@
 import { getNextPasses, type IssPass } from "@/lib/iss";
 import { home } from "@/site.config";
+import { Countdown } from "../countdown";
 import { Upcoming } from "../upcoming";
 
 const format = (date: Date, options: Intl.DateTimeFormatOptions) =>
@@ -16,6 +17,7 @@ export const passDay = ({ start }: IssPass) =>
 /** A card beside the name on desktop, a short strip under the actions on phones. */
 export async function PassCard() {
   const passes = await getNextPasses();
+  if (!passes) return null; // never show old data as if it were live
   const heading = (
     <p className="label flex items-center gap-2 pl-[3px] text-muted">
       <i className="dot" />
@@ -26,20 +28,19 @@ export async function PassCard() {
   return (
     <aside
       aria-label="International Space Station"
+      data-pass-card
       className="col-span-4 col-start-9 row-span-4 row-start-2 self-start rounded-lg border border-line bg-surface px-3.5 py-3 max-lg:mt-[22px] lg:mt-3 lg:rounded-[10px] lg:px-5 lg:py-[18px]"
     >
       {heading}
       <Upcoming
-        ends={passes?.map(({ end }) => +end) ?? []}
+        ends={passes.map(({ end }) => +end)}
         fallback={
           <p className="mt-1 text-sm text-body lg:mt-2.5 lg:text-base">
-            {passes
-              ? "None this week. It still flies over, just not in the dark."
-              : "ISS data is resting. Back soon."}
+            None this week. It still flies over, just not in the dark.
           </p>
         }
       >
-        {(passes ?? []).map((pass) => (
+        {passes.map((pass) => (
           <Pass key={+pass.start} pass={pass} />
         ))}
       </Upcoming>
@@ -56,11 +57,18 @@ function Pass({ pass }: { pass: IssPass }) {
         <b className="font-medium text-ink">
           {passDay(pass)} {passTime(pass)}
         </b>{" "}
-        · {minutes} · max {pass.maxElevation}° · look {pass.direction}
+        ·{" "}
+        <span className="num text-xs leading-none text-ink">
+          <Countdown start={+pass.start} />
+        </span>{" "}
+        · {minutes} · look {pass.direction}
       </p>
       <div className="max-lg:hidden">
         <p className="mt-2.5 mb-1.5 text-[28px] leading-none font-medium tracking-[-0.02em] text-body tabular-nums">
           {passDay(pass)} {passTime(pass)}
+        </p>
+        <p className="num mb-2 text-[15px] text-ink">
+          <Countdown start={+pass.start} />
         </p>
         <p className="text-sm text-muted">
           Look {pass.direction}. A bright dot that moves and never blinks.

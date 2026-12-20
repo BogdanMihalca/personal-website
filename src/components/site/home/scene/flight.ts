@@ -5,110 +5,21 @@ import {
   CatmullRomCurve3,
   ConeGeometry,
   CylinderGeometry,
-  EdgesGeometry,
-  Float32BufferAttribute,
+  DoubleSide,
   Group,
   IcosahedronGeometry,
   Line,
   LineBasicMaterial,
   LineDashedMaterial,
-  LineSegments,
+  MathUtils,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  RingGeometry,
   Vector3,
   type Object3D,
 } from "three";
-import type { Paper } from "./paper";
-
-/** Paper planes on slow loops with dashed contrails. */
-export function createPlanes(scene: Object3D, paper: Paper, count: number) {
-  const shape = new BufferGeometry().setAttribute(
-    "position",
-    new Float32BufferAttribute(
-      // Two wings and the fold under them
-      [
-        [0, 0, 1, 0, 0, -0.55, -0.62, 0.06, -0.62],
-        [0, 0, 1, 0.62, 0.06, -0.62, 0, 0, -0.55],
-        [0, 0, 1, 0, -0.22, -0.55, 0, 0, -0.55],
-      ].flat(),
-      3
-    )
-  );
-  shape.computeVertexNormals();
-  const folds = new EdgesGeometry(shape);
-  const foldLine = new LineBasicMaterial({
-    color: paper.colors.planeEdge,
-    transparent: true,
-    opacity: paper.dark ? 0.5 : 0.7,
-  });
-  const contrail = new LineDashedMaterial({
-    color: paper.colors.accent,
-    dashSize: 0.25,
-    gapSize: 0.22,
-    transparent: true,
-    opacity: 0.55,
-  });
-  const CONTRAIL_POINTS = 70;
-
-  const planes = [
-    { x: -3, z: -4, rx: 13, rz: 6, height: 5.2, speed: 0.16, start: 0.2 },
-    { x: 4, z: -2, rx: 9, rz: 5, height: 7.4, speed: -0.2, start: 2.1 },
-    { x: -8, z: 0, rx: 6, rz: 4, height: 4, speed: 0.26, start: 4 },
-    { x: 6, z: -6, rx: 7, rz: 3.5, height: 9.2, speed: 0.13, start: 5.1 },
-  ]
-    .slice(0, count)
-    .map((loop) => {
-      const plane = new Mesh(shape, paper.materials.paper);
-      plane.scale.setScalar(1.6);
-      plane.castShadow = true;
-      plane.add(new LineSegments(folds, foldLine));
-      const trail = new Line(
-        new BufferGeometry().setAttribute(
-          "position",
-          new Float32BufferAttribute(CONTRAIL_POINTS * 3, 3)
-        ),
-        contrail
-      );
-      trail.frustumCulled = false; // its points move every frame
-      scene.add(plane, trail);
-      return { ...loop, plane, trail };
-    });
-
-  const place = (
-    loop: (typeof planes)[number],
-    time: number,
-    into: Vector3
-  ) => {
-    const angle = loop.start + time * loop.speed;
-    return into.set(
-      loop.x + Math.cos(angle) * loop.rx,
-      loop.height + Math.sin(angle * 2) * 0.6,
-      loop.z + Math.sin(angle) * loop.rz
-    );
-  };
-  const point = new Vector3();
-  const next = new Vector3();
-
-  return (time: number) => {
-    for (const loop of planes) {
-      const direction = Math.sign(loop.speed);
-      place(loop, time, loop.plane.position);
-      place(loop, time + 0.05 * direction, next);
-      loop.plane.lookAt(next);
-      const climb = next.y - loop.plane.position.y;
-      loop.plane.rotateZ(-direction * 0.35 - climb * 2);
-
-      const { position } = loop.trail.geometry.attributes;
-      for (let i = 0; i < CONTRAIL_POINTS; i += 1) {
-        const { x, y, z } = place(loop, time - i * 0.045 * direction, point);
-        position.setXYZ(i, x, y, z);
-      }
-      position.needsUpdate = true;
-      loop.trail.computeLineDistances();
-    }
-  };
-}
+import type { Kit } from "./materials";
 
 const FLIGHT = 6.5; // seconds
 const PUFFS = 3.5;
@@ -116,33 +27,25 @@ const TRAIL_POINTS = 160;
 const MAX_ROCKETS = 3;
 
 /** The launch pad and the rockets that leave it. */
-export function createPad(scene: Object3D, paper: Paper, pad: Vector3) {
-  const { materials, add } = paper;
+export function createPad(
+  scene: Object3D,
+  kit: Kit,
+  pad: Vector3,
+  /** Where the water in front of the pad is */
+  shore: number
+) {
+  const { materials, add } = kit;
   const site = new Group();
   site.position.copy(pad);
   scene.add(site);
-  const edges = { edges: 30 };
   add(
     site,
     new CylinderGeometry(1.1, 1.25, 0.25, 16),
-    materials.mark,
-    [0, 0.12, 0],
-    edges
+    materials.stone,
+    [0, 0.12, 0]
   );
-  add(
-    site,
-    new BoxGeometry(0.22, 2.6, 0.22),
-    materials.mark,
-    [-0.75, 1.3, 0],
-    edges
-  );
-  add(
-    site,
-    new BoxGeometry(0.6, 0.06, 0.06),
-    materials.mark,
-    [-0.45, 2.2, 0],
-    edges
-  );
+  add(site, new BoxGeometry(0.22, 2.6, 0.22), materials.stone, [-0.75, 1.3, 0]);
+  add(site, new BoxGeometry(0.6, 0.06, 0.06), materials.stone, [-0.45, 2.2, 0]);
 
   const route = new CatmullRomCurve3(
     [
@@ -163,7 +66,7 @@ export function createPad(scene: Object3D, paper: Paper, pad: Vector3) {
     puff: new IcosahedronGeometry(1, 0),
   };
   const flameMaterial = new MeshBasicMaterial({
-    color: paper.colors.plume,
+    color: 0xffb061,
     transparent: true,
     opacity: 0.95,
     blending: AdditiveBlending,
@@ -171,44 +74,47 @@ export function createPad(scene: Object3D, paper: Paper, pad: Vector3) {
   });
   const up = new Vector3(0, 1, 0);
 
+  // Every launch sends two rings out over the water
+  const ring = new RingGeometry(0.94, 1, 48).rotateX(-Math.PI / 2);
+  const RIPPLE = 4.2;
+
   interface Rocket {
     start: number;
     ship: Group;
     flame: Mesh;
     trail: Line<BufferGeometry, LineBasicMaterial>;
     puffs: Mesh<BufferGeometry, MeshStandardMaterial>[];
+    rings: Mesh<BufferGeometry, MeshBasicMaterial>[];
   }
   const rockets: Rocket[] = [];
 
   function launch(time: number) {
-    if (rockets.length >= MAX_ROCKETS) return;
+    if (rockets.length >= MAX_ROCKETS) return false;
     const ship = new Group();
     ship.scale.setScalar(1.5);
-    add(ship, shapes.body, materials.paper, [0, 0.75, 0]);
-    add(ship, shapes.nose, materials.paper, [0, 1.77, 0]);
-    add(ship, shapes.band, materials.accent, [0, 1.25, 0]);
+    add(ship, shapes.body, materials.white, [0, 0.75, 0]);
+    add(ship, shapes.nose, materials.white, [0, 1.77, 0]);
+    add(ship, shapes.band, materials.trim, [0, 1.25, 0]);
     for (let i = 0; i < 3; i += 1) {
       const angle = (i * Math.PI * 2) / 3;
-      add(ship, shapes.fin, materials.paper, [
+      add(ship, shapes.fin, materials.trim, [
         Math.cos(angle) * 0.2,
         0.2,
         Math.sin(angle) * 0.2,
       ]).rotation.y = -angle;
     }
-    const flame = add(ship, shapes.flame, flameMaterial, [0, -0.45, 0], {
-      shadow: false,
-    });
+    const flame = add(ship, shapes.flame, flameMaterial, [0, -0.45, 0], false);
     flame.rotation.x = Math.PI;
 
     const trail = new Line(
       new BufferGeometry().setFromPoints(routePoints),
-      new LineBasicMaterial({ color: paper.colors.accent, transparent: true })
+      new LineBasicMaterial({ color: kit.accentColor, transparent: true })
     );
     const puffs = Array.from({ length: 9 }, () => {
       const puff = new Mesh(
         shapes.puff,
         new MeshStandardMaterial({
-          color: paper.colors.paper,
+          color: 0xf6f5f1,
           flatShading: true,
           transparent: true,
         })
@@ -216,12 +122,25 @@ export function createPad(scene: Object3D, paper: Paper, pad: Vector3) {
       scene.add(puff);
       return puff;
     });
-    scene.add(ship, trail);
-    rockets.push({ start: time, ship, flame, trail, puffs });
+    const rings = [0, 1].map(() => {
+      const wave = new Mesh(
+        ring,
+        new MeshBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          depthWrite: false,
+        })
+      );
+      wave.position.set(pad.x, -0.12, shore);
+      return wave;
+    });
+    scene.add(ship, trail, ...rings);
+    rockets.push({ start: time, ship, flame, trail, puffs, rings });
+    return true;
   }
 
   function update(time: number) {
-    for (const { start, ship, flame, trail, puffs } of rockets) {
+    for (const { start, ship, flame, trail, puffs, rings } of rockets) {
       const progress = Math.min(1, (time - start) / FLIGHT);
       const along = Math.min(
         0.999,
@@ -245,13 +164,18 @@ export function createPad(scene: Object3D, paper: Paper, pad: Vector3) {
         puff.scale.setScalar((0.35 + (i % 3) * 0.15) * (0.4 + spread));
         puff.material.opacity = 0.9 * (1 - spread);
       });
+      rings.forEach((wave, i) => {
+        const age = MathUtils.clamp((time - start - i * 0.7) / RIPPLE, 0, 1);
+        wave.scale.setScalar(0.4 + age * 5.5);
+        wave.material.opacity = age ? 0.65 * (1 - age) : 0;
+      });
     }
     while (rockets.length && time - rockets[0].start >= FLIGHT) {
-      const { ship, trail, puffs } = rockets.shift()!;
-      scene.remove(ship, trail, ...puffs);
+      const { ship, trail, puffs, rings } = rockets.shift()!;
+      scene.remove(ship, trail, ...puffs, ...rings);
       trail.geometry.dispose();
       trail.material.dispose();
-      puffs.forEach((puff) => puff.material.dispose());
+      [...puffs, ...rings].forEach(({ material }) => material.dispose());
     }
   }
 
@@ -261,8 +185,8 @@ export function createPad(scene: Object3D, paper: Paper, pad: Vector3) {
 const ORBIT = 70;
 
 /** The station on its dashed orbit. The angle is measured from the top. */
-export function createStation(scene: Object3D, paper: Paper, phone: boolean) {
-  const { materials, add } = paper;
+export function createStation(scene: Object3D, kit: Kit, phone: boolean) {
+  const { materials, add } = kit;
   const orbit = new Group();
   orbit.position.set(0, phone ? -61 : -58, -20);
   orbit.rotation.set(0.1, 0, -0.16);
@@ -276,7 +200,7 @@ export function createStation(scene: Object3D, paper: Paper, phone: boolean) {
     new Line(
       new BufferGeometry().setFromPoints(circle),
       new LineDashedMaterial({
-        color: paper.colors.accent,
+        color: kit.accentColor,
         dashSize: 0.7,
         gapSize: 0.9,
         transparent: true,
@@ -287,11 +211,11 @@ export function createStation(scene: Object3D, paper: Paper, phone: boolean) {
 
   const station = new Group();
   station.scale.setScalar(0.9);
-  add(station, new BoxGeometry(4.2, 0.12, 0.12), materials.paper);
+  add(station, new BoxGeometry(4.2, 0.12, 0.12), materials.white);
   add(
     station,
     new CylinderGeometry(0.2, 0.2, 1.8, 10),
-    materials.paper
+    materials.white
   ).rotation.x = Math.PI / 2;
   const panel = new BoxGeometry(0.42, 0.02, 1.3);
   for (const x of [-1.9, -1.35, 1.35, 1.9]) {
@@ -301,7 +225,33 @@ export function createStation(scene: Object3D, paper: Paper, phone: boolean) {
   }
   orbit.add(station);
 
+  // A faint cone from the station down to the city, while it is chosen
+  const HEIGHT = 1;
+  const beam = new Mesh(
+    new ConeGeometry(0.14, HEIGHT, 28, 1, true)
+      .translate(0, -HEIGHT / 2, 0)
+      .rotateX(-Math.PI / 2),
+    new MeshBasicMaterial({
+      color: kit.accentColor,
+      transparent: true,
+      opacity: 0.1,
+      side: DoubleSide,
+      depthWrite: false,
+    })
+  );
+  beam.visible = false;
+  scene.add(beam);
+  const city = new Vector3(0, 0, -5);
+
   return {
+    /** Draws the link between the station and the city, or takes it away. */
+    link(on: boolean) {
+      beam.visible = on;
+      if (!on) return;
+      station.getWorldPosition(beam.position);
+      beam.lookAt(city);
+      beam.scale.setScalar(beam.position.distanceTo(city));
+    },
     place(fromTop: number) {
       const angle = Math.PI / 2 - fromTop;
       station.position.set(Math.cos(angle) * ORBIT, Math.sin(angle) * ORBIT, 0);

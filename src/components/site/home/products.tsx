@@ -22,7 +22,7 @@ export function Products() {
             id="projects-title"
             className="mt-2 text-[42px] leading-[0.98] font-semibold tracking-[-0.035em] md:text-[56px] lg:mt-4 lg:text-[46px]"
           >
-            Things I built and run
+            <span className="rise">Things I built and run</span>
           </h2>
           <p className="label mt-5 text-muted max-lg:hidden">
             {products.length} live
