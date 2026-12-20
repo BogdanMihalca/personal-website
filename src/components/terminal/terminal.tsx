@@ -98,6 +98,27 @@ export function Terminal({ onClose }: TerminalProps) {
 
   const inputRef = useRef<HTMLInputElement>(null);
   const terminalRef = useRef<HTMLDivElement>(null);
+  const mountedRef = useRef(true);
+  const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
+
+  const schedule = useCallback((fn: () => void, ms: number) => {
+    const id = setTimeout(() => {
+      timersRef.current.delete(id);
+      if (mountedRef.current) fn();
+    }, ms);
+    timersRef.current.add(id);
+    return id;
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    const timers = timersRef.current;
+    return () => {
+      mountedRef.current = false;
+      timers.forEach(clearTimeout);
+      timers.clear();
+    };
+  }, []);
 
   // Enhanced boot sequence
   const bootSequence = useCallback(async () => {
@@ -176,6 +197,14 @@ export function Terminal({ onClose }: TerminalProps) {
   useEffect(() => {
     bootSequence();
   }, [bootSequence]);
+
+  // Restore focus explicitly when Terminal 0 closes and unmounts
+  useLayoutEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    return () => {
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, []);
 
   // A modal dialog keeps the focus inside. Minimized, the page is usable again.
   useLayoutEffect(() => {
@@ -757,7 +786,7 @@ export function Terminal({ onClose }: TerminalProps) {
     addLine("💫 Particle field generated with quantum properties", "success");
 
     // Clear particles after animation
-    setTimeout(() => setNeonParticles([]), 5000);
+    schedule(() => setNeonParticles([]), 5000);
   };
 
   // Creative feature: Trigger glitch effect
@@ -767,12 +796,12 @@ export function Terminal({ onClose }: TerminalProps) {
 
     await typeWriter("Ḑ̴̈i̵̍g̷̈́i̴̾t̷̿a̵̽l̴̈ ̷̏r̴̈e̵̽a̷̾l̴̽i̷̿t̸̍y̵̽ ̴̈d̷̏e̵̽s̷̿t̴̾a̵̽b̷̏i̴̽l̷̿i̸̾z̵̽ȅ̷d̴̈", "error");
 
-    setTimeout(() => {
+    schedule(() => {
       setGlitchIntensity(0.5);
       addLine("🔧 Quantum stabilizers engaged", "warning");
     }, 1000);
 
-    setTimeout(() => {
+    schedule(() => {
       setGlitchIntensity(0);
       addLine("✅ Reality matrix restored", "success");
     }, 3000);
@@ -1123,7 +1152,7 @@ export function Terminal({ onClose }: TerminalProps) {
         await typeWriter("Saving neural state...", "system");
         await typeWriter("Disconnecting synaptic links...", "system");
         setLines([]);
-        setTimeout(bootSequence, 1000);
+        schedule(bootSequence, 1000);
         break;
 
       case "whoami":
@@ -1173,17 +1202,19 @@ export function Terminal({ onClose }: TerminalProps) {
         await typeWriter("Saving consciousness state...", "system");
         await typeWriter("Closing synaptic connections...", "system");
         await typeWriter("👋 Until we meet again in the neural net...", "hack");
-        setTimeout(onClose, 1200);
+        schedule(onClose, 1200);
         break;
 
-      case "legacy":
+      case "legacy": {
+        const legacyModule = import("@/components/site/secrets/legacy");
         await typeWriter(
           "Rolling back to MBC_v1.0 for ten seconds...",
           "warning"
         );
-        onClose();
-        (await import("@/components/site/secrets/legacy")).goLegacy();
+        (await legacyModule).goLegacy();
+        if (mountedRef.current) onClose();
         break;
+      }
 
       default:
         if (mainCmd === "hack") {
@@ -1357,6 +1388,9 @@ export function Terminal({ onClose }: TerminalProps) {
       onCancel={(event) => {
         event.preventDefault();
         onClose();
+      }}
+      onClick={(event) => {
+        if (!isMinimized && event.target === dialogRef.current) onClose();
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape") onClose();
@@ -1573,13 +1607,14 @@ export function Terminal({ onClose }: TerminalProps) {
               )}
             </div>
 
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-1">
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setIsMinimized(!isMinimized);
                 }}
-                className="text-cyan-400 hover:text-cyan-300 transition-colors text-lg hover:scale-110 transform duration-200 font-mono"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center text-cyan-400 hover:text-cyan-300 transition-colors text-lg hover:scale-110 transform duration-200 font-mono"
                 aria-label={
                   isMinimized ? "Expand terminal" : "Minimize terminal"
                 }
@@ -1587,11 +1622,12 @@ export function Terminal({ onClose }: TerminalProps) {
                 {isMinimized ? "⬆" : "⬇"}
               </button>
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onClose();
                 }}
-                className="text-red-400 hover:text-red-300 transition-colors text-lg hover:scale-110 transform duration-200 font-mono"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center text-red-400 hover:text-red-300 transition-colors text-lg hover:scale-110 transform duration-200 font-mono"
                 aria-label="Close terminal"
               >
                 ✕

@@ -26,7 +26,7 @@ interface PlanFlipDemoProps {
   /** The cards fly in from the deck */
   dealing?: boolean;
   /** "off" keeps screen readers quiet while the demo plays by itself */
-  live?: "off";
+  live?: "off" | "polite";
   deckRef?: RefObject<HTMLDivElement | null>;
   onKeyDown?: (event: KeyboardEvent) => void;
   onPick?: (card: number) => void;

@@ -23,7 +23,7 @@ const bundled: Tle = [
   "2 25544  51.6317 103.4869 0006919 144.9440 215.2005 15.49923112600465",
 ];
 
-const readStored = cache(async () => {
+const queryStored = async () => {
   try {
     return await prisma.orbitData.findUnique({ where: { satelliteId: ISS } });
   } catch {
@@ -31,23 +31,59 @@ const readStored = cache(async () => {
     // The bundled orbit does the job, so this must never break a page.
     return null;
   }
-});
+};
+
+const readStored = cache(queryStored);
+
+/** Builds, CI runs and preview deploys use the stored or bundled TLE only. */
+function isBuildOrPreview() {
+  const {
+    NEXT_PHASE,
+    VERCEL_ENV,
+    NEXT_PUBLIC_VERCEL_ENV,
+    CF_PAGES_BRANCH,
+    PREVIEW,
+    CI,
+  } = process.env;
+  if (NEXT_PHASE === "phase-production-build") return true;
+  if (VERCEL_ENV === "preview" || NEXT_PUBLIC_VERCEL_ENV === "preview") {
+    return true;
+  }
+  if (
+    CF_PAGES_BRANCH &&
+    CF_PAGES_BRANCH !== "main" &&
+    CF_PAGES_BRANCH !== "master"
+  ) {
+    return true;
+  }
+  return PREVIEW === "true" || CI === "true";
+}
 
 /** The newest orbit we have, or null when it is too old to trust. */
-export async function getOrbit(): Promise<Tle | null> {
-  const stored = await readStored();
+export async function getOrbit({ fresh = false } = {}): Promise<Tle | null> {
+  const stored = await (fresh ? queryStored() : readStored());
   const orbits: Tle[] = [bundled];
   if (stored) orbits.push([stored.line1, stored.line2]);
   const newest = orbits.sort((a, b) => +epochOf(b) - +epochOf(a))[0];
   return Date.now() - +epochOf(newest) < 14 * DAY ? newest : null;
 }
 
+let inflight: Promise<void> | null = null;
+
 /**
  * Fetches a new orbit when the stored one is older than 6 hours. The database
  * keeps the time of the next try, so all servers together ask CelesTrak once.
  */
-export async function refreshOrbit() {
-  const stored = await readStored();
+export function refreshOrbit(): Promise<void> {
+  if (isBuildOrPreview()) return Promise.resolve();
+  inflight ??= runRefresh().finally(() => {
+    inflight = null;
+  });
+  return inflight;
+}
+
+async function runRefresh() {
+  const stored = await queryStored();
   const now = new Date();
   if (stored && stored.nextCheckAt > now) return;
 
@@ -171,7 +207,7 @@ let hourly: { key: string; passes: IssPass[] } | undefined;
 export async function getNextPasses(): Promise<IssPass[] | null> {
   const tle = await getOrbit();
   if (!tle) return null;
-  const key = `${tle[0]} ${Math.floor(Date.now() / (60 * MINUTE))}`;
+  const key = `${tle[0]} ${home.lat},${home.lon} ${Math.floor(Date.now() / (60 * MINUTE))}`;
   if (hourly?.key !== key) {
     hourly = { key, passes: findPasses(tle, new Date(), 4) };
   }

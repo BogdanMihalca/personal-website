@@ -1,3 +1,5 @@
+import "server-only";
+
 import { prisma } from "@/lib/prisma";
 import { PostStatus } from "@prisma/client";
 
@@ -172,8 +174,7 @@ export async function getViewsOverTime(days = 30) {
   });
 
   // Process and group the data in memory
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const viewsByDate: any = {};
+  const viewsByDate: Record<string, number> = {};
 
   allViews.forEach((view) => {
     const dateStr = view.createdAt.toISOString().split("T")[0];
@@ -187,7 +188,7 @@ export async function getViewsOverTime(days = 30) {
   return Object.entries(viewsByDate).map(([date, views]) => ({
     date,
     views,
-  })) as { date: string; views: number }[];
+  }));
 }
 export async function getCategoryStats() {
   const categories = await prisma.category.findMany({

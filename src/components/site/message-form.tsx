@@ -74,6 +74,7 @@ export function MessageForm({
       widgetId.current = getTurnstile()?.render(widget.current, {
         sitekey,
         theme: document.documentElement.dataset.theme ?? "auto",
+        "error-callback": () => true,
       });
     });
     return () => {

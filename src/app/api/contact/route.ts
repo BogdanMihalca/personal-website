@@ -117,12 +117,19 @@ export async function POST(req: NextRequest) {
   }
 
   // ── 5. Deliver message ────────────────────────────────────────────────────
+  const hookUrl = process.env.CONTACT_HOOK_URL;
+  if (!hookUrl) {
+    console.error("CONTACT_HOOK_URL is not configured");
+    return new Response("Error sending message", { status: 500 });
+  }
   try {
-    const response = await fetch(process.env.CONTACT_HOOK_URL as string, {
+    const response = await fetch(hookUrl, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: process.env.CONTACT_AUTHENTICATION as string,
+        ...(process.env.CONTACT_AUTHENTICATION
+          ? { Authorization: process.env.CONTACT_AUTHENTICATION }
+          : {}),
       },
       body: JSON.stringify({
         email,

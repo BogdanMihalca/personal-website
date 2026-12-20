@@ -14,7 +14,7 @@
   --accent: #2346ff;
   --accent-soft: rgba(35, 70, 255, 0.08);
   /* Blocked and alert states only */
-  --alert: #d43a2f;
+  --alert: #c23025;
 
   /* Warm colours. Small text uses terracotta-ink, which is dark enough. */
   --terracotta: #c4622d;

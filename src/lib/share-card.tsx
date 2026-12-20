@@ -19,11 +19,26 @@ interface ShareCard {
   value?: string;
 }
 
+/** Removes lone surrogates and control codes, and trims by full code points. */
+function cleanText(input: string, maxChars: number) {
+  const safe = input
+    .toWellFormed()
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .trim();
+  const glyphs = [...safe];
+  return glyphs.length > maxChars
+    ? `${glyphs.slice(0, maxChars - 1).join("")}…`
+    : safe;
+}
+
 /** The 1200×630 typographic cover used for every page and post. */
 export async function shareCard({ label, title, value }: ShareCard) {
   const [sans, mono] = await fonts;
-  const text = title.length > 140 ? `${title.slice(0, 139)}…` : title;
-  const size = text.length > 90 ? 62 : text.length > 45 ? 76 : 104;
+  const text = cleanText(title || "Notes", 140);
+  const safeLabel = cleanText(label || "Note", 60);
+  const safeValue = value ? cleanText(value, 40) : "";
+  const length = [...text].length;
+  const size = length > 90 ? 62 : length > 45 ? 76 : 104;
 
   return new ImageResponse(
     <div
@@ -60,6 +75,7 @@ export async function shareCard({ label, title, value }: ShareCard) {
         style={{
           display: "flex",
           justifyContent: "space-between",
+          gap: 24,
           fontFamily: "Martian",
           fontSize: 20,
           letterSpacing: "0.03em",
@@ -67,8 +83,8 @@ export async function shareCard({ label, title, value }: ShareCard) {
           color: "#5c6166",
         }}
       >
-        <span>{label}</span>
-        <span>{value ?? ""}</span>
+        <span>{safeLabel}</span>
+        <span>{safeValue}</span>
       </div>
       <div
         style={{
@@ -77,6 +93,8 @@ export async function shareCard({ label, title, value }: ShareCard) {
           fontSize: size,
           lineHeight: 1.02,
           letterSpacing: "-0.035em",
+          overflowWrap: "break-word",
+          wordBreak: "break-word",
         }}
       >
         {text}

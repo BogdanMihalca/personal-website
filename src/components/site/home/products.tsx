@@ -12,6 +12,7 @@ const layouts = [
 export function Products() {
   return (
     <Channel id="projects" tone="products">
+      <span id="work" aria-hidden className="sr-only" />
       <div className="grid-12">
         <header
           data-reveal

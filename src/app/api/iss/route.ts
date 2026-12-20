@@ -15,7 +15,7 @@ export async function GET() {
   } else {
     // Nothing to show meanwhile, so this visitor waits for the new one
     await refreshOrbit();
-    tle = await getOrbit();
+    tle = await getOrbit({ fresh: true });
   }
   return Response.json(
     { tle },

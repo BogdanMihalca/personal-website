@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
     ];
   },
   turbopack: {
-    root: "./",
+    root: import.meta.dirname,
   },
 };
 

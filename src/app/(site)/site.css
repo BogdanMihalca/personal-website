@@ -27,6 +27,7 @@ body:has(.journey) {
 }
 .journey {
   position: relative;
+  overflow-x: clip;
   [data-tone] {
     background: linear-gradient(var(--from), var(--tone) 420px) var(--tone);
   }
@@ -100,7 +101,7 @@ body:has(.journey) {
   }
   .thread,
   .thread-node,
-  .thread-dot {
+  .thread-dot:not([hidden]) {
     display: block;
     position: absolute;
     left: var(--rail);

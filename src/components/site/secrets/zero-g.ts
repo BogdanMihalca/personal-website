@@ -48,11 +48,16 @@ interface Body {
 }
 
 let stop: (() => void) | undefined;
+let flushFinish: (() => void) | undefined;
 
 /** Lets the words on screen float. A second call, or Escape, puts them back. */
 export function toggleZeroG() {
-  if (stop) stop();
-  else stop = start();
+  if (stop) {
+    stop();
+    return;
+  }
+  flushFinish?.();
+  stop = start();
 }
 
 /** A copy that looks the same outside its section. The original keeps its place. */
@@ -96,8 +101,13 @@ const draw = ({ piece, x, y, width, height, angle }: Body) => {
 function start() {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const path = location.pathname;
+  const previousFocus =
+    document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
   const layer = document.createElement("div");
   layer.className = "zero-g";
+  layer.dataset.lenisPrevent = "";
   const pieces = document.createElement("div");
   pieces.setAttribute("aria-hidden", "true");
   const restore = document.createElement("button");
@@ -189,16 +199,29 @@ function start() {
     cancelAnimationFrame(frame);
     events.abort();
     restore.remove();
+    let timer = 0;
     const finish = () => {
+      clearTimeout(timer);
+      if (flushFinish === finish) flushFinish = undefined;
       for (const { original, visibility } of bodies) {
-        original.style.visibility = visibility;
+        if (visibility) original.style.visibility = visibility;
+        else original.style.removeProperty("visibility");
+        if (!original.getAttribute("style")) original.removeAttribute("style");
       }
       layer.remove();
+      if (
+        location.pathname === path &&
+        previousFocus?.isConnected &&
+        (document.activeElement === document.body || !document.activeElement)
+      ) {
+        previousFocus.focus({ preventScroll: true });
+      }
     };
     if (calm || location.pathname !== path) {
       finish();
       return;
     }
+    flushFinish = finish;
     // Everything glides home, wherever the page has been scrolled to
     for (const body of bodies) {
       const home = body.original.getBoundingClientRect();
@@ -211,7 +234,7 @@ function start() {
         angle: Math.round(body.angle / (Math.PI * 2)) * Math.PI * 2,
       });
     }
-    setTimeout(finish, 470);
+    timer = window.setTimeout(finish, 470);
   };
 }
 

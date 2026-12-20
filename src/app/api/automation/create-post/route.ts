@@ -70,6 +70,15 @@ export async function POST(request: NextRequest) {
             }
         }
 
+        const requestedStatus =
+            typeof body.status === 'string'
+                ? (body.status.toUpperCase() as PostStatus)
+                : undefined;
+        const status =
+            requestedStatus && Object.values(PostStatus).includes(requestedStatus)
+                ? requestedStatus
+                : PostStatus.DRAFT;
+
         const post = await createPost({
             title: body.title,
             slug: body.slug,
@@ -77,8 +86,8 @@ export async function POST(request: NextRequest) {
             shortDesc: body.shortDesc,
             mainImage: body.mainImage,
             featured: body.featured || false,
-            // Automated posts wait for a personal edit unless a status is sent
-            status: body.status || PostStatus.DRAFT,
+            // Automated posts wait for a personal edit unless a valid status is sent
+            status,
             authorId,
             categoryId,
             tags: tagIds.length > 0 ? tagIds : undefined,

@@ -101,14 +101,19 @@ export function createStage(
   }
 
   const point = new Vector3();
-  function project(position: Vector3): Anchor {
+  function project(position: Vector3, margin = 40): Anchor {
     position.project(camera);
     const x = (position.x * 0.5 + 0.5) * size.width;
     const y = (-position.y * 0.5 + 0.5) * size.height;
     return {
       x,
       y,
-      onScreen: x > 40 && x < size.width - 40 && y > 0 && y < size.height,
+      onScreen:
+        position.z < 1 &&
+        x > margin &&
+        x < size.width - margin &&
+        y > 0 &&
+        y < size.height,
     };
   }
 
@@ -229,12 +234,15 @@ export function createStage(
       landmarks: landmarks.map(({ name, quip, label, hover }) => ({
         name,
         quip,
-        label: project(point.copy(label)),
-        hover: project(point.copy(hover)),
+        label: project(point.copy(label), 8),
+        hover: project(point.copy(hover), 8),
       })),
     }),
 
     dispose() {
+      pad.dispose();
+      aircraft.dispose();
+      Object.values(materials).forEach((material) => material.dispose());
       scene.traverse((object) => {
         if (!(object instanceof Mesh || object instanceof Line)) return;
         object.geometry.dispose();

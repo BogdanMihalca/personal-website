@@ -179,7 +179,23 @@ export function createPad(
     }
   }
 
-  return { launch, update, isFlying: () => rockets.length > 0 };
+  return {
+    launch,
+    update,
+    isFlying: () => rockets.length > 0,
+    dispose() {
+      while (rockets.length) {
+        const { ship, trail, puffs, rings } = rockets.shift()!;
+        scene.remove(ship, trail, ...puffs, ...rings);
+        trail.geometry.dispose();
+        trail.material.dispose();
+        [...puffs, ...rings].forEach(({ material }) => material.dispose());
+      }
+      Object.values(shapes).forEach((geometry) => geometry.dispose());
+      ring.dispose();
+      flameMaterial.dispose();
+    },
+  };
 }
 
 const ORBIT = 70;

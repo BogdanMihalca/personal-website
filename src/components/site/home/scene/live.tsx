@@ -4,6 +4,7 @@ import { getPosition } from "suncalc";
 import { useEffect, useRef, useState } from "react";
 import { watchIss } from "@/lib/iss-live";
 import { loadPack } from "@/scenes";
+import { labelled } from "@/scenes/types";
 import { home } from "@/site.config";
 import { lightFor, still, type Daytime, type Light } from "./light";
 import { createStage, POSTER_TIME, type Anchor, type Stage } from "./stage";
@@ -32,9 +33,14 @@ const pill =
 /** The moving scene on top of the poster. This file loads after first paint. */
 export function LiveScene({ pack }: { pack: string | null }) {
   const screen = useScreen();
-  // A new theme or screen size gets a new canvas
+  if (!screen || screen.reducedMotion) return null;
+  // A new theme, pack or screen size gets a new canvas
   return (
-    screen && <Scene key={JSON.stringify(screen)} pack={pack} {...screen} />
+    <Scene
+      key={`${pack ?? "generic"}:${screen.dark}:${screen.phone}`}
+      pack={pack}
+      {...screen}
+    />
   );
 }
 
@@ -51,11 +57,15 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
   const stationLabel = useRef<HTMLSpanElement>(null);
   const padLabel = useRef<HTMLButtonElement>(null);
   const landmarkLabel = useRef<HTMLDivElement>(null);
+  const landmarkButtons = useRef<(HTMLButtonElement | null)[]>([]);
+  const selectLandmark = useRef<(name: string | null) => void>(() => {});
   const launch = useRef(() => {});
   const relight = useRef<(choice: Choice) => void>(() => {});
   const [choice, setChoice] = useState<Choice>("live");
   const [launches, setLaunches] = useState(0);
   const [live, setLive] = useState(false);
+  const [spots, setSpots] = useState<{ name: string; quip?: string }[]>([]);
+  const [activeLandmark, setActiveLandmark] = useState<string | null>(null);
 
   useEffect(() => {
     const frame = root.current!;
@@ -70,6 +80,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
     async function start() {
       const city = await loadPack(pack);
       if (signal.aborted) return;
+      setSpots(labelled(city).map(({ name, quip }) => ({ name, quip })));
       stage = createStage(surface, { pack: city, dark, phone });
       const scene = stage;
 
@@ -105,6 +116,12 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         anchors = scene.anchors();
         place(stationLabel.current, anchors.station, phone ? -50 : -66);
         place(padLabel.current, anchors.pad, 14);
+        anchors.landmarks.forEach((item, index) => {
+          const button = landmarkButtons.current[index];
+          if (button) {
+            button.style.transform = `translate(calc(${item.hover.x.toFixed(1)}px - 50%), calc(${item.hover.y.toFixed(1)}px - 50%))`;
+          }
+        });
         const landmark = anchors.landmarks.find(({ name }) => name === shown);
         if (landmark) placeInside(landmarkLabel.current, landmark.label, frame);
         else if (landmarkLabel.current) hide(landmarkLabel.current);
@@ -164,8 +181,12 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         .then((locate) => {
           if (signal.aborted) return;
           const update = () => {
+            if (!stationLabel.current) return;
             const at = locate(new Date());
-            if (!at || !stationLabel.current) return;
+            if (!at) {
+              stationLabel.current.textContent = "ISS";
+              return;
+            }
             scene.trackStation(at.lap);
             stationLabel.current.textContent = phone
               ? "ISS · live"
@@ -180,8 +201,13 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         .catch(() => {}); // no data: the station rests where the poster has it
 
       // ---- pointer: drag to look around, hover or tap a landmark
-      let drag: { x: number; y: number; yaw: number; pitch: number } | null =
-        null;
+      let drag: {
+        x: number;
+        y: number;
+        yaw: number;
+        pitch: number;
+        active: boolean;
+      } | null = null;
       const nearest = (event: PointerEvent, reach: number) => {
         const box = surface.getBoundingClientRect();
         const distance = ({ x, y }: Anchor) =>
@@ -203,6 +229,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       const show = (name: string | null) => {
         if (name === shown) return;
         shown = name;
+        setActiveLandmark(name);
         scene.choose(name);
         const landmark = anchors.landmarks.find((item) => item.name === name);
         if (landmark) {
@@ -212,6 +239,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         }
         redraw();
       };
+      selectLandmark.current = show;
       /** The beam from the station to the city, and the card about the next pass */
       const link = (on: boolean) => {
         if (on === linked) return;
@@ -225,8 +253,14 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         "pointerdown",
         (event) => {
           if (event.button !== 0) return;
-          drag = { x: event.clientX, y: event.clientY, ...scene.goal };
-          surface.setPointerCapture(event.pointerId);
+          const isTouch = event.pointerType === "touch";
+          drag = {
+            x: event.clientX,
+            y: event.clientY,
+            ...scene.goal,
+            active: !isTouch,
+          };
+          if (!isTouch) surface.setPointerCapture(event.pointerId);
         },
         { signal }
       );
@@ -234,10 +268,18 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         "pointermove",
         (event) => {
           if (drag) {
-            scene.look(
-              drag.yaw - (event.clientX - drag.x) * 0.005,
-              drag.pitch + (event.clientY - drag.y) * 0.003
-            );
+            const dx = event.clientX - drag.x;
+            const dy = event.clientY - drag.y;
+            if (!drag.active) {
+              if (Math.hypot(dx, dy) < 6) return;
+              if (Math.abs(dy) > Math.abs(dx)) {
+                drag = null;
+                return;
+              }
+              drag.active = true;
+              surface.setPointerCapture(event.pointerId);
+            }
+            scene.look(drag.yaw - dx * 0.005, drag.pitch + dy * 0.003);
             redraw();
           } else if (event.pointerType === "mouse") {
             const over = nearest(event, 60);
@@ -346,16 +388,46 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       <div
         ref={landmarkLabel}
         aria-hidden
-        className="pointer-events-none absolute top-0 left-0 w-max max-w-[230px] rounded-md border border-line bg-surface px-2.5 py-1.5 opacity-0 shadow-md transition-opacity duration-150"
+        className="pointer-events-none absolute top-0 left-0 w-max max-w-[min(230px,calc(100vw-24px))] rounded-md border border-line bg-surface px-2.5 py-1.5 opacity-0 shadow-md transition-opacity duration-150"
       >
         <p className="label text-ink" />
         <p className="voice text-[17px] leading-tight text-terracotta-ink" />
       </div>
+      {spots.length > 0 && (
+        <div
+          role="group"
+          aria-label="Landmarks in the scene"
+          className="pointer-events-none absolute inset-0"
+        >
+          {spots.map(({ name, quip }, index) => (
+            <button
+              key={name}
+              ref={(element) => {
+                landmarkButtons.current[index] = element;
+              }}
+              type="button"
+              aria-label={quip ? `${name}: ${quip}` : name}
+              aria-pressed={activeLandmark === name}
+              onFocus={() => selectLandmark.current(name)}
+              onBlur={() => {
+                if (activeLandmark === name) selectLandmark.current(null);
+              }}
+              onClick={() =>
+                selectLandmark.current(activeLandmark === name ? null : name)
+              }
+              onKeyDown={(event) => {
+                if (event.key === "Escape") selectLandmark.current(null);
+              }}
+              className="sr-only focus:not-sr-only focus:pointer-events-auto focus:absolute focus:top-0 focus:left-0 focus:size-11 focus:rounded-full focus:border-2 focus:border-accent focus:bg-surface/40"
+            />
+          ))}
+        </div>
+      )}
       <button
         ref={padLabel}
         type="button"
         onClick={() => launch.current()}
-        className={`${pill} min-h-6 cursor-pointer`}
+        className={`${pill} min-h-6 cursor-pointer after:absolute after:-inset-x-2 after:-inset-y-2.5`}
       >
         {phone ? "LC-01 · tap" : "LC-01 · tap to launch"}
       </button>
@@ -374,7 +446,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
                 setChoice(name);
                 relight.current(name);
               }}
-              className="min-h-6 cursor-pointer rounded-full px-2.5 text-muted uppercase aria-pressed:bg-ink aria-pressed:text-page"
+              className="relative min-h-6 cursor-pointer rounded-full px-2.5 text-muted uppercase after:absolute after:inset-x-0 after:-inset-y-2.5 aria-pressed:bg-ink aria-pressed:text-page"
             >
               {name}
             </button>
@@ -398,16 +470,17 @@ function place(
   label.style.opacity = onScreen ? "1" : "0";
 }
 
-/** The same, above the point and never cut off at the sides. */
+/** The same, above the point and never cut off at the sides or bottom controls. */
 function placeInside(
   label: HTMLElement | null,
   { x, y, onScreen }: Anchor,
   frame: HTMLElement
 ) {
   if (!label) return;
-  const half = label.offsetWidth / 2 + 8;
-  const inside = Math.min(Math.max(x, half), frame.clientWidth - half);
-  const top = Math.max(4, y - label.offsetHeight - 6);
+  const half = Math.min(label.offsetWidth / 2 + 8, frame.clientWidth / 2);
+  const inside = Math.min(Math.max(x, half), Math.max(half, frame.clientWidth - half));
+  const maxTop = Math.max(8, frame.clientHeight - label.offsetHeight - 48);
+  const top = Math.min(maxTop, Math.max(8, y - label.offsetHeight - 6));
   place(label, { x: inside, y: top, onScreen }, 0);
 }
 

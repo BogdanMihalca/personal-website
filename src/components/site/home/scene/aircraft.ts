@@ -518,5 +518,10 @@ export function createAircraft(
       if (craft && time - craft.trickAt > TRICK) craft.trickAt = time;
     },
     positions: () => fleet.map(({ model }) => model.group.position),
+    dispose() {
+      lamp.dispose();
+      lights.forEach((material) => material.dispose());
+      vapour.dispose();
+    },
   };
 }

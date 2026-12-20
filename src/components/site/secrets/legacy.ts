@@ -1,12 +1,22 @@
 import "./legacy.css";
 
 const SECONDS = 10;
-let running = false;
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+function revertLegacy() {
+  if (timer !== undefined) {
+    clearTimeout(timer);
+    timer = undefined;
+  }
+  delete document.documentElement.dataset.legacy;
+  document
+    .querySelectorAll(".legacy-badge")
+    .forEach((element) => element.remove());
+}
 
 /** Puts the page in the colours of the old site for ten seconds. */
 export function goLegacy() {
-  if (running) return;
-  running = true;
+  if (timer !== undefined) return;
   const root = document.documentElement;
   const badge = document.createElement("p");
   badge.className = "legacy-badge";
@@ -14,9 +24,5 @@ export function goLegacy() {
   badge.textContent = `MBC_v1.0 · back to the present in ${SECONDS} s`;
   document.body.append(badge);
   root.dataset.legacy = "";
-  setTimeout(() => {
-    delete root.dataset.legacy;
-    badge.remove();
-    running = false;
-  }, SECONDS * 1000);
+  timer = setTimeout(revertLegacy, SECONDS * 1000);
 }

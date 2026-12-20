@@ -10,20 +10,14 @@ export function smoothWheel() {
   import("lenis")
     .then(({ default: Lenis }) => {
       if (left) return;
-      const lenis = new Lenis({ lerp: 0.14, allowNestedScroll: true });
-      let frame = 0;
-      let quiet = 0;
-      const tick = (now: number) => {
-        lenis.raf(now);
-        quiet = lenis.isScrolling === "smooth" ? 0 : quiet + 1;
-        frame = quiet < 10 ? requestAnimationFrame(tick) : 0;
-      };
-      lenis.on("virtual-scroll", () => {
-        quiet = 0;
-        frame ||= requestAnimationFrame(tick);
+      const lenis = new Lenis({
+        lerp: 0.14,
+        allowNestedScroll: true,
+        anchors: true,
+        stopInertiaOnNavigate: true,
+        autoRaf: true,
       });
       stop = () => {
-        cancelAnimationFrame(frame);
         lenis.destroy();
       };
     })

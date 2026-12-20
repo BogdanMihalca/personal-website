@@ -45,9 +45,10 @@ export function useShowcase(
       timers.forEach(clearTimeout);
       settle();
     };
-    for (const type of ["pointerdown", "click", "keydown"]) {
+    for (const type of ["touchstart", "pointerdown", "click", "keydown"]) {
       element.addEventListener(type, takeOver, {
         capture: true,
+        passive: type === "touchstart",
         signal: stop.signal,
       });
     }
@@ -58,5 +59,5 @@ export function useShowcase(
     };
   }, [play, settle]);
 
-  return { root, live: inUse ? undefined : ("off" as const) };
+  return { root, inUse, live: inUse ? ("polite" as const) : ("off" as const) };
 }

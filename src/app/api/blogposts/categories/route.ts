@@ -5,9 +5,12 @@ import { prisma } from '@/lib/prisma';
 export async function GET() {
     try {
         const categories = await prisma.category.findMany({
+            where: {
+                posts: { some: { published: true } }
+            },
             include: {
                 _count: {
-                    select: { posts: true }
+                    select: { posts: { where: { published: true } } }
                 }
             },
             orderBy: {

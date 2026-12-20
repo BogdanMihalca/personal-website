@@ -80,13 +80,16 @@ export function isSunlit(position: Vector, date: Date) {
   const { rsun } = sunPos(jday(date));
   const sun = { x: rsun[0], y: rsun[1], z: rsun[2] };
   const towardsSun = dot(position, sun) / Math.sqrt(dot(sun, sun));
-  const offAxis = Math.sqrt(dot(position, position) - towardsSun ** 2);
+  const offAxis = Math.sqrt(
+    Math.max(0, dot(position, position) - towardsSun ** 2)
+  );
   return towardsSun > 0 || offAxis > EARTH_RADIUS_KM;
 }
 
 /** When the orbit data was measured. Predictions fade within two weeks. */
 export function epochOf([line1]: Tle): Date {
-  const year = 2000 + Number(line1.slice(18, 20));
+  const yy = Number(line1.slice(18, 20));
+  const year = (yy >= 57 ? 1900 : 2000) + yy;
   const day = Number(line1.slice(20, 32));
   return new Date(Date.UTC(year, 0, 1) + (day - 1) * 86_400_000);
 }

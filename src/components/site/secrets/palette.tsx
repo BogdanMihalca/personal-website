@@ -48,19 +48,26 @@ async function siteAsMarkdown(notes: NoteTitle[]) {
 export function Palette({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const handedOff = useRef(false);
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [notes, setNotes] = useState<NoteTitle[]>([]);
   const [markdown, setMarkdown] = useState<string>();
   const [answer, setAnswer] = useState<ReactNode>();
 
-  // A layout effect, because closing gives the focus back only while the dialog
-  // is still in the page
+  // Restore focus explicitly on unmount: React detaches <dialog> before layout
+  // cleanup runs, so native dialog.close() alone can drop focus onto <body>.
   useLayoutEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
     const element = dialog.current;
     element?.showModal();
     input.current?.focus(); // the browser would pick the list around it
-    return () => element?.close();
+    return () => {
+      element?.close();
+      if (!handedOff.current && opener?.isConnected) {
+        opener.focus({ preventScroll: true });
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -80,6 +87,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
   }, []);
 
   const go = (path: string) => {
+    handedOff.current = true;
     onClose();
     router.push(path);
   };
@@ -112,6 +120,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
     [
       "zero-g",
       () => {
+        handedOff.current = true;
         onClose();
         import("./zero-g")
           .then(({ toggleZeroG }) => toggleZeroG())

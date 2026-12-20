@@ -9,7 +9,7 @@ interface PlatformDemoProps {
   /** How often the button was pressed */
   attempts?: number;
   /** "off" keeps screen readers quiet while the demo plays by itself */
-  live?: "off";
+  live?: "off" | "polite";
   onInject?: () => void;
 }
 

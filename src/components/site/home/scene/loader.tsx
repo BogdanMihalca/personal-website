@@ -8,10 +8,32 @@ interface DeviceHints {
   connection?: { saveData?: boolean };
 }
 
-/** Light devices and data savers keep the poster. */
+/** Checks WebGL once without keeping a context slot open. */
+let webglSupported: boolean | undefined;
+function hasWebGL() {
+  if (webglSupported !== undefined) return webglSupported;
+  try {
+    const probe = document.createElement("canvas");
+    const gl =
+      probe.getContext("webgl2") ||
+      probe.getContext("webgl") ||
+      probe.getContext("experimental-webgl");
+    webglSupported = !!gl;
+    (gl as WebGLRenderingContext | null)
+      ?.getExtension("WEBGL_lose_context")
+      ?.loseContext();
+  } catch {
+    webglSupported = false;
+  }
+  return webglSupported;
+}
+
+/** Light devices, data savers, reduced motion and headless browsers without WebGL keep the poster. */
 function canRun() {
   const { deviceMemory = 8, connection } = navigator as DeviceHints;
-  return deviceMemory >= 4 && !connection?.saveData;
+  if (deviceMemory < 4 || connection?.saveData) return false;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  return hasWebGL();
 }
 
 /**

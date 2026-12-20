@@ -70,5 +70,12 @@ export function Secrets() {
 
   // Already gone on the first render of another page
   if (current?.path !== path) return null;
-  return <current.View onClose={() => setCurrent(undefined)} />;
+  const { View } = current;
+  return (
+    <View
+      onClose={() =>
+        setCurrent((open) => (open?.View === View ? undefined : open))
+      }
+    />
+  );
 }

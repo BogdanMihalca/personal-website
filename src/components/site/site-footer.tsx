@@ -46,7 +46,7 @@ export function SiteFooter() {
             type="button"
             data-secret="terminal"
             aria-label="Open the terminal"
-            className="mr-1 -ml-2 inline-flex size-6 cursor-pointer items-center justify-center align-middle"
+            className="relative mr-1 -ml-2 inline-flex size-6 cursor-pointer items-center justify-center align-middle after:absolute after:-inset-2.5"
           >
             <i className="dot" />
           </button>

@@ -25,7 +25,7 @@ interface WealthDashDemoProps {
   /** Empty, then filling up: how the demo starts when it comes into view */
   phase?: "still" | "empty" | "filling";
   /** "off" keeps screen readers quiet while the demo plays by itself */
-  live?: "off";
+  live?: "off" | "polite";
   onSwitch?: (currency: Currency) => void;
 }
 
@@ -67,8 +67,13 @@ export function WealthDashDemo({
           <p className="text-[34px] leading-tight font-semibold tracking-[-0.03em] md:text-[42px]">
             <RollingNumber value={shown(format(total))} />
           </p>
-          <p role="status" aria-live={live} className="sr-only">
-            {onSwitch && `Net worth ${format(total)}`}
+          <p
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="sr-only"
+          >
+            {onSwitch && live === "polite" ? `Net worth ${format(total)}` : ""}
           </p>
         </div>
         <div

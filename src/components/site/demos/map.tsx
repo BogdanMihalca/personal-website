@@ -32,7 +32,7 @@ interface MapDemoProps {
   /** The first route draws itself */
   drawing?: boolean;
   /** "off" keeps screen readers quiet while the demo plays by itself */
-  live?: "off";
+  live?: "off" | "polite";
   onToggle?: () => void;
 }
 
