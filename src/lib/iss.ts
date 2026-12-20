@@ -23,12 +23,15 @@ const bundled: Tle = [
   "2 25544  51.6317 103.4869 0006919 144.9440 215.2005 15.49923112600465",
 ];
 
-const readStored = cache(
-  () =>
-    prisma.orbitData
-      .findUnique({ where: { satelliteId: ISS } })
-      .catch(() => null) // no table yet, or no database
-);
+const readStored = cache(async () => {
+  try {
+    return await prisma.orbitData.findUnique({ where: { satelliteId: ISS } });
+  } catch {
+    // No database, no table yet, or a Prisma client from before this model.
+    // The bundled orbit does the job, so this must never break a page.
+    return null;
+  }
+});
 
 /** The newest orbit we have, or null when it is too old to trust. */
 export async function getOrbit(): Promise<Tle | null> {
