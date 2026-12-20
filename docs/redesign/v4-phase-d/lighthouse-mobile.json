@@ -6,7 +6,7 @@
     "seo": 100,
     "agentic-browsing": 100,
     "lcpMs": 1053,
-    "tbtMs": 3,
+    "tbtMs": 1,
     "cls": 0
   },
   "/blog/category/ai": {
@@ -15,8 +15,8 @@
     "best-practices": 100,
     "seo": 100,
     "agentic-browsing": 100,
-    "lcpMs": 621,
-    "tbtMs": 2,
+    "lcpMs": 601,
+    "tbtMs": 1,
     "cls": 0
   },
   "/contact": {
@@ -26,7 +26,7 @@
     "seo": 100,
     "agentic-browsing": 100,
     "lcpMs": 1053,
-    "tbtMs": 3,
+    "tbtMs": 1,
     "cls": 0
   },
   "/": {
@@ -35,8 +35,8 @@
     "best-practices": 100,
     "seo": 100,
     "agentic-browsing": 100,
-    "lcpMs": 1807,
-    "tbtMs": 76,
+    "lcpMs": 1805,
+    "tbtMs": 68,
     "cls": 0
   },
   "/blog/n1": {
@@ -45,8 +45,8 @@
     "best-practices": 100,
     "seo": 100,
     "agentic-browsing": 100,
-    "lcpMs": 1054,
-    "tbtMs": 3,
+    "lcpMs": 1053,
+    "tbtMs": 1,
     "cls": 0
   },
   "/blog": {
@@ -55,8 +55,8 @@
     "best-practices": 100,
     "seo": 100,
     "agentic-browsing": 100,
-    "lcpMs": 624,
-    "tbtMs": 3,
+    "lcpMs": 622,
+    "tbtMs": 2,
     "cls": 0
   },
   "/legal/privacy": {
@@ -65,8 +65,8 @@
     "best-practices": 100,
     "seo": 100,
     "agentic-browsing": 100,
-    "lcpMs": 1053,
-    "tbtMs": 2,
+    "lcpMs": 1052,
+    "tbtMs": 1,
     "cls": 0
   },
   "/work/wealthdash": {
@@ -75,8 +75,8 @@
     "best-practices": 100,
     "seo": 100,
     "agentic-browsing": 100,
-    "lcpMs": 1054,
-    "tbtMs": 3,
+    "lcpMs": 1053,
+    "tbtMs": 1,
     "cls": 0
   },
   "/work": {
@@ -86,7 +86,7 @@
     "seo": 100,
     "agentic-browsing": 100,
     "lcpMs": 1203,
-    "tbtMs": 3,
+    "tbtMs": 0,
     "cls": 0
   }
 }

@@ -118,18 +118,12 @@ export const journey: Stop[] = [
   },
 ];
 
-/** Shows every city with its placeholders, to look at them before launch */
-const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW_CITIES === "1";
-
 /**
- * A city opens in full screen once it has a 3D pack and a real photo. The home
- * city opens with placeholders, since the hero already shows it.
+ * A city opens in full screen once it has a 3D pack, with placeholders until
+ * the real photos arrive. Without a home pack the journey stays hidden.
  */
-export const isOpen = ({ id, photos }: Stop) =>
-  packs.includes(id) &&
-  (id === home.scene.pack ||
-    PREVIEW ||
-    photos.some(({ placeholder }) => !placeholder));
+export const isOpen = ({ id }: Stop) =>
+  !!home.scene.pack && packs.includes(id);
 
 /** The stop one can visit under this name, if there is one */
 export const openStop = (id: string | null) =>

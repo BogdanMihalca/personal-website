@@ -432,6 +432,7 @@ function Flight({ travel, onCover, onLanded }: FlightProps) {
   return (
     <div
       className="flight"
+      data-landed={travel.landed || undefined}
       data-leaving={leaving || undefined}
       data-quick={skipped || undefined}
       onClick={() => setSkipped(true)}

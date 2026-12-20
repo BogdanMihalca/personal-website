@@ -72,7 +72,7 @@ Done on 20 Dec 2026, results in `docs/redesign/v4-phase-c/`. Photos are placehol
 - [x] Flight between cities and three city packs, each switched on when its photos arrive
 - Gate: the spec's section 9
 
-Done on 20 Dec 2026, results in `docs/redesign/v4-phase-d/`. The three new cities open when their first real photo is listed.
+Done on 20 Dec 2026, results in `docs/redesign/v4-phase-d/`. All four cities are open with placeholder photos, at Bogdan's request.
 
 ## Needed from Bogdan
 

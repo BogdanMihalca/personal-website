@@ -61,7 +61,7 @@ export function JourneyStrip(): ReactNode {
             <span className="rise">The route so far</span>
           </h2>
           <p className="max-w-[34ch] text-muted">
-            Cities open one by one. Follow an arrow to walk around.
+            Four cities to walk around in. Pick one.
           </p>
         </header>
 

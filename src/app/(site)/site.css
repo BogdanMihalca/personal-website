@@ -1007,6 +1007,10 @@ html[data-world-open] {
     background: var(--accent);
     box-shadow: 0 0 0 4px var(--accent-soft);
   }
+  a {
+    display: inline-block;
+    min-width: 44px;
+  }
   a::after {
     content: "";
     position: absolute;
@@ -1041,6 +1045,15 @@ html[data-world-open] {
     border-radius: 18px;
     translate: 0 -50%;
   }
+}
+/* The labels stay sharp above the lens, and the controls above the labels */
+[data-world]
+  > :is(span, button, div[aria-hidden]:not(.world-sky), [role="group"]) {
+  z-index: 1;
+}
+.hud-card,
+.hud-pin {
+  z-index: 2;
 }
 /* Like a photographed miniature: soft above and below the middle */
 .lens-soft {
