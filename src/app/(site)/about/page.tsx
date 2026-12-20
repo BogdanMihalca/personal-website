@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { PageHeader, Section } from "@/components/site/page-header";
+import { Portrait } from "@/components/site/portrait";
+import { Trajectory } from "@/components/site/trajectory";
 import { Breadcrumbs, fixedPageMetadata, JsonLd, personLd } from "@/lib/seo";
 import { home, person } from "@/site.config";
 
@@ -7,18 +9,21 @@ export const metadata = fixedPageMetadata("/about");
 
 const timeline = [
   {
+    year: 2021,
     when: "Jul 2021 to now",
     role: "Software engineer",
     place: "Lateral Group",
     text: "Client work across the stack: mapping and route navigation, a research collaboration platform, leave management, and a microfrontend platform in lending. Mostly React, TypeScript, Node and GraphQL.",
   },
   {
+    year: 2021,
     when: "Apr to Jun 2021",
     role: "React developer, intern",
     place: "Lateral Group",
     text: "Learned React properly, then built things with it until it stuck.",
   },
   {
+    year: 2020,
     when: "Mar 2020 to Jun 2021",
     role: "Trainer",
     place: "Logiscool România",
@@ -35,7 +40,7 @@ const languages = person.languages.map((code) =>
 
 const facts: [string, string[]][] = [
   ["Based", [home.city]],
-  ["Before", home.previousCities],
+  ["Before", home.previousCities.map(({ city }) => city)],
   ["Speaks", [languages.join(", ")]],
   [
     "Studied",
@@ -61,14 +66,7 @@ export default function AboutPage() {
       <div>
         <div className="wrap grid-12 py-6 md:py-10">
           <div className="col-span-3 max-lg:mb-8 max-lg:max-w-[240px]">
-            {/* Placeholder until the portrait arrives */}
-            <div
-              role="img"
-              aria-label={`Placeholder for a portrait of ${person.name}`}
-              className="flex aspect-[4/5] items-end rounded-xl border border-line bg-surface p-4"
-            >
-              <span className="label text-muted">Portrait to follow</span>
-            </div>
+            <Portrait />
           </div>
           <div className="col-span-6 space-y-5 text-lg leading-[1.5] text-body md:text-[21px]">
             <p>
@@ -112,16 +110,21 @@ export default function AboutPage() {
         </div>
       </div>
 
+      <Trajectory />
+
       <Section title="Timeline">
-        <ol>
-          {timeline.map(({ when, role, place, text, aside }) => (
+        <ol className="spine">
+          {timeline.map(({ year, when, role, place, text, aside }) => (
             <li
               key={when}
-              className="border-t border-line py-6 first:border-t-0 first:pt-0 md:grid md:grid-cols-9 md:gap-6"
+              className="pb-10 last:pb-0 md:grid md:grid-cols-9 md:gap-6"
             >
-              <p className="label text-muted max-md:mb-2 md:col-span-2 md:pt-1">
-                {when}
-              </p>
+              <div className="max-md:mb-2 md:col-span-2">
+                <p className="num text-[19px] leading-none" aria-hidden>
+                  {year}
+                </p>
+                <p className="label mt-2 text-muted">{when}</p>
+              </div>
               <div className="md:col-span-7">
                 <h3 className="text-xl font-semibold tracking-[-0.015em]">
                   {role}{" "}

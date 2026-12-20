@@ -1,3 +1,4 @@
+import { scrub } from "./scrub";
 import { smoothWheel } from "./smooth-wheel";
 
 const below = (element: Element) =>
@@ -64,6 +65,6 @@ function countUp() {
 
 /** Starts every scroll effect of the page. Returns a function that stops them. */
 export function startMotion() {
-  const stops = [reveal(), countUp(), smoothWheel()];
+  const stops = [reveal(), countUp(), scrub(), smoothWheel()];
   return () => stops.forEach((stop) => stop());
 }

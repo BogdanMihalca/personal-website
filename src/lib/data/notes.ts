@@ -160,6 +160,43 @@ export const getCategory = cache(async (slug: string) =>
   })
 );
 
+export interface NoteTitle {
+  slug: string;
+  title: string;
+  category: string | null;
+}
+
+/** Every published note, newest first, for the command palette. */
+export async function getNoteTitles(): Promise<NoteTitle[]> {
+  const posts = await prisma.post.findMany({
+    where: { published: true },
+    orderBy: newestFirst,
+    select: noteFields,
+  });
+  return posts.map(toNote).map(({ slug, title, category }) => ({
+    slug,
+    title,
+    category,
+  }));
+}
+
+/** The note to read after this one: the next older one, or else the newest. */
+export async function getNextNote(slug: string, date: Date) {
+  const others = { published: true, slug: { not: slug } };
+  const next =
+    (await prisma.post.findFirst({
+      where: { ...others, publishedAt: { lt: date } },
+      orderBy: newestFirst,
+      select: noteFields,
+    })) ??
+    (await prisma.post.findFirst({
+      where: others,
+      orderBy: newestFirst,
+      select: noteFields,
+    }));
+  return next && toNote(next);
+}
+
 /** Posts for the feed, newest first. */
 export const getFeedNotes = () =>
   prisma.post.findMany({
@@ -177,6 +214,7 @@ export function refreshNotes(...slugs: (string | undefined)[]) {
   revalidatePath("/");
   revalidatePath("/sitemap.xml");
   revalidatePath("/blog/rss.xml");
+  revalidatePath("/blog/notes.json");
   for (const slug of new Set(slugs)) {
     if (!slug) continue;
     revalidatePath(`/blog/${slug}`);

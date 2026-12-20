@@ -45,8 +45,13 @@ export function Nav() {
       </nav>
 
       <div className="flex gap-3 max-lg:ml-auto">
-        {/* Opens the notes search until the command palette arrives */}
-        <Link href="/blog" prefetch={false} className="chip">
+        {/* Opens the command palette. Without JavaScript: the notes search. */}
+        <Link
+          href="/blog"
+          prefetch={false}
+          data-secret="palette"
+          className="chip"
+        >
           <span className="num text-[11px] font-medium">⌘K</span>
           <span className="text-muted max-md:sr-only">Search</span>
         </Link>

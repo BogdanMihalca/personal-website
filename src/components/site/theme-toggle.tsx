@@ -1,6 +1,6 @@
 "use client";
 
-function toggleTheme() {
+export function toggleTheme() {
   const root = document.documentElement;
   const current =
     root.dataset.theme ??

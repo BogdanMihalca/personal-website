@@ -1,6 +1,6 @@
 // Fails if the home city or its coordinates are written anywhere in the app code.
 // They belong in src/site.config.ts only. Content, docs and posts are not checked.
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const config = readFileSync("src/site.config.ts", "utf8");
@@ -20,6 +20,7 @@ for (const root of ["src/app", "src/components"]) {
     if (!/\.(tsx?|css|scss|json|svg|mdx?)$/.test(file)) continue;
     if (/\.test\./.test(file)) continue;
     const path = join(root, file);
+    if (statSync(path).isDirectory()) continue; // a route such as notes.json
     readFileSync(path, "utf8")
       .split("\n")
       .forEach((line, i) => {

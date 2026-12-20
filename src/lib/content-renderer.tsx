@@ -99,7 +99,14 @@ function renderNode(node: ContentNode, shift: number): ReactNode {
       return <blockquote>{children}</blockquote>;
     case "codeBlock":
       return (
-        <pre tabIndex={0}>
+        <pre
+          tabIndex={0}
+          data-language={
+            typeof node.attrs?.language === "string"
+              ? node.attrs.language
+              : undefined
+          }
+        >
           <code>{children}</code>
         </pre>
       );

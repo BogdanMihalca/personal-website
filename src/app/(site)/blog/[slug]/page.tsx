@@ -5,10 +5,11 @@ import { Arrow } from "@/components/site/arrow";
 import { CountView } from "@/components/site/count-view";
 import { formatDate } from "@/lib/format-date";
 import { Discussion } from "@/components/site/discussion";
+import { CategoryDot, NoteMeta } from "@/components/site/note-rows";
 import { PageHeader } from "@/components/site/page-header";
 import { ContentRenderer } from "@/lib/content-renderer";
 import { getEngagement } from "@/lib/data/engagement";
-import { getNote } from "@/lib/data/notes";
+import { getNextNote, getNote } from "@/lib/data/notes";
 import {
   Breadcrumbs,
   JsonLd,
@@ -77,10 +78,17 @@ export default async function NotePage({ params }: NotePageProps) {
 
   const date = note.publishedAt ?? note.createdAt;
   const path = `/blog/${note.slug}`;
-  const engagement = await getEngagement(note.id);
+  const [engagement, next] = await Promise.all([
+    getEngagement(note.id),
+    getNextNote(note.slug, date),
+  ]);
 
   return (
     <article>
+      <div className="reading-thread" aria-hidden>
+        <i />
+        <b />
+      </div>
       <Breadcrumbs
         trail={[
           ["Notes", "/blog"],
@@ -116,7 +124,13 @@ export default async function NotePage({ params }: NotePageProps) {
         small
         label="CH-03 · Note"
         title={note.title}
-        intro={note.shortDesc || undefined}
+        intro={
+          note.shortDesc && (
+            <span className="voice text-[23px] leading-[1.35] md:text-[28px]">
+              {note.shortDesc}
+            </span>
+          )
+        }
       >
         <p className="label mt-6 flex flex-wrap gap-x-5 gap-y-1 text-muted">
           <time dateTime={date.toISOString()}>{formatDate(date)}</time>
@@ -126,6 +140,7 @@ export default async function NotePage({ params }: NotePageProps) {
               prefetch={false}
               className="underline-offset-4 hover:underline"
             >
+              <CategoryDot category={note.category.name} />
               {note.category.name}
             </Link>
           )}
@@ -171,6 +186,29 @@ export default async function NotePage({ params }: NotePageProps) {
                 engagement={engagement}
               />
             </div>
+          )}
+
+          {next && (
+            <nav
+              aria-label="Next note"
+              className="group relative mt-14 max-w-[68ch] border-t border-line pt-6"
+            >
+              <p className="label mb-3 flex items-center gap-2 pl-[3px] text-muted">
+                <i className="dot" />
+                Next transmission
+              </p>
+              <p className="mb-3 text-[26px] leading-[1.12] font-semibold tracking-[-0.025em] md:text-[34px]">
+                <Link
+                  href={`/blog/${next.slug}`}
+                  prefetch={false}
+                  className="underline-offset-4 after:absolute after:inset-0 hover:underline"
+                >
+                  {next.title}
+                  <Arrow />
+                </Link>
+              </p>
+              <NoteMeta note={next} />
+            </nav>
           )}
         </div>
       </div>

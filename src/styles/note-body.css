@@ -1,7 +1,7 @@
 /* Long text: posts and legal pages, and the dashboard's preview. The fallback
    colours are for the dashboard, which does not define the site's tokens. */
 .note-body {
-  max-width: 68ch;
+  max-width: 65ch;
   color: var(--body, #d4d4d8);
   overflow-wrap: break-word;
 
@@ -87,10 +87,20 @@
   pre {
     overflow-x: auto;
     padding: 1.1em 1.25em;
-    border: 1px solid var(--line, #3f3f46);
+    border: 1px solid #313b4e;
     border-radius: 10px;
-    background: var(--surface, #18181b);
+    background: #101623; /* night in both themes */
+    color: #edebe4;
     line-height: 1.6;
+  }
+  pre[data-language]::before {
+    content: attr(data-language);
+    display: block;
+    margin-bottom: 0.9em;
+    color: #9aa2b0;
+    font-family: var(--font-martian), ui-monospace, monospace;
+    font-size: 11px;
+    text-transform: uppercase;
   }
   pre code {
     padding: 0;

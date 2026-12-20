@@ -12,7 +12,7 @@ function dotColor(category: string) {
   return `var(${dots[sum % dots.length]})`;
 }
 
-function CategoryDot({ category }: { category: string }) {
+export function CategoryDot({ category }: { category: string }) {
   return (
     <i
       className="mr-2 inline-block size-[7px] rounded-full align-[0.05em]"

@@ -26,6 +26,8 @@ The home page and the notes read from the database, so they show the "Interferen
 | `src/styles/design.css` | Design tokens and shared styles, used by the site and the dashboard |
 | `src/app/(site)/` | Every public page |
 | `src/components/site/home/scene/` | The 3D city (three.js). Loads after first paint on top of a poster. |
+| `src/components/site/secrets/` | Command palette (Cmd or Ctrl + K), Zero-G, console greeting. Each loads on first use. |
+| `src/components/terminal/` | Terminal 0 from the old site. Opens with `~` or the dot in the footer. |
 | `src/scenes/` | Cities for the 3D scene: coast, blocks, landmarks |
 | `src/lib/iss.ts`, `src/lib/orbit.ts` | ISS orbit data, live position and next visible pass |
 | `src/components/site/demos/` | The four product demos |

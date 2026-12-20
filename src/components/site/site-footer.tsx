@@ -42,6 +42,14 @@ export function SiteFooter() {
           </ul>
         </nav>
         <span className="xl:ml-auto">
+          <button
+            type="button"
+            data-secret="terminal"
+            aria-label="Open the terminal"
+            className="mr-1 -ml-2 inline-flex size-6 cursor-pointer items-center justify-center align-middle"
+          >
+            <i className="dot" />
+          </button>
           {station} · {coordinates} · signal ok
         </span>
       </div>

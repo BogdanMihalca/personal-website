@@ -90,7 +90,7 @@ try {
   lat: 38.7223,
   lon: -9.1393,
   timeZone: "Europe/Lisbon",
-  previousCities: ["Oradea"],
+  previousCities: [{ city: "Oradea", lat: 47.0465, lon: 21.9189 }],
   scene: { pack: null as string | null, summary: "A model city by the sea." },
 };`
   );

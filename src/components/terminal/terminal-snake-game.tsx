@@ -136,8 +136,8 @@ export const TerminalSnakeGame = ({ isActive }: SnakeGameProps) => {
         className="grid gap-px bg-gray-800 p-2 rounded mx-auto"
         style={{
           gridTemplateColumns: `repeat(${BOARD_SIZE}, 1fr)`,
-          width: "min(400px, 80vw)",
-          height: "min(400px, 80vw)",
+          width: "min(400px, 68vw)",
+          height: "min(400px, 68vw)",
           aspectRatio: "1",
         }}
       >

@@ -1,0 +1,29 @@
+/* The neon colours of the old site. The design system has none of them, so the
+   terminal brings its own copy of Tailwind's palette and loads it with itself. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./";
+
+@theme inline {
+  --font-mono: var(--font-martian), ui-monospace, monospace;
+}
+
+.terminal-window {
+  position: fixed;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: #cffafe;
+  &::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .terminal-window * {
+    animation: none !important;
+  }
+}

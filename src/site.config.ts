@@ -6,7 +6,7 @@ export const home = {
   lat: 41.3874,
   lon: 2.1686,
   timeZone: "Europe/Madrid",
-  previousCities: ["Oradea"], // used once, on About
+  previousCities: [{ city: "Oradea", lat: 47.0465, lon: 21.9189 }], // About only
   scene: {
     /** Landmark pack; posters live in public/hero/<pack>-*. Null: no landmarks. */
     pack: "barcelona" as string | null,
@@ -25,6 +25,13 @@ export const person = {
   languages: ["EN", "RO", "ES"],
   linkedin: "https://www.linkedin.com/in/bogdan-mihalca-76b2b7b3/",
   github: "https://github.com/BogdanMihalca",
+  /** A file in public/, about 800 x 1000 px. Null: a frame says it is missing. */
+  portrait: null as {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+  } | null,
   instagram: "https://www.instagram.com/mihalcabogdan/",
 };
 

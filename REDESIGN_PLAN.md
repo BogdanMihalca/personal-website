@@ -77,11 +77,13 @@ Done on 20 Dec 2026. Results: `docs/redesign/v3-phase-2/`.
 
 ### Phase 3: human layer, subpages and hardening
 
-- [ ] Portrait on home and About, About statement that brightens with scroll, distance arc between the cities, timeline spine
-- [ ] Reading polish on notes: progress, code blocks, standfirst, next note
-- [ ] The four Easter eggs (Part 2, section 7), with `⌘K` working as a key
-- [ ] Full check: reduced motion, no JavaScript, contrast on every tone, 360 and 390 px, city swap
+- [x] Portrait frame on home and About (photo still needed), About statement that brightens with scroll, distance arc between the cities, timeline spine
+- [x] Reading polish on notes: progress, code blocks, standfirst, next note
+- [x] The four Easter eggs (Part 2, section 7), with `⌘K` working as a key
+- [x] Full check: reduced motion, no JavaScript, contrast on every tone, 360 and 390 px, city swap
 - Gate: the review's section 11
+
+Done on 20 Dec 2026. Results: `docs/redesign/v3-phase-3/`.
 
 Launch (v2.3 phase 6) follows.
 
