@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { createPostView } from "@/lib/data/posts";
 import { clientIp, isRateLimited, tooManyRequests } from "@/lib/rate-limit";
-import { getRealIp, getRealUserAgent } from "@/lib/utils";
+import { getRealUserAgent } from "@/lib/utils";
 
 /** Only the name of another site: no paths, no searches, not this site. */
 function referringHost(referrer: unknown, ownHost: string | null) {
@@ -13,7 +13,8 @@ function referringHost(referrer: unknown, ownHost: string | null) {
 
 /** Records one view per visitor and post; createPostView ignores repeats. */
 export async function POST(request: NextRequest) {
-  if (isRateLimited(`view:${clientIp(request.headers)}`, 60, 60_000)) {
+  const ip = clientIp(request.headers);
+  if (isRateLimited(`view:${ip}`, 60, 60_000)) {
     return tooManyRequests();
   }
 
@@ -24,7 +25,7 @@ export async function POST(request: NextRequest) {
   }
 
   await createPostView(postId, {
-    ip: (await getRealIp(request.headers)) as string,
+    ip,
     userAgent: getRealUserAgent(request.headers).slice(0, 500),
     referrer: referringHost(body.referrer, request.headers.get("host")),
   });

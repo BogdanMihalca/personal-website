@@ -84,6 +84,7 @@ export function PostsTable() {
                 title: post.title,
                 slug: post.slug,
                 summary: post.shortDesc ?? undefined,
+                image: post.mainImage ?? undefined,
               }),
           },
         ]

@@ -6,7 +6,9 @@ import {
   requireUser,
 } from "@/lib/auth-guards";
 import * as posts from "@/lib/data/posts";
+import { clientIp, isRateLimited } from "@/lib/rate-limit";
 import { PostStatus, UserRole } from "@prisma/client";
+import { headers } from "next/headers";
 
 // Only what the browser needs to call belongs here: every export is a public
 // endpoint. Server code should import from "@/lib/data/posts" instead.
@@ -65,5 +67,7 @@ export async function togglePostLike(postId: number) {
 
 // Public on purpose: visitors can share a post without an account.
 export async function incrementShareCount(postId: number) {
+  const ip = clientIp(await headers());
+  if (isRateLimited(`share:${ip}`, 10, 60_000)) return null;
   return posts.incrementShareCount(postId);
 }

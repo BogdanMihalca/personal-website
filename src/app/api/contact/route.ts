@@ -77,7 +77,8 @@ export async function POST(req: NextRequest) {
     name,
     // Honeypot: hidden via CSS on the client. Bots fill every field they see.
     _hp,
-    // Unix ms timestamp set by the client when the form first renders
+    // How long the form was open in ms, measured by the browser. A time of day
+    // would not do: visitors' clocks are often off by more than a few seconds.
     _t,
     turnstileToken,
   } = body;
@@ -89,12 +90,9 @@ export async function POST(req: NextRequest) {
   }
 
   // ── 2. Timing check ───────────────────────────────────────────────────────
-  if (_t) {
-    const elapsed = Date.now() - Number(_t);
-    if (elapsed < MIN_FORM_MS) {
-      logSuspiciousSubmission(req, "too_fast", { email, elapsed_ms: elapsed });
-      return fakeOk(); // Silent fake success
-    }
+  if (typeof _t === "number" && _t < MIN_FORM_MS) {
+    logSuspiciousSubmission(req, "too_fast", { email, elapsed_ms: _t });
+    return fakeOk(); // Silent fake success
   }
 
   // ── 3. Field validation ───────────────────────────────────────────────────
@@ -120,7 +118,7 @@ export async function POST(req: NextRequest) {
 
   // ── 5. Deliver message ────────────────────────────────────────────────────
   try {
-    await fetch(process.env.CONTACT_HOOK_URL as string, {
+    const response = await fetch(process.env.CONTACT_HOOK_URL as string, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -132,7 +130,9 @@ export async function POST(req: NextRequest) {
         message,
         name,
       }),
+      signal: AbortSignal.timeout(15_000),
     });
+    if (!response.ok) throw new Error(`The hook answered ${response.status}`);
 
     return new Response("Message sent", { status: 200 });
   } catch (error) {

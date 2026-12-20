@@ -54,7 +54,8 @@ export async function POST(request: NextRequest) {
       throw new Error(`Webhook call failed: ${response.status}`);
     }
 
-    const result = await response.json();
+    // An empty answer is fine: the post is shared, so this must not fail
+    const result = await response.json().catch(() => null);
 
     return NextResponse.json(
       { success: true, message: "Post shared successfully", data: result },

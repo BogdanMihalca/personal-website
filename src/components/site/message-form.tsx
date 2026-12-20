@@ -64,7 +64,7 @@ export function MessageForm({
   const widgetId = useRef<string>(undefined);
 
   useEffect(() => {
-    openedAt.current = Date.now();
+    openedAt.current = performance.now();
     const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
     if (!sitekey) return;
 
@@ -102,13 +102,13 @@ export function MessageForm({
               ? `Data deletion request (${value("requestType")})\n\n${value("message")}`
               : value("message"),
           _hp: value("_hp"),
-          _t: openedAt.current,
+          _t: Math.round(performance.now() - openedAt.current),
           turnstileToken: value("cf-turnstile-response") || undefined,
         }),
       });
       if (response.ok) {
         form.reset();
-        openedAt.current = Date.now();
+        openedAt.current = performance.now();
       }
       setStatus(
         response.ok ? "sent" : response.status === 429 ? "limited" : "failed"

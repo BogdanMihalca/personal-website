@@ -48,6 +48,9 @@ export async function generateMetadata({
   const share = {
     title: note.seo?.ogTitle || title,
     description: note.seo?.ogDesc || description,
+    ...(note.seo?.ogImage && {
+      images: [{ url: note.seo.ogImage, alt: title }],
+    }),
   };
 
   return {
@@ -108,7 +111,7 @@ export default async function NotePage({ params }: NotePageProps) {
           "@type": "BlogPosting",
           headline: note.title,
           description: note.seo?.metaDesc || note.shortDesc || undefined,
-          image: siteUrl + shareImage(path),
+          image: note.seo?.ogImage || siteUrl + shareImage(path),
           author: personRef,
           publisher: personRef,
           datePublished: date.toISOString(),

@@ -1108,7 +1108,7 @@ export function Terminal({ onClose }: TerminalProps) {
           "output"
         );
         addLine(
-          `⏱️ Session Uptime: ${Math.floor(Date.now() / 1000 / 60)} minutes`,
+          `⏱️ Session Uptime: ${Math.floor(performance.now() / 60_000)} minutes`,
           "output"
         );
         break;
@@ -1156,7 +1156,7 @@ export function Terminal({ onClose }: TerminalProps) {
         recentHistory.forEach((cmd, index) => {
           const timestamp = new Date().toLocaleTimeString();
           addLine(
-            `${recentHistory.length - 15 + index + 1}: [${timestamp}] ${cmd}`,
+            `${commandHistory.length - recentHistory.length + index + 1}: [${timestamp}] ${cmd}`,
             "output"
           );
         });
@@ -1186,13 +1186,13 @@ export function Terminal({ onClose }: TerminalProps) {
         break;
 
       default:
-        if (cmd.startsWith("hack ")) {
+        if (mainCmd === "hack") {
           const target = args.slice(1).join(" ") || "random_server.corp";
           await startHackingMinigame(target);
         } else if (mainCmd === "weather") {
           const city = args.slice(1).join(" ") || home.city;
           await fetchRealWeather(city);
-        } else if (cmd.startsWith("scan ")) {
+        } else if (mainCmd === "scan") {
           const target = args[1] || "192.168.1.1";
           addLine(`🔍 NETWORK RECONNAISSANCE: ${target}`, "system");
           await new Promise((resolve) => setTimeout(resolve, 1200));

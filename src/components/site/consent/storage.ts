@@ -40,7 +40,12 @@ export function readChoice(): Choice | null {
     const stored = JSON.parse(localStorage.getItem(KEY) ?? "null");
     if (!stored || typeof stored !== "object") return null;
     return Object.fromEntries(
-      groups.map(({ id, keys }) => [id, stored[keys[0]] === true])
+      // The old site's advertising switch covered fewer keys. A yes to some of
+      // them is not a yes to all.
+      groups.map(({ id, keys }) => [
+        id,
+        keys.every((key) => stored[key] === true),
+      ])
     ) as Choice;
   } catch {
     return null;

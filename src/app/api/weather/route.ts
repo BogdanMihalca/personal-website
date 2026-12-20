@@ -24,6 +24,10 @@ export async function GET(req: Request) {
   const response = await fetch(
     `https://api.openweathermap.org/data/2.5/weather?${params}`
   );
-  const data = await response.json();
-  return new Response(JSON.stringify(data), { status: 200 });
+  if (!response.ok) {
+    // An unknown city is the visitor's typo, anything else is our problem
+    const status = response.status === 404 ? 404 : 502;
+    return Response.json({ error: "No weather data" }, { status });
+  }
+  return Response.json(await response.json());
 }

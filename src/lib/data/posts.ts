@@ -48,6 +48,7 @@ async function getDashboardPosts({
             title: true,
             slug: true,
             shortDesc: true,
+            mainImage: true,
             status: true,
             featured: true,
             createdAt: true,

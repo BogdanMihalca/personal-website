@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma"
 import { canManageTaxonomy, requireStaff } from "@/lib/auth-guards"
 import * as taxonomy from "@/lib/data/taxonomy"
+import { refreshNotes } from "@/lib/data/notes"
 import { revalidatePath } from "next/cache"
 import { isDuplicate } from "@/lib/prisma-errors"
 import { z } from "zod"
@@ -98,6 +99,7 @@ async function updateCategory(id: number, formData: FormData) {
         })
 
         revalidatePath('/blog/dashboard')
+        refreshNotes() // notes show the name and link to the slug
         return {
             success: true,
             message: 'Category updated successfully.'

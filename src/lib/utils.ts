@@ -5,39 +5,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const FALLBACK_IP_ADDRESS = '0.0.0.0';
-
-export const getRealIp = async (headers: Headers, cfProxy = false) => {
-
-  if (cfProxy && headers.has('cf-connecting-ip')) {
-    return headers.get('cf-connecting-ip');
-  }
-
-  if (headers.has('x-real-ip')) {
-    return headers.get('x-real-ip');
-  }
-
-  if (headers.has('x-forwarded-for')) {
-    return headers.get('x-forwarded-for');
-  }
-
-  if (headers.has('x-vercel-forwarded-for')) {
-    return headers.get('x-vercel-forwarded-for');
-  }
-
-  if (headers.has('x-vercel-proxied-for')) {
-    return headers.get('x-vercel-proxied-for');
-  }
-
-  if (headers.has('x-client-ip')) {
-    return headers.get('x-client-ip');
-  }
-  if (headers.has('x-cluster-client-ip')) {
-    return headers.get('x-cluster-client-ip');
-  }
-  return FALLBACK_IP_ADDRESS;
-}
-
 export const getRealUserAgent = (headers: Headers) => {
   if (headers.has('user-agent')) {
     return headers.get('user-agent') || 'unknown';

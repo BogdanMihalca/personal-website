@@ -9,10 +9,20 @@ export const dynamic = "force-dynamic";
  * polls this route. A refresh, if one is due, happens after the answer is sent.
  */
 export async function GET() {
-  after(refreshOrbit);
-  const tle = await getOrbit();
+  let tle = await getOrbit();
+  if (tle) {
+    after(refreshOrbit);
+  } else {
+    // Nothing to show meanwhile, so this visitor waits for the new one
+    await refreshOrbit();
+    tle = await getOrbit();
+  }
   return Response.json(
     { tle },
-    { headers: { "Cache-Control": "public, max-age=3600" } }
+    {
+      headers: {
+        "Cache-Control": tle ? "public, max-age=3600" : "no-store",
+      },
+    }
   );
 }

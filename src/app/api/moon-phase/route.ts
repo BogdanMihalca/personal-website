@@ -42,9 +42,6 @@ export async function GET(req: Request) {
     }),
   });
 
-  const data = await response.json();
-
-
   if (!response.ok) {
     return new Response(
       JSON.stringify({ error: "Failed to fetch moon phase" }),
@@ -52,5 +49,5 @@ export async function GET(req: Request) {
     );
   }
 
-  return new Response(JSON.stringify(data), { status: 200 });
+  return Response.json(await response.json());
 }

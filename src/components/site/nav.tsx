@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { person } from "@/site.config";
+import { MenuSheet } from "./menu-sheet";
 import { ThemeToggle } from "./theme-toggle";
 
 const links = [
@@ -61,7 +62,7 @@ export function Nav() {
         </button>
       </div>
 
-      <div id="menu" popover="auto" className="menu-sheet">
+      <MenuSheet>
         <nav aria-label="Menu" className="wrap pt-4 pb-6">
           <div className="flex justify-end">
             <button
@@ -93,7 +94,7 @@ export function Nav() {
             ))}
           </ul>
         </nav>
-      </div>
+      </MenuSheet>
     </div>
   );
 }

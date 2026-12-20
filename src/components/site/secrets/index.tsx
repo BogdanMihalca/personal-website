@@ -60,6 +60,7 @@ export function Secrets() {
     return () => {
       removeEventListener("click", onClick, true);
       removeEventListener("keydown", onKey);
+      setCurrent(undefined); // another page closes it for good
     };
   }, [path]);
 
@@ -67,7 +68,7 @@ export function Secrets() {
     import("./greeting").catch(() => {});
   }, []);
 
-  // Another page closes it
+  // Already gone on the first render of another page
   if (current?.path !== path) return null;
   return <current.View onClose={() => setCurrent(undefined)} />;
 }

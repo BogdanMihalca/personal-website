@@ -14,10 +14,13 @@ export function Consent() {
 
   useEffect(() => {
     if (!gtmId) return;
-    const open = () =>
+    const open = () => {
+      // However it opens, asking once is enough
+      window.removeEventListener("scroll", open);
       import("./card")
         .then((module) => setCard(() => module.ConsentCard))
         .catch(() => {});
+    };
     window.addEventListener(OPEN_EVENT, open);
 
     const choice = readChoice();
