@@ -31,6 +31,9 @@ The same site, with a smoother and warmer miniature world, less of the look that
 7. **The skyline in Contact comes in phase C**, as the spec's phase list says. Phase A brings the night colour and the hills above it.
 8. **The city in the hero stays as it is until phase B.** Its posters are rendered again in phase A, only because the sky behind them changes colour.
 9. **Nothing is pushed** until Bogdan says so. One local commit per phase.
+10. **Planes are real planes**, not paper planes. Bogdan asked for this.
+11. **Bricolage keeps one width.** The adjustable version adds about 28 KB to every page for a barely visible effect.
+12. **Photo cards start with placeholders** (phase C) that are replaced by swapping the files.
 
 ## Phases
 
@@ -49,9 +52,12 @@ Done on 20 Dec 2026, results in `docs/redesign/v4-phase-a/`.
 
 ### Phase B: smooth clay city in the hero
 
-- [ ] Smooth hills, rounded blocks, soft water, clay light, people, runner, cable car, boats
-- [ ] Coast that melts into the sky, landmarks that lift, "Explore world" (shown once phase C gives it a destination), posters again
+- [x] Smooth hills, rounded blocks, soft water, clay light, people, runner, cable car, boats
+- [x] Coast that melts into the sky, landmarks that lift, posters again
 - Gate: Lighthouse mobile 95 or higher, scene at most 220 KB gzipped, no text overlaps, the page still scrolls under a thumb
+- [x] Asked for on the way: port, airport, red cable car from the beach, people on the sand, a larger Columbus, better buildings
+
+Done on 20 Dec 2026, results in `docs/redesign/v4-phase-b/`. "Explore world" moves to phase C, which gives it a destination.
 
 ### Phase C: full-screen home city and scroll
 

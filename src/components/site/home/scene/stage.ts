@@ -13,8 +13,10 @@ import { labelled, type CityPack } from "@/scenes/types";
 import { createAircraft } from "./aircraft";
 import { buildCity } from "./city";
 import { createPad, createStation } from "./flight";
+import { createLife } from "./life";
 import { createLight, still as stillLight, type Light } from "./light";
 import { createMaterials } from "./materials";
+import { landOf } from "./ground";
 
 export interface StageOptions {
   pack: CityPack;
@@ -23,6 +25,8 @@ export interface StageOptions {
   phone: boolean;
   /** Keeps the picture readable after drawing, for the poster script */
   still?: boolean;
+  /** Stops a build that nobody waits for any more */
+  signal?: AbortSignal;
 }
 
 /** A point in the scene, in pixels from the top left of the canvas. */
@@ -35,13 +39,18 @@ export interface Anchor {
 /** The moment the posters show. The live scene starts here, so they match. */
 export const POSTER_TIME = 19.5;
 
+/** Two degrees */
+const GLANCE = 0.035;
+/** How far a drag turns the city, 35 degrees either way */
+const TURN = 0.61;
+
 /** Where the station stands on the posters and while there is no orbit data. */
 const RESTING = { desktop: 0.19, phone: -0.01 };
 
 /** Everything that draws. No DOM events, timers or data: see live.tsx. */
-export function createStage(
+export async function createStage(
   canvas: HTMLCanvasElement,
-  { pack, dark, phone, still = false }: StageOptions
+  { pack, dark, phone, still = false, signal }: StageOptions
 ) {
   const renderer = new WebGLRenderer({
     canvas,
@@ -53,14 +62,37 @@ export function createStage(
   renderer.shadowMap.type = PCFShadowMap;
 
   const scene = new Scene();
-  const kit = createMaterials(pack.palette, dark ? 0x6f93ff : 0x2456e6);
+  const kit = createMaterials(
+    pack,
+    dark ? 0x6f93ff : 0x2456e6,
+    dark ? 0x071521 : 0xebf2f6 // --tone-hero in site.css
+  );
   const { materials, night, clock } = kit;
   const light = createLight(scene, phone, night);
   light.set(stillLight(dark ? "night" : "day"), true);
 
   const padX = phone ? pack.pad.phone : pack.pad.desktop;
-  const { city, monuments } = buildCity(pack, kit, phone, padX);
+  const land = landOf(pack);
+  const breathe = async () => {
+    await new Promise((resolve) => setTimeout(resolve));
+    if (!signal?.aborted) return;
+    renderer.dispose();
+    renderer.forceContextLoss();
+    signal.throwIfAborted();
+  };
+  await breathe();
+  const { city, monuments } = await buildCity(
+    pack,
+    kit,
+    land,
+    phone,
+    padX,
+    breathe
+  );
   scene.add(city);
+  await breathe();
+  const life = await createLife(city, kit, pack, land, phone, breathe);
+  await breathe();
   const shore = pack.coast(padX);
   const padAt = new Vector3(padX, 0, shore - 1.5);
   const pad = createPad(scene, kit, padAt, shore + 1.2);
@@ -70,8 +102,10 @@ export function createStage(
   station.place(resting);
 
   const camera = new PerspectiveCamera(phone ? 30 : 26, 1, 0.1, 400);
-  const target = phone ? new Vector3(4, 3.5, -4) : new Vector3(-3.5, 3.2, -4);
-  const distance = phone ? 44 : 62;
+  const target = phone ? new Vector3(0.7, 3.4, -4) : new Vector3(-4.6, 2.9, -4);
+  const distance = phone ? 43 : 58;
+  /** On small screens a drag also slides along the coast, since less of it fits */
+  let slide = phone ? 15 : 0;
   const start = phone ? { yaw: -0.2, pitch: 0.6 } : { yaw: -0.16, pitch: 0.52 };
   /** Where the camera is, and where it is heading */
   const view = { ...start };
@@ -83,14 +117,19 @@ export function createStage(
   let chosen: string | null = null;
   const lean = new Vector3();
   const leanGoal = new Vector3();
+  /** A little of the view follows the pointer: -1 to 1, across and down */
+  const glance = { x: 0, y: 0, toX: 0, toY: 0 };
   const size = { width: 1, height: 1 };
   /** The part of the orbit that is on screen, as angles from its top */
   let arc = { from: -0.2, to: 0.2 };
 
   const focus = new Vector3();
-  function aim({ yaw, pitch }: typeof view) {
-    const away = distance * (1 + pulledBack * 0.16);
+  function aim(from: typeof view, sway = 0) {
+    const yaw = from.yaw + sway + glance.x * GLANCE;
+    const pitch = from.pitch + pulledBack * 0.2 + glance.y * GLANCE;
+    const away = distance * (1 + pulledBack * 0.22);
     focus.copy(target).add(lean);
+    focus.x += (from.yaw - start.yaw) * (slide / TURN);
     camera.position.set(
       focus.x + Math.sin(yaw) * Math.cos(pitch) * away,
       focus.y + Math.sin(pitch) * away,
@@ -118,12 +157,15 @@ export function createStage(
   }
 
   const landmarks = labelled(pack).map(
-    ({ name, quip, at, label = 3, hover = 1 }) => ({
-      name,
-      quip,
-      label: new Vector3(at[0], label, at[1]),
-      hover: new Vector3(at[0], hover, at[1]),
-    })
+    ({ name, quip, at, label = 3, hover = 1 }) => {
+      const ground = Math.max(0, land(...at));
+      return {
+        name,
+        quip,
+        label: new Vector3(at[0], ground + label, at[1]),
+        hover: new Vector3(at[0], ground + hover, at[1]),
+      };
+    }
   );
 
   return {
@@ -132,6 +174,7 @@ export function createStage(
       renderer.setPixelRatio(pixelRatio);
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
+      if (!phone) slide = width < 1024 ? 9 : 0;
       camera.updateProjectionMatrix();
 
       // Find the arc that fits this screen, seen from the starting view
@@ -152,10 +195,14 @@ export function createStage(
 
     /** Turns the camera. Limited, so the model never shows its underside. */
     look(yaw: number, pitch: number) {
-      goal.yaw = MathUtils.clamp(yaw, -0.7, 0.7);
+      goal.yaw = MathUtils.clamp(yaw, start.yaw - TURN, start.yaw + TURN);
       goal.pitch = MathUtils.clamp(pitch, 0.3, 0.9);
     },
     goal,
+    glance(x: number, y: number) {
+      glance.toX = x;
+      glance.toY = y;
+    },
 
     /** The camera steps back while the page scrolls on. */
     pullBack(share: number) {
@@ -167,9 +214,6 @@ export function createStage(
       const at = landmarks.find((landmark) => landmark.name === name)?.hover;
       if (at) leanGoal.copy(at).sub(target).multiplyScalar(0.12);
       else leanGoal.setScalar(0);
-      for (const { outline, name: own } of monuments) {
-        outline.visible = !!own && own === name;
-      }
     },
 
     setLight(next: Light, instant = false) {
@@ -205,21 +249,31 @@ export function createStage(
       view.pitch = MathUtils.lerp(view.pitch, goal.pitch, ease);
       pulledBack = MathUtils.lerp(pulledBack, pullGoal, ease);
       lean.lerp(leanGoal, ease);
-      aim(view);
-      monuments.forEach(({ name, group }, i) => {
-        const base = pack.landmarks[i].base ?? 0;
-        const lift = name && name === chosen ? 0.35 : 0;
-        group.position.y = MathUtils.lerp(group.position.y, base + lift, ease);
-      });
+      const slow = 1 - Math.exp(-seconds * 2.5);
+      glance.x = MathUtils.lerp(glance.x, glance.toX, slow);
+      glance.y = MathUtils.lerp(glance.y, glance.toY, slow);
+      // Drifts on its own, and starts where the poster stands
+      aim(view, Math.sin((flying - POSTER_TIME) * 0.16) * 0.045);
+      for (const { name, mesh, base, size } of monuments) {
+        const up = name && name === chosen ? 1 : 0;
+        mesh.position.y = MathUtils.lerp(
+          mesh.position.y,
+          base + up * 0.45,
+          ease
+        );
+        mesh.scale.setScalar(
+          MathUtils.lerp(mesh.scale.x, size * (1 + up * 0.08), ease)
+        );
+      }
 
       if (light.update(seconds)) renderer.shadowMap.needsUpdate = true;
       clock.value = flying;
-      materials.window.opacity = MathUtils.smoothstep(night.value, 0.08, 0.7);
       materials.beacon.opacity =
         flying % 2 < 1 ? 0.35 + night.value * 0.65 : 0.12;
 
       pad.update(time);
       aircraft.update(flying, night.value);
+      life.update(flying);
       renderer.render(scene, camera);
       // Moving shadows are too much for phones: only a new light redraws them
       if (phone) renderer.shadowMap.autoUpdate = false;
@@ -242,6 +296,7 @@ export function createStage(
     dispose() {
       pad.dispose();
       aircraft.dispose();
+
       Object.values(materials).forEach((material) => material.dispose());
       scene.traverse((object) => {
         if (!(object instanceof Mesh || object instanceof Line)) return;
@@ -256,4 +311,4 @@ export function createStage(
   };
 }
 
-export type Stage = ReturnType<typeof createStage>;
+export type Stage = Awaited<ReturnType<typeof createStage>>;

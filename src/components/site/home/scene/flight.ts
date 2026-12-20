@@ -7,7 +7,6 @@ import {
   CylinderGeometry,
   DoubleSide,
   Group,
-  IcosahedronGeometry,
   Line,
   LineBasicMaterial,
   LineDashedMaterial,
@@ -16,6 +15,7 @@ import {
   MeshBasicMaterial,
   MeshStandardMaterial,
   RingGeometry,
+  SphereGeometry,
   Vector3,
   type Object3D,
 } from "three";
@@ -63,7 +63,7 @@ export function createPad(
     band: new CylinderGeometry(0.175, 0.175, 0.1, 14),
     fin: new BoxGeometry(0.03, 0.4, 0.3),
     flame: new ConeGeometry(0.15, 0.9, 12, 1, true),
-    puff: new IcosahedronGeometry(1, 0),
+    puff: new SphereGeometry(1, 14, 10),
   };
   const flameMaterial = new MeshBasicMaterial({
     color: 0xffb061,
@@ -115,7 +115,6 @@ export function createPad(
         shapes.puff,
         new MeshStandardMaterial({
           color: 0xf6f5f1,
-          flatShading: true,
           transparent: true,
         })
       );
@@ -131,7 +130,7 @@ export function createPad(
           depthWrite: false,
         })
       );
-      wave.position.set(pad.x, -0.12, shore);
+      wave.position.set(pad.x, -0.08, shore);
       return wave;
     });
     scene.add(ship, trail, ...rings);
@@ -208,8 +207,9 @@ export function createStation(scene: Object3D, kit: Kit, phone: boolean) {
   orbit.rotation.set(0.1, 0, -0.16);
   scene.add(orbit);
 
-  const circle = Array.from({ length: 257 }, (_, i) => {
-    const angle = (i / 256) * Math.PI * 2;
+  // Only the part above the horizon
+  const circle = Array.from({ length: 161 }, (_, i) => {
+    const angle = Math.PI * (0.16 + (i / 160) * 0.68);
     return new Vector3(Math.cos(angle) * ORBIT, Math.sin(angle) * ORBIT, 0);
   });
   orbit.add(

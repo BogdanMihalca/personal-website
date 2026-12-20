@@ -27,6 +27,12 @@ function lightOf(choice: Choice): Light {
   return lightFor(altitude(now), altitude(soon) > altitude(now));
 }
 
+/** Resolves once the browser has drawn what changed */
+const nextPaint = () =>
+  new Promise<void>((resolve) =>
+    requestAnimationFrame(() => setTimeout(resolve))
+  );
+
 const pill =
   "label absolute top-0 left-0 rounded-sm border border-line bg-surface px-1.5 py-[3px] text-[9px] leading-none whitespace-nowrap text-accent transition-opacity duration-150 md:text-[10px]";
 
@@ -79,9 +85,11 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
 
     async function start() {
       const city = await loadPack(pack);
+      // Building the city takes a moment, so a theme switch shows first
+      await nextPaint();
       if (signal.aborted) return;
       setSpots(labelled(city).map(({ name, quip }) => ({ name, quip })));
-      stage = createStage(surface, { pack: city, dark, phone });
+      stage = await createStage(surface, { pack: city, dark, phone, signal });
       const scene = stage;
 
       const fit = () =>
@@ -114,7 +122,14 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
           flying: reducedMotion ? POSTER_TIME : time,
         });
         anchors = scene.anchors();
-        place(stationLabel.current, anchors.station, phone ? -50 : -66);
+        // Above the station, or below it when it flies close to the top
+        const above = phone ? -50 : -66;
+        const fits = anchors.station.y + above > 4;
+        place(
+          stationLabel.current,
+          anchors.station,
+          fits ? above : -above - 14
+        );
         place(padLabel.current, anchors.pad, 14);
         anchors.landmarks.forEach((item, index) => {
           const button = landmarkButtons.current[index];
@@ -282,6 +297,11 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
             scene.look(drag.yaw - dx * 0.005, drag.pitch + dy * 0.003);
             redraw();
           } else if (event.pointerType === "mouse") {
+            const box = surface.getBoundingClientRect();
+            scene.glance(
+              1 - ((event.clientX - box.left) / box.width) * 2,
+              ((event.clientY - box.top) / box.height) * 2 - 1
+            );
             const over = nearest(event, 60);
             show(over.name);
             link(over.station);
@@ -317,6 +337,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         "pointerleave",
         (event) => {
           if (drag || event.pointerType !== "mouse") return;
+          scene.glance(0, 0);
           show(null);
           link(false);
         },
@@ -356,6 +377,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
     }
 
     start().catch((error) => {
+      if (signal.aborted) return;
       // No WebGL, for example. The poster stays.
       console.info("The 3D scene is off:", error);
     });

@@ -2,28 +2,28 @@
   "desktop": [
     {
       "text": "LC-01",
-      "x": 365,
-      "y": 371,
+      "x": 415,
+      "y": 368,
       "below": true
     },
     {
       "text": "ISS",
-      "x": 464,
-      "y": 110,
+      "x": 512,
+      "y": 93,
       "below": false
     }
   ],
   "phone": [
     {
       "text": "LC-01",
-      "x": 106,
-      "y": 264,
+      "x": 107,
+      "y": 262,
       "below": true
     },
     {
       "text": "ISS",
-      "x": 64,
-      "y": 57,
+      "x": 111,
+      "y": 49,
       "below": false
     }
   ]

@@ -42,7 +42,7 @@ const looks: Record<Daytime, Look> = {
   dawn: look([32, 11, 10], 0xffc3a0, 2.5, 0xd5dcfa, 0xb79fa6, 1.45, 0.12),
   day: look([-18, 34, 18], 0xfff3df, 2.6, 0xe6efff, 0xd8c9b0, 1.6, 0),
   golden: look([-34, 11, 8], 0xffb87e, 2.7, 0xdfd9ee, 0xb08f80, 1.55, 0.12),
-  night: look([16, 26, -12], 0x9fb3ff, 0.9, 0x55669f, 0x2a2533, 1.15, 1),
+  night: look([16, 26, 10], 0xa9bcff, 1.1, 0x6b7fb8, 0x3a3550, 1.5, 1),
 };
 
 /** A mix of two looks: how the light changes while the sun climbs or sinks. */

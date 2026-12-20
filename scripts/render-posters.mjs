@@ -22,7 +22,7 @@ const CHROME =
 // centres the poster and crops the sides, exactly as the live camera does.
 const SIZES = {
   desktop: { width: 2560, height: 600, scale: 1.5, quality: 50 },
-  phone: { width: 719, height: 380, scale: 2, quality: 50 },
+  phone: { width: 719, height: 380, scale: 1.5, quality: 50 },
 };
 const THEMES = { chalk: "light", obsidian: "dark" };
 const PAGE = { light: "#ebf2f6", dark: "#071521" }; // --tone-hero in site.css
@@ -34,7 +34,7 @@ const page = (dark, phone, { width, height, scale }) => `<!doctype html>
 <script type="module">
   import { loadPack } from "@/scenes/index";
   import { createStage, POSTER_TIME } from "@/components/site/home/scene/stage";
-  const stage = createStage(document.querySelector("canvas"), {
+  const stage = await createStage(document.querySelector("canvas"), {
     pack: await loadPack("${PACK}"), dark: ${dark}, phone: ${phone}, still: true,
   });
   stage.resize(${width}, ${height}, ${scale});
