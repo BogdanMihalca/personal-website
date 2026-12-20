@@ -6,7 +6,7 @@
     "seo": 100,
     "agentic-browsing": 100,
     "lcpMs": 1053,
-    "tbtMs": 1,
+    "tbtMs": 0,
     "cls": 0
   },
   "/blog/category/ai": {
@@ -16,7 +16,7 @@
     "seo": 100,
     "agentic-browsing": 100,
     "lcpMs": 601,
-    "tbtMs": 1,
+    "tbtMs": 0,
     "cls": 0
   },
   "/contact": {
@@ -25,8 +25,8 @@
     "best-practices": 100,
     "seo": 100,
     "agentic-browsing": 100,
-    "lcpMs": 1052,
-    "tbtMs": 1,
+    "lcpMs": 1053,
+    "tbtMs": 0,
     "cls": 0
   },
   "/": {
@@ -36,7 +36,7 @@
     "seo": 100,
     "agentic-browsing": 100,
     "lcpMs": 1805,
-    "tbtMs": 59,
+    "tbtMs": 72,
     "cls": 0
   },
   "/blog/n1": {
@@ -45,8 +45,8 @@
     "best-practices": 100,
     "seo": 100,
     "agentic-browsing": 100,
-    "lcpMs": 1054,
-    "tbtMs": 1,
+    "lcpMs": 1053,
+    "tbtMs": 0,
     "cls": 0
   },
   "/blog": {
@@ -55,7 +55,7 @@
     "best-practices": 100,
     "seo": 100,
     "agentic-browsing": 100,
-    "lcpMs": 622,
+    "lcpMs": 601,
     "tbtMs": 1,
     "cls": 0
   },
@@ -65,7 +65,7 @@
     "best-practices": 100,
     "seo": 100,
     "agentic-browsing": 100,
-    "lcpMs": 1052,
+    "lcpMs": 1053,
     "tbtMs": 0,
     "cls": 0
   },
@@ -85,7 +85,7 @@
     "best-practices": 100,
     "seo": 100,
     "agentic-browsing": 100,
-    "lcpMs": 1202,
+    "lcpMs": 1203,
     "tbtMs": 1,
     "cls": 0
   }
