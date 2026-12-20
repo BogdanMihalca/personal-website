@@ -1,0 +1,328 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from "react";
+import { journey } from "@/content/journey";
+import { home, person, station } from "@/site.config";
+import { toggleTheme } from "../theme-toggle";
+import { enterWorld } from "../world/address";
+
+interface Line {
+  text: string;
+  /** "in" is what the visitor typed, "dim" a quiet note */
+  kind?: "in" | "dim" | "warn";
+  href?: string;
+}
+
+interface NoteTitle {
+  slug: string;
+  title: string;
+}
+
+const pages: Record<string, string> = {
+  home: "/",
+  work: "/work",
+  notes: "/blog",
+  about: "/about",
+  contact: "/contact",
+};
+
+const help: [string, string][] = [
+  ["iss", "the next ISS passes over the station"],
+  ["time", "local time at the station"],
+  ["weather", "the sky over the station right now"],
+  ["moon", "tonight's moon"],
+  ["notes", "the five newest notes, then: open 1"],
+  ["go <page>", Object.keys(pages).join(" · ")],
+  ["world", "the city in 3D"],
+  ["whoami", "who runs this station"],
+  ["theme", "switch light and dark"],
+  ["legacy", "the old site, for ten seconds"],
+  ["clear · exit", ""],
+];
+
+const time = (at: Date | number, withDay = false) =>
+  new Intl.DateTimeFormat("en-GB", {
+    timeZone: home.timeZone,
+    weekday: withDay ? "short" : undefined,
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZoneName: withDay ? undefined : "short",
+  }).format(at);
+
+/** The passes the status bar already knows, so nothing is fetched */
+const passes = (): { start: number; direction: string; peak: number }[] => {
+  try {
+    return JSON.parse(
+      document.querySelector<HTMLElement>("[data-passes]")?.dataset.passes ??
+        "[]"
+    );
+  } catch {
+    return [];
+  }
+};
+
+const welcome: Line[] = [
+  { text: `${station} station console · ${home.city}` },
+  { text: "Type help for commands. Esc closes.", kind: "dim" },
+];
+
+/** A small console for the station, behind ~ and the dot in the footer. */
+export function Console({ onClose }: { onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const log = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+  const [lines, setLines] = useState<Line[]>(welcome);
+  const [typed, setTyped] = useState<string[]>([]);
+  const [back, setBack] = useState(-1);
+  const [value, setValue] = useState("");
+  const notes = useRef<NoteTitle[]>([]);
+
+  useLayoutEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    const element = dialog.current;
+    element?.showModal();
+    input.current?.focus();
+    return () => {
+      element?.close();
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    log.current?.scrollTo({ top: log.current.scrollHeight });
+  }, [lines]);
+
+  const say = (...more: Line[]) => setLines((now) => [...now, ...more]);
+
+  const leave = (path: string) => {
+    onClose();
+    router.push(path);
+  };
+
+  async function run(command: string) {
+    const [name, ...rest] = command.trim().toLowerCase().split(/\s+/);
+    const arg = rest.join(" ");
+    switch (name) {
+      case "":
+        return;
+      case "help":
+        return say(
+          ...help.map(([word, what]) => ({
+            text: what ? `${word.padEnd(13)} ${what}` : word,
+          }))
+        );
+      case "whoami":
+        return say(
+          {
+            text: `${person.name}, ${person.role.toLowerCase()} in ${home.city}`,
+          },
+          { text: person.email, href: `mailto:${person.email}` }
+        );
+      case "time":
+        return say({ text: `${time(Date.now())} at ${station}` });
+      case "iss": {
+        const next = passes().slice(0, 3);
+        if (!next.length)
+          return say({
+            text: "No visible pass in the next days.",
+            kind: "dim",
+          });
+        return say(
+          ...next.map(({ start, direction, peak }) => ({
+            text: `${time(start, true)}  rises ${direction}, up to ${peak}°`,
+          }))
+        );
+      }
+      case "weather": {
+        say({ text: "Asking the weather service…", kind: "dim" });
+        try {
+          const response = await fetch(
+            `/api/weather?q=${encodeURIComponent(home.city)}`
+          );
+          if (!response.ok) throw new Error();
+          const data = await response.json();
+          return say({
+            text: `${Math.round(data.main.temp)}°C, ${data.weather?.[0]?.description ?? "no description"}, wind ${Math.round(data.wind?.speed ?? 0)} m/s`,
+          });
+        } catch {
+          return say({
+            text: "The weather service did not answer.",
+            kind: "warn",
+          });
+        }
+      }
+      case "moon": {
+        try {
+          const response = await fetch(
+            `/api/moon-phase?lat=${home.lat}&lon=${home.lon}`
+          );
+          if (!response.ok) throw new Error();
+          const { data } = await response.json();
+          return say({ text: data?.phase ?? "Phase unknown tonight." });
+        } catch {
+          return say({
+            text: "The moon service did not answer.",
+            kind: "warn",
+          });
+        }
+      }
+      case "notes": {
+        try {
+          if (!notes.current.length) {
+            const response = await fetch("/blog/notes.json");
+            notes.current = (await response.json()).slice(0, 5);
+          }
+          return say(
+            ...notes.current.map(({ title }, i) => ({
+              text: `${i + 1}  ${title}`,
+            })),
+            { text: "open <number> reads one", kind: "dim" }
+          );
+        } catch {
+          return say({
+            text: "Notes are out of reach right now.",
+            kind: "warn",
+          });
+        }
+      }
+      case "open": {
+        const note = notes.current[Number(arg) - 1];
+        if (!note)
+          return say({
+            text: "Run notes first, then open 1 to 5.",
+            kind: "dim",
+          });
+        return leave(`/blog/${note.slug}`);
+      }
+      case "go":
+      case "cd": {
+        const path = pages[arg.replace(/^\//, "") || "home"];
+        if (!path)
+          return say({
+            text: `Pages: ${Object.keys(pages).join(", ")}`,
+            kind: "dim",
+          });
+        return leave(path);
+      }
+      case "world": {
+        const city = journey.find(({ id }) => id === (arg || home.scene.pack));
+        if (!city)
+          return say({ text: "No such city on the route.", kind: "dim" });
+        onClose();
+        if (location.pathname === "/") return enterWorld(city.id);
+        return router.push(`/#world/${city.id}`);
+      }
+      case "theme":
+        toggleTheme();
+        return say({ text: "Theme switched.", kind: "dim" });
+      case "legacy":
+        onClose();
+        return (await import("./legacy")).goLegacy();
+      case "sudo":
+        return arg === "hire"
+          ? say(
+              { text: "Request logged. Send it:", kind: "dim" },
+              {
+                text: person.email,
+                href: `mailto:${person.email}?subject=sudo%20hire`,
+              }
+            )
+          : say({ text: "Permission denied. Try sudo hire.", kind: "warn" });
+      case "coffee":
+        return say({ text: "Brewing… this is a static site.", kind: "dim" });
+      case "clear":
+        return setLines([]);
+      case "exit":
+      case "quit":
+        return onClose();
+      default:
+        return say({
+          text: `${name}: no such command. Try help.`,
+          kind: "warn",
+        });
+    }
+  }
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    say({ text: value, kind: "in" });
+    if (value.trim()) setTyped((now) => [value, ...now].slice(0, 30));
+    setBack(-1);
+    setValue("");
+    void run(value);
+  }
+
+  function recall(event: KeyboardEvent<HTMLInputElement>) {
+    const step =
+      event.key === "ArrowUp" ? 1 : event.key === "ArrowDown" ? -1 : 0;
+    if (!step) return;
+    event.preventDefault();
+    const next = Math.max(-1, Math.min(typed.length - 1, back + step));
+    setBack(next);
+    setValue(next < 0 ? "" : typed[next]);
+  }
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-label="Station console"
+      data-lenis-prevent
+      className="console dusk"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === dialog.current) onClose();
+      }}
+    >
+      <div className="console-bar">
+        <span className="inline-flex items-center gap-2">
+          <i className="dot" /> {station} · uplink
+        </span>
+        <button type="button" onClick={onClose} className="console-close">
+          Close <kbd>Esc</kbd>
+        </button>
+      </div>
+      <div ref={log} className="console-log" aria-live="polite">
+        {lines.map(({ text, kind, href }, i) =>
+          href ? (
+            <a
+              key={i}
+              href={href}
+              className="block text-accent underline-offset-4 hover:underline"
+            >
+              {text}
+            </a>
+          ) : (
+            <p key={i} data-kind={kind}>
+              {kind === "in" && <span aria-hidden>› </span>}
+              {text}
+            </p>
+          )
+        )}
+      </div>
+      <form onSubmit={submit} className="console-input">
+        <span aria-hidden>›</span>
+        <input
+          ref={input}
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          onKeyDown={recall}
+          aria-label="Command"
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+        />
+      </form>
+    </dialog>
+  );
+}

@@ -47,8 +47,10 @@ export function SceneLoader({ pack }: { pack: string | null }) {
     pack: string | null;
   }> | null>(null);
 
-  useEffect(() => {
-    if (!canRun())
+    useEffect(() => {
+    // Reduced motion and light devices keep the poster in the hero, but a
+    // visitor who asks for the world gets it, as long as WebGL works
+    if (!hasWebGL())
       return followWorldLinks(
         () => false,
         () => {}
@@ -66,17 +68,18 @@ export function SceneLoader({ pack }: { pack: string | null }) {
         .then((module) => setLive(() => module.LiveScene))
         .catch(() => {}); // offline
     };
-    window.addEventListener("pointerdown", load, once);
-    window.addEventListener("scroll", load, once);
-
-    // Safari has no requestIdleCallback
+        // Safari has no requestIdleCallback
     const idle = () =>
       "requestIdleCallback" in window
         ? requestIdleCallback(load, { timeout: 1500 })
         : setTimeout(load, 200);
     if (worldCity()) load();
-    else if (document.readyState === "complete") idle();
-    else window.addEventListener("load", idle, once);
+    else if (canRun()) {
+      window.addEventListener("pointerdown", load, once);
+      window.addEventListener("scroll", load, once);
+      if (document.readyState === "complete") idle();
+      else window.addEventListener("load", idle, once);
+    }
     return () => {
       stop.abort();
       unlink();

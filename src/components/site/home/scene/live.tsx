@@ -103,7 +103,14 @@ const pill =
 /** The moving scene on top of the poster. This file loads after first paint. */
 export function LiveScene({ pack }: { pack: string | null }) {
   const screen = useScreen();
-  if (!screen || screen.reducedMotion) return null;
+  // Reduced motion keeps the poster, unless the visitor asks for the world:
+  // then the scene runs still, without the long moves
+  const [asked, setAsked] = useState(() => worldCity() !== null);
+  useEffect(
+    () => onWorldChange(() => worldCity() !== null && setAsked(true)),
+    []
+  );
+  if (!screen || (screen.reducedMotion && !asked)) return null;
   // A new theme, pack or screen size gets a new canvas
   return (
     <Scene

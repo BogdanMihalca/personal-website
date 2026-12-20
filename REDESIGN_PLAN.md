@@ -1,6 +1,71 @@
 # bogdanmihalca.com spec v4.0: Ground Station, living diorama
 
-# Part 0: v4.0 (20 Dec 2026)
+# Part 0: v5.0 (20 Dec 2026)
+
+The spec is stored word for word in `docs/redesign/SPEC_V5.md` and wins over
+the parts below where they disagree.
+
+## Idea
+
+A personal website first. The 3D world stays, but as a secret found through
+four quiet doors: the hero (button and the diorama itself), the Oradea to
+Barcelona arc on /about, `GS-BCN · enter` in the footer, and ⌘K. Nothing on a
+normal page shows or advertises it.
+
+## What changes from v4.0
+
+- Removed: the home "route so far" strip, the portrait placeholder art, the
+  fixed edge shading, the coloured product asides.
+- Every page gets a tinted hero band with one wavy horizon, the same buttons,
+  cards and clay spot art, and the night skyline footer.
+- Dark mode keeps a different dark tint for each section.
+- /contact becomes a night "comms desk": intent chips, the live Barcelona card,
+  the dish that pulses while you type.
+- /about, /blog, the article page, /work, ⌘K and 404 are rebuilt to match.
+- The hero opens in golden hour or daylight, with live light one click away.
+- The world HUD turns to frosted glass, pins stop showing thumbnails, the time
+  slider becomes a sun arc, and a one-time hint explains the controls.
+- Budget: first-load JS under 120 KB (now 144 KB), the phone scene capped at
+  30 frames a second and pixel ratio 1.5.
+
+## Facts checked
+
+- Oradea to Barcelona is 1,689 km in a straight line (haversine), as the spec says.
+- No drone text exists in code that runs; it is only in old unused files in
+  `src/components/custom/`.
+- Fonts: Bricolage ships 500 to 700 only; the spec wants its full range, so
+  the variable file comes back (Bogdan agreed to the size earlier).
+
+## Decisions where the spec and earlier decisions disagree
+
+Asked on 20 Dec 2026, Bogdan's answers:
+
+- **Likes, comments, views:** kept on public articles, but quieter: likes and
+  comments open from one "Discuss" control, sign-out moves inside that panel,
+  views stay hidden below 25. (Spec §4.4 said remove them.)
+- **Cities:** Oradea, Bangkok and Bali stay open with marked placeholder
+  photos, inside the world only. The home strip still goes. (Spec §3 and
+  batch 5 said close them.)
+- **Old files:** unused old components are deleted once a build and the tests
+  confirm nothing imports them; that also removes the only drone text.
+
+## Batches
+
+Each ends with screenshots at 1440 and 390 px, light and dark, one local
+commit, and a stop for Bogdan's go.
+
+- [x] 1. Removals and fixes, /contact rebuilt, the skyline footer on every page (results in `docs/redesign/v5-batch-1/`; the old terminal was replaced by a station console at Bogdan's request)
+- [ ] 2. Section tints in dark mode, horizons, type weights, clay art set, /about, /blog
+- [ ] 3. Article page fixes and layout, /work, ⌘K, 404, print
+- [ ] 4. Hero light and city polish, posters, world HUD, pins, sun arc, hint, sharp ISS
+- [ ] 5. More cities, as real photos arrive
+
+## Needed from Bogdan
+
+A portrait, photos with a one-line memory each, cleared case-study copy, the
+hand-picked "Start here" notes (until then: the newest from three topics).
+
+# Part 1: v4.0 (20 Dec 2026, built)
 
 Bogdan's full text is in `docs/redesign/SPEC_V4.md` ("the spec") and wins over everything below. Where it is silent, Part 1 (v3.0) holds, then Part 2 (v2.3).
 
@@ -80,7 +145,7 @@ Portrait, current CV, 4 to 8 photos per city with one line each (home city first
 
 ---
 
-# Part 1: v3.0 (20 Dec 2026, built)
+# Part 2: v3.0 (20 Dec 2026, built)
 
 A review of the v2.3 build asked for a continuous, warmer and more human home page. The reviewer's full text is in `docs/redesign/UPGRADE_SPEC_V3.md` ("the review"). Order of precedence: this part, then the review, then Part 2 (v2.3), which still holds wherever the first two are silent.
 
@@ -175,7 +240,7 @@ Launch (v2.3 phase 6) follows.
 
 ---
 
-# Part 2: v2.3
+# Part 3: v2.3
 
 This file is the build spec for the redesign. It is complete on its own. Appendix A keeps the audit of the current site as background; every technical fix from it is restated in section 8. Source of truth while the plan is still changing: https://claude.ai/artifact/4jbbenJ9TwhKc1GUgDBZ1h
 

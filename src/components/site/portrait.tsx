@@ -1,10 +1,11 @@
 import { getImageProps } from "next/image";
-import { person } from "@/site.config";
+import { home, person } from "@/site.config";
+import { posterPreloads, posterVars } from "./home/posters";
 
-const light = (color: string, percent: number) =>
-  `color-mix(in oklab, var(${color}), var(--gold-mist) ${percent}%)`;
-
-/** The photo from the site config. Until there is one, evening hills. */
+/**
+ * The photo from the site config. Until there is one, a matte frame around a
+ * crop of the city miniature: no stand-in art pretending to be a person.
+ */
 export function Portrait({ className = "" }: { className?: string }) {
   const { portrait, name } = person;
   if (portrait) {
@@ -17,19 +18,26 @@ export function Portrait({ className = "" }: { className?: string }) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img {...props} alt={portrait.alt} />;
   }
+  if (!home.scene.pack) return null;
   return (
-    <svg
+    <div
+      className={`portrait-frame aspect-[4/5] rounded-2xl ${className}`}
       role="img"
-      aria-label={`Placeholder for a portrait of ${name}`}
-      viewBox="0 0 400 500"
-      preserveAspectRatio="xMidYMid slice"
-      className={`aspect-[4/5] rounded-2xl ${className}`}
+      aria-label={`A miniature of ${home.city}, where a portrait of ${name} will go`}
     >
-      <rect width="400" height="500" fill={light("--gold", 60)} />
-      <circle cx="262" cy="196" r="62" fill={light("--gold", 18)} />
-      <path d="M0 300q90-60 190-30t210-24v254H0z" fill={light("--roof", 46)} />
-      <path d="M0 356q120-50 230-10t170-18v172H0z" fill={light("--roof", 18)} />
-      <path d="M0 428q130-44 240-8t160-14v94H0z" fill="var(--sea)" />
-    </svg>
+      {/* The crop is the largest picture on the page: fetch it early */}
+      {posterPreloads.map(({ href, media }) => (
+        <link
+          key={href}
+          rel="preload"
+          as="image"
+          href={href}
+          media={media}
+          type="image/avif"
+          fetchPriority="high"
+        />
+      ))}
+      <div className="poster size-full rounded-[10px]" style={posterVars} />
+    </div>
   );
 }

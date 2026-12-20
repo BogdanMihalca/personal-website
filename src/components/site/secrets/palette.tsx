@@ -12,7 +12,7 @@ import {
 import { isOpen, journey } from "@/content/journey";
 import { products } from "@/content/work";
 import type { NoteTitle } from "@/lib/data/notes";
-import { person, siteUrl } from "@/site.config";
+import { home, person, siteUrl } from "@/site.config";
 import { toggleTheme } from "../theme-toggle";
 
 const pages = [
@@ -26,7 +26,10 @@ const pages = [
 
 const world = journey
   .filter(isOpen)
-  .map(({ id, city }) => [`Explore ${city}`, `#world/${id}`]);
+  .map(({ id, city }): [string, string] => [
+    id === home.scene.pack ? "Explore 3D world" : `Fly to ${city}`,
+    `#world/${id}`,
+  ]);
 
 const LATEST = 5;
 

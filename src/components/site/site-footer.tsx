@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Horizon } from "./horizon";
 import { CookieSettingsButton } from "./consent/settings-button";
-import { coordinates, person, station } from "@/site.config";
+import { Skyline } from "@/scenes/skyline";
+import { coordinates, home, person, station } from "@/site.config";
 
 const links = [
   { href: "/legal/privacy", label: "Privacy" },
@@ -18,6 +19,8 @@ export function SiteFooter() {
   return (
     <footer className="dusk footer-horizon relative mt-[6vw]">
       <Horizon shape="wide" />
+      {home.scene.pack && <Skyline city={home.scene.pack} />}
+
       <div className="wrap meta flex flex-col gap-x-7 gap-y-2 py-[18px] text-muted lg:flex-row lg:flex-wrap lg:items-center lg:py-[22px]">
         <span>
           © {new Date().getFullYear()} {person.name}
@@ -45,12 +48,23 @@ export function SiteFooter() {
           <button
             type="button"
             data-secret="terminal"
-            aria-label="Open the terminal"
+            aria-label="Open the station console"
             className="relative mr-1 -ml-2 inline-flex size-6 cursor-pointer items-center justify-center align-middle after:absolute after:-inset-2.5"
           >
             <i className="dot" />
           </button>
-          {station} · {coordinates} · signal ok
+          {home.scene.pack ? (
+            // The quietest of the ways into the full-screen city
+            <a
+              href={`/#world/${home.scene.pack}`}
+              className="underline-offset-4 hover:underline"
+            >
+              {station} · enter
+            </a>
+          ) : (
+            station
+          )}{" "}
+          · {coordinates} · signal ok
         </span>
       </div>
     </footer>

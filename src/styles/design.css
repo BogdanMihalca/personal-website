@@ -59,7 +59,9 @@
 /* The dark values appear twice because CSS cannot share one block between
    a media query and an attribute. Keep both in step. */
 :root[data-theme="dark"],
-.dusk {
+/* /contact is night from the top: its header joins in */
+.dusk,
+body:has(.comms) > header {
   color-scheme: dark;
   --page: #071521;
   --surface: #0d2031;
@@ -86,10 +88,10 @@
 
   --pf: #4fbf97;
   --pf-on: #08251b;
-  --pf-bg: #1a1712;
-  --pf-card: #231f18;
-  --pf-line: #39332a;
-  --pf-muted: #a59a88;
+  --pf-bg: #0d1d1a;
+  --pf-card: #142a25;
+  --pf-line: #24423a;
+  --pf-muted: #93b3a8;
   --pf-flag: #e3a468;
 }
 @media (prefers-color-scheme: dark) {
@@ -120,16 +122,17 @@
 
     --pf: #4fbf97;
     --pf-on: #08251b;
-    --pf-bg: #1a1712;
-    --pf-card: #231f18;
-    --pf-line: #39332a;
-    --pf-muted: #a59a88;
+    --pf-bg: #0d1d1a;
+    --pf-card: #142a25;
+    --pf-line: #24423a;
+    --pf-muted: #93b3a8;
     --pf-flag: #e3a468;
   }
 }
 
 /* The closing part of every page is sea-night in both themes */
-.dusk {
+.dusk,
+body:has(.comms) > header {
   background-color: var(--page);
   color: var(--ink);
 }

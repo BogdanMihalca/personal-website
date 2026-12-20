@@ -7,8 +7,7 @@ type Overlay = ComponentType<{ onClose: () => void }>;
 
 const overlays: Record<string, () => Promise<Overlay>> = {
   palette: () => import("./palette").then((module) => module.Palette),
-  terminal: () =>
-    import("@/components/terminal/terminal").then((module) => module.Terminal),
+  terminal: () => import("./console").then((module) => module.Console),
 };
 
 const isTyping = (target: EventTarget | null) =>
@@ -16,7 +15,7 @@ const isTyping = (target: EventTarget | null) =>
   (target.isContentEditable || target.matches("input, textarea, select"));
 
 /**
- * Opens the command palette and Terminal 0, by key or through any element with
+ * Opens the command palette and the station console, by key or through any element with
  * data-secret. Their code loads on first use.
  */
 export function Secrets() {

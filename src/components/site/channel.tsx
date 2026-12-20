@@ -106,7 +106,7 @@ export function WorkCopy({
       </div>
       {text && <p className="mb-3.5 max-w-[58ch] text-body">{text}</p>}
       {aside && (
-        <p className="mb-4 max-w-[58ch] font-medium text-roof-ink">{aside}</p>
+        <p className="aside mb-4 max-w-[58ch]">{aside}</p>
       )}
       {tags && (
         <ul className="meta dotted mb-4 text-muted" aria-label="Stack">

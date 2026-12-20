@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { Skyline } from "@/scenes/skyline";
-import { home, person } from "@/site.config";
+
+import { person } from "@/site.config";
 import { Channel } from "../channel";
 import { CopyEmail } from "../copy-email";
 import { EmailText } from "../email-text";
@@ -66,11 +66,6 @@ export function Contact() {
           </div>
         </div>
       </Channel>
-      {home.scene.pack && (
-        <div className="dusk">
-          <Skyline city={home.scene.pack} />
-        </div>
-      )}
     </>
   );
 }

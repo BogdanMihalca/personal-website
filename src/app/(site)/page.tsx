@@ -2,7 +2,7 @@ import { About } from "@/components/site/home/about";
 import { CaseStudies } from "@/components/site/home/case-studies";
 import { Contact } from "@/components/site/home/contact";
 import { Hero } from "@/components/site/home/hero";
-import { JourneyStrip } from "@/components/site/home/journey-strip";
+
 import { Notes } from "@/components/site/home/notes";
 import { NumbersStrip } from "@/components/site/home/numbers-strip";
 import { OrbitThread } from "@/components/site/home/orbit-thread";
@@ -40,7 +40,7 @@ export default async function HomePage() {
         <NumbersStrip notesWritten={homeNotes.total} />
         <Products />
         <CaseStudies />
-        <JourneyStrip />
+        
         <Notes {...homeNotes} />
         <About />
         <Contact />

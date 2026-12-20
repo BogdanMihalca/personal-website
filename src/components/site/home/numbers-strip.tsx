@@ -1,13 +1,15 @@
+import type { ReactNode } from "react";
 import { person } from "@/site.config";
 import { products } from "@/content/work";
+import { Dots } from "../dots";
 import { Horizon } from "../horizon";
 
 export function NumbersStrip({ notesWritten }: { notesWritten: number }) {
-  const numbers = [
+  const numbers: [string, ReactNode][] = [
     ["Shipping since", person.shippingSince],
     ["Products live", products.length],
     ["Notes written", notesWritten],
-    ["Languages", person.languages.join(" · ")],
+    ["Languages", <Dots key="languages" items={person.languages} />],
   ];
 
   return (

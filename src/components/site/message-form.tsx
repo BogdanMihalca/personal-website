@@ -46,6 +46,14 @@ const messages: Partial<Record<Status, string>> = {
 
 interface MessageFormProps {
   submitLabel: string;
+  /** Fields above the name, such as the intent chips on /contact */
+  before?: ReactNode;
+  /** A hint in the empty message field */
+  placeholder?: string;
+  /** Replaces the usual "Sent" line */
+  sentMessage?: string;
+  /** Makes the field labels small mono codes, for the night desk */
+  className?: string;
   /** Fields between the email and the message */
   children?: ReactNode;
   messageLabel: string;
@@ -55,6 +63,10 @@ interface MessageFormProps {
 
 export function MessageForm({
   submitLabel,
+  before,
+  placeholder,
+  sentMessage,
+  className = "",
   children,
   messageLabel,
   kind = "contact",
@@ -110,7 +122,9 @@ export function MessageForm({
           message:
             kind === "data-deletion"
               ? `Data deletion request (${value("requestType")})\n\n${value("message")}`
-              : value("message"),
+              : data.get("intent")
+                ? `About: ${value("intent")}\n\n${value("message")}`
+                : value("message"),
           _hp: value("_hp"),
           _t: Math.round(performance.now() - openedAt.current),
           turnstileToken: value("cf-turnstile-response") || undefined,
@@ -132,7 +146,11 @@ export function MessageForm({
   }
 
   return (
-    <form onSubmit={submit} className="max-w-[640px] space-y-5">
+    <form
+      onSubmit={submit}
+      data-status={status}
+      className={`max-w-[640px] space-y-5 ${className}`}
+    >
       <noscript>
         <p className="text-body">
           This form needs JavaScript. Email works without it.
@@ -148,6 +166,7 @@ export function MessageForm({
           <input name="_hp" type="text" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
+      {before}
       <div className="grid gap-5 md:grid-cols-2">
         <label className="field">
           Name
@@ -173,6 +192,7 @@ export function MessageForm({
           minLength={10}
           maxLength={4900}
           rows={7}
+          placeholder={placeholder}
         />
       </label>
       {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
@@ -196,7 +216,7 @@ export function MessageForm({
           {status === "sending" ? "Sending…" : submitLabel}
         </button>
         <p role="status" className="text-[15px] text-body">
-          {messages[status]}
+          {status === "sent" && sentMessage ? sentMessage : messages[status]}
         </p>
       </div>
     </form>

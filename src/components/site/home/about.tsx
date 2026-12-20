@@ -1,17 +1,19 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { home, person } from "@/site.config";
 import { Arrow } from "../arrow";
 import { Channel } from "../channel";
+import { Dots } from "../dots";
 import { Portrait } from "../portrait";
 import { CoffeeArt, RunArt } from "../spot-art";
 
 const statement =
   "I'm a full-stack engineer who cares how products feel, not just whether they pass the tests.";
 
-const facts = [
+const facts: [string, ReactNode][] = [
   ["Based", home.city],
   ["Experience", `Since ${person.shippingSince}`],
-  ["Speaks", person.languages.join(" · ")],
+  ["Speaks", <Dots key="languages" items={person.languages} />],
   ["Studied", "MSc, Oradea"],
 ];
 

@@ -33,7 +33,16 @@ export async function StatusBar() {
         {sunsetTime && (
           <span className="max-md:hidden">Sunset {sunsetTime}</span>
         )}
-        <span>
+        <span
+          // For the station console, so it needs no request of its own
+          data-passes={JSON.stringify(
+            (passes ?? []).map(({ start, direction, maxElevation }) => ({
+              start: +start,
+              direction,
+              peak: Math.round(maxElevation),
+            }))
+          )}
+        >
           <Upcoming
             ends={passes?.map(({ end }) => +end) ?? []}
             fallback={passes ? "No ISS pass this week" : "ISS data resting"}

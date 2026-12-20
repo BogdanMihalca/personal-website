@@ -3,6 +3,7 @@ import { PageHeader, Section } from "@/components/site/page-header";
 import { Portrait } from "@/components/site/portrait";
 import { CoffeeArt, RunArt } from "@/components/site/spot-art";
 import { Trajectory } from "@/components/site/trajectory";
+import { isOpen, journey } from "@/content/journey";
 import { Breadcrumbs, fixedPageMetadata, JsonLd, personLd } from "@/lib/seo";
 import { home, person } from "@/site.config";
 
@@ -114,7 +115,29 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <Trajectory />
+            <Trajectory />
+
+      {/* The photos live in the 3D world; here they are as plain text */}
+      <section className="sr-only" aria-labelledby="photos-title">
+        <h2 id="photos-title">Photos in the 3D world</h2>
+        {journey.filter(isOpen).map(({ id, city, photos }) => (
+          <section key={id} aria-label={city}>
+            <h3>{city}</h3>
+            <ul>
+              {photos.map((photo) => (
+                <li key={photo.id}>
+                  {photo.place}
+                  {photo.when && `, ${photo.when}`}:{" "}
+                  {photo.placeholder
+                    ? "placeholder, photo and story to follow"
+                    : photo.caption}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </section>
+
 
       <Section title="Timeline">
         <ol className="spine">
@@ -136,7 +159,7 @@ export default function AboutPage() {
                 </h3>
                 <p className="mt-2 max-w-[60ch] text-body">{text}</p>
                 {aside && (
-                  <p className="mt-2 font-medium text-roof-ink">{aside}</p>
+                  <p className="aside mt-3">{aside}</p>
                 )}
               </div>
             </li>
