@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getNoteCategories, getNotes, type NoteFilter } from "@/lib/data/notes";
 import { Arrow } from "./arrow";
-import { NoteRows } from "./note-rows";
+import { CategoryDot, NoteRows } from "./note-rows";
 
 const TOP_CATEGORIES = 5;
 
@@ -84,6 +84,7 @@ export async function NoteIndex({
         aria-current={slug === activeCategory ? "page" : undefined}
         className="chip max-w-full whitespace-nowrap aria-[current]:border-ink aria-[current]:font-medium"
       >
+        <CategoryDot category={name} />
         <span className="truncate">{shortNames[slug] ?? name}</span>
         <span className="num text-[11px] text-muted">{count}</span>
       </Link>
@@ -92,7 +93,7 @@ export async function NoteIndex({
 
   return (
     <div className="wrap pb-14 md:pb-20">
-      <div className="flex flex-col gap-5 py-6 md:py-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+      <div className="filter-bar flex flex-col gap-5 py-4 md:py-5 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
         <nav aria-label="Categories" className="min-w-0">
           {/* One line: a strip to swipe on phones, a More menu on desktop */}
           <ul className="flex gap-2 max-lg:-mx-5 max-lg:overflow-x-auto max-lg:px-5 max-lg:py-1 max-lg:[scrollbar-width:none] md:max-lg:-mx-12 md:max-lg:px-12">
@@ -125,7 +126,11 @@ export async function NoteIndex({
             )}
           </ul>
         </nav>
-        <form action={path} role="search" className="flex flex-none gap-2">
+        <form
+          action={path}
+          role="search"
+          className="relative flex flex-none gap-2"
+        >
           <input
             type="search"
             name="q"
@@ -133,8 +138,15 @@ export async function NoteIndex({
             maxLength={100}
             aria-label="Search notes"
             placeholder="Search notes"
-            className="input h-[34px] w-full min-w-0 lg:w-[200px]"
+            className="input h-[34px] w-full min-w-0 pr-12 lg:w-[220px]"
           />
+          {/* The palette searches every note from anywhere */}
+          <kbd
+            className="num pointer-events-none absolute top-1/2 right-[84px] -translate-y-1/2 rounded border border-line px-1 text-[11px] text-muted max-lg:hidden"
+            aria-hidden
+          >
+            ⌘K
+          </kbd>
           <button type="submit" className="chip">
             Search
           </button>
@@ -174,22 +186,33 @@ export async function NoteIndex({
               href={pageHref(result.page - 1)}
               prefetch={false}
               rel="prev"
-              className="text-link"
+              className="btn"
             >
               Newer
             </Link>
           ) : (
             <span />
           )}
-          <span className="meta text-muted">
-            Page {result.page} of {result.pageCount}
+          <span className="route-nodes">
+            <span className="sr-only">
+              Page {result.page} of {result.pageCount}
+            </span>
+            {Array.from({ length: result.pageCount }, (_, i) => (
+              <Link
+                key={i}
+                href={pageHref(i + 1)}
+                prefetch={false}
+                aria-label={`Page ${i + 1}`}
+                aria-current={i + 1 === result.page ? "page" : undefined}
+              />
+            ))}
           </span>
           {result.page < result.pageCount ? (
             <Link
               href={pageHref(result.page + 1)}
               prefetch={false}
               rel="next"
-              className="text-link"
+              className="btn"
             >
               Older
               <Arrow />

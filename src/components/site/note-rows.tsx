@@ -7,9 +7,20 @@ import { CategoryArt, categoryColor } from "./spot-art";
 export function CategoryDot({ category }: { category: string }) {
   return (
     <i
-      className="mr-2 inline-block size-[7px] rounded-full align-[0.05em]"
+      className="mr-2 inline-block size-[7px] flex-none rounded-full align-[0.05em]"
       style={{ background: categoryColor(category) }}
       aria-hidden
+    />
+  );
+}
+
+/** The category's clay drawing at text size, in place of a dot in the rows */
+function CategoryGlyph({ category }: { category: string }) {
+  return (
+    <CategoryArt
+      category={category}
+      size={18}
+      className="mr-1.5 inline-block align-[-0.28em]"
     />
   );
 }
@@ -48,7 +59,7 @@ export function NoteRows({ notes, heading: Heading, art }: NoteRowsProps) {
         <li
           key={note.slug}
           data-reveal
-          className="group grid-12 relative items-baseline border-t border-line py-3.5 md:py-4"
+          className="note-row group grid-12 relative items-baseline border-t border-line py-3.5 md:py-4"
         >
           <p className="label text-muted max-lg:inline lg:col-span-2">
             <time dateTime={note.date.toISOString()}>
@@ -57,7 +68,7 @@ export function NoteRows({ notes, heading: Heading, art }: NoteRowsProps) {
           </p>
           {note.category && (
             <p className="meta text-muted max-lg:ml-4 max-lg:inline lg:col-span-3 lg:pr-2">
-              <CategoryDot category={note.category} />
+              <CategoryGlyph category={note.category} />
               {note.category}
             </p>
           )}

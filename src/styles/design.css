@@ -182,6 +182,14 @@ body:has(.comms) > header {
   h4 {
     font-family: var(--font-display);
   }
+  /* Heaviest at the top, lighter further down: classes may go heavier */
+  h2 {
+    font-weight: 600;
+  }
+  h3,
+  h4 {
+    font-weight: 500;
+  }
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;

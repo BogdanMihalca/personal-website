@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 
+/** The tint a page opens on; the same chapters as the home page */
+export type BandTone = "sky" | "about" | "notes";
+
 interface PageHeaderProps {
+  /** The page's tint, sky by default */
+  tone?: BandTone;
   /** A drawing in the left margin */
   art?: ReactNode;
   title: string;
@@ -12,6 +17,7 @@ interface PageHeaderProps {
 
 /** The top of every page except home. Holds the page's only h1. */
 export function PageHeader({
+  tone = "sky",
   art,
   title,
   intro,
@@ -19,8 +25,8 @@ export function PageHeader({
   children,
 }: PageHeaderProps) {
   return (
-    <div>
-      <div className="wrap grid-12 items-end pt-9 pb-6 md:pt-16 md:pb-8">
+    <div className="page-band" data-band={tone}>
+      <div className="wrap grid-12 relative items-end pt-9 pb-[calc(var(--hills)+20px)] md:pt-16 md:pb-[calc(var(--hills)+28px)]">
         {art && (
           <div className="small-art col-span-3 max-lg:mb-5 lg:self-start">
             {art}
@@ -44,6 +50,15 @@ export function PageHeader({
           {children}
         </div>
       </div>
+      {/* One ridge in the colour of the page below */}
+      <svg
+        className="band-ridge"
+        viewBox="0 0 1440 100"
+        preserveAspectRatio="none"
+        aria-hidden
+      >
+        <path d="M0 62C190 38 330 36 520 52S820 76 1010 52 1300 26 1440 44V101H0Z" />
+      </svg>
     </div>
   );
 }

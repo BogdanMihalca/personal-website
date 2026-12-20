@@ -168,128 +168,313 @@ export function WorkArt({
   ) : null;
 }
 
-// What a category is about, by words in its name. Categories come and go with
-// the post automation, so anything else gets the paper plane.
-const glyphs: [RegExp, string, ReactNode][] = [
-  [
-    /\bai\b|artificial|machine|data/i,
-    "--sea",
-    <>
-      <path
-        d="M20 22l22-5M20 22l8 22M42 17l4 20M28 44l18-7M20 22l26 15"
-        stroke={shade("--sea", 10)}
-        strokeWidth="2"
-      />
-      <circle cx="20" cy="22" r="6.5" fill="var(--sea)" />
-      <circle cx="42" cy="17" r="5" fill="var(--gold)" />
-      <circle cx="46" cy="37" r="6.5" fill={tint("--sea", 25)} />
-      <circle cx="28" cy="44" r="5" fill="var(--roof)" />
-    </>,
-  ],
-  [
-    /secur|privacy/i,
-    "--roof",
-    <>
-      <path
-        d="M24 29v-6a8 8 0 0 1 16 0v6"
-        stroke={shade("--roof", 25)}
-        strokeWidth="4"
-      />
-      <rect x="18" y="28" width="28" height="21" rx="6" fill="var(--roof)" />
-      <circle cx="32" cy="38" r="3.5" fill={tint("--roof", 75)} />
-    </>,
-  ],
-  [
-    /cloud|devops|infra/i,
-    "--sea",
-    <>
-      <path
-        d="M20 45a9 9 0 0 1-1-18 13 13 0 0 1 25-2 10 10 0 0 1 1 20z"
-        fill={tint("--sea", 30)}
-      />
-      <path
-        d="M20 45a9 9 0 0 1-8-5q20 4 41-4a10 10 0 0 1-8 9z"
-        fill="var(--sea)"
-      />
-    </>,
-  ],
-  [
-    /space|science|future/i,
-    "--gold",
-    <>
-      <circle cx="32" cy="32" r="12" fill="var(--gold)" />
-      <path
-        d="M41 24a12 12 0 0 1-17 17q12 0 17-17z"
-        fill={shade("--gold", 18)}
-      />
-      <path
-        d="M22 37c-9 5-13 9-11 11s13-3 25-12 19-17 17-19-7 0-13 4"
-        stroke={shade("--gold", 35)}
-        strokeWidth="2.4"
-      />
-    </>,
-  ],
-  [
-    /software|program|develop|code|web|mobile|tech|hardware/i,
-    "--hill",
-    <>
+/** Neutral clay for metal parts: the same in both themes, like the city */
+const CLAY = { light: "#e6e9ec", mid: "#c5ccd2", dark: "#98a3ac" };
+
+/** The station's ISS: panels either side of a white module */
+function Iss() {
+  const panel = (x: number, y: number) => (
+    <g key={`${x}${y}`}>
+      <rect x={x} y={y} width="13" height="12" rx="2" fill="var(--gold)" />
       <rect
-        x="12"
-        y="16"
-        width="40"
-        height="30"
-        rx="6"
-        fill={shade("--hill", 18)}
+        x={x}
+        y={y}
+        width="13"
+        height="4"
+        rx="2"
+        fill={tint("--gold", 32)}
       />
-      <path d="M12 22q0-6 6-6h28q6 0 6 6v2H12z" fill={tint("--hill", 28)} />
       <path
-        d="M25 30l-5 4.5 5 4.5M39 30l5 4.5-5 4.5M34 29l-4 11"
-        stroke="#fff"
-        strokeWidth="2.4"
+        d={`M${x + 6.5} ${y}v12`}
+        stroke={shade("--gold", 22)}
+        strokeWidth="1.2"
       />
-    </>,
-  ],
-  [
-    /business|startup|product|career|work/i,
-    "--hill",
+    </g>
+  );
+  return (
     <>
+      <Ground />
+      <rect x="7" y="30" width="50" height="3.4" rx="1.7" fill={CLAY.dark} />
+      {panel(8, 15)}
+      {panel(43, 15)}
+      {panel(8, 37)}
+      {panel(43, 37)}
+      <rect x="23" y="24" width="18" height="15" rx="6" fill={CLAY.light} />
+      <path d="M23 33h18v1a6 6 0 0 1-6 5h-6a6 6 0 0 1-6-5z" fill={CLAY.mid} />
+      <circle cx="29" cy="30" r="2" fill="var(--sea)" />
+    </>
+  );
+}
+
+/** A shield with a lock in it */
+function LockShield() {
+  return (
+    <>
+      <Ground />
+      <path
+        d="M32 7l19 6.5V28c0 12.5-8.5 21-19 26C21.5 49 13 40.5 13 28V13.5z"
+        fill="var(--roof)"
+      />
+      <path
+        d="M32 7l19 6.5V28c0 12.5-8.5 21-19 26z"
+        fill={shade("--roof", 14)}
+      />
+      <path d="M17 16.5L32 11v5L17 21z" fill={tint("--roof", 30)} />
+      <path
+        d="M26.5 31v-3.5a5.5 5.5 0 0 1 11 0V31"
+        stroke={tint("--roof", 72)}
+        strokeWidth="3"
+      />
+      <rect
+        x="23.5"
+        y="30"
+        width="17"
+        height="12.5"
+        rx="3.5"
+        fill={tint("--roof", 78)}
+      />
+      <circle cx="32" cy="36" r="2.2" fill={shade("--roof", 10)} />
+    </>
+  );
+}
+
+/** A cloud with a small satellite above it */
+function Cloud() {
+  return (
+    <>
+      <Ground />
+      <g transform="rotate(-24 46 15)">
+        <rect x="35" y="12" width="7" height="6" rx="1.5" fill="var(--gold)" />
+        <rect x="50" y="12" width="7" height="6" rx="1.5" fill="var(--gold)" />
+        <rect x="42" y="11" width="8" height="8" rx="2.5" fill={CLAY.light} />
+      </g>
+      <path
+        d="M17 50a10 10 0 0 1-1.5-19.9 14 14 0 0 1 27-3.6A11 11 0 0 1 46 50z"
+        fill={tint("--sea", 46)}
+      />
+      <path
+        d="M17 50a10 10 0 0 1-9.4-6.6Q28 48 55.6 40.5A11 11 0 0 1 46 50z"
+        fill={tint("--sea", 12)}
+      />
+      <ellipse cx="27" cy="29" rx="6" ry="3" fill="white" opacity=".45" />
+    </>
+  );
+}
+
+/** A small planet of thought with nodes in orbit */
+function Neural() {
+  return (
+    <>
+      <Ground />
+      <ellipse
+        cx="32"
+        cy="31"
+        rx="25"
+        ry="9"
+        stroke={shade("--sea", 8)}
+        strokeWidth="2"
+        transform="rotate(-18 32 31)"
+      />
+      <circle cx="32" cy="31" r="12" fill="var(--sea)" />
+      <path
+        d="M41 23a12 12 0 0 1-16.5 17.3Q37 39 41 23z"
+        fill={shade("--sea", 22)}
+      />
+      <circle cx="27.5" cy="26.5" r="3.6" fill={tint("--sea", 48)} />
+      <circle cx="10" cy="39" r="4" fill="var(--gold)" />
+      <circle cx="54" cy="23" r="3.4" fill="var(--roof)" />
+      <circle cx="47" cy="40" r="2.6" fill={tint("--sea", 30)} />
+    </>
+  );
+}
+
+/** A terminal with a prompt */
+function Terminal() {
+  return (
+    <>
+      <Ground />
+      <rect
+        x="10"
+        y="13"
+        width="44"
+        height="33"
+        rx="7"
+        fill={shade("--hill", 34)}
+      />
+      <rect
+        x="10"
+        y="13"
+        width="44"
+        height="8"
+        rx="4"
+        fill={tint("--hill", 14)}
+      />
+      <rect x="10" y="17" width="44" height="4" fill={tint("--hill", 14)} />
+      <circle cx="16" cy="17" r="1.4" fill="var(--roof)" />
+      <circle cx="21" cy="17" r="1.4" fill="var(--gold)" />
+      <path d="M18 29l5 4-5 4" stroke="#eae7de" strokeWidth="2.6" />
+      <path d="M27 38h10" stroke="var(--gold)" strokeWidth="2.6" />
+      <path d="M26 51l2-5h8l2 5z" fill={shade("--hill", 20)} />
+    </>
+  );
+}
+
+/** A tram on its rails */
+function Rail() {
+  return (
+    <>
+      <Ground />
+      <path d="M32 8v8" stroke={CLAY.dark} strokeWidth="2" />
+      <path d="M8 52h48" stroke={CLAY.dark} strokeWidth="2.4" />
+      <rect x="11" y="16" width="42" height="30" rx="9" fill="var(--roof)" />
+      <path
+        d="M11 34h42v3a9 9 0 0 1-9 9H20a9 9 0 0 1-9-9z"
+        fill={shade("--roof", 16)}
+      />
+      <rect
+        x="16"
+        y="21"
+        width="13"
+        height="10"
+        rx="3"
+        fill={tint("--sea", 60)}
+      />
+      <rect
+        x="35"
+        y="21"
+        width="13"
+        height="10"
+        rx="3"
+        fill={tint("--sea", 60)}
+      />
+      <circle cx="21" cy="49" r="3" fill={CLAY.dark} />
+      <circle cx="43" cy="49" r="3" fill={CLAY.dark} />
+    </>
+  );
+}
+
+/** A sprout for the slow, long-term topics */
+function Sprout() {
+  return (
+    <>
+      <Ground />
       <path d="M32 50V28" stroke={shade("--hill", 25)} strokeWidth="3" />
       <path d="M32 34Q16 34 15 19q16 0 17 15z" fill="var(--hill)" />
       <path d="M32 29q0-14 17-15 0 15-17 15z" fill={tint("--hill", 28)} />
-      <path d="M21 50h22" stroke={shade("--gold", 25)} strokeWidth="4" />
-    </>,
+      <path d="M20 50h24l-2 5H22z" fill="var(--roof)" />
+      <path d="M20 50h24v1.5H20z" fill={tint("--roof", 30)} />
+    </>
+  );
+}
+
+/** The paper plane of the route */
+function Plane() {
+  return (
+    <>
+      <Ground />
+      <path d="M10 33l42-17-13 33-9-12z" fill={tint("--roof", 32)} />
+      <path d="M52 16L30 37v12l5-6.5z" fill={shade("--roof", 18)} />
+      <path d="M52 16L10 33l20 4z" fill="var(--roof)" />
+    </>
+  );
+}
+
+/** The ground station's dish */
+function Dish() {
+  return (
+    <>
+      <Ground />
+      <path d="M27 54l4-17h4l4 17z" fill={CLAY.mid} />
+      <g transform="rotate(-28 32 30)">
+        <path d="M12 30a20 20 0 0 0 40 0z" fill={CLAY.light} />
+        <ellipse cx="32" cy="30" rx="20" ry="3.4" fill={CLAY.mid} />
+        <path d="M32 30V16" stroke={CLAY.dark} strokeWidth="2" />
+        <circle cx="32" cy="15" r="2.6" fill="var(--roof)" />
+      </g>
+      <path
+        d="M46 10q4 4 0 8M50 7q7 7 0 14"
+        stroke="var(--accent)"
+        strokeWidth="2"
+      />
+    </>
+  );
+}
+
+/** A red cabin on the cable over the harbour */
+function CableCar() {
+  return (
+    <>
+      <Ground />
+      <path d="M2 14L62 26" stroke={CLAY.dark} strokeWidth="1.6" />
+      <path d="M32 20v8" stroke={CLAY.dark} strokeWidth="2" />
+      <rect x="20" y="27" width="24" height="22" rx="6" fill="var(--roof)" />
+      <path
+        d="M20 41h24v2a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6z"
+        fill={shade("--roof", 18)}
+      />
+      <rect
+        x="24"
+        y="31"
+        width="16"
+        height="7"
+        rx="2.5"
+        fill={tint("--sea", 62)}
+      />
+    </>
+  );
+}
+
+const named = { iss: Iss, dish: Dish, plane: Plane, cable: CableCar };
+
+/** One of the station's own drawings, by name */
+export function StationArt({
+  name,
+  ...props
+}: Omit<ArtProps, "children"> & { name: keyof typeof named }) {
+  const Drawing = named[name];
+  return (
+    <Art {...props}>
+      <Drawing />
+    </Art>
+  );
+}
+
+// What a category is about, by words in its name. Categories come and go with
+// the post automation, so anything else gets the paper plane.
+const glyphs: [RegExp, string, () => ReactNode][] = [
+  [/\bai\b|artificial|machine|data/i, "--sea", Neural],
+  [/secur|privacy/i, "--roof", LockShield],
+  [/cloud|devops|infra/i, "--sea", Cloud],
+  [/space|science|future/i, "--gold", Iss],
+  [/transport|mobility|travel|auto/i, "--roof", Rail],
+  [
+    /software|program|develop|code|web|mobile|tech|hardware/i,
+    "--hill",
+    Terminal,
+  ],
+  [
+    /sustain|climate|energy|business|startup|product|career|work/i,
+    "--hill",
+    Sprout,
   ],
 ];
 
-const other: (typeof glyphs)[number] = [
-  /./,
-  "--roof",
-  <>
-    <path d="M12 31l40-16-13 34-9-13z" fill={tint("--roof", 30)} />
-    <path d="M52 15L30 36v12l5-6.5z" fill={shade("--roof", 18)} />
-    <path d="M52 15L12 31l18 5z" fill="var(--roof)" />
-  </>,
-];
+const other: (typeof glyphs)[number] = [/./, "--roof", Plane];
 
 const glyph = (category?: string | null) =>
   glyphs.find(([words]) => words.test(category ?? "")) ?? other;
 
 export const categoryColor = (category: string) => `var(${glyph(category)[1]})`;
 
+/** A category's clay drawing: no disc behind it, the shape stands alone */
 export function CategoryArt({
   category,
   ...props
 }: Omit<ArtProps, "children"> & { category?: string | null }) {
-  const [, color, drawing] = glyph(category);
+  const [, , Drawing] = glyph(category);
   return (
     <Art {...props}>
-      <circle
-        cx="32"
-        cy="32"
-        r="31"
-        fill={`color-mix(in oklab, var(${color}) 14%, transparent)`}
-      />
-      {drawing}
+      <Drawing />
     </Art>
   );
 }

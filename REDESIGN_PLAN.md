@@ -55,7 +55,7 @@ Each ends with screenshots at 1440 and 390 px, light and dark, one local
 commit, and a stop for Bogdan's go.
 
 - [x] 1. Removals and fixes, /contact rebuilt, the skyline footer on every page (results in `docs/redesign/v5-batch-1/`; the old terminal was replaced by a station console at Bogdan's request)
-- [ ] 2. Section tints in dark mode, horizons, type weights, clay art set, /about, /blog
+- [x] 2. Section tints in dark mode, horizons, type weights, clay art set, /about, /blog (results in `docs/redesign/v5-batch-2/`)
 - [ ] 3. Article page fixes and layout, /work, ⌘K, 404, print
 - [ ] 4. Hero light and city polish, posters, world HUD, pins, sun arc, hint, sharp ISS
 - [ ] 5. More cities, as real photos arrive

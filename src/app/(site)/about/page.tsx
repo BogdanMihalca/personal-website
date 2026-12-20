@@ -1,9 +1,13 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { PageHeader, Section } from "@/components/site/page-header";
 import { Portrait } from "@/components/site/portrait";
-import { CoffeeArt, RunArt } from "@/components/site/spot-art";
+import { StationClock } from "@/components/site/contact/station-clock";
+import { Dots } from "@/components/site/dots";
+import { CoffeeArt, RunArt, StationArt } from "@/components/site/spot-art";
 import { Trajectory } from "@/components/site/trajectory";
 import { isOpen, journey } from "@/content/journey";
+import { daylight } from "@/lib/daylight";
 import { Breadcrumbs, fixedPageMetadata, JsonLd, personLd } from "@/lib/seo";
 import { home, person } from "@/site.config";
 
@@ -34,24 +38,32 @@ const timeline = [
   },
 ];
 
-const languageNames = new Intl.DisplayNames("en", { type: "language" });
-
-const languages = person.languages.map((code) =>
-  languageNames.of(code.toLowerCase())
-);
-
-const facts: [string, string[]][] = [
+const facts: [string, ReactNode[]][] = [
   ["Based", [home.city]],
   ["Before", home.previousCities.map(({ city }) => city)],
-  ["Speaks", [languages.join(", ")]],
+  ["Speaks", [<Dots key="languages" items={person.languages} />]],
   [
     "Studied",
     [
-      "Master's degree, Computer and Information Technology Administration and Management, 2024",
-      "Bachelor's degree, Computer Science, 2022",
+      "MSc, Computer and IT Administration and Management, 2024",
+      "BSc, Computer Science, 2022",
       "University of Oradea",
     ],
   ],
+];
+
+/** What fills the time away from the desk: the drawings move on hover */
+const away = [
+  { title: "Specialty coffee", art: <CoffeeArt size={72} /> },
+  { title: "Hybrid training and running", art: <RunArt size={72} /> },
+  {
+    title: "Space and where tech goes next",
+    art: (
+      <span className="orbit-art">
+        <StationArt name="iss" size={72} />
+      </span>
+    ),
+  },
 ];
 
 export default function AboutPage() {
@@ -60,6 +72,7 @@ export default function AboutPage() {
       <Breadcrumbs trail={[["About", "/about"]]} />
       <JsonLd data={personLd} />
       <PageHeader
+        tone="about"
         title="About"
         intro={`I'm ${person.firstName}, a full-stack product engineer in ${home.city}. I care how products feel, not just whether they pass the tests.`}
       />
@@ -87,10 +100,6 @@ export default function AboutPage() {
               exploring {home.city}, and anything about space and where
               technology goes next. I still look up when the ISS goes over.
             </p>
-            <p className="small-art flex gap-3" aria-hidden>
-              <CoffeeArt size={76} />
-              <RunArt size={76} />
-            </p>
             <p className="flex flex-wrap gap-3 pt-2">
               <a href="/cv.pdf" className="btn btn-primary">
                 Download CV
@@ -100,12 +109,12 @@ export default function AboutPage() {
               </Link>
             </p>
           </div>
-          <dl className="col-span-3 grid gap-6 max-lg:mt-10 md:max-lg:grid-cols-2 lg:content-start lg:pl-4">
+          <dl className="facts col-span-3 max-lg:mt-10 lg:self-start">
             {facts.map(([name, values]) => (
               <div key={name}>
                 <dt className="meta text-muted">{name}</dt>
-                {values.map((value) => (
-                  <dd key={value} className="mt-1 text-[15px] leading-snug">
+                {values.map((value, i) => (
+                  <dd key={i} className="mt-1 text-[15px] leading-snug">
                     {value}
                   </dd>
                 ))}
@@ -115,7 +124,35 @@ export default function AboutPage() {
         </div>
       </div>
 
-            <Trajectory />
+      <section aria-labelledby="away-title" className="wrap py-8 md:py-12">
+        <h2
+          id="away-title"
+          className="text-[24px] leading-tight tracking-[-0.015em]"
+        >
+          Away from the desk
+        </h2>
+        <ul className="away mt-5">
+          {away.map(({ title, art }) => (
+            <li key={title} className="away-tile small-art">
+              <span aria-hidden>{art}</span>
+              <p className="mt-3 text-[17px] font-medium">{title}</p>
+            </li>
+          ))}
+          <li className="away-tile">
+            <StationClock
+              timeZone={home.timeZone}
+              label={`${home.city} now`}
+              note={false}
+              {...daylight()}
+            />
+            <p className="mt-3 text-[17px] font-medium">
+              Exploring {home.city}
+            </p>
+          </li>
+        </ul>
+      </section>
+
+      <Trajectory />
 
       {/* The photos live in the 3D world; here they are as plain text */}
       <section className="sr-only" aria-labelledby="photos-title">
@@ -138,7 +175,6 @@ export default function AboutPage() {
         ))}
       </section>
 
-
       <Section title="Timeline">
         <ol className="spine">
           {timeline.map(({ year, when, role, place, text, aside }) => (
@@ -153,14 +189,12 @@ export default function AboutPage() {
                 <p className="label mt-2 text-muted">{when}</p>
               </div>
               <div className="md:col-span-7">
-                <h3 className="text-xl font-semibold tracking-[-0.015em]">
+                <h3 className="text-xl font-medium tracking-[-0.015em]">
                   {role}{" "}
                   <span className="font-normal text-muted">· {place}</span>
                 </h3>
                 <p className="mt-2 max-w-[60ch] text-body">{text}</p>
-                {aside && (
-                  <p className="aside mt-3">{aside}</p>
-                )}
+                {aside && <p className="aside mt-3">{aside}</p>}
               </div>
             </li>
           ))}

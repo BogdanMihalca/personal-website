@@ -4,7 +4,7 @@ import localFont from "next/font/local";
 // Romanian), weights and widths the site uses. Served from our own domain.
 export const display = localFont({
   src: "../assets/fonts/BricolageGrotesque.woff2",
-  weight: "500 700",
+  weight: "500 800",
   variable: "--font-bricolage",
   display: "swap",
 });

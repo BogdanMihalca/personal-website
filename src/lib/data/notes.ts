@@ -78,6 +78,39 @@ export async function getHomeNotes(): Promise<HomeNotes> {
   };
 }
 
+/** How many notes are published */
+export const getNoteCount = () =>
+  prisma.post.count({ where: { published: true } });
+
+export type StartNote = Note & { standfirst: string | null };
+
+/**
+ * Up to three notes to start with, picked by hand: the lead note from the site
+ * config first, then the newest with the featured flag.
+ */
+export async function getStartHere(): Promise<StartNote[]> {
+  const select = { ...noteFields, shortDesc: true } satisfies Prisma.PostSelect;
+  const [chosen, featured] = await Promise.all([
+    prisma.post.findUnique({
+      where: { slug: leadNote, published: true },
+      select,
+    }),
+    prisma.post.findMany({
+      where: { published: true, featured: true },
+      orderBy: newestFirst,
+      take: 3,
+      select,
+    }),
+  ]);
+  return [chosen, ...featured]
+    .filter(
+      (post, i, all) =>
+        post && all.findIndex((p) => p?.slug === post.slug) === i
+    )
+    .slice(0, 3)
+    .map((post) => ({ ...toNote(post!), standfirst: post!.shortDesc }));
+}
+
 export interface NoteFilter {
   query?: string;
   categories?: string[];

@@ -35,7 +35,7 @@ export function Notes({ lead, notes, total }: HomeNotes) {
             <span className="mb-4 block lg:hidden">
               <CategoryArt category={lead.category} size={72} />
             </span>
-            <h3 className="text-[30px] leading-[1.06] font-semibold tracking-[-0.025em] text-balance md:text-[44px]">
+            <h3 className="text-[30px] leading-[1.06] font-medium tracking-[-0.025em] text-balance md:text-[44px]">
               <Link
                 href={`/blog/${lead.slug}`}
                 prefetch={false}

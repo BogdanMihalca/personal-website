@@ -5,6 +5,9 @@ import {
   type SearchParams,
 } from "@/components/site/note-index";
 import { PageHeader } from "@/components/site/page-header";
+import { StationArt } from "@/components/site/spot-art";
+import { StartHere } from "@/components/site/start-here";
+import { getNoteCount, getStartHere } from "@/lib/data/notes";
 import { Breadcrumbs, fixedPageMetadata } from "@/lib/seo";
 
 interface BlogPageProps {
@@ -31,14 +34,28 @@ export async function generateMetadata({
 }
 
 export default async function BlogPage({ searchParams }: BlogPageProps) {
+  const filter = await readFilter(searchParams);
+  // Only the first, unfiltered page starts with the hand-picked notes
+  const front =
+    filter.page === 1 &&
+    !filter.query &&
+    !filter.categories.length &&
+    !filter.tags.length;
+  const [count, start] = await Promise.all([
+    getNoteCount(),
+    front ? getStartHere() : [],
+  ]);
   return (
     <>
       <Breadcrumbs trail={[["Notes", "/blog"]]} />
       <PageHeader
+        tone="notes"
         title="Notes"
-        intro="Software, AI and security, as they look from here."
+        art={<StationArt name="dish" size={120} className="max-lg:size-18" />}
+        intro={`Software, AI and security — ${count} transmissions so far.`}
       />
-      <NoteIndex path="/blog" filter={await readFilter(searchParams)} />
+      {start.length > 0 && <StartHere notes={start} />}
+      <NoteIndex path="/blog" filter={filter} />
     </>
   );
 }

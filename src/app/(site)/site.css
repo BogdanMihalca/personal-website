@@ -17,16 +17,17 @@ body::after {
   }
 }
 
-/* A quiet tint per section of the home page. Hills in the colour of the next
-   section stand between two of them, see horizon.tsx. */
+/* A tint per chapter, in light and in dark: the sea by day, the sea at night.
+   One ridge in the colour of the next section stands between two, see
+   horizon.tsx. */
 :root {
-  --hills: clamp(30px, 5.4vw, 78px); /* how far they reach into a section */
+  --hills: clamp(24px, 4.4vw, 64px); /* how far the ridge reaches up */
   --tone-hero: light-dark(#ebf2f6, #071521); /* same as the posters */
-  --tone-products: light-dark(#f6f3ec, #0a1a28);
-  --tone-cases: light-dark(#eff4f5, #081826);
-
-  --tone-writing: light-dark(#f7f6f2, #0b1d2c);
-  --tone-about: light-dark(#f5efe4, #0d2030);
+  --tone-products: light-dark(#f4efe4, #081b26); /* sand / slate-teal */
+  --tone-cases: light-dark(#e2ecee, #0a1a1e); /* sea tint / pine-slate */
+  --tone-writing: light-dark(#f6f5f0, #0d1b2a); /* clean paper / night slate */
+  --tone-about: light-dark(#f3e9d4, #121a26); /* gold tint / warm slate */
+  --tone-paper: light-dark(#f6f5f0, #0b1622);
   --night: #071521;
   --chapter: clamp(88px, 13vh, 150px);
 }
@@ -79,19 +80,83 @@ body:has(.journey) .footer-horizon {
     display: none;
   }
 }
-.horizon-back {
-  fill: color-mix(
-    in oklab,
-    var(--tone, var(--page)),
-    light-dark(#7fa0a8, #2c5468) 22%
-  );
+/* Faint stars in the open dark of every chapter. Gradients, not a picture, so
+   the browser never takes them for the page's main image. */
+:root[data-theme="dark"] .journey [data-tone],
+:root[data-theme="dark"] .page-band {
+  background-image:
+    radial-gradient(
+      circle at 18% 22%,
+      rgb(234 231 222 / 0.22) 0.7px,
+      transparent 1.4px
+    ),
+    radial-gradient(
+      circle at 71% 63%,
+      rgb(234 231 222 / 0.16) 0.6px,
+      transparent 1.3px
+    ),
+    radial-gradient(
+      circle at 43% 81%,
+      rgb(234 231 222 / 0.12) 0.8px,
+      transparent 1.5px
+    );
+  background-size:
+    310px 270px,
+    230px 340px,
+    410px 380px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .journey [data-tone],
+  :root:not([data-theme]) .page-band {
+    background-image:
+      radial-gradient(
+        circle at 18% 22%,
+        rgb(234 231 222 / 0.22) 0.7px,
+        transparent 1.4px
+      ),
+      radial-gradient(
+        circle at 71% 63%,
+        rgb(234 231 222 / 0.16) 0.6px,
+        transparent 1.3px
+      ),
+      radial-gradient(
+        circle at 43% 81%,
+        rgb(234 231 222 / 0.12) 0.8px,
+        transparent 1.5px
+      );
+    background-size:
+      310px 270px,
+      230px 340px,
+      410px 380px;
+  }
 }
 
-/* The last hills before Contact, one behind the other, at dusk. The band holds
-   no text. */
+/* The tinted band every page but home opens on, with one ridge at its foot */
+.page-band {
+  position: relative;
+  background-color: var(--band);
+  --band: light-dark(#e6f0f4, #071521);
+  &[data-band="about"] {
+    --band: light-dark(#f3e9d4, #121a26);
+  }
+  &[data-band="notes"] {
+    --band: light-dark(#e2ecee, #091c28);
+  }
+  .band-ridge {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: var(--hills);
+    fill: var(--page);
+    pointer-events: none;
+  }
+}
+
+/* One ridge from the last chapter into the night of Contact. No text in it. */
 .nightfall {
   position: relative;
-  height: clamp(150px, 24vw, 330px);
+  height: var(--hills);
   background: var(--tone-about);
   > svg {
     display: block;
@@ -299,6 +364,213 @@ main {
   transition: background-color 0.3s;
   &:hover {
     background: color-mix(in oklab, var(--accent) 5%, transparent);
+  }
+}
+
+/* /about: the route as a card, with a plane that flies it as the page scrolls */
+.arc-card {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--surface) 70%, var(--tone-about));
+  padding: clamp(16px, 3vw, 32px);
+}
+.arc-plane {
+  offset-rotate: auto;
+  offset-distance: 100%;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .arc-plane {
+      animation: fly-route linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 55%;
+    }
+  }
+}
+@keyframes fly-route {
+  from {
+    offset-distance: 0%;
+  }
+  to {
+    offset-distance: 100%;
+  }
+}
+
+/* /blog: the hand-picked notes, the bar that stays, rows that lift */
+.start-here {
+  display: grid;
+  gap: 14px;
+  /* Phones swipe through the cards instead of scrolling past three */
+  grid-auto-flow: column;
+  grid-auto-columns: min(82%, 320px);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  margin-inline: -20px;
+  padding: 2px 20px 6px;
+  > li {
+    scroll-snap-align: start;
+  }
+  @variant md {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+    margin-inline: 0;
+    padding: 0;
+  }
+}
+.start-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+  transition:
+    transform 0.25s var(--spring),
+    box-shadow 0.25s;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgb(22 35 59 / 0.09);
+  }
+}
+.filter-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--page) 88%, transparent);
+  backdrop-filter: blur(8px);
+}
+.note-row {
+  transition: background-color 0.2s;
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in oklab, var(--surface) 70%, transparent);
+    }
+  }
+}
+.route-nodes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  a {
+    position: relative;
+    width: 24px;
+    height: 24px;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1.5px solid var(--accent);
+      border-radius: 50%;
+      background: var(--page);
+    }
+    &[aria-current]::before {
+      background: var(--accent);
+    }
+    &:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 11.5px;
+      left: 18px;
+      width: 10px;
+      border-top: 1.5px dotted var(--accent);
+    }
+  }
+}
+
+/* Facts as one compact block */
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 20px;
+  > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Away from the desk: four tiles that answer a pointer */
+.away {
+  display: grid;
+  gap: 14px;
+  /* Two across on phones, one on the narrowest */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  @variant lg {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.away-tile {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  padding: 18px;
+  transition:
+    transform 0.25s var(--spring),
+    box-shadow 0.25s;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgb(22 35 59 / 0.08);
+  }
+  /* The clock stacks: the time, then its sun arc */
+  .flex {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .flex svg {
+    width: 120px;
+  }
+  .num {
+    font-size: 24px;
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-art {
+    position: relative;
+    display: inline-block;
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      margin: -3px;
+      border-radius: 50%;
+      background: var(--accent);
+      offset-path: circle(34px);
+      animation: orbit-dot 6s linear infinite;
+    }
+  }
+}
+@keyframes orbit-dot {
+  to {
+    offset-distance: 100%;
+  }
+}
+
+/* The timeline fills from the top as the page scrolls */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .spine > li::before {
+      animation: node-on linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 40%;
+    }
+  }
+}
+@keyframes node-on {
+  from {
+    background: var(--page);
+  }
+  to {
+    background: var(--accent);
   }
 }
 

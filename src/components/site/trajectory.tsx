@@ -11,70 +11,88 @@ export function Trajectory() {
   if (stops.length < 2) return null;
   const step = (WIDTH - 40) / (stops.length - 1);
   const x = (i: number) => 20 + i * step;
+  const arc = (i: number) =>
+    `M${x(i)} ${GROUND}Q${x(i) + step / 2} ${GROUND - Math.min(290, step * 0.4)} ${x(i + 1)} ${GROUND}`;
+  // The whole route in one path, for the plane that flies it on scroll
+  const route = stops
+    .slice(1)
+    .map((_, i) => arc(i))
+    .join(" ")
+    .replace(/ M[\d.]+ [\d.]+/g, " ");
   const total = stops
     .slice(1)
     .reduce((sum, stop, i) => sum + distanceKm(stops[i], stop), 0);
 
   return (
     <figure className="wrap py-6 md:py-10">
-      {/* One of the quiet ways into the full-screen city */}
-      <a
-        href={home.scene.pack ? `/#world/${home.scene.pack}` : undefined}
-        aria-label={home.scene.pack ? `Explore ${home.city} in 3D` : undefined}
-        className="arc-link block"
-      >
-        <svg viewBox={`0 0 ${WIDTH} 165`} className="w-full" aria-hidden>
-          {stops.slice(1).map(({ city }, i) => (
-            <path
-              key={city}
-              d={`M${x(i)} ${GROUND}Q${x(i) + step / 2} ${GROUND - Math.min(290, step * 0.4)} ${x(i + 1)} ${GROUND}`}
-              fill="none"
-              stroke="var(--accent)"
-              strokeWidth="1.5"
-              strokeDasharray="1.5 8"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          ))}
-          {stops.map(({ city }, i) => (
-            // Lines without length: their round ends stay 12 px on every screen
-            <g key={city} strokeLinecap="round">
+      <div className="arc-card">
+        {/* One of the quiet ways into the full-screen city */}
+        <a
+          href={home.scene.pack ? `/#world/${home.scene.pack}` : undefined}
+          aria-label={
+            home.scene.pack ? `Explore ${home.city} in 3D` : undefined
+          }
+          className="arc-link block"
+        >
+          <svg viewBox={`0 0 ${WIDTH} 165`} className="w-full" aria-hidden>
+            {stops.slice(1).map(({ city }, i) => (
               <path
-                d={`M${x(i)} ${GROUND}h.01`}
+                key={city}
+                d={arc(i)}
+                fill="none"
                 stroke="var(--accent)"
-                strokeWidth="12"
+                strokeWidth="1.5"
+                strokeDasharray="1.5 8"
+                strokeLinecap="round"
                 vectorEffect="non-scaling-stroke"
               />
-              {i < stops.length - 1 && (
+            ))}
+            {stops.map(({ city }, i) => (
+              // Lines without length: their round ends stay 12 px on every screen
+              <g key={city} strokeLinecap="round">
                 <path
                   d={`M${x(i)} ${GROUND}h.01`}
-                  stroke="var(--page)"
-                  strokeWidth="8"
+                  stroke="var(--accent)"
+                  strokeWidth="12"
                   vectorEffect="non-scaling-stroke"
                 />
-              )}
-            </g>
-          ))}
-        </svg>
-      </a>
-      <figcaption className="meta mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-muted">
-        <span>
-          {stops.map(({ city }, i) => (
-            <span key={city}>
-              {i > 0 && (
-                <>
-                  <span className="sr-only"> to </span>
-                  <Arrow />{" "}
-                </>
-              )}
-              {city}
-            </span>
-          ))}
-        </span>
-        <span className="label">
-          {Math.round(total).toLocaleString("en-GB")} km in a straight line
-        </span>
-      </figcaption>
+                {i < stops.length - 1 && (
+                  <path
+                    d={`M${x(i)} ${GROUND}h.01`}
+                    stroke="var(--page)"
+                    strokeWidth="8"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                )}
+              </g>
+            ))}
+            <path
+              className="arc-plane"
+              d="M-9-6 10 0-9 6-5 0Z"
+              fill="var(--roof)"
+              style={{ offsetPath: `path("${route}")` }}
+            />
+          </svg>
+        </a>
+        <figcaption className="meta mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-muted">
+          <span>
+            {stops.map(({ city }, i) => (
+              <span key={city}>
+                {i > 0 && (
+                  <>
+                    <span className="sr-only"> to </span>
+                    <Arrow />{" "}
+                  </>
+                )}
+                {city}
+              </span>
+            ))}
+          </span>
+          <span className="label">
+            {Math.round(total).toLocaleString("en-GB")} km in a straight line
+          </span>
+        </figcaption>
+      </div>
     </figure>
   );
 }

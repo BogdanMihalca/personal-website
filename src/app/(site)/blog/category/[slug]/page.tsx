@@ -59,6 +59,7 @@ export default async function CategoryPage({
         ]}
       />
       <PageHeader
+        tone="notes"
         art={
           <CategoryArt
             category={category.name}

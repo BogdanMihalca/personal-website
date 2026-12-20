@@ -34,6 +34,10 @@ function note(hour: number): string {
 
 interface StationClockProps {
   timeZone: string;
+  /** The line on what the hour there looks like; on by default */
+  note?: boolean;
+  /** "Local time" above the clock; the tile on /about names the city instead */
+  label?: string;
   /** Sunrise and sunset there today, as hours like 8.2 and 17.4 */
   sunrise: number;
   sunset: number;
@@ -46,7 +50,13 @@ const RX = W / 2 - 12;
 const RY = BASE - 10;
 
 /** Local time, the sun (or moon) on its arc, and a note on the hour. */
-export function StationClock({ timeZone, sunrise, sunset }: StationClockProps) {
+export function StationClock({
+  timeZone,
+  sunrise,
+  sunset,
+  note: withNote = true,
+  label = "Local time",
+}: StationClockProps) {
   // Rounded to the quarter hour, so the snapshot only changes when it should
   const hour = useSyncExternalStore(
     subscribe,
@@ -73,7 +83,7 @@ export function StationClock({ timeZone, sunrise, sunset }: StationClockProps) {
       : day
         ? (hour - sunrise) / (sunset - sunrise)
         : ((hour - sunset + 24) % 24) / (24 - (sunset - sunrise));
-    // Along a half ellipse that fits the drawing, the sun's 7 px included
+  // Along a half ellipse that fits the drawing, the sun's 7 px included
   const angle = Math.PI * (1 - share);
   const x = W / 2 + Math.cos(angle) * RX;
   const y = BASE - Math.sin(angle) * RY;
@@ -82,7 +92,7 @@ export function StationClock({ timeZone, sunrise, sunset }: StationClockProps) {
     <div>
       <div className="flex items-end justify-between gap-4">
         <div>
-          <p className="label text-muted">Local time</p>
+          <p className="label text-muted">{label}</p>
           <p className="num mt-1 text-[28px] leading-none text-ink">{time}</p>
         </div>
         <svg
@@ -94,7 +104,7 @@ export function StationClock({ timeZone, sunrise, sunset }: StationClockProps) {
           }
         >
           <path
-                        d={`M${W / 2 - RX} ${BASE}A${RX} ${RY} 0 0 1 ${W / 2 + RX} ${BASE}`}
+            d={`M${W / 2 - RX} ${BASE}A${RX} ${RY} 0 0 1 ${W / 2 + RX} ${BASE}`}
             fill="none"
             stroke="var(--line)"
             strokeWidth="1.5"
@@ -104,7 +114,7 @@ export function StationClock({ timeZone, sunrise, sunset }: StationClockProps) {
           <line
             x1="0"
             x2={W}
-                        y1={BASE}
+            y1={BASE}
             y2={BASE}
             stroke="var(--line)"
             strokeWidth="1"
@@ -120,7 +130,9 @@ export function StationClock({ timeZone, sunrise, sunset }: StationClockProps) {
             ))}
         </svg>
       </div>
-      <p className="mt-3 text-body">{hour === null ? "" : note(hour)}</p>
+      {withNote && (
+        <p className="mt-3 text-body">{hour === null ? "" : note(hour)}</p>
+      )}
     </div>
   );
 }
