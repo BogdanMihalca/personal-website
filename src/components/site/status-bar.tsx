@@ -20,7 +20,7 @@ export async function StatusBar() {
   const sunsetTime = sunset();
 
   return (
-    <div className="border-b border-line bg-surface">
+    <div className="bg-surface">
       <div className="wrap label flex h-[30px] items-center gap-4 overflow-hidden whitespace-nowrap md:h-[34px] md:gap-7">
         <span className="inline-flex items-center gap-2 pl-[3px]">
           <i className="dot" />

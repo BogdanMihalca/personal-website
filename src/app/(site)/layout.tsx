@@ -5,7 +5,7 @@ import { Reveal } from "@/components/site/reveal";
 import { SiteFooter } from "@/components/site/site-footer";
 import { StatusBar } from "@/components/site/status-bar";
 import { ThemeScript } from "@/components/site/theme-script";
-import { mono, sans } from "@/app/fonts";
+import { mono, sans, voice } from "@/app/fonts";
 import { person, siteUrl } from "@/site.config";
 import "./site.css";
 
@@ -30,7 +30,7 @@ export default function SiteLayout({
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${mono.variable}`}
+      className={`${sans.variable} ${mono.variable} ${voice.variable}`}
       suppressHydrationWarning
     >
       <head>

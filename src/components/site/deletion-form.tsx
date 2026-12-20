@@ -30,7 +30,7 @@ export function DeletionForm() {
         <input
           type="checkbox"
           required
-          className="mt-1 size-4 accent-[var(--accent)]"
+          className="mt-1 size-4 accent-[var(--ink)]"
         />
         I confirm that I am the owner of this data and understand that deletion
         may be permanent.

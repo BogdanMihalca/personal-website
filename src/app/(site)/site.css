@@ -3,6 +3,207 @@
 @source "./";
 @source "../../components/site";
 
+/* The personal voice. Short asides only, never paragraphs. */
+.voice {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* The home page is one ISS pass: pre-dawn, day, dusk. Each section blends from
+   the tone above it to its own, so there are no seams and no script. */
+:root {
+  --tone-hero: light-dark(#f2f4f8, #0b0e14);
+  --tone-scene: light-dark(#f9f9f9, #0e0f13); /* same as the posters */
+  --tone-products: light-dark(#f8f7f3, #0d1015);
+  --tone-cases: light-dark(#f9f9f8, #0f1217);
+  --tone-writing: light-dark(#f4f3ee, #0d0f13);
+  --tone-about: light-dark(#f6f1e9, #121216);
+  --chapter: clamp(96px, 14vh, 160px);
+}
+body:has(.journey) {
+  background-color: var(--tone-hero);
+}
+.journey {
+  position: relative;
+  [data-tone] {
+    background: linear-gradient(var(--from), var(--tone) 420px) var(--tone);
+  }
+  [data-tone="hero"] {
+    --from: var(--tone-hero);
+    --tone: var(--tone-scene);
+  }
+  [data-tone="products"] {
+    --from: var(--tone-scene);
+    --tone: var(--tone-products);
+  }
+  [data-tone="cases"] {
+    --from: var(--tone-products);
+    --tone: var(--tone-cases);
+  }
+  [data-tone="writing"] {
+    --from: var(--tone-cases);
+    --tone: var(--tone-writing);
+  }
+  [data-tone="about"] {
+    --from: var(--tone-writing);
+    --tone: var(--tone-about);
+  }
+}
+/* Day turns to night here. Halfway, no text colour is readable, so this band
+   stays empty. */
+.nightfall {
+  height: clamp(220px, 42vh, 420px);
+  background: linear-gradient(
+    var(--tone-about),
+    light-dark(#ecd9c6, #121217) 22%,
+    light-dark(#b9a3a0, #12141a) 48%,
+    light-dark(#5d6079, #131720) 74%,
+    var(--dusk)
+  );
+}
+
+/* A hint of the product's own colour behind its demo */
+.glow {
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -72px -20px;
+    z-index: -1;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--glow) 7%, transparent),
+      transparent
+    );
+    @variant md {
+      inset-inline: -24px;
+    }
+  }
+}
+
+/* The orbit thread: a dashed line down the margin, one piece per section, with a
+   node at each channel. Complete as it is; OrbitThread.tsx draws it with scroll. */
+.thread,
+.thread-node,
+.thread-dot,
+.thread-start {
+  display: none;
+  pointer-events: none;
+}
+.journey {
+  --rail: 9px;
+  @variant md {
+    --rail: 20px;
+  }
+  .thread,
+  .thread-node,
+  .thread-dot {
+    display: block;
+    position: absolute;
+    left: var(--rail);
+  }
+  .thread {
+    --dash: color-mix(in srgb, var(--ink) 24%, transparent);
+    inset-block: 0;
+    width: 1.5px;
+    margin-left: -0.75px;
+    background: repeating-linear-gradient(
+      var(--dash) 0 5px,
+      transparent 5px 12px
+    );
+    &::after {
+      --dash: var(--accent);
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: inherit;
+      background: repeating-linear-gradient(
+        var(--dash) 0 5px,
+        transparent 5px 12px
+      );
+      clip-path: inset(0 0 calc(100% - var(--drawn, 100%)) 0);
+    }
+  }
+  .thread-node {
+    top: calc(var(--chapter) + 8px);
+    width: 11px;
+    height: 11px;
+    margin: -5.5px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    background: var(--tone, var(--page));
+    transition: background-color 300ms;
+    &[data-state="active"] {
+      background: var(--accent);
+    }
+    &[data-state="passed"] {
+      background: color-mix(in srgb, var(--accent) 35%, var(--tone));
+    }
+  }
+  /* The ground station at the end of the line */
+  .thread-end {
+    width: 15px;
+    height: 15px;
+    margin: -7.5px;
+    background: var(--accent);
+    box-shadow: inset 0 0 0 3px var(--page);
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -1.5px;
+      border: 1.5px solid var(--accent);
+      border-radius: 50%;
+    }
+  }
+  .thread-dot {
+    top: 0;
+    left: calc((100% - min(100%, 1312px)) / 2 + var(--rail));
+    z-index: 1;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px;
+    border-radius: 50%;
+    background: light-dark(#2346ff, #6f86ff);
+    box-shadow: 0 0 0 4px
+      light-dark(rgb(35 70 255 / 0.14), rgb(111 134 255 / 0.2));
+    &[data-night] {
+      background: #9fb0ff;
+      box-shadow: 0 0 12px 3px rgb(111 134 255 / 0.55);
+    }
+  }
+  /* Where the arc of the hero becomes the thread */
+  .thread-start {
+    @variant lg {
+      display: block;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: calc((100% - min(100%, 1312px)) / 2 + var(--rail));
+      height: 300px;
+      overflow: visible;
+      mask-image: linear-gradient(transparent, #000 45%);
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .thread-end::after {
+    animation: receive 3s ease-out infinite;
+  }
+}
+@keyframes receive {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
 /* Mobile menu: a native popover, so it opens and closes without JavaScript */
 .menu-sheet {
   inset: 0 0 auto;

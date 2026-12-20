@@ -1,4 +1,97 @@
-# bogdanmihalca.com spec v2.3: Ground Station
+# bogdanmihalca.com spec v3.0: Ground Station, one pass
+
+# Part 1: the v3.0 upgrade (20 Dec 2026)
+
+A review of the v2.3 build asked for a continuous, warmer and more human home page. The reviewer's full text is in `docs/redesign/UPGRADE_SPEC_V3.md` ("the review"). Order of precedence: this part, then the review, then Part 2 (v2.3), which still holds wherever the first two are silent.
+
+## Idea
+
+Scrolling the home page is one ISS pass over the home city: pre-dawn at the hero, daylight through the sections, dusk at Contact. Three things carry it: an orbit thread down the margin, a background that changes colour without seams, and far fewer lines.
+
+## What v3.0 replaces in v2.3
+
+| v2.3 | v3.0 |
+| --- | --- |
+| One flat page colour | A tone per section, blended into the next |
+| One accent, "no other colours appear" | Blue and red for live data, the thread, focus and blocked states only. Terracotta, pine, sea and limestone as warm colours |
+| 1 px rules between all rows and sections | Rules only inside dense lists. At most 30% of the old ones stay |
+| Every section has the same grid | Each section has its own scale and layout |
+| Two typefaces | A third voice, Newsreader italic, 6 to 8 times on the home page |
+| White paper city | A sunlit, coloured model with the real time of day |
+| Portrait only on About | Portrait on the home page too |
+
+## What stays
+
+All URLs, the CMS, the dashboard, sign-in, the automation API, likes, comments, view counts, Tag Manager behind consent, the city swap, the ISS data and its caching, SEO, and the poster fallback.
+
+## Decisions where the review and the code disagree
+
+1. **The background is painted into the page, not driven by scroll code.** Every section blends from the previous tone to its own. It looks the same, works without JavaScript and costs nothing while scrolling.
+2. **Dusk arrives in an empty band above Contact.** Between the About tone and `#101623` there is a stretch where neither dark nor light text reaches 4.5:1, so no text may sit there.
+3. **First-load JavaScript stays at 145 KB**, as agreed in phase 1 of v2.3. The review says 120 KB, but Next.js and React alone take most of that.
+4. **The four Easter eggs do not exist yet.** The review says to preserve them; they are built in phase 3.
+5. **Small text in terracotta or red uses a darker shade in light mode.** `#C4622D` reaches 3.6 to 3.9:1 on the new tones and `#D43A2F` 4.2 to 4.5:1. The originals are for shapes and large text.
+6. **Links are ink with an underline**, because blue is now for live things. Work and telemetry links draw a blue underline on hover, personal links a terracotta one.
+7. **City colours and quips live with the city** in `src/scenes/`, so a move never leaves Barcelona behind.
+8. **Nothing is pushed and no pull request is opened** until Bogdan says so. One local commit per phase.
+9. **"§12 acceptance checks"** in the review means its section 11.
+10. **Numbers in the review's copy are claims about Bogdan** (hill repeats, sunrise runs). They ship as written only after Bogdan confirms them.
+
+## Tones
+
+| Section | Light | Dark |
+| --- | --- | --- |
+| Hero | `#F2F4F8` to `#F8F8F6` | `#0B0E14` |
+| CH-01 Products | `#F8F7F3` | `#0D1015` |
+| CH-02 Case studies | `#F9F9F8` | `#0F1217` |
+| CH-03 Writing | `#F4F3EE` | `#0D0F13` |
+| CH-04 About | `#F6F1E9` | `#121216` |
+| CH-05 Contact and footer | `#101623`, ink `#EDEBE4` | `#141923` |
+
+## Phases
+
+Each phase ends with a commit, screenshots at 1440 and 390 px in both themes, a Lighthouse mobile report, and a stop until Bogdan says go.
+
+### Phase 1: continuity, light and rhythm
+
+- [x] Colour tokens, tones per section, dusk Contact and footer
+- [x] Orbit thread with a node per section, a travelling ISS dot and a receiver node at Contact. Drawn in full without JavaScript and with reduced motion
+- [x] At most 30% of the horizontal rules on the home page left
+- [x] Newsreader italic as the third voice
+- [x] Layouts: sticky CH-01 header with unequal demos, mirrored second case study, lead note in CH-03, unboxed facts in CH-04, large email in CH-05
+- [x] Case studies say "Copy pending clearance" instead of filler text
+- [x] Footer baseline, the More pill on `/blog`, compact `/about` with the new personal copy
+
+Done on 20 Dec 2026. Results: `docs/redesign/v3-phase-1/`.
+
+### Phase 2: sunlit city and living demos
+
+- [ ] Coloured city: limestone and terracotta Eixample, terraced hills, moving sea, the five landmarks, a coast that fades into the page, paper grain
+- [ ] Light from the real local time, with a Live, Day, Golden, Night switch
+- [ ] Landmark quips, ISS beam and a live countdown, rocket ripple and counter, barrel rolls, camera hand-off to the thread
+- [ ] Posters rendered again
+- [ ] Demos that play once on view and stop at the first touch; numbers that count up; masked headings; lenis on desktop only
+- Gate: Lighthouse mobile 95 or higher, budgets met, no label over text
+
+### Phase 3: human layer, subpages and hardening
+
+- [ ] Portrait on home and About, About statement that brightens with scroll, distance arc between the cities, timeline spine
+- [ ] Reading polish on notes: progress, code blocks, standfirst, next note
+- [ ] The four Easter eggs (Part 2, section 7), with `⌘K` working as a key
+- [ ] Full check: reduced motion, no JavaScript, contrast on every tone, 360 and 390 px, city swap
+- Gate: the review's section 11
+
+Launch (v2.3 phase 6) follows.
+
+## Needed from Bogdan
+
+- Portrait photo and the current CV as a PDF
+- A yes or a better line for: the five landmark quips, the WealthDash and PlanFlip asides, the hero's "currently" line
+- Cleared text for the two case studies
+
+---
+
+# Part 2: v2.3
 
 This file is the build spec for the redesign. It is complete on its own. Appendix A keeps the audit of the current site as background; every technical fix from it is restated in section 8. Source of truth while the plan is still changing: https://claude.ai/artifact/4jbbenJ9TwhKc1GUgDBZ1h
 

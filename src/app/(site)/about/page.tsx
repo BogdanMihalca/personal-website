@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Arrow } from "@/components/site/arrow";
 import { PageHeader, Section } from "@/components/site/page-header";
 import { Breadcrumbs, fixedPageMetadata, JsonLd, personLd } from "@/lib/seo";
 import { home, person } from "@/site.config";
@@ -23,25 +22,30 @@ const timeline = [
     when: "Mar 2020 to Jun 2021",
     role: "Trainer",
     place: "Logiscool România",
-    text: "Taught children to think in steps with Scratch, and teenagers to build games in JavaScript. Nothing tests an explanation like a room of ten-year-olds.",
-  },
-];
-
-const education = [
-  {
-    when: "2024",
-    title:
-      "Master's degree, Computer and Information Technology Administration and Management",
-    place: "University of Oradea",
-  },
-  {
-    when: "2022",
-    title: "Bachelor's degree, Computer Science",
-    place: "University of Oradea",
+    text: "Taught children to think in steps with Scratch, and teenagers to build games in JavaScript.",
+    aside: "Nothing tests an explanation like a room of ten-year-olds.",
   },
 ];
 
 const languageNames = new Intl.DisplayNames("en", { type: "language" });
+
+const languages = person.languages.map((code) =>
+  languageNames.of(code.toLowerCase())
+);
+
+const facts: [string, string[]][] = [
+  ["Based", [home.city]],
+  ["Before", home.previousCities],
+  ["Speaks", [languages.join(", ")]],
+  [
+    "Studied",
+    [
+      "Master's degree, Computer and Information Technology Administration and Management, 2024",
+      "Bachelor's degree, Computer Science, 2022",
+      "University of Oradea",
+    ],
+  ],
+];
 
 export default function AboutPage() {
   return (
@@ -54,8 +58,8 @@ export default function AboutPage() {
         intro={`I'm ${person.firstName}, a full-stack product engineer in ${home.city}. I care how products feel, not just whether they pass the tests.`}
       />
 
-      <div className="border-b border-line">
-        <div className="wrap grid-12 py-9 md:py-14">
+      <div>
+        <div className="wrap grid-12 py-6 md:py-10">
           <div className="col-span-3 max-lg:mb-8 max-lg:max-w-[240px]">
             {/* Placeholder until the portrait arrives */}
             <div
@@ -66,7 +70,7 @@ export default function AboutPage() {
               <span className="label text-muted">Portrait to follow</span>
             </div>
           </div>
-          <div className="col-span-7 space-y-5 text-lg leading-[1.5] text-body md:text-[21px]">
+          <div className="col-span-6 space-y-5 text-lg leading-[1.5] text-body md:text-[21px]">
             <p>
               I&apos;ve been shipping software since {person.shippingSince}. By
               day that means production work for clients, much of it in fintech.
@@ -80,8 +84,9 @@ export default function AboutPage() {
             </p>
             <p>
               Before any of that I taught kids to code. Away from the desk
-              it&apos;s travel, photography and drones, and I still look up when
-              the ISS goes over.
+              it&apos;s specialty coffee, hybrid strength and running training,
+              exploring {home.city}, and anything about space and where
+              technology goes next. I still look up when the ISS goes over.
             </p>
             <p className="flex flex-wrap gap-3 pt-2">
               <a href="/cv.pdf" className="btn btn-primary">
@@ -92,12 +97,24 @@ export default function AboutPage() {
               </Link>
             </p>
           </div>
+          <dl className="col-span-3 grid gap-6 max-lg:mt-10 md:max-lg:grid-cols-2 lg:content-start lg:pl-4">
+            {facts.map(([name, values]) => (
+              <div key={name}>
+                <dt className="label text-muted">{name}</dt>
+                {values.map((value) => (
+                  <dd key={value} className="mt-1 text-[15px] leading-snug">
+                    {value}
+                  </dd>
+                ))}
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
 
       <Section title="Timeline">
         <ol>
-          {timeline.map(({ when, role, place, text }) => (
+          {timeline.map(({ when, role, place, text, aside }) => (
             <li
               key={when}
               className="border-t border-line py-6 first:border-t-0 first:pt-0 md:grid md:grid-cols-9 md:gap-6"
@@ -111,51 +128,15 @@ export default function AboutPage() {
                   <span className="font-normal text-muted">· {place}</span>
                 </h3>
                 <p className="mt-2 max-w-[60ch] text-body">{text}</p>
+                {aside && (
+                  <p className="voice mt-2 text-[21px] leading-snug text-terracotta-ink">
+                    {aside}
+                  </p>
+                )}
               </div>
             </li>
           ))}
         </ol>
-      </Section>
-
-      <Section title="Education">
-        <ol>
-          {education.map(({ when, title, place }) => (
-            <li
-              key={when}
-              className="border-t border-line py-6 first:border-t-0 first:pt-0 md:grid md:grid-cols-9 md:gap-6"
-            >
-              <p className="label text-muted max-md:mb-2 md:col-span-2 md:pt-1">
-                {when}
-              </p>
-              <div className="md:col-span-7">
-                <h3 className="max-w-[34em] text-xl leading-snug font-semibold tracking-[-0.015em]">
-                  {title}
-                </h3>
-                <p className="mt-1 text-muted">{place}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      <Section title="Languages">
-        <p className="text-lg text-body md:text-xl">
-          {person.languages
-            .map((code) => languageNames.of(code.toLowerCase()))
-            .join(", ")}
-        </p>
-      </Section>
-
-      <Section title="Places">
-        <p className="text-lg text-body md:text-xl">
-          {home.previousCities.map((city) => (
-            <span key={city}>
-              {city}
-              <Arrow />{" "}
-            </span>
-          ))}
-          {home.city}
-        </p>
       </Section>
     </>
   );

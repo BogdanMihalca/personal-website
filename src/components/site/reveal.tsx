@@ -15,7 +15,7 @@ export function Reveal() {
         .filter((entry) => entry.isIntersecting)
         .forEach((entry, i) => {
           const element = entry.target as HTMLElement;
-          element.style.setProperty("--reveal-delay", `${i * 40}ms`);
+          element.style.setProperty("--reveal-delay", `${i * 30}ms`);
           element.dataset.reveal = "in";
           observer.unobserve(element);
         });

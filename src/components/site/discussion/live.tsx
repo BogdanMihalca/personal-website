@@ -142,7 +142,7 @@ export function LiveDiscussion({
           <div className="mt-2 flex flex-wrap gap-x-4 text-[14px] text-muted">
             <button
               type="button"
-              className={`${action} ${liked ? "text-accent" : ""}`}
+              className={`${action} ${liked ? "text-terracotta-ink" : ""}`}
               aria-pressed={liked}
               aria-label={`Like ${comment.author}'s comment`}
               disabled={busy}
@@ -222,7 +222,7 @@ export function LiveDiscussion({
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          className="chip aria-pressed:border-accent aria-pressed:text-accent disabled:opacity-60"
+          className="chip aria-pressed:border-ink disabled:opacity-60"
           aria-pressed={!!reader?.likes.note}
           disabled={busy}
           onClick={() => change(() => togglePostLike(postId))}

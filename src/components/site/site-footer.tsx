@@ -9,10 +9,14 @@ const links = [
   { href: "/legal/data-deletion", label: "Data deletion" },
 ];
 
+// The same box for links and the button, so they share one baseline
+const item =
+  "inline-flex min-h-6 items-center underline-offset-4 hover:underline";
+
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-surface">
-      <div className="wrap label flex flex-col gap-x-7 gap-y-2 py-[18px] text-muted lg:flex-row lg:py-[22px]">
+    <footer className="dusk">
+      <div className="wrap label flex flex-col gap-x-7 gap-y-2 py-[18px] text-muted lg:py-[22px] xl:flex-row xl:items-center">
         <span>
           © {new Date().getFullYear()} {person.name}
         </span>
@@ -20,29 +24,24 @@ export function SiteFooter() {
           <ul className="flex flex-wrap gap-x-5 gap-y-1">
             {links.map(({ href, label }) => (
               <li key={href}>
-                <Link
-                  href={href}
-                  prefetch={false}
-                  className="inline-block underline-offset-4 hover:underline max-lg:py-1"
-                >
+                <Link href={href} prefetch={false} className={item}>
                   {label}
                 </Link>
               </li>
             ))}
             <li className="empty:hidden">
-              <CookieSettingsButton className="inline-block min-h-6 cursor-pointer uppercase underline-offset-4 hover:underline max-lg:py-1" />
+              <CookieSettingsButton
+                className={`${item} cursor-pointer uppercase`}
+              />
             </li>
             <li>
-              <a
-                href="/blog/rss.xml"
-                className="inline-block underline-offset-4 hover:underline max-lg:py-1"
-              >
+              <a href="/blog/rss.xml" className={item}>
                 RSS
               </a>
             </li>
           </ul>
         </nav>
-        <span className="lg:ml-auto">
+        <span className="xl:ml-auto">
           {station} · {coordinates} · signal ok
         </span>
       </div>

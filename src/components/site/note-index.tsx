@@ -47,6 +47,7 @@ export async function NoteIndex({
   ]);
   const top = categories.slice(0, TOP_CATEGORIES);
   const rest = categories.slice(TOP_CATEGORIES);
+  const activeInRest = rest.find(({ slug }) => slug === activeCategory);
   const { query, tags } = filter;
   const filtered = !!(query || tags?.length || filter.categories?.length);
 
@@ -60,15 +61,18 @@ export async function NoteIndex({
     return params.size ? `${path}?${params}` : path;
   };
 
-  const categoryLink = ({ name, slug, count }: (typeof categories)[number]) => (
-    <li key={slug}>
+  const categoryLink = (
+    { name, slug, count }: (typeof categories)[number],
+    className = ""
+  ) => (
+    <li key={slug} className={`min-w-0 max-lg:flex-none ${className}`}>
       <Link
         href={`/blog/category/${slug}`}
         prefetch={false}
         aria-current={slug === activeCategory ? "page" : undefined}
-        className="chip aria-[current]:border-ink aria-[current]:font-medium"
+        className="chip max-w-full whitespace-nowrap aria-[current]:border-ink aria-[current]:font-medium"
       >
-        {name}
+        <span className="truncate">{name}</span>
         <span className="num text-[11px] text-muted">{count}</span>
       </Link>
     </li>
@@ -76,10 +80,11 @@ export async function NoteIndex({
 
   return (
     <div className="wrap pb-14 md:pb-20">
-      <div className="flex flex-col gap-5 py-6 md:py-8 lg:flex-row lg:items-start lg:justify-between">
-        <nav aria-label="Categories">
-          <ul className="flex flex-wrap gap-2">
-            <li>
+      <div className="flex flex-col gap-5 py-6 md:py-8 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+        <nav aria-label="Categories" className="min-w-0">
+          {/* One line: a strip to swipe on phones, a More menu on desktop */}
+          <ul className="flex gap-2 max-lg:-mx-5 max-lg:overflow-x-auto max-lg:px-5 max-lg:py-1 max-lg:[scrollbar-width:none] md:max-lg:-mx-12 md:max-lg:px-12">
+            <li className="flex-none">
               <Link
                 href="/blog"
                 prefetch={false}
@@ -91,21 +96,24 @@ export async function NoteIndex({
                 All
               </Link>
             </li>
-            {top.map(categoryLink)}
+            {activeInRest && categoryLink(activeInRest)}
+            {top.map((category) => categoryLink(category))}
+            {rest
+              .filter((category) => category !== activeInRest)
+              .map((category) => categoryLink(category, "lg:hidden"))}
+            {rest.length > 0 && (
+              <li className="flex-none max-lg:hidden">
+                <details className="relative">
+                  <summary className="chip list-none">More</summary>
+                  <ul className="absolute top-full right-0 z-10 mt-2 flex w-[440px] flex-wrap gap-2 rounded-[10px] border border-line bg-surface p-3 shadow-lg">
+                    {rest.map((category) => categoryLink(category))}
+                  </ul>
+                </details>
+              </li>
+            )}
           </ul>
-          {rest.length > 0 && (
-            <details
-              className="mt-2"
-              open={rest.some(({ slug }) => slug === activeCategory)}
-            >
-              <summary className="chip list-none">More</summary>
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {rest.map(categoryLink)}
-              </ul>
-            </details>
-          )}
         </nav>
-        <form action={path} role="search" className="flex gap-2">
+        <form action={path} role="search" className="flex flex-none gap-2">
           <input
             type="search"
             name="q"
@@ -113,7 +121,7 @@ export async function NoteIndex({
             maxLength={100}
             aria-label="Search notes"
             placeholder="Search notes"
-            className="input h-[34px] w-full min-w-0 lg:w-[240px]"
+            className="input h-[34px] w-full min-w-0 lg:w-[200px]"
           />
           <button type="submit" className="chip">
             Search
@@ -122,7 +130,7 @@ export async function NoteIndex({
       </div>
 
       {filtered && (
-        <p className="border-t border-line py-4 text-[15px] text-body">
+        <p className="pb-4 text-[15px] text-body">
           {result.total} {result.total === 1 ? "note" : "notes"}
           {query && <> for “{query}”</>}
           {tags?.length ? <> tagged {tags.join(", ")}</> : null}
@@ -136,7 +144,7 @@ export async function NoteIndex({
         </p>
       )}
 
-      <div className="border-y border-line">
+      <div className="border-b border-line">
         {result.notes.length > 0 ? (
           <NoteRows notes={result.notes} heading="h2" />
         ) : (

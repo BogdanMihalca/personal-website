@@ -10,20 +10,20 @@ export function NumbersStrip({ notesWritten }: { notesWritten: number }) {
   ];
 
   return (
-    <div className="border-b border-line bg-surface">
-      <dl className="wrap grid grid-cols-2 md:grid-cols-4">
-        {numbers.map(([name, value]) => (
-          <div
-            key={name}
-            className="border-line py-3 even:border-l even:pl-3.5 max-md:nth-[n+3]:border-t md:border-l md:py-[18px] md:pl-5 md:first:border-l-0 md:first:pl-0 md:even:pl-5"
-          >
-            <dt className="label text-muted">{name}</dt>
-            <dd className="text-xl leading-[1.1] font-semibold tracking-[-0.02em] md:text-[28px]">
-              {value}
-            </dd>
-          </div>
-        ))}
-      </dl>
+    <div className="bg-[var(--tone-scene)]">
+      <div className="wrap relative">
+        <i className="thread" aria-hidden />
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-5 pt-5 md:grid-cols-4 md:pt-8">
+          {numbers.map(([name, value]) => (
+            <div key={name}>
+              <dt className="label text-muted">{name}</dt>
+              <dd className="mt-1 text-xl leading-[1.1] font-semibold tracking-[-0.02em] tabular-nums md:text-[28px]">
+                {value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </div>
   );
 }

@@ -6,12 +6,22 @@
   color-scheme: light;
   --page: #f9f9f8;
   --surface: #ffffff;
-  --line: #d9dbdd;
+  --line: #dddfe2;
   --ink: #111214;
   --body: #33363b;
-  --muted: #5c6166;
+  --muted: #525760;
+  /* Live data, the orbit thread, focus rings. Nothing else is blue. */
   --accent: #2346ff;
   --accent-soft: rgba(35, 70, 255, 0.08);
+  /* Blocked and alert states only */
+  --alert: #d43a2f;
+
+  /* Warm colours. Small text uses terracotta-ink, which is dark enough. */
+  --terracotta: #c4622d;
+  --terracotta-ink: #9c4718;
+  --sea: #2e6e8e;
+  --pine: #526e5b;
+  --sandstone: #a98a62;
 
   /* WealthDash: bright emerald on a cool neutral */
   --wd: #10b981;
@@ -35,7 +45,8 @@
 
 /* The Obsidian values appear twice because CSS cannot share one block between
    a media query and an attribute. Keep both in step. */
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+.dusk {
   color-scheme: dark;
   --page: #0d0f12;
   --surface: #14171b;
@@ -45,6 +56,12 @@
   --muted: #8a9097;
   --accent: #6f86ff;
   --accent-soft: rgba(111, 134, 255, 0.12);
+  --alert: #f05246;
+  --terracotta: #d9794a;
+  --terracotta-ink: #e39a73;
+  --sea: #6fa9c6;
+  --pine: #8faa97;
+  --sandstone: #cdb698;
 
   --wd: #34d399;
   --wd-on: #05261b;
@@ -72,6 +89,12 @@
     --muted: #8a9097;
     --accent: #6f86ff;
     --accent-soft: rgba(111, 134, 255, 0.12);
+    --alert: #f05246;
+    --terracotta: #d9794a;
+    --terracotta-ink: #e39a73;
+    --sea: #6fa9c6;
+    --pine: #8faa97;
+    --sandstone: #cdb698;
 
     --wd: #34d399;
     --wd-on: #05261b;
@@ -88,6 +111,26 @@
     --pf-muted: #a59a88;
     --pf-flag: #e3a468;
   }
+}
+
+/* The closing part of every page is night in both themes */
+@property --dusk {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #101623;
+}
+:root {
+  --dusk: light-dark(#101623, #141923);
+}
+.dusk {
+  --page: var(--dusk);
+  --surface: #1c2433;
+  --line: #313b4e;
+  --ink: #edebe4;
+  --body: #cfd0d0;
+  --muted: #9aa2b0;
+  background-color: var(--page);
+  color: var(--ink);
 }
 
 @theme {
@@ -108,6 +151,9 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-alert: var(--alert);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-ink: var(--terracotta-ink);
   --font-sans: var(--font-familjen), system-ui, sans-serif;
   --font-mono: var(--font-martian), ui-monospace, monospace;
 }
@@ -215,7 +261,6 @@
   .btn-text {
     border-color: transparent;
     padding-inline: 6px;
-    color: var(--accent);
   }
   .input,
   .field > :is(input, select, textarea) {
@@ -247,12 +292,24 @@
     }
   }
   .text-link {
-    color: var(--accent);
     font-size: 15px;
     font-weight: 500;
+  }
+  /* Links are ink. The underline says what kind: blue for work and live data,
+     terracotta for personal ones. */
+  .text-link,
+  .btn-text {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
+    transition: text-decoration-color 180ms;
     &:hover {
-      text-decoration: underline;
-      text-underline-offset: 4px;
+      text-decoration-color: var(--accent);
+      text-decoration-thickness: 2px;
+    }
+    &.personal:hover {
+      text-decoration-color: var(--terracotta);
     }
   }
 }

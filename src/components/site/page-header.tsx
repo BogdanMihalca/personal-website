@@ -20,8 +20,8 @@ export function PageHeader({
   children,
 }: PageHeaderProps) {
   return (
-    <div className="border-b border-line">
-      <div className="wrap grid-12 items-end pt-9 pb-8 md:pt-16 md:pb-12">
+    <div>
+      <div className="wrap grid-12 items-end pt-9 pb-6 md:pt-16 md:pb-8">
         <p className="label col-span-3 text-muted max-lg:mb-4 lg:self-start lg:pt-3">
           {label}
         </p>
@@ -61,7 +61,7 @@ interface SectionProps {
 /** A part of a page: small heading in columns 1 to 3, content from column 4. */
 export function Section({ title, note, children }: SectionProps) {
   return (
-    <section className="border-b border-line last:border-b-0">
+    <section>
       <div data-reveal className="wrap grid-12 py-9 md:py-14">
         <div className="col-span-3 max-lg:mb-5">
           <h2 className="text-[22px] leading-tight font-semibold tracking-[-0.02em]">

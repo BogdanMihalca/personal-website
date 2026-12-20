@@ -124,7 +124,7 @@ export default async function NotePage({ params }: NotePageProps) {
             <Link
               href={`/blog/category/${note.category.slug}`}
               prefetch={false}
-              className="text-accent underline-offset-4 hover:underline"
+              className="underline-offset-4 hover:underline"
             >
               {note.category.name}
             </Link>
@@ -140,7 +140,7 @@ export default async function NotePage({ params }: NotePageProps) {
         <div className="col-span-8 col-start-4 text-[17px] leading-[1.65] md:text-[18px]">
           <ContentRenderer content={note.content} />
 
-          <footer className="mt-12 max-w-[68ch] border-t border-line pt-6">
+          <footer className="mt-12 max-w-[68ch] pt-2">
             {note.tags.length > 0 && (
               <ul className="mb-6 flex flex-wrap gap-2" aria-label="Tags">
                 {note.tags.map(({ tag }) => (

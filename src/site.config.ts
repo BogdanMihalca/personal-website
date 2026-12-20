@@ -31,6 +31,9 @@ export const person = {
 /** Google Tag Manager. Loads only after a visitor allows it. Null: never. */
 export const gtmId: string | null = "GTM-WW7NBMHC";
 
+/** The note that leads the Writing section on the home page, by slug. */
+export const leadNote = "a-practical-social-contract-for-an-aiintensive-world";
+
 /** Views are shown on a note once there are this many. */
 export const minViewsShown = 25;
 

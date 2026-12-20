@@ -4,70 +4,64 @@ import { Arrow } from "./arrow";
 interface ChannelProps {
   /** Anchor, e.g. "about" for /#about */
   id: string;
-  code: string;
-  name: string;
-  title: string;
-  value: ReactNode;
+  /** Background tone on the home page, see site.css */
+  tone?: string;
+  /** The last channel, where the orbit thread ends */
+  end?: boolean;
+  className?: string;
   children: ReactNode;
 }
 
-/** A page section: mono ID on the left, title from column 4, value on the right. */
-export function Channel({
-  id,
-  code,
-  name,
-  title,
-  value,
-  children,
-}: ChannelProps) {
+/** A section of the home page with its piece of the orbit thread. */
+export function Channel({ id, tone, end, className, children }: ChannelProps) {
   return (
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="scroll-mt-4 border-b border-line last:border-b-0"
+      data-tone={tone}
+      className={className}
     >
-      <div className="wrap">
-        <div
-          data-reveal
-          className="grid-12 items-end pt-[52px] pb-[18px] md:pt-[72px] md:pb-7"
-        >
-          <p className="label col-span-3 text-muted">
-            {code} · {name}
-          </p>
-          <h2
-            id={`${id}-title`}
-            className="col-span-6 text-[38px] leading-none font-semibold tracking-[-0.035em] max-lg:mt-2 md:text-[56px]"
-          >
-            {title}
-          </h2>
-          <p className="label col-span-3 text-right text-muted max-lg:hidden">
-            {value}
-          </p>
-        </div>
+      <div className="wrap relative pt-(--chapter) pb-[calc(var(--chapter)*0.55)]">
+        <i
+          className="thread"
+          style={
+            end
+              ? { bottom: "auto", height: "calc(var(--chapter) + 8px)" }
+              : undefined
+          }
+          aria-hidden
+        />
+        <i className={`thread-node ${end ? "thread-end" : ""}`} aria-hidden />
         {children}
       </div>
     </section>
   );
 }
 
-interface RowProps {
+interface WorkCopyProps {
   live?: boolean;
   meta: string[];
   title: string;
-  text: string;
+  text?: string;
+  /** One short line in the personal voice */
+  aside?: string;
   tags?: string[];
   link: { href: string; label: string };
-  demo: ReactNode;
 }
 
-/** Meta in columns 1 to 3, text in 4 to 7, demo in 8 to 12. */
-export function Row({ live, meta, title, text, tags, link, demo }: RowProps) {
+/** Everything about a piece of work except its demo. */
+export function WorkCopy({
+  live,
+  meta,
+  title,
+  text,
+  aside,
+  tags,
+  link,
+}: WorkCopyProps) {
   return (
-    <article
-      data-reveal
-      className="grid-12 border-t border-line py-[26px] md:py-9"
-    >
-      <ul className="label col-span-3 flex flex-wrap gap-2.5 text-muted max-lg:mb-3 lg:flex-col">
+    <>
+      <ul className="label mb-3 flex flex-wrap gap-x-4 gap-y-1 text-muted">
         {live && (
           <li className="inline-flex items-center gap-2 pl-[3px] text-ink">
             <i className="dot" />
@@ -78,30 +72,32 @@ export function Row({ live, meta, title, text, tags, link, demo }: RowProps) {
           <li key={item}>{item}</li>
         ))}
       </ul>
-      <div className="col-span-4">
-        <h3 className="mb-3 text-[28px] leading-[1.05] font-semibold tracking-[-0.025em] md:text-[34px]">
-          {title}
-        </h3>
-        <p className="mb-3.5 max-w-[60ch] text-body">{text}</p>
-        {tags && (
-          <ul className="mb-4 flex flex-wrap gap-1.5" aria-label="Stack">
-            {tags.map((tag) => (
-              <li
-                key={tag}
-                className="rounded-[5px] border border-line bg-surface px-2 py-[3px] text-xs text-muted"
-              >
-                {tag}
-              </li>
-            ))}
-          </ul>
-        )}
-        <a href={link.href} className="text-link">
-          {link.label}
-          <Arrow />
-          <span className="sr-only">: {title}</span>
-        </a>
-      </div>
-      <div className="col-span-5 max-lg:mt-[18px]">{demo}</div>
-    </article>
+      <h3 className="mb-3 text-[28px] leading-[1.05] font-semibold tracking-[-0.025em] md:text-[34px]">
+        {title}
+      </h3>
+      {text && <p className="mb-3.5 max-w-[60ch] text-body">{text}</p>}
+      {aside && (
+        <p className="voice mb-4 text-[21px] leading-snug text-terracotta-ink">
+          {aside}
+        </p>
+      )}
+      {tags && (
+        <ul className="mb-4 flex flex-wrap gap-1.5" aria-label="Stack">
+          {tags.map((tag) => (
+            <li
+              key={tag}
+              className="rounded-[5px] border border-line bg-surface px-2 py-[3px] text-xs text-muted"
+            >
+              {tag}
+            </li>
+          ))}
+        </ul>
+      )}
+      <a href={link.href} className="text-link">
+        {link.label}
+        <Arrow />
+        <span className="sr-only">: {title}</span>
+      </a>
+    </>
   );
 }

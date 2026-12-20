@@ -1,6 +1,6 @@
 /**
  * Products and case studies. Facts about the products come from their own
- * repositories. Case studies keep placeholder copy until Bogdan supplies text
+ * repositories. Case studies have no write-up until Bogdan supplies text
  * that is cleared: never add client names, numbers or outcomes here.
  */
 export interface WorkItem {
@@ -9,6 +9,10 @@ export interface WorkItem {
   name: string;
   platforms: string;
   summary: string;
+  /** One line in the personal voice, on the home page */
+  aside?: string;
+  /** The product's own colour, for the glow behind its demo */
+  color?: string;
   stack: string[];
   /** The live product */
   url?: string;
@@ -29,6 +33,8 @@ export const products: WorkItem[] = [
     url: "https://wealthdash.app",
     summary:
       "Multi-currency personal finance and wealth tracking. Money lives in pockets, and every total stays honest when currencies move.",
+    aside: "Built because spreadsheets lied to me.",
+    color: "var(--wd)",
     stack: ["React", "React Native", "Swift", "NestJS", "GraphQL", "Postgres"],
     problem: [
       "Most money apps open by asking for your bank login. I wanted one that never does, and that still copes with a life lived in more than one currency.",
@@ -76,6 +82,8 @@ export const products: WorkItem[] = [
     url: "https://planflip.app",
     summary:
       "Planning poker for agile teams, with an AI that explains why the estimates disagree instead of just averaging them.",
+    aside: "Built because the 13 usually knew something.",
+    color: "var(--pf)",
     stack: ["React", "WebSockets", "LLM", "Express", "Postgres"],
     problem: [
       "Planning poker usually ends in an average. Four people say 5, one says 13, and the team writes down 8.",
@@ -120,7 +128,7 @@ export const caseStudies: WorkItem[] = [
     name: "Mapbox migration",
     platforms: "Web",
     summary:
-      "Placeholder. The problem, what I built and how it turned out go here once the text is cleared for publication.",
+      "Client work, name withheld. The write-up is pending clearance, so for now a small demo shows the core idea.",
     stack: [],
   },
   {
@@ -129,7 +137,7 @@ export const caseStudies: WorkItem[] = [
     name: "Fintech platform",
     platforms: "Web",
     summary:
-      "Placeholder. The problem, what I built and how it turned out go here once the text is cleared for publication.",
+      "Client work, name withheld. The write-up is pending clearance, so for now a small demo shows the core idea.",
     stack: [],
   },
 ];

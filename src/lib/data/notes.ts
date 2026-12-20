@@ -4,6 +4,7 @@ import { cache } from "react";
 import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { leadNote } from "@/site.config";
 
 export interface Note {
   slug: string;
@@ -39,18 +40,42 @@ const toNote = (post: NoteRow): Note => ({
   readingTime: post.readingTime,
 });
 
-/** The four newest featured posts, plus how many posts are published. */
-export async function getHomeNotes() {
-  const [posts, total] = await Promise.all([
+export interface HomeNotes {
+  lead: (Note & { standfirst: string | null }) | null;
+  notes: Note[];
+  total: number;
+}
+
+const ROWS_ON_HOME = 4;
+
+/**
+ * Notes chosen by hand: the lead note from the site config and the newest posts
+ * with the featured flag. Without that lead, the newest featured post leads.
+ */
+export async function getHomeNotes(): Promise<HomeNotes> {
+  const select = { ...noteFields, shortDesc: true } satisfies Prisma.PostSelect;
+  const [chosen, featured, total] = await Promise.all([
+    prisma.post.findUnique({
+      where: { slug: leadNote, published: true },
+      select,
+    }),
     prisma.post.findMany({
       where: { published: true, featured: true },
       orderBy: newestFirst,
-      take: 4,
-      select: noteFields,
+      take: ROWS_ON_HOME + 1,
+      select,
     }),
     prisma.post.count({ where: { published: true } }),
   ]);
-  return { notes: posts.map(toNote), total };
+  const lead = chosen ?? featured.at(0);
+  return {
+    lead: lead ? { ...toNote(lead), standfirst: lead.shortDesc } : null,
+    notes: featured
+      .filter(({ slug }) => slug !== lead?.slug)
+      .slice(0, ROWS_ON_HOME)
+      .map(toNote),
+    total,
+  };
 }
 
 export interface NoteFilter {

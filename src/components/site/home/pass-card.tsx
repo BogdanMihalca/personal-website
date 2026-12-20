@@ -26,7 +26,7 @@ export async function PassCard() {
   return (
     <aside
       aria-label="International Space Station"
-      className="col-span-4 col-start-9 row-span-3 row-start-2 self-start rounded-lg border border-line bg-surface px-3.5 py-3 max-lg:mt-[22px] lg:mt-3 lg:rounded-[10px] lg:px-5 lg:py-[18px]"
+      className="col-span-4 col-start-9 row-span-4 row-start-2 self-start rounded-lg border border-line bg-surface px-3.5 py-3 max-lg:mt-[22px] lg:mt-3 lg:rounded-[10px] lg:px-5 lg:py-[18px]"
     >
       {heading}
       <Upcoming
@@ -65,7 +65,7 @@ function Pass({ pass }: { pass: IssPass }) {
         <p className="text-sm text-muted">
           Look {pass.direction}. A bright dot that moves and never blinks.
         </p>
-        <dl className="mt-3.5 grid grid-cols-3 gap-2 border-t border-line pt-3">
+        <dl className="mt-3.5 grid grid-cols-3 gap-2 pt-2">
           {[
             ["Duration", minutes],
             ["Max elev.", `${pass.maxElevation}°`],

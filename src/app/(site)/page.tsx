@@ -4,6 +4,7 @@ import { Contact } from "@/components/site/home/contact";
 import { Hero } from "@/components/site/home/hero";
 import { Notes } from "@/components/site/home/notes";
 import { NumbersStrip } from "@/components/site/home/numbers-strip";
+import { OrbitThread } from "@/components/site/home/orbit-thread";
 import { Products } from "@/components/site/home/products";
 import { getHomeNotes } from "@/lib/data/notes";
 import { JsonLd, pageMetadata, personLd, personRef } from "@/lib/seo";
@@ -20,7 +21,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function HomePage() {
-  const { notes, total } = await getHomeNotes();
+  const homeNotes = await getHomeNotes();
 
   return (
     <>
@@ -33,13 +34,16 @@ export default async function HomePage() {
           author: personRef,
         }}
       />
-      <Hero />
-      <NumbersStrip notesWritten={total} />
-      <Products />
-      <CaseStudies />
-      <Notes notes={notes} total={total} />
-      <About />
-      <Contact />
+      <div className="journey">
+        <Hero />
+        <NumbersStrip notesWritten={homeNotes.total} />
+        <Products />
+        <CaseStudies />
+        <Notes {...homeNotes} />
+        <About />
+        <Contact />
+        <OrbitThread />
+      </div>
     </>
   );
 }

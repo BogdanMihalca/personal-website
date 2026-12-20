@@ -1,5 +1,5 @@
+import Link from "next/link";
 import { home, person } from "@/site.config";
-import { Fragment } from "react";
 import { Arrow } from "../arrow";
 import { Channel } from "../channel";
 
@@ -12,40 +12,45 @@ const facts = [
 
 export function About() {
   return (
-    <Channel
-      id="about"
-      code="CH-04"
-      name="About"
-      title="About"
-      value={
-        <>
-          {home.previousCities.map((city) => (
-            <Fragment key={city}>
-              {city}
-              <Arrow />{" "}
-            </Fragment>
-          ))}
-          {home.city}
-        </>
-      }
-    >
-      <div data-reveal className="grid-12 pb-[52px] md:pt-5 md:pb-[72px]">
-        <p className="col-span-6 col-start-4 max-w-[26em] text-[23px] leading-[1.3] font-medium tracking-[-0.02em] md:text-[30px]">
+    <Channel id="about" tone="about">
+      <div data-reveal>
+        <header className="flex items-baseline justify-between gap-4">
+          <p className="label text-muted">CH-04 · About</p>
+          <p className="label text-muted max-md:hidden">
+            {home.previousCities.map((city) => (
+              <span key={city}>
+                {city}
+                <Arrow />{" "}
+              </span>
+            ))}
+            {home.city}
+          </p>
+        </header>
+        <h2 id="about-title" className="sr-only">
+          About
+        </h2>
+        <p className="mt-6 max-w-[21em] text-[30px] leading-[1.16] font-medium tracking-[-0.028em] md:text-[44px] lg:mt-10 lg:text-[58px] lg:leading-[1.08]">
           I&apos;m a full-stack engineer who cares how products feel, not just
-          whether they pass the tests.{" "}
-          <span className="text-muted">
-            I taught kids to code before I wrote code for a living, and I still
-            look up when the ISS goes over.
-          </span>
+          whether they pass the tests.
         </p>
-        <dl className="col-span-6 col-start-4 mt-9 grid grid-cols-2 gap-x-4 gap-y-1.5 border-t border-line md:grid-cols-4">
+        <p className="voice mt-6 max-w-[30em] text-[23px] leading-[1.35] text-body md:text-[28px] lg:mt-8">
+          I taught kids to code before I wrote code for a living, and I still
+          look up when the ISS goes over.
+        </p>
+        <dl className="mt-12 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 lg:mt-20">
           {facts.map(([name, value]) => (
-            <div key={name} className="pt-3.5">
+            <div key={name}>
               <dt className="label text-muted">{name}</dt>
-              <dd className="mt-1 text-[15px] font-medium">{value}</dd>
+              <dd className="mt-1 text-lg font-medium md:text-xl">{value}</dd>
             </div>
           ))}
         </dl>
+        <p className="mt-8">
+          <Link prefetch={false} href="/about" className="text-link personal">
+            More about me
+            <Arrow />
+          </Link>
+        </p>
       </div>
     </Channel>
   );

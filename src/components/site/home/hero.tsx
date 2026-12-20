@@ -86,7 +86,7 @@ export async function Hero() {
   const landmarks = labelled(await loadPack(pack));
 
   return (
-    <div className="overflow-hidden border-b border-line">
+    <div data-tone="hero" className="overflow-hidden">
       {pack &&
         preloads.map(({ href, media }) => (
           <link
@@ -115,14 +115,21 @@ export async function Hero() {
           </strong>{" "}
           Currently in orbit: WealthDash and PlanFlip.
         </p>
-        <div className="col-span-7 mt-[22px] flex flex-wrap items-center gap-3 md:mt-8">
+        <p className="voice col-span-7 mt-3 text-[19px] leading-snug text-terracotta-ink md:mt-4 md:text-[23px]">
+          — currently: shipping WealthDash, looking up when the ISS passes.
+        </p>
+        <div className="col-span-7 mt-[22px] flex flex-wrap items-center gap-2.5 max-md:[&_svg]:hidden max-md:[&>a]:px-3 md:mt-8 md:gap-3">
           <Link prefetch={false} href="/work" className="btn btn-primary">
             See the work
           </Link>
           <a href="/cv.pdf" className="btn">
             Download CV
           </a>
-          <Link prefetch={false} href="/contact" className="btn btn-text">
+          <Link
+            prefetch={false}
+            href="/contact"
+            className="btn btn-text max-md:px-0.5!"
+          >
             Work with me
             <Arrow />
           </Link>
@@ -146,6 +153,21 @@ export async function Hero() {
           )}
         </div>
         <SceneLoader pack={pack} />
+        <svg
+          className="thread-start"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden
+        >
+          <path
+            d="M0 0Q100 12 100 100"
+            fill="none"
+            stroke="var(--accent)"
+            strokeWidth="1.5"
+            strokeDasharray="5 7"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
       </div>
       <div className="sr-only">
         <p>{home.scene.summary}</p>

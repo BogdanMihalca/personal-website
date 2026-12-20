@@ -25,18 +25,11 @@ export async function generateMetadata({
       title: item.name,
       description: item.summary,
     }),
-    // Placeholder pages stay out of search until the real text arrives
+    // Pages without their write-up stay out of search
     ...(item.kind === "case-study" &&
       !item.problem && { robots: { index: false } }),
   };
 }
-
-const placeholder =
-  "Placeholder. This part is written once the text is cleared for publication.";
-
-const Placeholder = () => (
-  <p className="max-w-[60ch] text-muted">{placeholder}</p>
-);
 
 export default async function WorkItemPage({ params }: WorkPageProps) {
   const item = findWork((await params).slug);
@@ -46,7 +39,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
   const path = `/work/${item.slug}`;
   const meta = isProduct
     ? [item.platforms, "Indie product"]
-    : ["Client confidential", "Placeholder copy"];
+    : ["Client confidential", "Copy pending clearance"];
 
   return (
     <article>
@@ -91,26 +84,34 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
         )}
       </PageHeader>
 
-      <div className="border-b border-line">
+      <div>
         <div className="wrap grid-12 py-9 md:py-14">
           <div className="col-span-9 col-start-4">{demos[item.slug]}</div>
         </div>
       </div>
 
-      <Section title="The problem">
-        {item.problem ? (
+      {!item.problem && (
+        <Section title="Case study">
+          <p className="label">Copy pending clearance</p>
+          <p className="mt-3 max-w-[60ch] text-lg text-body md:text-xl">
+            The problem, what I built and how it turned out go online once the
+            text is cleared for publication.
+          </p>
+        </Section>
+      )}
+
+      {item.problem && (
+        <Section title="The problem">
           <div className="max-w-[60ch] space-y-4 text-lg text-body md:text-xl">
             {item.problem.map((text) => (
               <p key={text}>{text}</p>
             ))}
           </div>
-        ) : (
-          <Placeholder />
-        )}
-      </Section>
+        </Section>
+      )}
 
-      <Section title="What I built">
-        {item.built ? (
+      {item.built && (
+        <Section title="What I built">
           <ul className="max-w-[68ch]">
             {item.built.map((text) => (
               <li
@@ -121,24 +122,20 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
               </li>
             ))}
           </ul>
-        ) : (
-          <Placeholder />
-        )}
-      </Section>
+        </Section>
+      )}
 
-      <Section title="Architecture">
-        {item.architecture ? (
+      {item.architecture && (
+        <Section title="Architecture">
           <ArchitectureDiagram {...item.architecture} />
-        ) : (
-          <Placeholder />
-        )}
-      </Section>
+        </Section>
+      )}
 
-      <Section title="Decisions and trade-offs">
-        {item.decisions ? (
+      {item.decisions && (
+        <Section title="Decisions and trade-offs">
           <dl className="grid gap-x-6 gap-y-8 md:grid-cols-2">
             {item.decisions.map(({ title, text }) => (
-              <div key={title} className="border-t border-line pt-4">
+              <div key={title}>
                 <dt className="text-lg font-semibold tracking-[-0.01em]">
                   {title}
                 </dt>
@@ -146,20 +143,16 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
               </div>
             ))}
           </dl>
-        ) : (
-          <Placeholder />
-        )}
-      </Section>
+        </Section>
+      )}
 
-      <Section title="Outcome">
-        {item.outcome ? (
+      {item.outcome && (
+        <Section title="Outcome">
           <p className="max-w-[60ch] text-lg text-body md:text-xl">
             {item.outcome}
           </p>
-        ) : (
-          <Placeholder />
-        )}
-      </Section>
+        </Section>
+      )}
 
       {item.stack.length > 0 && (
         <Section title="Stack">
