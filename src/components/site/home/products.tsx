@@ -3,10 +3,16 @@ import { products } from "@/content/work";
 import { Channel, WorkCopy } from "../channel";
 import { demos } from "../demos";
 
-/** The first product gets the full width, the next ones sit beside their text. */
+/** First product sits capped beneath its copy; the next sits compactly beside its text. */
 const layouts = [
-  { copy: "col-span-9 lg:max-w-[620px]", demo: "col-span-9 lg:mt-9" },
-  { copy: "col-span-3", demo: "col-span-6 lg:mt-16 lg:-mr-6" },
+  {
+    copy: "col-span-9 lg:max-w-[600px]",
+    demo: "col-span-9 lg:mt-7 lg:max-w-[680px]",
+  },
+  {
+    copy: "col-span-3",
+    demo: "col-span-6 lg:mt-8",
+  },
 ];
 
 export function Products() {

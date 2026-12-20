@@ -87,7 +87,21 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
 
       <div>
         <div className="wrap grid-12 py-9 md:py-14">
-          <div className="col-span-9 col-start-4">{demos[item.slug]}</div>
+          <div className="col-span-9 col-start-4">
+            <div className="max-w-[680px]">{demos[item.slug]}</div>
+            {item.highlights && (
+              <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-6 md:grid-cols-4">
+                {item.highlights.map(({ label, value }) => (
+                  <div key={label}>
+                    <dt className="meta text-muted">{label}</dt>
+                    <dd className="mt-0.5 text-base leading-snug font-semibold">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
         </div>
       </div>
 
@@ -113,15 +127,27 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
 
       {item.built && (
         <Section title="What I built">
-          <ul className="max-w-[68ch]">
-            {item.built.map((text) => (
-              <li
-                key={text}
-                className="border-t border-line py-3 text-body first:border-t-0 first:pt-0"
-              >
-                {text}
-              </li>
-            ))}
+          <ul className="grid gap-x-6 gap-y-6 md:grid-cols-2">
+            {item.built.map((entry) =>
+              typeof entry === "string" ? (
+                <li
+                  key={entry}
+                  className="border-t border-line pt-3 text-body"
+                >
+                  {entry}
+                </li>
+              ) : (
+                <li
+                  key={entry.title}
+                  className="border-t border-line pt-4"
+                >
+                  <h3 className="text-lg font-semibold tracking-[-0.01em]">
+                    {entry.title}
+                  </h3>
+                  <p className="mt-1.5 text-body">{entry.text}</p>
+                </li>
+              )
+            )}
           </ul>
         </Section>
       )}

@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 export function GET() {
   const content = `# ${person.name}
 
-> ${person.role} in ${home.city}. Production fintech work for clients, plus two products of his own: ${products.map(({ name }) => name).join(" and ")}. Shipping since ${person.shippingSince}. Speaks English, Romanian and Spanish.
+> ${person.role} in ${home.city}. Production fintech work for clients, plus his own live products: ${products.map(({ name }) => name).join(" and ")}. Shipping since ${person.shippingSince}. Speaks English, Romanian and Spanish.
 
 ## Products
 

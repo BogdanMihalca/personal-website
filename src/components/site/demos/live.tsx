@@ -8,10 +8,17 @@ import {
   type KeyboardEvent,
 } from "react";
 import { MapDemo } from "./map";
-import { cards, PlanFlipDemo } from "./planflip";
+import { cards, PlanFlipDemo, type BotPersona } from "./planflip";
 import { PlatformDemo } from "./platform";
 import { useShowcase } from "./showcase";
-import { WealthDashDemo, type Currency } from "./wealthdash";
+import {
+  parseQuickExpense,
+  rates,
+  WealthDashDemo,
+  type Currency,
+  type DemoTransaction,
+  type WealthDashTab,
+} from "./wealthdash";
 
 // The demos with their state. The markup is in the demo files, so the server
 // can draw the same thing.
@@ -20,13 +27,41 @@ type Play = Parameters<typeof useShowcase>[0];
 
 export function LiveWealthDash() {
   const [currency, setCurrency] = useState<Currency>("EUR");
+  const [tab, setTab] = useState<WealthDashTab>("overview");
+  const [calmMode, setCalmMode] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [addedTransactions, setAddedTransactions] = useState<DemoTransaction[]>(
+    []
+  );
+  const [goalBoosts, setGoalBoosts] = useState({ emergency: 0, trip: 0 });
   const [phase, setPhase] = useState<"still" | "empty" | "filling">("still");
-  const play = useCallback<Play>((after) => {
-    setPhase("empty");
-    after(80, () => setPhase("filling"));
-    after(1700, () => setCurrency("RON"));
-    after(3300, () => setCurrency("EUR"));
-  }, []);
+  const counter = useRef(0);
+
+  const appendExpense = useCallback(
+    (raw: string, activeCurrency: Currency) => {
+      const parsed = parseQuickExpense(raw, rates[activeCurrency]);
+      if (!parsed) return;
+      counter.current += 1;
+      setAddedTransactions((prev) => [
+        { id: `added-${counter.current}`, ...parsed },
+        ...prev,
+      ]);
+      setDraft("");
+      setTab("overview");
+    },
+    []
+  );
+
+  const play = useCallback<Play>(
+    (after) => {
+      setPhase("empty");
+      after(80, () => setPhase("filling"));
+      after(1250, () => appendExpense("coffee 4.50", "EUR"));
+      after(2450, () => setCurrency("USD"));
+      after(3750, () => setCurrency("EUR"));
+    },
+    [appendExpense]
+  );
   const settle = useCallback(() => setPhase("still"), []);
   const { root, live } = useShowcase(play, settle);
 
@@ -34,9 +69,30 @@ export function LiveWealthDash() {
     <div ref={root}>
       <WealthDashDemo
         currency={currency}
+        tab={tab}
+        calmMode={calmMode}
+        draft={draft}
+        addedTransactions={addedTransactions}
+        goalBoosts={goalBoosts}
         phase={phase}
         live={live}
-        onSwitch={setCurrency}
+        onSwitchCurrency={setCurrency}
+        onSelectTab={setTab}
+        onToggleCalm={() => setCalmMode((prev) => !prev)}
+        onDraftChange={setDraft}
+        onAddRawExpense={(raw) => appendExpense(raw, currency)}
+        onBoostGoal={(goal, euros) =>
+          setGoalBoosts((prev) => ({
+            ...prev,
+            [goal]: prev[goal] + euros,
+          }))
+        }
+        onReset={() => {
+          setAddedTransactions([]);
+          setGoalBoosts({ emergency: 0, trip: 0 });
+          setDraft("");
+          setCalmMode(false);
+        }}
       />
     </div>
   );
@@ -45,13 +101,19 @@ export function LiveWealthDash() {
 const SHOWN_CARD = 5;
 
 export function LivePlanFlip() {
+  const [ticketIndex, setTicketIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
-  const [focused, setFocused] = useState(0);
+  const [persona, setPersona] = useState<BotPersona>("pragmatic");
+  const [syncedTickets, setSyncedTickets] = useState<Record<string, number>>(
+    {}
+  );
+  const [focused, setFocused] = useState(cards.indexOf(SHOWN_CARD));
   const [dealing, setDealing] = useState(false);
   const deck = useRef<HTMLDivElement>(null);
+
   const play = useCallback<Play>((after) => {
     setDealing(true);
-    after(1200, () => {
+    after(1150, () => {
       setPicked(SHOWN_CARD);
       setFocused(cards.indexOf(SHOWN_CARD));
     });
@@ -80,16 +142,27 @@ export function LivePlanFlip() {
   return (
     <div ref={root}>
       <PlanFlipDemo
+        ticketIndex={ticketIndex}
         picked={picked}
+        persona={persona}
+        syncedTickets={syncedTickets}
         focused={focused}
         dealing={dealing}
         live={live}
         deckRef={deck}
         onKeyDown={moveFocus}
+        onSelectTicket={(idx) => {
+          setTicketIndex(idx);
+          setPicked(null);
+        }}
         onPick={(card) => {
           setPicked(card);
           setFocused(cards.indexOf(card));
         }}
+        onSelectPersona={setPersona}
+        onSyncJira={(key, points) =>
+          setSyncedTickets((prev) => ({ ...prev, [key]: points }))
+        }
         onReset={() => {
           setPicked(null);
           buttons()?.[focused].focus();

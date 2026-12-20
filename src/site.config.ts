@@ -44,6 +44,9 @@ export const leadNote = "a-practical-social-contract-for-an-aiintensive-world";
 /** Views are shown on a note once there are this many. */
 export const minViewsShown = 25;
 
+/** "Products live" count is shown in the home strip once there are this many. */
+export const minProductsShown = 5;
+
 export const siteUrl = (
   process.env.NEXT_PUBLIC_BASE_URL || "https://bogdanmihalca.com"
 ).replace(/\/$/, "");
