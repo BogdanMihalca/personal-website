@@ -1000,6 +1000,9 @@ html[data-world-open] {
     border: 1.5px solid var(--accent);
     border-radius: 50%;
   }
+  [data-visited] i {
+    background: var(--accent-soft);
+  }
   [data-here] i {
     background: var(--accent);
     box-shadow: 0 0 0 4px var(--accent-soft);
@@ -1127,5 +1130,106 @@ html[data-world-open] {
   }
   to {
     offset-distance: 100%;
+  }
+}
+
+/* ---- The flight from one city to the next */
+.flight {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  cursor: pointer;
+  pointer-events: auto;
+  > i {
+    position: absolute;
+    top: calc(-20% + var(--i) * 15%);
+    left: 0;
+    width: 90vmax;
+    height: 52vmax;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--surface) 96%, white),
+      color-mix(in srgb, var(--surface) 80%, transparent) 62%,
+      transparent
+    );
+    translate: calc(110vw + var(--i) * 6vw) 0;
+    animation: cloud-in 900ms calc(var(--i) * 30ms) var(--ease-out) forwards;
+  }
+  svg {
+    position: absolute;
+    top: 14%;
+    left: 50%;
+    width: min(640px, 86vw);
+    translate: -50% 0;
+    overflow: visible;
+    opacity: 0;
+    animation: appear 300ms 500ms forwards;
+  }
+  &[data-leaving] {
+    pointer-events: none;
+    > i {
+      animation: cloud-out 700ms var(--ease-out) forwards;
+    }
+    :is(svg, .flight-text) {
+      opacity: 0;
+      transition: opacity 250ms;
+    }
+  }
+  &[data-quick] > i {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+}
+.flight-arc {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-dasharray: 4 6;
+}
+.flight-plane {
+  fill: var(--accent);
+  offset-path: path("M20 105Q200-30 380 105");
+  offset-distance: 0%;
+  animation: fly-there 2s 400ms var(--ease-out) forwards;
+}
+.flight-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  text-align: center;
+  white-space: nowrap;
+  opacity: 0;
+  animation: appear 300ms 600ms forwards;
+}
+@keyframes cloud-in {
+  to {
+    translate: calc(-25vw + var(--i) * 7vw) 0;
+  }
+}
+@keyframes cloud-out {
+  from {
+    translate: calc(-25vw + var(--i) * 7vw) 0;
+  }
+  to {
+    translate: calc(-160vw + var(--i) * 4vw) 0;
+  }
+}
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hud-star {
+    display: inline-block;
+    animation: bump 600ms var(--spring);
+  }
+}
+@keyframes bump {
+  40% {
+    transform: translateY(-7px) scale(1.35) rotate(25deg);
   }
 }

@@ -190,3 +190,138 @@ export const yachtParts = (): Part[] => [
     at: [0, 0.22, -0.06],
   },
 ];
+
+/** A three-wheeled taxi with an open back and a striped roof */
+export const tuktuk = () =>
+  paint([
+    {
+      geometry: slab(rectangle(0.18, 0.36, 0.05), 0.1, { bevel: 0.04 }),
+      color: "#2e7fbf",
+      at: [0, 0.03, 0],
+    },
+    {
+      geometry: slab(rectangle(0.2, 0.3, 0.05), 0.03, { bevel: 0.012 }),
+      color: "#f2c230",
+      at: [0, 0.24, -0.03],
+    },
+    ...[-0.08, 0.08].map((x): Part => ({
+      geometry: new CylinderGeometry(0.01, 0.01, 0.12, 5),
+      color: "#2a3340",
+      at: [x, 0.18, -0.15],
+    })),
+    {
+      geometry: new SphereGeometry(0.024, 6, 5),
+      color: "#fff2cf",
+      at: [0, 0.09, 0.18],
+      lamp: 3,
+    },
+  ]);
+
+/** A scooter with its rider */
+export const scooter = () =>
+  paint([
+    {
+      geometry: slab(rectangle(0.06, 0.24, 0.025), 0.07, { bevel: 0.02 }),
+      color: "#e9e2d3",
+      at: [0, 0.03, 0],
+    },
+    {
+      geometry: new CapsuleGeometry(0.035, 0.06, 3, 6),
+      color: "#c65d3b",
+      at: [0, 0.17, -0.02],
+    },
+    {
+      geometry: new SphereGeometry(0.036, 8, 6),
+      color: "#f6f3ec",
+      at: [0, 0.26, -0.01],
+    },
+    {
+      geometry: new SphereGeometry(0.018, 6, 5),
+      color: "#fff2cf",
+      at: [0, 0.1, 0.13],
+      lamp: 3,
+    },
+  ]);
+
+/** A rail car: a tram on the street, or the skytrain on its viaduct */
+export const railCar = (body: string, stripe: string, length: number) =>
+  paint([
+    {
+      geometry: slab(rectangle(0.26, length, 0.08), 0.2, { bevel: 0.05 }),
+      color: body,
+      at: [0, 0.03, 0],
+    },
+    {
+      geometry: slab(rectangle(0.27, length - 0.06, 0.08), 0.06, {
+        bevel: 0.02,
+      }),
+      color: "#fff1d0",
+      at: [0, 0.13, 0],
+      lamp: 1.4,
+    },
+    {
+      geometry: slab(rectangle(0.27, length + 0.01, 0.08), 0.03, {
+        bevel: 0.01,
+      }),
+      color: stripe,
+      at: [0, 0.06, 0],
+    },
+  ]);
+
+/** A long, narrow boat with its engine on a pole at the back */
+export const longtail = () =>
+  paint([
+    { geometry: hull(0.16, 0.9, 0.1), color: "#9a6a3e" },
+    {
+      geometry: slab(rectangle(0.13, 0.36, 0.04), 0.03, { bevel: 0.01 }),
+      color: "#d43a2f",
+      at: [0, 0.16, -0.05],
+    },
+    {
+      geometry: new CylinderGeometry(0.008, 0.008, 0.5, 5),
+      color: "#3a4048",
+      at: [0, 0.08, -0.6],
+      turn: [1.35, 0, 0],
+    },
+  ]);
+
+/** Someone on a board, waiting for the next wave */
+export const surfer = () =>
+  paint([
+    {
+      geometry: slab(rectangle(0.08, 0.34, 0.035), 0.02, { bevel: 0.008 }),
+      color: "#f6f3ec",
+    },
+    {
+      geometry: new CapsuleGeometry(0.03, 0.05, 3, 6),
+      color: "#16233b",
+      at: [0, 0.07, 0],
+    },
+    {
+      geometry: new SphereGeometry(0.03, 8, 6),
+      color: "#a8744f",
+      at: [0, 0.15, 0],
+    },
+  ]);
+
+/** A small monkey with a curled tail */
+export const monkey = () =>
+  paint([
+    {
+      geometry: new SphereGeometry(0.07, 10, 8),
+      color: "#8a6a4a",
+      at: [0, 0.08, 0],
+      size: [1, 0.85, 1.15],
+    },
+    {
+      geometry: new SphereGeometry(0.05, 10, 8),
+      color: "#a5835f",
+      at: [0, 0.17, 0.06],
+    },
+    {
+      geometry: new CapsuleGeometry(0.012, 0.12, 3, 5),
+      color: "#8a6a4a",
+      at: [0, 0.16, -0.09],
+      turn: [-0.5, 0, 0],
+    },
+  ]);

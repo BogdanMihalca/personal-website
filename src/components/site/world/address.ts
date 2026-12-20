@@ -11,9 +11,12 @@ export const worldCity = () =>
 const tell = () => dispatchEvent(new Event(CHANGED));
 
 export function enterWorld(city: string) {
-  if (worldCity() === city) return;
+  const now = worldCity();
+  if (now === city) return;
+  // From city to city the address changes, but Back still leaves the world
+  if (now !== null) history.replaceState(history.state, "", PREFIX + city);
   // `world` remembers that Back leads to where the visitor came from
-  history.pushState({ world: true }, "", PREFIX + city);
+  else history.pushState({ world: true }, "", PREFIX + city);
   tell();
 }
 

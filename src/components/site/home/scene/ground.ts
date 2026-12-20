@@ -17,15 +17,41 @@ const BACK = -19;
 const FRONT = 13;
 
 /** How far out to sea a point is. Negative on land, and 0 at the waterline. */
-export function shoreOf({ coast, basin }: CityPack) {
+export function shoreOf({ coast, basin, river }: CityPack) {
+  const bed =
+    river &&
+    new CatmullRomCurve3(
+      river.spots.map(([x, z]) => new Vector3(x, 0, z))
+    ).getSpacedPoints(260);
+  /** How far into the river a point is, from its banks */
+  const inRiver = (x: number, z: number) => {
+    if (!bed) return -Infinity;
+    let nearest = Infinity;
+    for (const { x: bx, z: bz } of bed) {
+      const away = (x - bx) ** 2 + (z - bz) ** 2;
+      if (away < nearest) nearest = away;
+    }
+    return river.width / 2 - Math.sqrt(nearest);
+  };
   return (x: number, z: number) => {
-    const open = z - coast(x);
-    if (!basin) return open;
-    const { x: across, z: head } = basin;
-    const inside = Math.min(x - across[0], across[1] - x, z - head);
-    return Math.max(open, inside);
+    let out = Math.max(z - coast(x), inRiver(x, z));
+    if (basin) {
+      const { x: across, z: head } = basin;
+      out = Math.max(out, Math.min(x - across[0], across[1] - x, z - head));
+    }
+    return out;
   };
 }
+
+/** Where launch pad LC-01 stands */
+export const padSpot = ({ pad, coast }: CityPack, x: number): Spot => [
+  x,
+  pad.z ?? coast(x) - 1.5,
+];
+
+/** True when the city has sand along the sea */
+export const hasBeach = ({ beach: [from, to], sea }: CityPack) =>
+  sea !== false && to > from;
 
 /** 1 where there is a beach, 0 where a quay holds the land */
 const sandy = ([from, to]: CityPack["beach"], x: number) =>
@@ -34,24 +60,38 @@ const sandy = ([from, to]: CityPack["beach"], x: number) =>
 
 /** Height of the land. Hills flow into each other, beaches run into the sea. */
 export function landOf(pack: CityPack) {
-  const { hills, beach } = pack;
+  const { hills, beach, terraces } = pack;
   const shore = shoreOf(pack);
   return (x: number, z: number) => {
     let sum = 0;
-    for (const { at, size } of hills) {
+    let cone = 0;
+    for (const { at, size, cone: isCone } of hills) {
       const away = ((x - at[0]) / size[0]) ** 2 + ((z - at[1]) / size[2]) ** 2;
-      if (away < 1) sum += (size[1] * (1 - away) ** 2 * (1 + away)) ** 2.4;
+      if (away >= 1) continue;
+      if (isCone) {
+        const r = Math.sqrt(away);
+        const crater = Math.max(0, 1 - r / 0.1) ** 2 * 0.18;
+        cone = Math.max(cone, size[1] * ((1 - r) ** 1.25 - crater));
+      } else sum += (size[1] * (1 - away) ** 2 * (1 + away)) ** 2.4;
     }
-    const hill = sum ** (1 / 2.4);
+    let hill = sum ** (1 / 2.4);
+    if (terraces) {
+      // Flat steps with a soft edge, so the light catches every terrace
+      const step = hill / terraces;
+      const edge = MathUtils.smoothstep(step % 1, 0.72, 1);
+      hill = terraces * (Math.floor(step) + edge) * Math.min(1, hill * 4);
+    }
     const rolling =
-      hill * 0.07 * (Math.sin(x * 1.7 + z * 0.9) + Math.sin(z * 2.3 - x * 0.8));
+      hill *
+      (terraces ? 0.012 : 0.07) *
+      (Math.sin(x * 1.7 + z * 0.9) + Math.sin(z * 2.3 - x * 0.8));
+    hill = Math.max(hill + rolling, cone);
     const out = shore(x, z);
     const slope =
       out < -1.3 ? 0 : -0.5 * (1 - Math.max(0, 1 - out) / 2.3) ** 1.6;
     const quay = out < -0.05 ? 0 : -0.5;
     return (
-      (hill + rolling) * (out > 0 ? 0 : 1) +
-      MathUtils.lerp(quay, slope, sandy(beach, x))
+      hill * (out > 0 ? 0 : 1) + MathUtils.lerp(quay, slope, sandy(beach, x))
     );
   };
 }
@@ -95,10 +135,25 @@ export const curveOf = (spots: Spot[], land: Land, lift = 0) =>
     spots.map(([x, z]) => new Vector3(x, land(x, z) + lift, z))
   );
 
-/** A street that follows a line over the land. */
-function street(spots: Spot[], land: Land, width: number) {
+/**
+ * A band that follows a line over the land: a street, a river or a viaduct.
+ * `height` sets its height instead of the land, and `shore` paints water.
+ */
+export function street(
+  spots: Spot[],
+  land: Land,
+  width: number,
+  {
+    height,
+    shore,
+  }: {
+    height?: (x: number, z: number) => number;
+    shore?: (x: number, z: number) => number;
+  } = {}
+) {
   const points = curveOf(spots, land).getSpacedPoints(70);
   const position: number[] = [];
+  const shores: number[] = [];
   const index: number[] = [];
   const side = new Vector3();
   points.forEach((point, i) => {
@@ -112,7 +167,8 @@ function street(spots: Spot[], land: Land, width: number) {
     for (const s of [-0.5, 0.5]) {
       const x = point.x - side.z * s * width;
       const z = point.z + side.x * s * width;
-      position.push(x, land(x, z) + 0.012, z);
+      position.push(x, height ? height(x, z) : land(x, z) + 0.012, z);
+      shores.push(shore ? shore(x, z) : 0);
     }
     if (!i) return;
     const a = i * 2;
@@ -120,6 +176,7 @@ function street(spots: Spot[], land: Land, width: number) {
   });
   const geometry = new BufferGeometry()
     .setAttribute("position", new Float32BufferAttribute(position, 3))
+    .setAttribute("shore", new Float32BufferAttribute(shores, 1))
     .setIndex(index);
   geometry.computeVertexNormals();
   return geometry;
@@ -133,7 +190,8 @@ const alongBeach = ({ coast, beach: [from, to] }: CityPack, inland: number) =>
   });
 
 /** The promenade, between the last houses and the sand */
-export const promenade = (pack: CityPack) => alongBeach(pack, 1.5);
+export const promenade = (pack: CityPack) =>
+  pack.walk ?? (hasBeach(pack) ? alongBeach(pack, 1.5) : null);
 export const sands = (pack: CityPack) => alongBeach(pack, 0.72);
 
 /** Land, streets and sea. */
@@ -143,7 +201,7 @@ export function buildGround(
   land: Land,
   phone: boolean
 ) {
-  const { coast, streets, basin, beach } = pack;
+  const { coast, streets, basin, beach, river } = pack;
   const shore = shoreOf(pack);
   const ground = new Group();
   const place = (geometry: BufferGeometry, material: keyof Kit["materials"]) =>
@@ -151,8 +209,9 @@ export function buildGround(
 
   const terrain = place(
     grid(
-      phone ? 130 : 220,
-      phone ? 60 : 100,
+      // Terraces need more detail to keep their steps
+      Math.round((phone ? 130 : 220) * (pack.terraces ? 1.7 : 1)),
+      Math.round((phone ? 60 : 100) * (pack.terraces ? 2.2 : 1)),
       () => BACK,
       (x) => coast(x) + 1.1,
       land,
@@ -161,6 +220,28 @@ export function buildGround(
     "land"
   );
   terrain.renderOrder = -3; // below everything else that fades
+  if (river) {
+    const water = place(
+      street(river.spots, land, river.width + 0.6, {
+        height: () => -0.12,
+        // Out in the current, past where the sea would draw its foam
+        shore: (x, z) => Math.max(0, shore(x, z)) * 1.6 + 0.3,
+      }),
+      "sea"
+    );
+    water.castShadow = false;
+    water.renderOrder = -2;
+  }
+  const walk = promenade(pack);
+  for (const { spots, width } of [
+    ...streets,
+    ...(walk ? [{ spots: walk, width: 0.42 }] : []),
+  ]) {
+    const road = place(street(spots, land, width), "street");
+    road.castShadow = false;
+    road.renderOrder = -1;
+  }
+  if (pack.sea === false) return ground;
   const sea = place(
     grid(
       90,
@@ -174,14 +255,6 @@ export function buildGround(
   );
   sea.castShadow = false;
   sea.renderOrder = -2;
-  for (const { spots, width } of [
-    ...streets,
-    { spots: promenade(pack), width: 0.42 },
-  ]) {
-    const road = place(street(spots, land, width), "street");
-    road.castShadow = false;
-    road.renderOrder = -1;
-  }
 
   // Stone along the water wherever there is no beach
   const wall = (from: Spot, to: Spot) => {

@@ -1,3 +1,4 @@
+import { packs } from "@/scenes/index";
 import type { Spot } from "@/scenes/types";
 import { home } from "@/site.config";
 
@@ -62,7 +63,12 @@ export const journey: Stop[] = [
     timeZone: "Europe/Bucharest",
     relation: "Origin",
     story: "Where I grew up, studied, and taught kids to code.",
-    photos: [],
+    photos: [
+      photo("oradea", "unirii", "Piața Unirii", [-4, 4.4], 1.3),
+      photo("oradea", "river", "Crișul Repede", [1.5, 0.2], 0.9),
+      photo("oradea", "fortress", "Oradea Fortress", [8.4, 4.4], 1.4),
+      photo("oradea", "classroom", "The classroom", [2.8, -6.4], 1.8),
+    ],
   },
   {
     id: "barcelona",
@@ -88,7 +94,12 @@ export const journey: Stop[] = [
     timeZone: "Asia/Bangkok",
     relation: "Travel chapter",
     story: "River boats, temples and night markets.",
-    photos: [],
+    photos: [
+      photo("bangkok", "wat-arun", "Wat Arun", [-12, -3.6], 4.4),
+      photo("bangkok", "river", "Chao Phraya", [5, 4], 0.9),
+      photo("bangkok", "market", "Night market", [2.4, -0.6], 1.4),
+      photo("bangkok", "palace", "Grand Palace", [-3, 6], 3),
+    ],
   },
   {
     id: "bali",
@@ -98,12 +109,27 @@ export const journey: Stop[] = [
     timeZone: "Asia/Makassar",
     relation: "Travel chapter",
     story: "Rice terraces, scooters and surf.",
-    photos: [],
+    photos: [
+      photo("bali", "terraces", "Rice terraces", [-13, -8.6], 1),
+      photo("bali", "gate", "Temple gate", [-4.5, -2.6], 2.6),
+      photo("bali", "beach", "The beach", [-8, 2], 1),
+      photo("bali", "agung", "Mount Agung", [-6, -13], 1.4),
+    ],
   },
 ];
 
-/** A city opens in full screen once it has a 3D pack and photos. */
-export const isOpen = ({ id }: Stop) => id === home.scene.pack;
+/** Shows every city with its placeholders, to look at them before launch */
+const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW_CITIES === "1";
+
+/**
+ * A city opens in full screen once it has a 3D pack and a real photo. The home
+ * city opens with placeholders, since the hero already shows it.
+ */
+export const isOpen = ({ id, photos }: Stop) =>
+  packs.includes(id) &&
+  (id === home.scene.pack ||
+    PREVIEW ||
+    photos.some(({ placeholder }) => !placeholder));
 
 /** The stop one can visit under this name, if there is one */
 export const openStop = (id: string | null) =>

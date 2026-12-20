@@ -11,7 +11,7 @@ import {
 import { isOpen, journey, type Photo, type Stop } from "@/content/journey";
 import type { CityPack } from "@/scenes/types";
 import { LocalTime } from "../local-time";
-import { hourNow, type WorldControls } from "../home/scene/live";
+import { hourNow, type Travel, type WorldControls } from "../home/scene/live";
 import { leaveWorld } from "./address";
 import { find, foundSoFar, onFind } from "./finds";
 import { Lens } from "./lens";
@@ -20,6 +20,10 @@ export interface HudProps {
   stop: Stop;
   finds: NonNullable<CityPack["finds"]>;
   controls: WorldControls;
+  travel: Travel | null;
+  /** The clouds hide the screen: time to build the next city */
+  onCover(): void;
+  onLanded(): void;
 }
 
 const axis = (value: number, positive: string, negative: string) =>
@@ -29,7 +33,8 @@ const clock = (hour: number) =>
   `${String(Math.floor(hour) % 24).padStart(2, "0")}:${String(Math.round((hour % 1) * 60)).padStart(2, "0")}`;
 
 /** Everything on top of the full-screen city. */
-export function Hud({ stop, finds, controls }: HudProps) {
+export function Hud(props: HudProps) {
+  const { stop, finds, controls, travel } = props;
   const { photos } = stop;
   const [chosen, setChosen] = useState<number | null>(null);
   const [pinsShown, setPinsShown] = useState(true);
@@ -51,6 +56,23 @@ export function Hud({ stop, finds, controls }: HudProps) {
     return () => follow(null);
   }, [follow]);
 
+  // A new city: its card comes in again
+  const placeCard = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    find(`visited:${stop.id}`);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    placeCard.current?.animate(
+      [{ opacity: 0, transform: "translateY(16px)" }, {}],
+      { duration: 320, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" }
+    );
+  }, [stop.id]);
+  // A new city starts with the whole view and no photo open
+  const [seen, setSeen] = useState(stop.id);
+  if (seen !== stop.id) {
+    setSeen(stop.id);
+    setChosen(null);
+  }
+
   const open = (index: number | null) => {
     if (index !== null) find("photo");
     else if (chosen !== null) pins.current[chosen]?.focus();
@@ -69,7 +91,7 @@ export function Hud({ stop, finds, controls }: HudProps) {
     >
       <Lens canvas={controls.canvas} glow={glow} />
 
-      <div className="hud-card hud-place">
+      <div ref={placeCard} className="hud-card hud-place">
         <h2 className="text-[26px] leading-none font-bold tracking-[-0.02em] md:text-[38px]">
           {stop.city}
         </h2>
@@ -123,12 +145,25 @@ export function Hud({ stop, finds, controls }: HudProps) {
         </div>
       )}
 
-      <Sun controls={controls} />
+      <Sun
+        key={`sun-${stop.id}`}
+        controls={controls}
+        timeZone={stop.timeZone}
+      />
       <Route current={stop} />
 
-      {chosen !== null && (
+      {travel && (
+        <Flight
+          key={`flight-${travel.to}`}
+          travel={travel}
+          onCover={props.onCover}
+          onLanded={props.onLanded}
+        />
+      )}
+
+      {chosen !== null && photos[chosen] && (
         <PhotoCard
-          key={chosen}
+          key={`photo-${stop.id}-${chosen}`}
           photo={photos[chosen]}
           stop={stop}
           count={`${chosen + 1} / ${photos.length}`}
@@ -207,9 +242,15 @@ function PhotoCard({ photo, stop, count, onStep, onClose }: PhotoCardProps) {
 }
 
 /** Moves the sun over the city through today. */
-function Sun({ controls }: { controls: WorldControls }) {
+function Sun({
+  controls,
+  timeZone,
+}: {
+  controls: WorldControls;
+  timeZone: string;
+}) {
   const [hour, setHour] = useState<number | null>(null);
-  const shown = hour ?? hourNow();
+  const shown = hour ?? hourNow(timeZone);
   return (
     <div className="hud-card hud-sun">
       <label className="flex grow items-center gap-3">
@@ -252,6 +293,13 @@ function Finds({ finds }: Pick<HudProps, "finds">) {
   const found = useSyncExternalStore(onFind, foundSoFar);
   const [open, setOpen] = useState(false);
   const count = finds.filter(({ id }) => found.includes(id)).length;
+  // The star jumps whenever something new is found
+  const [last, setLast] = useState(count);
+  const [bumps, setBumps] = useState(0);
+  if (count !== last) {
+    setLast(count);
+    if (count > last) setBumps(bumps + 1);
+  }
   return (
     <div className="relative">
       <button
@@ -261,7 +309,7 @@ function Finds({ finds }: Pick<HudProps, "finds">) {
         aria-label={`Discoveries: ${count} of ${finds.length}`}
         onClick={() => setOpen(!open)}
       >
-        <span className="text-gold" aria-hidden>
+        <span key={bumps} className="hud-star text-gold" aria-hidden>
           ✦
         </span>
         <span className="num">
@@ -288,13 +336,18 @@ function Finds({ finds }: Pick<HudProps, "finds">) {
 
 /** The journey, with the cities one can visit and the ones still to come. */
 function Route({ current }: { current: Stop }) {
+  const found = useSyncExternalStore(onFind, foundSoFar);
   return (
     <nav aria-label="Journey" className="hud-card hud-route">
       <ol>
         {journey.map((stop) => {
           const here = stop.id === current.id;
           return (
-            <li key={stop.id} data-here={here || undefined}>
+            <li
+              key={stop.id}
+              data-here={here || undefined}
+              data-visited={found.includes(`visited:${stop.id}`) || undefined}
+            >
               <i aria-hidden />
               {isOpen(stop) ? (
                 <a
@@ -313,5 +366,93 @@ function Route({ current }: { current: Stop }) {
         })}
       </ol>
     </nav>
+  );
+}
+
+const RADIUS_KM = 6371;
+/** The distance between two cities over the Earth, in kilometres */
+function distance(from: Stop, to: Stop) {
+  const rad = (degrees: number) => (degrees * Math.PI) / 180;
+  const a =
+    Math.sin(rad(to.lat - from.lat) / 2) ** 2 +
+    Math.cos(rad(from.lat)) *
+      Math.cos(rad(to.lat)) *
+      Math.sin(rad(to.lon - from.lon) / 2) ** 2;
+  return Math.round(2 * RADIUS_KM * Math.asin(Math.sqrt(a)));
+}
+
+const SWEEP = 900; // ms until the clouds cover everything
+const FLIGHT = 2200;
+
+interface FlightProps {
+  travel: Travel;
+  onCover(): void;
+  onLanded(): void;
+}
+
+/**
+ * Clouds sweep across while a small plane follows the arc to the next city.
+ * A click skips it; without motion it only takes as long as the build.
+ */
+function Flight({ travel, onCover, onLanded }: FlightProps) {
+  const from = journey.find(({ id }) => id === travel.from);
+  const to = journey.find(({ id }) => id === travel.to);
+  const [quick] = useState(
+    () => matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  const [started] = useState(() => performance.now());
+  const [skipped, setSkipped] = useState(quick);
+  const [leaving, setLeaving] = useState(false);
+  const cover = useRef(onCover);
+  const landed = useRef(onLanded);
+  useEffect(() => {
+    cover.current = onCover;
+    landed.current = onLanded;
+  });
+
+  useEffect(() => {
+    const timer = setTimeout(() => cover.current(), skipped ? 0 : SWEEP);
+    return () => clearTimeout(timer);
+  }, [skipped]);
+  useEffect(() => {
+    if (!travel.landed) return;
+    const rest = skipped ? 0 : FLIGHT - 700 - (performance.now() - started);
+    const out = setTimeout(() => setLeaving(true), Math.max(0, rest));
+    const done = setTimeout(
+      () => landed.current(),
+      Math.max(0, rest) + (skipped ? 0 : 700)
+    );
+    return () => {
+      clearTimeout(out);
+      clearTimeout(done);
+    };
+  }, [travel.landed, skipped, started]);
+
+  if (!from || !to) return null;
+  return (
+    <div
+      className="flight"
+      data-leaving={leaving || undefined}
+      data-quick={skipped || undefined}
+      onClick={() => setSkipped(true)}
+    >
+      {Array.from({ length: 7 }, (_, i) => (
+        <i key={i} style={{ "--i": i } as CSSProperties} />
+      ))}
+      <svg viewBox="0 0 400 120" aria-hidden>
+        <path className="flight-arc" d="M20 105Q200-30 380 105" />
+        <path className="flight-plane" d="M-7-4 7 0-7 4-4 0Z" />
+      </svg>
+      <p role="status" className="flight-text">
+        <span className="text-[22px] font-semibold md:text-[30px]">
+          {from.city} → {to.city}
+        </span>
+        <span className="label mt-2 block text-muted">
+          {distance(from, to).toLocaleString("en-GB")} km ·{" "}
+          <LocalTime timeZone={to.timeZone} /> there
+        </span>
+        <span className="sr-only">Flying to {to.city}</span>
+      </p>
+    </div>
   );
 }

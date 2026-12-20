@@ -31,10 +31,16 @@ const OPENING = 1.1; // seconds from the page to full screen
 export type Choice = "live" | Exclude<Daytime, "dawn">;
 const choices: Choice[] = ["live", "day", "golden", "night"];
 
-/** The hour of the day in the home city, with minutes as a fraction */
-export function hourNow() {
+interface Place {
+  lat: number;
+  lon: number;
+  timeZone: string;
+}
+
+/** The hour of the day in a city, with minutes as a fraction */
+export function hourNow(timeZone = home.timeZone) {
   const [hour, minute] = new Intl.DateTimeFormat("en-GB", {
-    timeZone: home.timeZone,
+    timeZone,
     hour: "2-digit",
     minute: "2-digit",
   })
@@ -45,14 +51,15 @@ export function hourNow() {
 }
 
 /**
- * The light for a choice. Live follows the real sun over the home city, and a
+ * The light for a choice. Live follows the real sun over the city, and a
  * number is an hour of today there.
  */
-function lightOf(choice: Choice | number): Light {
+function lightOf(choice: Choice | number, place: Place): Light {
   if (typeof choice === "string" && choice !== "live") return still(choice);
   const altitude = (date: Date) =>
-    getPosition(date, home.lat, home.lon).altitude;
-  const ahead = choice === "live" ? 0 : (choice - hourNow()) * 60 * MINUTE;
+    getPosition(date, place.lat, place.lon).altitude;
+  const ahead =
+    choice === "live" ? 0 : (choice - hourNow(place.timeZone)) * 60 * MINUTE;
   const at = new Date(Date.now() + ahead);
   const soon = new Date(+at + 10 * MINUTE);
   return lightFor(altitude(at), altitude(soon) > altitude(at));
@@ -66,6 +73,14 @@ export interface WorldControls {
   visit(index: number | null): void;
   /** Runs after every frame */
   follow(listener: ((frame: WorldFrame) => void) | null): void;
+}
+
+/** A flight from one city to the next, while the clouds pass */
+export interface Travel {
+  from: string;
+  to: string;
+  /** True once the next city is built and has the screen */
+  landed: boolean;
 }
 export interface WorldFrame {
   pins: Anchor[];
@@ -117,14 +132,30 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
   const launch = useRef(() => {});
   const relight = useRef<(choice: Choice | number) => void>(() => {});
   const setWorld = useRef<(open: boolean, atOnce: boolean) => void>(() => {});
+  /** The full screen outlives the scene of one city, so it lives here */
+  const world = useRef({
+    share: 0,
+    wanted: false,
+    fades: false,
+    release: undefined as (() => void) | undefined,
+    /** The scene is being swapped for the next city, not shut down */
+    swapping: false,
+  });
+  const follower = useRef<((frame: WorldFrame) => void) | null>(null);
+  const depart = useRef(() => {});
   const sky = useRef<HTMLDivElement>(null);
   const [controls, setControls] = useState<WorldControls>();
   const [Hud, setHud] = useState<ComponentType<HudProps>>();
   /** True once the view fills the screen */
   const [full, setFull] = useState(false);
-  const city = openStop(pack);
   const address = useSyncExternalStore(onWorldChange, worldCity, () => null);
-  const inWorld = !!city && address === city.id;
+  /** The city the address asks for, if it can be visited */
+  const wanted = openStop(address)?.id ?? null;
+  const inWorld = !!wanted;
+  /** The city that is built. Away from home only in full screen. */
+  const [built, setBuilt] = useState(() => wanted ?? pack);
+  const [travel, setTravel] = useState<Travel | null>(null);
+  const city = openStop(built);
   const [choice, setChoice] = useState<Choice>("live");
   const [launches, setLaunches] = useState(0);
   const [live, setLive] = useState(false);
@@ -143,7 +174,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
     let lightTimer: ReturnType<typeof setInterval> | undefined;
 
     async function start() {
-      const model = await loadPack(pack);
+      const model = await loadPack(built);
       // Building the city takes a moment, so a theme switch shows first
       await nextPaint();
       if (signal.aborted) return;
@@ -154,9 +185,13 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         dark,
         phone,
         signal,
-        pins: openStop(pack)?.photos,
+        pins: openStop(built)?.photos,
       });
       const scene = stage;
+      const here = openStop(built) ?? home;
+      const away = world.current;
+      const arriving = away.swapping;
+      away.swapping = false;
 
       const fit = () =>
         scene.resize(
@@ -166,7 +201,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         );
       fit();
       let light: Choice | number = "live";
-      scene.setLight(lightOf(light), true);
+      scene.setLight(lightOf(light, here), true);
       await scene.prepare();
       if (signal.aborted) return;
 
@@ -178,11 +213,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       let passed = 1; // how far one scrolls until the hero is gone
       let shown: string | null = null;
       let linked = false;
-      let share = 0; // of the way to full screen
-      let wanted = false;
-      let follow: ((frame: WorldFrame) => void) | null = null;
-      let release: (() => void) | undefined;
-      let fades = false; // opened from further down, where no hero is in sight
+
       let anchors = scene.anchors();
       const passCard = document.querySelector("[data-pass-card]");
 
@@ -211,52 +242,76 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         const landmark = anchors.landmarks.find(({ name }) => name === shown);
         if (landmark) placeInside(landmarkLabel.current, landmark.label, frame);
         else if (landmarkLabel.current) hide(landmarkLabel.current);
-        if (share > 0) {
+        if (away.share > 0) {
           const { haze, zenith } = scene.sky();
           const style = sky.current!.style;
           style.setProperty("--haze", haze);
           style.setProperty("--zenith", zenith);
           style.setProperty("--night-share", String(scene.night()));
-          follow?.({ pins: anchors.pins, night: scene.night() });
+          follower.current?.({ pins: anchors.pins, night: scene.night() });
         }
       }
 
       // ---- full screen: the hero grows until it is everything
       function stepWorld(seconds: number) {
-        if (share === Number(wanted)) return;
-        share += ((wanted ? 1 : -1) * seconds) / OPENING;
-        share = Math.min(1, Math.max(0, share));
-        const open = easeInOut(share);
+        if (away.share === Number(away.wanted)) return;
+        away.share += ((away.wanted ? 1 : -1) * seconds) / OPENING;
+        away.share = Math.min(1, Math.max(0, away.share));
+        const open = easeInOut(away.share);
         scene.expand(open);
         sky.current!.style.opacity = String(open);
-        frame.style.opacity = fades ? String(open) : "";
-        setFull(share === 1);
-        if (share > 0) return;
-        release?.();
-        release = undefined;
-        fit();
+        frame.style.opacity = away.fades ? String(open) : "";
+        setFull(away.share === 1);
+        if (away.share > 0) return;
+        away.release?.();
+        away.release = undefined;
+        frame.style.opacity = "";
+        // Another city was on screen: the hero gets its own back
+        if (built !== pack) setBuilt(pack);
+        else fit();
       }
       setWorld.current = (open, atOnce) => {
-        if (open === wanted) return;
-        wanted = open;
+        if (open === away.wanted) return;
+        away.wanted = open;
         show(null);
         if (!open) scene.visit(null);
-        if (open && !release) {
-          const place = frame.parentElement!.getBoundingClientRect();
-          fades = place.bottom < 80 || place.top > innerHeight - 80;
-          const { width, height } = place;
+        // Away from home, there is no hero to shrink back into
+        if (!open && built !== pack) away.fades = true;
+        if (open && !away.release) {
+          const box = frame.parentElement!.getBoundingClientRect();
+          away.fades =
+            built !== pack || box.bottom < 80 || box.top > innerHeight - 80;
+          const { width, height } = box;
           scene.startFrom(
-            fades
+            away.fades
               ? { left: 0, top: (innerHeight - height) / 2, width, height }
-              : place
+              : box
           );
-          release = takeOver(frame);
+          away.release = takeOver(frame);
           scene.expand(0.0001);
           fit();
         }
         if (atOnce) stepWorld(OPENING);
         resume();
       };
+      depart.current = () => {
+        show(null);
+        scene.depart();
+        resume();
+      };
+      // The next city of a flight takes over where the last one left
+      if (away.release) {
+        scene.startFrom({
+          left: 0,
+          top: 0,
+          width: innerWidth,
+          height: innerHeight,
+        });
+        scene.expand(easeInOut(away.share));
+        sky.current!.style.opacity = String(easeInOut(away.share));
+        fit();
+        if (arriving && !reducedMotion) scene.arrive();
+      }
 
       function tick(now: number) {
         ticking = requestAnimationFrame(tick);
@@ -267,7 +322,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         lastFrame = now;
         if (!reducedMotion) {
           stepWorld(seconds);
-          scene.pullBack(wanted ? 0 : scrollY / passed);
+          scene.pullBack(away.wanted ? 0 : scrollY / passed);
           if (time > nextLaunch) fire();
         }
         draw(reducedMotion ? undefined : seconds);
@@ -280,7 +335,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       /** Runs only on screen; without motion, only while a rocket flies. */
       function resume() {
         const runs =
-          (visible || release) &&
+          (visible || away.release) &&
           !document.hidden &&
           (!reducedMotion || scene.isFlying());
         if (!runs) return pause();
@@ -305,7 +360,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       relight.current = (next) => {
         light = next;
         if (next === "night") find("night");
-        scene.setLight(lightOf(light), reducedMotion);
+        scene.setLight(lightOf(light, here), reducedMotion);
         redraw();
       };
       lightTimer = setInterval(() => {
@@ -384,7 +439,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         surface,
         scene,
         signal,
-        isWorld: () => !!release,
+        isWorld: () => !!away.release,
         onMove: redraw,
         onPoint(event) {
           const over = event && nearest(event, 60);
@@ -409,7 +464,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       frame.addEventListener(
         "keydown",
         ({ key, target }) => {
-          if (!release || (target as Element).matches("input")) return;
+          if (!away.release || (target as Element).matches("input")) return;
           const { yaw, pitch } = scene.goal;
           if (key === "ArrowLeft") scene.look(yaw - 0.12, pitch);
           else if (key === "ArrowRight") scene.look(yaw + 0.12, pitch);
@@ -447,7 +502,11 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         onScreen.disconnect();
         onResize.disconnect();
         pause();
-        release?.();
+        if (away.swapping) return;
+        away.release?.();
+        away.release = undefined;
+        away.share = 0;
+        away.wanted = false;
       });
 
       draw();
@@ -456,8 +515,11 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         canvas: surface,
         light: (next) => relight.current(next),
         visit: (index) => scene.visit(index),
-        follow: (listener) => (follow = listener),
+        follow: (listener) => (follower.current = listener),
       });
+      if (arriving) {
+        setTravel((trip) => trip && { ...trip, landed: true });
+      }
     }
 
     start().catch((error) => {
@@ -471,7 +533,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       clearInterval(lightTimer);
       stage?.dispose();
     };
-  }, [pack, dark, phone, reducedMotion]);
+  }, [built, pack, dark, phone, reducedMotion]);
 
   // The address decides. A link straight into the world skips the flight.
   const first = useRef(true);
@@ -486,13 +548,26 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
     first.current = false;
   }, [controls, inWorld]);
 
+  // A different city in the address while in full screen: fly there
+  useEffect(() => {
+    if (!full || !wanted || wanted === built || travel) return;
+    setTravel({ from: built!, to: wanted, landed: false });
+    depart.current();
+  }, [full, wanted, built, travel]);
+  /** The clouds cover the screen: the next city can be built behind them */
+  const cover = () => {
+    if (!travel || travel.to === built) return;
+    world.current.swapping = true;
+    setBuilt(travel.to);
+  };
+
   return (
     <div
       ref={root}
       data-scene={live ? "live" : undefined}
       data-lenis-prevent={inWorld || undefined}
       role={inWorld ? "dialog" : undefined}
-      aria-label={inWorld ? `${city.city}, full screen` : undefined}
+      aria-label={inWorld ? `${city?.city ?? ""}, full screen` : undefined}
       tabIndex={inWorld ? -1 : undefined}
       onKeyDown={(event) => {
         if (event.key === "Escape" && inWorld) leaveWorld();
@@ -501,6 +576,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
     >
       <div ref={sky} className="world-sky" aria-hidden />
       <canvas
+        key={built ?? "generic"}
         ref={canvas}
         aria-hidden
         className="relative size-full cursor-grab touch-pan-y active:cursor-grabbing"
@@ -602,7 +678,14 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         )}
       </div>
       {full && city && controls && Hud && (
-        <Hud stop={city} finds={finds} controls={controls} />
+        <Hud
+          stop={city}
+          finds={finds}
+          controls={controls}
+          travel={travel}
+          onCover={cover}
+          onLanded={() => setTravel(null)}
+        />
       )}
     </div>
   );

@@ -1,4 +1,5 @@
 import {
+  CatmullRomCurve3,
   Color,
   ConeGeometry,
   CylinderGeometry,
@@ -8,6 +9,7 @@ import {
   type BufferGeometry,
   type Material,
   type Matrix4,
+  Vector3,
   type Mesh,
 } from "three";
 import type { CityPack } from "@/scenes/types";
@@ -19,7 +21,14 @@ import {
   rectangle,
   slab,
 } from "./clay";
-import { buildGround, shoreOf, type Land } from "./ground";
+import {
+  buildGround,
+  hasBeach,
+  padSpot,
+  shoreOf,
+  street,
+  type Land,
+} from "./ground";
 import { landmarkShapes } from "./landmarks";
 import type { Kit } from "./materials";
 
@@ -59,8 +68,9 @@ export async function buildCity(
   city.add(buildGround(pack, kit, land, phone));
   await breathe();
 
+  const [, padZ] = padSpot(pack, padX);
   const atPad = (x: number, z: number, reach: number) =>
-    Math.hypot(x - padX, z - coast(padX) + 1.5) < reach;
+    Math.hypot(x - padX, z - padZ) < reach;
 
   const onLandmark = (x: number, z: number) =>
     pack.landmarks.some(
@@ -273,13 +283,37 @@ export async function buildCity(
     },
     [0.75, 1.35]
   );
+  // Trees along both banks of a river
+  if (pack.river) {
+    const bank = new CatmullRomCurve3(
+      pack.river.spots.map(([x, z]) => new Vector3(x, 0, z))
+    );
+    let walked = 0;
+    const count = Math.round(260 * share);
+    grove(
+      round,
+      count,
+      () => {
+        const t = walked++ / count;
+        const at = bank.getPointAt(t);
+        const ahead = bank.getTangentAt(t);
+        const off = (walked % 2 ? 1 : -1) * (pack.river!.width / 2 + 1.05);
+        const x = at.x - ahead.z * off;
+        const z = at.z + ahead.x * off;
+        return free(x, z) && !atPad(x, z, 1.6) && !onLandmark(x, z)
+          ? [x, z]
+          : null;
+      },
+      [0.7, 0.95]
+    );
+  }
   await breathe();
 
-  const [west, east] = pack.beach;
+  const [west, east] = hasBeach(pack) ? pack.beach : [0, 0];
   let planted = 0;
   grove(
     palm,
-    Math.round(56 * share),
+    hasBeach(pack) ? Math.round(56 * share) : 0,
     () => {
       const x = west + 1 + (planted++ / (56 * share)) * (east - west - 2);
       const z = coast(x) - 1.22;
@@ -298,7 +332,7 @@ export async function buildCity(
     },
   ]);
   const beach: Matrix4[] = [];
-  for (let i = 0; i < 64 * share; i += 1) {
+  for (let i = 0; i < (hasBeach(pack) ? 64 : 0) * share; i += 1) {
     const x = between([west + 1, east - 1]);
     const z = coast(x) - between([0.62, 0.9]);
     if (atPad(x, z, 1.8) || onLandmark(x, z) || land(x, z) > 0.3) continue;
@@ -318,16 +352,52 @@ export async function buildCity(
     await breathe();
     const { kind, at, scale: size = 1, turn = 0, name, afloat } = landmark;
     const base = afloat ? -0.2 : Math.max(0, land(...at)) - 0.03;
-    const mesh = add(city, landmarkShapes[kind](), materials.landmark, [
-      at[0],
-      base,
-      at[1],
-    ]);
+    const shape =
+      pack.shapes?.[kind] ??
+      landmarkShapes[kind as keyof typeof landmarkShapes];
+    const mesh = add(city, shape(), materials.landmark, [at[0], base, at[1]]);
     // What stands at the far ends melts away with the land around it
     if (Math.abs(at[0] + 4.5) > 17) mesh.material = materials.life;
     mesh.scale.setScalar(size);
     mesh.rotation.y = turn;
     monuments.push({ name, mesh, base, size });
+  }
+
+  // Viaducts for trains above the streets: a deck on round piers
+  for (const { spots, height } of pack.rails ?? []) {
+    if (height <= 0) continue;
+    const top = (x: number, z: number) => Math.max(0, land(x, z)) + height;
+    const deck = add(
+      city,
+      street(spots, land, 0.42, { height: top }),
+      materials.stone
+    );
+    deck.castShadow = true;
+    const below = add(
+      city,
+      street(spots, land, 0.42, { height: (x, z) => top(x, z) - 0.09 }),
+      materials.stone
+    );
+    below.geometry.index!.array.reverse(); // seen from below
+    const pier = new CylinderGeometry(0.07, 0.09, 1, 8).translate(0, 0.5, 0);
+    const piers: Matrix4[] = [];
+    for (let i = 0; i < spots.length - 1; i += 1) {
+      const [ax, az] = spots[i];
+      const [bx, bz] = spots[i + 1];
+      const steps = Math.ceil(Math.hypot(bx - ax, bz - az) / 1.3);
+      for (let k = 0; k < steps; k += 1) {
+        const x = ax + ((bx - ax) * k) / steps;
+        const z = az + ((bz - az) * k) / steps;
+        const ground = Math.max(-0.4, land(x, z));
+        piers.push(matrix([x, ground, z], [1, top(x, z) - ground, 1]));
+      }
+    }
+    instances(
+      pier,
+      materials.block,
+      piers,
+      piers.map(() => new Color(palette.stone))
+    );
   }
 
   return { city, monuments };

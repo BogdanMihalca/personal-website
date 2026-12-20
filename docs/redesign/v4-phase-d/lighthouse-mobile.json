@@ -1,0 +1,92 @@
+{
+  "/about": {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "agentic-browsing": 100,
+    "lcpMs": 1053,
+    "tbtMs": 3,
+    "cls": 0
+  },
+  "/blog/category/ai": {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "agentic-browsing": 100,
+    "lcpMs": 621,
+    "tbtMs": 2,
+    "cls": 0
+  },
+  "/contact": {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "agentic-browsing": 100,
+    "lcpMs": 1053,
+    "tbtMs": 3,
+    "cls": 0
+  },
+  "/": {
+    "performance": 99,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "agentic-browsing": 100,
+    "lcpMs": 1807,
+    "tbtMs": 76,
+    "cls": 0
+  },
+  "/blog/n1": {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "agentic-browsing": 100,
+    "lcpMs": 1054,
+    "tbtMs": 3,
+    "cls": 0
+  },
+  "/blog": {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "agentic-browsing": 100,
+    "lcpMs": 624,
+    "tbtMs": 3,
+    "cls": 0
+  },
+  "/legal/privacy": {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "agentic-browsing": 100,
+    "lcpMs": 1053,
+    "tbtMs": 2,
+    "cls": 0
+  },
+  "/work/wealthdash": {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "agentic-browsing": 100,
+    "lcpMs": 1054,
+    "tbtMs": 3,
+    "cls": 0
+  },
+  "/work": {
+    "performance": 100,
+    "accessibility": 100,
+    "best-practices": 100,
+    "seo": 100,
+    "agentic-browsing": 100,
+    "lcpMs": 1203,
+    "tbtMs": 3,
+    "cls": 0
+  }
+}

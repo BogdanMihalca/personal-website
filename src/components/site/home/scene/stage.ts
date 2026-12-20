@@ -16,7 +16,7 @@ import { createPad, createStation } from "./flight";
 import { createLife } from "./life";
 import { createLight, still as stillLight, type Light } from "./light";
 import { createMaterials } from "./materials";
-import { landOf } from "./ground";
+import { landOf, padSpot } from "./ground";
 
 export interface StageOptions {
   pack: CityPack;
@@ -96,9 +96,9 @@ export async function createStage(
   await breathe();
   const life = await createLife(city, kit, pack, land, phone, breathe);
   await breathe();
-  const shore = pack.coast(padX);
-  const padAt = new Vector3(padX, 0, shore - 1.5);
-  const pad = createPad(scene, kit, padAt, shore + 1.2);
+  const [, padZ] = padSpot(pack, padX);
+  const padAt = new Vector3(padX, Math.max(0, land(padX, padZ)), padZ);
+  const pad = createPad(scene, kit, padAt, padZ + 2.7);
   const aircraft = createAircraft(scene, kit, phone ? 3 : 4, !phone);
   const station = createStation(scene, kit, phone);
   const resting = phone ? RESTING.phone : RESTING.desktop;
@@ -279,6 +279,16 @@ export async function createStage(
     },
     zoom(factor: number) {
       goal.zoom = MathUtils.clamp(goal.zoom * factor, 0.7, 3.4);
+    },
+
+    /** Rises until the city is a small island far below, for a flight */
+    depart() {
+      Object.assign(goal, rest, { zoom: 0.42, pitch: 1.3 });
+    },
+    /** Starts high above, then settles into the usual view */
+    arrive() {
+      Object.assign(view, rest, { zoom: 0.42, pitch: 1.3 });
+      Object.assign(goal, rest);
     },
 
     /** Opens the full-screen view from a place on the page. */

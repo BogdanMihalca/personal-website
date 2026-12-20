@@ -23,20 +23,20 @@ import {
 } from "./clay";
 import { hull, jetParts, yachtParts } from "./shapes";
 
-const box = (
+export const box = (
   width: number,
   height: number,
   depth: number,
   bevel = Math.min(width, height, depth) * 0.3
 ) => slab(rectangle(width, depth), height, { bevel });
 
-const turned = (profile: [radius: number, y: number][], sides = 20) =>
+export const turned = (profile: [radius: number, y: number][], sides = 20) =>
   new LatheGeometry(
     profile.map(([radius, y]) => new Vector2(radius, y)),
     sides
   );
 
-const rod = (radius: number, length: number) =>
+export const rod = (radius: number, length: number) =>
   new CylinderGeometry(radius, radius, length, 8);
 
 /** Every landmark is one geometry, standing on y = 0. */

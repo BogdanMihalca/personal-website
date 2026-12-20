@@ -1,3 +1,5 @@
+import type { BufferGeometry } from "three";
+
 /** A spot on the ground: x runs west to east, z runs from the hills to the sea. */
 export type Spot = [x: number, z: number];
 
@@ -18,7 +20,8 @@ export type LandmarkKind =
   | "cafe";
 
 export interface Landmark {
-  kind: LandmarkKind;
+  /** A shape every city has, or one from the pack's own `shapes` */
+  kind: LandmarkKind | (string & {});
   at: Spot;
   scale?: number;
   /** Floats on the water */
@@ -33,11 +36,24 @@ export interface Landmark {
   hover?: number;
 }
 
-export type Mover = "runner" | "cabin";
+export type Mover =
+  | "runner"
+  | "cabin"
+  | "tram"
+  | "train"
+  | "tuktuk"
+  | "longtail"
+  | "scooter"
+  | "surfer"
+  | "monkey";
+
+export type Traffic = "cars" | "tuktuks" | "scooters";
 
 export interface Hill {
   at: Spot;
   size: [width: number, height: number, depth: number];
+  /** A volcano: a straight cone with a crater, never terraced */
+  cone?: boolean;
 }
 
 interface CableStop {
@@ -49,7 +65,25 @@ interface CableStop {
 export interface CityPack {
   /** Where the land ends, for every x between -38 and 30 */
   coast: (x: number) => number;
-  /** The part of the coast with sand. The rest has quays. */
+  /** False for a city far from the sea. Then `coast` only marks the front. */
+  sea?: boolean;
+  /** A river through the city, as a line of spots from west to east */
+  river?: { spots: Spot[]; width: number };
+  /** Boats on the river, going up and down */
+  riverBoats?: number;
+  /** Hills cut into steps this high, like rice terraces */
+  terraces?: number;
+  /** Where people walk and run, when it is not along a beach */
+  walk?: Spot[];
+  /** Rails with their trains. Above 0, a viaduct carries them. */
+  rails?: { spots: Spot[]; height: number; train: "tram" | "skytrain" }[];
+  /** Surfers wait for waves between these two x */
+  surf?: [from: number, to: number];
+  /** A monkey plays here */
+  monkey?: Spot;
+  /** Landmark shapes only this city has, under the name used as `kind` */
+  shapes?: Record<string, () => BufferGeometry>;
+  /** The part of the coast with sand. The rest has quays. Empty for none. */
   beach: [from: number, to: number];
   /** A harbour cut into the land, open to the sea */
   basin?: { x: [number, number]; z: number };
@@ -79,8 +113,8 @@ export interface CityPack {
   };
   /** An area with smaller, irregular houses */
   oldTown?: { x: [number, number]; z: [number, number] };
-  /** Main streets with trees and traffic */
-  streets: { spots: Spot[]; width: number }[];
+  /** Main streets with their traffic. Null keeps a street free of it. */
+  streets: { spots: Spot[]; width: number; traffic?: Traffic | null }[];
   hills: Hill[];
   /** The stops of a cable car, with their height above the ground */
   cableCar?: CableStop[];
@@ -95,7 +129,7 @@ export interface CityPack {
    */
   finds?: { id: string; title: string; hint: string }[];
   /** Launch pad LC-01 */
-  pad: { desktop: number; phone: number };
+  pad: { desktop: number; phone: number; z?: number };
 }
 
 interface Labelled {
