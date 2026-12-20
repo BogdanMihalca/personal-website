@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Note } from "@/lib/data/notes";
 import { formatDate } from "@/lib/format-date";
 import { Arrow } from "./arrow";
-import { categoryColor } from "./spot-art";
+import { CategoryArt, categoryColor } from "./spot-art";
 
 export function CategoryDot({ category }: { category: string }) {
   return (
@@ -36,10 +36,12 @@ interface NoteRowsProps {
   notes: Note[];
   /** h3 inside a channel, h2 right under the page title */
   heading: "h2" | "h3";
+  /** A drawing of the category appears while one points at a row */
+  art?: boolean;
 }
 
 /** Date, category, title and read time, one note per row. */
-export function NoteRows({ notes, heading: Heading }: NoteRowsProps) {
+export function NoteRows({ notes, heading: Heading, art }: NoteRowsProps) {
   return (
     <ul>
       {notes.map((note) => (
@@ -71,6 +73,11 @@ export function NoteRows({ notes, heading: Heading }: NoteRowsProps) {
               <Arrow />
             </span>
           </Heading>
+          {art && (
+            <span className="row-art" aria-hidden>
+              <CategoryArt category={note.category} size={56} />
+            </span>
+          )}
           {note.readingTime ? (
             <p className="meta text-right text-muted tabular-nums max-lg:hidden">
               {note.readingTime} min

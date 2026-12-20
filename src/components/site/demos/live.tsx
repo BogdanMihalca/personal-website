@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { MapDemo } from "./map";
 import { cards, PlanFlipDemo } from "./planflip";
 import { PlatformDemo } from "./platform";
@@ -93,24 +99,45 @@ export function LivePlanFlip() {
   );
 }
 
+/** Draws the route while the map moves up the screen, then shortens it. */
 export function LiveMap() {
   const [optimised, setOptimised] = useState(false);
   const [drawing, setDrawing] = useState(false);
+  const stop = useRef(() => {});
+  const frame = useRef<HTMLDivElement>(null);
   const play = useCallback<Play>((after) => {
     setDrawing(true);
-    after(1500, () => setOptimised(true));
+    const map = frame.current!;
+    const draw = () => {
+      const { top, height } = map.getBoundingClientRect();
+      const middle = (top + height / 2) / innerHeight;
+      const share = Math.min(1, Math.max(0.12, (1 - middle) / 0.4));
+      map.style.setProperty("--route", String(share));
+      if (share < 1) return;
+      stop.current();
+      after(700, () => setOptimised(true));
+    };
+    stop.current = () => removeEventListener("scroll", draw);
+    addEventListener("scroll", draw, { passive: true });
+    draw();
   }, []);
-  const settle = useCallback(() => setDrawing(false), []);
+  const settle = useCallback(() => {
+    stop.current();
+    setDrawing(false);
+  }, []);
+  useEffect(() => () => stop.current(), []);
   const { root, live } = useShowcase(play, settle);
 
   return (
     <div ref={root}>
-      <MapDemo
-        optimised={optimised}
-        drawing={drawing}
-        live={live}
-        onToggle={() => setOptimised(!optimised)}
-      />
+      <div ref={frame}>
+        <MapDemo
+          optimised={optimised}
+          drawing={drawing}
+          live={live}
+          onToggle={() => setOptimised(!optimised)}
+        />
+      </div>
     </div>
   );
 }

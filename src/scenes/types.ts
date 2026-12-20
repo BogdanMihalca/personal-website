@@ -14,7 +14,8 @@ export type LandmarkKind =
   | "marina"
   | "cargo"
   | "cruise"
-  | "airport";
+  | "airport"
+  | "cafe";
 
 export interface Landmark {
   kind: LandmarkKind;
@@ -31,6 +32,8 @@ export interface Landmark {
   label?: number;
   hover?: number;
 }
+
+export type Mover = "runner" | "cabin";
 
 export interface Hill {
   at: Spot;
@@ -84,11 +87,29 @@ export interface CityPack {
   /** The way a plane takes from the runway into the sky */
   departures?: [x: number, y: number, z: number][];
   landmarks: Landmark[];
+  /** A name and a remark for what moves */
+  movers?: Partial<Record<Mover, { name: string; quip: string }>>;
+  /**
+   * Small things to discover. The id is the name of a landmark or mover, or one
+   * of: rocket, station, trick, photo, night.
+   */
+  finds?: { id: string; title: string; hint: string }[];
   /** Launch pad LC-01 */
   pad: { desktop: number; phone: number };
 }
 
+interface Labelled {
+  name: string;
+  quip?: string;
+}
+
 export const labelled = (pack: CityPack) =>
   pack.landmarks.filter(
-    (landmark): landmark is Landmark & { name: string } => !!landmark.name
+    (landmark): landmark is Landmark & Labelled => !!landmark.name
   );
+
+/** Everything in a city that has a name, in the order of the keyboard */
+export const named = (pack: CityPack): Labelled[] => [
+  ...labelled(pack),
+  ...Object.values(pack.movers ?? {}),
+];

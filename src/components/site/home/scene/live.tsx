@@ -1,12 +1,24 @@
 "use client";
 
 import { getPosition } from "suncalc";
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentType,
+} from "react";
+import { openStop } from "@/content/journey";
 import { watchIss } from "@/lib/iss-live";
 import { loadPack } from "@/scenes";
-import { labelled } from "@/scenes/types";
+import { named } from "@/scenes/types";
 import { home } from "@/site.config";
+import { leaveWorld, onWorldChange, worldCity } from "../../world/address";
+import { find } from "../../world/finds";
+import type { HudProps } from "../../world/hud";
+import { takeOver } from "../../world/take-over";
 import { lightFor, still, type Daytime, type Light } from "./light";
+import { followPointer } from "./pointer";
 import { createStage, POSTER_TIME, type Anchor, type Stage } from "./stage";
 import { useScreen } from "./use-screen";
 
@@ -14,18 +26,55 @@ const FIRST_LAUNCH = 3; // seconds after the scene appears
 const NEXT_LAUNCH = 40;
 const MINUTE = 60_000;
 
-type Choice = "live" | Exclude<Daytime, "dawn">;
+const OPENING = 1.1; // seconds from the page to full screen
+
+export type Choice = "live" | Exclude<Daytime, "dawn">;
 const choices: Choice[] = ["live", "day", "golden", "night"];
 
-/** The light for a choice. Live follows the real sun over the home city. */
-function lightOf(choice: Choice): Light {
-  if (choice !== "live") return still(choice);
+/** The hour of the day in the home city, with minutes as a fraction */
+export function hourNow() {
+  const [hour, minute] = new Intl.DateTimeFormat("en-GB", {
+    timeZone: home.timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+  })
+    .format()
+    .split(":")
+    .map(Number);
+  return hour + minute / 60;
+}
+
+/**
+ * The light for a choice. Live follows the real sun over the home city, and a
+ * number is an hour of today there.
+ */
+function lightOf(choice: Choice | number): Light {
+  if (typeof choice === "string" && choice !== "live") return still(choice);
   const altitude = (date: Date) =>
     getPosition(date, home.lat, home.lon).altitude;
-  const now = new Date();
-  const soon = new Date(+now + 10 * MINUTE);
-  return lightFor(altitude(now), altitude(soon) > altitude(now));
+  const ahead = choice === "live" ? 0 : (choice - hourNow()) * 60 * MINUTE;
+  const at = new Date(Date.now() + ahead);
+  const soon = new Date(+at + 10 * MINUTE);
+  return lightFor(altitude(at), altitude(soon) > altitude(at));
 }
+
+/** What the full-screen view can do with the scene */
+export interface WorldControls {
+  canvas: HTMLCanvasElement;
+  light(choice: Choice | number): void;
+  /** Flies to a photo pin, or back to the whole city */
+  visit(index: number | null): void;
+  /** Runs after every frame */
+  follow(listener: ((frame: WorldFrame) => void) | null): void;
+}
+export interface WorldFrame {
+  pins: Anchor[];
+  night: number;
+}
+
+const loadHud = () => import("../../world/hud").then(({ Hud }) => Hud);
+const easeInOut = (t: number) =>
+  t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
 
 /** Resolves once the browser has drawn what changed */
 const nextPaint = () =>
@@ -66,11 +115,21 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
   const landmarkButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const selectLandmark = useRef<(name: string | null) => void>(() => {});
   const launch = useRef(() => {});
-  const relight = useRef<(choice: Choice) => void>(() => {});
+  const relight = useRef<(choice: Choice | number) => void>(() => {});
+  const setWorld = useRef<(open: boolean, atOnce: boolean) => void>(() => {});
+  const sky = useRef<HTMLDivElement>(null);
+  const [controls, setControls] = useState<WorldControls>();
+  const [Hud, setHud] = useState<ComponentType<HudProps>>();
+  /** True once the view fills the screen */
+  const [full, setFull] = useState(false);
+  const city = openStop(pack);
+  const address = useSyncExternalStore(onWorldChange, worldCity, () => null);
+  const inWorld = !!city && address === city.id;
   const [choice, setChoice] = useState<Choice>("live");
   const [launches, setLaunches] = useState(0);
   const [live, setLive] = useState(false);
   const [spots, setSpots] = useState<{ name: string; quip?: string }[]>([]);
+  const [finds, setFinds] = useState<HudProps["finds"]>([]);
   const [activeLandmark, setActiveLandmark] = useState<string | null>(null);
 
   useEffect(() => {
@@ -84,12 +143,19 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
     let lightTimer: ReturnType<typeof setInterval> | undefined;
 
     async function start() {
-      const city = await loadPack(pack);
+      const model = await loadPack(pack);
       // Building the city takes a moment, so a theme switch shows first
       await nextPaint();
       if (signal.aborted) return;
-      setSpots(labelled(city).map(({ name, quip }) => ({ name, quip })));
-      stage = await createStage(surface, { pack: city, dark, phone, signal });
+      setFinds(model.finds ?? []);
+      setSpots(named(model).map(({ name, quip }) => ({ name, quip })));
+      stage = await createStage(surface, {
+        pack: model,
+        dark,
+        phone,
+        signal,
+        pins: openStop(pack)?.photos,
+      });
       const scene = stage;
 
       const fit = () =>
@@ -99,7 +165,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
           Math.min(devicePixelRatio, phone ? 1.5 : 1.75)
         );
       fit();
-      let light: Choice = "live";
+      let light: Choice | number = "live";
       scene.setLight(lightOf(light), true);
       await scene.prepare();
       if (signal.aborted) return;
@@ -112,6 +178,11 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       let passed = 1; // how far one scrolls until the hero is gone
       let shown: string | null = null;
       let linked = false;
+      let share = 0; // of the way to full screen
+      let wanted = false;
+      let follow: ((frame: WorldFrame) => void) | null = null;
+      let release: (() => void) | undefined;
+      let fades = false; // opened from further down, where no hero is in sight
       let anchors = scene.anchors();
       const passCard = document.querySelector("[data-pass-card]");
 
@@ -140,7 +211,52 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         const landmark = anchors.landmarks.find(({ name }) => name === shown);
         if (landmark) placeInside(landmarkLabel.current, landmark.label, frame);
         else if (landmarkLabel.current) hide(landmarkLabel.current);
+        if (share > 0) {
+          const { haze, zenith } = scene.sky();
+          const style = sky.current!.style;
+          style.setProperty("--haze", haze);
+          style.setProperty("--zenith", zenith);
+          style.setProperty("--night-share", String(scene.night()));
+          follow?.({ pins: anchors.pins, night: scene.night() });
+        }
       }
+
+      // ---- full screen: the hero grows until it is everything
+      function stepWorld(seconds: number) {
+        if (share === Number(wanted)) return;
+        share += ((wanted ? 1 : -1) * seconds) / OPENING;
+        share = Math.min(1, Math.max(0, share));
+        const open = easeInOut(share);
+        scene.expand(open);
+        sky.current!.style.opacity = String(open);
+        frame.style.opacity = fades ? String(open) : "";
+        setFull(share === 1);
+        if (share > 0) return;
+        release?.();
+        release = undefined;
+        fit();
+      }
+      setWorld.current = (open, atOnce) => {
+        if (open === wanted) return;
+        wanted = open;
+        show(null);
+        if (!open) scene.visit(null);
+        if (open && !release) {
+          const place = frame.parentElement!.getBoundingClientRect();
+          fades = place.bottom < 80 || place.top > innerHeight - 80;
+          const { width, height } = place;
+          scene.startFrom(
+            fades
+              ? { left: 0, top: (innerHeight - height) / 2, width, height }
+              : place
+          );
+          release = takeOver(frame);
+          scene.expand(0.0001);
+          fit();
+        }
+        if (atOnce) stepWorld(OPENING);
+        resume();
+      };
 
       function tick(now: number) {
         ticking = requestAnimationFrame(tick);
@@ -150,7 +266,8 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         time += seconds;
         lastFrame = now;
         if (!reducedMotion) {
-          scene.pullBack(scrollY / passed);
+          stepWorld(seconds);
+          scene.pullBack(wanted ? 0 : scrollY / passed);
           if (time > nextLaunch) fire();
         }
         draw(reducedMotion ? undefined : seconds);
@@ -162,9 +279,11 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       }
       /** Runs only on screen; without motion, only while a rocket flies. */
       function resume() {
-        const wanted =
-          visible && !document.hidden && (!reducedMotion || scene.isFlying());
-        if (!wanted) return pause();
+        const runs =
+          (visible || release) &&
+          !document.hidden &&
+          (!reducedMotion || scene.isFlying());
+        if (!runs) return pause();
         if (ticking) return;
         lastFrame = performance.now();
         ticking = requestAnimationFrame(tick);
@@ -179,11 +298,13 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         if (scene.launch(time)) setLaunches((count) => count + 1);
       }
       launch.current = () => {
+        find("rocket");
         fire();
         resume();
       };
       relight.current = (next) => {
         light = next;
+        if (next === "night") find("night");
         scene.setLight(lightOf(light), reducedMotion);
         redraw();
       };
@@ -216,13 +337,6 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         .catch(() => {}); // no data: the station rests where the poster has it
 
       // ---- pointer: drag to look around, hover or tap a landmark
-      let drag: {
-        x: number;
-        y: number;
-        yaw: number;
-        pitch: number;
-        active: boolean;
-      } | null = null;
       const nearest = (event: PointerEvent, reach: number) => {
         const box = surface.getBoundingClientRect();
         const distance = ({ x, y }: Anchor) =>
@@ -244,6 +358,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       const show = (name: string | null) => {
         if (name === shown) return;
         shown = name;
+        if (name) find(name);
         setActiveLandmark(name);
         scene.choose(name);
         const landmark = anchors.landmarks.find((item) => item.name === name);
@@ -259,87 +374,49 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       const link = (on: boolean) => {
         if (on === linked) return;
         linked = on;
+        if (on) find("station");
         scene.linkStation(on);
         passCard?.toggleAttribute("data-linked", on);
         redraw();
       };
 
-      surface.addEventListener(
-        "pointerdown",
-        (event) => {
-          if (event.button !== 0) return;
-          const isTouch = event.pointerType === "touch";
-          drag = {
-            x: event.clientX,
-            y: event.clientY,
-            ...scene.goal,
-            active: !isTouch,
-          };
-          if (!isTouch) surface.setPointerCapture(event.pointerId);
+      followPointer({
+        surface,
+        scene,
+        signal,
+        isWorld: () => !!release,
+        onMove: redraw,
+        onPoint(event) {
+          const over = event && nearest(event, 60);
+          show(over?.name ?? null);
+          link(!!over?.station);
+          surface.style.cursor =
+            over && (over.pad || over.craft >= 0 || over.name) ? "pointer" : "";
         },
-        { signal }
-      );
-      surface.addEventListener(
-        "pointermove",
-        (event) => {
-          if (drag) {
-            const dx = event.clientX - drag.x;
-            const dy = event.clientY - drag.y;
-            if (!drag.active) {
-              if (Math.hypot(dx, dy) < 6) return;
-              if (Math.abs(dy) > Math.abs(dx)) {
-                drag = null;
-                return;
-              }
-              drag.active = true;
-              surface.setPointerCapture(event.pointerId);
-            }
-            scene.look(drag.yaw - dx * 0.005, drag.pitch + dy * 0.003);
-            redraw();
-          } else if (event.pointerType === "mouse") {
-            const box = surface.getBoundingClientRect();
-            scene.glance(
-              1 - ((event.clientX - box.left) / box.width) * 2,
-              ((event.clientY - box.top) / box.height) * 2 - 1
-            );
-            const over = nearest(event, 60);
-            show(over.name);
-            link(over.station);
-            surface.style.cursor =
-              over.pad || over.craft >= 0 || over.name ? "pointer" : "";
-          }
-        },
-        { signal }
-      );
-      surface.addEventListener(
-        "pointerup",
-        (event) => {
-          const tapped =
-            drag &&
-            Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6;
-          drag = null;
-          if (!tapped) return;
+        onTap(event) {
           const { pad, craft, station, name } = nearest(event, 70);
           if (pad) launch.current();
-          else if (craft >= 0) scene.trick(craft, time);
-          else if (event.pointerType !== "mouse") {
+          else if (craft >= 0) {
+            find("trick");
+            scene.trick(craft, time);
+          } else if (event.pointerType !== "mouse") {
             show(name === shown ? null : name);
             link(station && !linked);
           }
         },
-        { signal }
-      );
-      // The browser takes the pointer over when a finger scrolls the page
-      surface.addEventListener("pointercancel", () => (drag = null), {
-        signal,
       });
-      surface.addEventListener(
-        "pointerleave",
-        (event) => {
-          if (drag || event.pointerType !== "mouse") return;
-          scene.glance(0, 0);
-          show(null);
-          link(false);
+      // The same with the keyboard
+      frame.addEventListener(
+        "keydown",
+        ({ key, target }) => {
+          if (!release || (target as Element).matches("input")) return;
+          const { yaw, pitch } = scene.goal;
+          if (key === "ArrowLeft") scene.look(yaw - 0.12, pitch);
+          else if (key === "ArrowRight") scene.look(yaw + 0.12, pitch);
+          else if (key === "ArrowUp") scene.look(yaw, pitch + 0.08);
+          else if (key === "ArrowDown") scene.look(yaw, pitch - 0.08);
+          else if (key === "+" || key === "=") scene.zoom(1.2);
+          else if (key === "-") scene.zoom(1 / 1.2);
         },
         { signal }
       );
@@ -356,7 +433,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
 
       const onScreen = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
-        passed = frame.getBoundingClientRect().bottom + scrollY;
+        passed = frame.parentElement!.getBoundingClientRect().bottom + scrollY;
         resume();
       });
       onScreen.observe(frame);
@@ -370,10 +447,17 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         onScreen.disconnect();
         onResize.disconnect();
         pause();
+        release?.();
       });
 
       draw();
       setLive(true);
+      setControls({
+        canvas: surface,
+        light: (next) => relight.current(next),
+        visit: (index) => scene.visit(index),
+        follow: (listener) => (follow = listener),
+      });
     }
 
     start().catch((error) => {
@@ -389,16 +473,37 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
     };
   }, [pack, dark, phone, reducedMotion]);
 
+  // The address decides. A link straight into the world skips the flight.
+  const first = useRef(true);
+  useEffect(() => {
+    if (!controls) return;
+    if (inWorld) {
+      loadHud()
+        .then((component) => setHud(() => component))
+        .catch(() => {}); // offline: the view still turns, Back leaves it
+    }
+    setWorld.current(inWorld, first.current);
+    first.current = false;
+  }, [controls, inWorld]);
+
   return (
     <div
       ref={root}
       data-scene={live ? "live" : undefined}
+      data-lenis-prevent={inWorld || undefined}
+      role={inWorld ? "dialog" : undefined}
+      aria-label={inWorld ? `${city.city}, full screen` : undefined}
+      tabIndex={inWorld ? -1 : undefined}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && inWorld) leaveWorld();
+      }}
       className={`absolute inset-0 overflow-hidden transition-opacity duration-500 ${live ? "" : "invisible opacity-0"}`}
     >
+      <div ref={sky} className="world-sky" aria-hidden />
       <canvas
         ref={canvas}
         aria-hidden
-        className="size-full cursor-grab touch-pan-y active:cursor-grabbing"
+        className="relative size-full cursor-grab touch-pan-y active:cursor-grabbing"
       />
       <span
         ref={stationLabel}
@@ -438,7 +543,9 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
                 selectLandmark.current(activeLandmark === name ? null : name)
               }
               onKeyDown={(event) => {
-                if (event.key === "Escape") selectLandmark.current(null);
+                if (event.key !== "Escape" || activeLandmark !== name) return;
+                event.stopPropagation();
+                selectLandmark.current(null);
               }}
               className="sr-only focus:not-sr-only focus:pointer-events-auto focus:absolute focus:top-0 focus:left-0 focus:size-11 focus:rounded-full focus:border-2 focus:border-accent focus:bg-surface/40"
             />
@@ -453,7 +560,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       >
         {phone ? "LC-01 · tap" : "LC-01 · tap to launch"}
       </button>
-      <div className="wrap pointer-events-none absolute inset-x-0 bottom-[calc(var(--hills)+10px)] flex items-center justify-between gap-3">
+      <div className="scene-bar wrap pointer-events-none absolute inset-x-0 bottom-[calc(var(--hills)+10px)] flex items-center justify-between gap-3">
         <div
           role="group"
           aria-label="Light in the scene"
@@ -474,10 +581,29 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
             </button>
           ))}
         </div>
-        <p className="label rounded-full bg-page px-2 text-[10px] text-muted">
+        <p
+          className={`label ml-auto rounded-full bg-page px-2 text-[10px] text-muted ${city ? "max-md:sr-only" : ""}`}
+        >
           Launches: <span className="tabular-nums">{launches}</span>
         </p>
+        {city && (
+          <a
+            href={`#world/${city.id}`}
+            aria-label="Explore world"
+            onPointerEnter={loadHud}
+            onFocus={loadHud}
+            className="explore pointer-events-auto"
+          >
+            Explore<span className="max-md:hidden">&nbsp;world</span>
+            <svg viewBox="0 0 12 12" aria-hidden>
+              <path d="M3 9l6-6M4 3h5v5" />
+            </svg>
+          </a>
+        )}
       </div>
+      {full && city && controls && Hud && (
+        <Hud stop={city} finds={finds} controls={controls} />
+      )}
     </div>
   );
 }

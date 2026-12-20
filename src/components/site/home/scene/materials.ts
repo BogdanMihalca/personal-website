@@ -331,6 +331,7 @@ export function createMaterials(
     accentColor,
     night,
     clock,
+    backdrop,
     /** Adds one piece to a parent. */
     add(
       parent: Object3D,

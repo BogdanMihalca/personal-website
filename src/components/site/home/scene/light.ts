@@ -18,6 +18,9 @@ interface Look {
   ground: Color;
   fill: number;
   night: number;
+  /** The sky of the full-screen view: at the horizon, and overhead */
+  haze: Color;
+  zenith: Color;
 }
 
 const look = (
@@ -27,7 +30,9 @@ const look = (
   sky: number,
   ground: number,
   fill: number,
-  night: number
+  night: number,
+  haze: number,
+  zenith: number
 ): Look => ({
   from: new Vector3(...from),
   sun: new Color(sun),
@@ -36,13 +41,55 @@ const look = (
   ground: new Color(ground),
   fill,
   night,
+  haze: new Color(haze),
+  zenith: new Color(zenith),
 });
 
 const looks: Record<Daytime, Look> = {
-  dawn: look([32, 11, 10], 0xffc3a0, 2.5, 0xd5dcfa, 0xb79fa6, 1.45, 0.12),
-  day: look([-18, 34, 18], 0xfff3df, 2.6, 0xe6efff, 0xd8c9b0, 1.6, 0),
-  golden: look([-34, 11, 8], 0xffb87e, 2.7, 0xdfd9ee, 0xb08f80, 1.55, 0.12),
-  night: look([16, 26, 10], 0xa9bcff, 1.1, 0x6b7fb8, 0x3a3550, 1.5, 1),
+  dawn: look(
+    [32, 11, 10],
+    0xffc3a0,
+    2.5,
+    0xd5dcfa,
+    0xb79fa6,
+    1.45,
+    0.12,
+    0xf7e3da,
+    0xa9bfe4
+  ),
+  day: look(
+    [-18, 34, 18],
+    0xfff3df,
+    2.6,
+    0xe6efff,
+    0xd8c9b0,
+    1.6,
+    0,
+    0xebf2f6,
+    0x9cc8e4
+  ),
+  golden: look(
+    [-34, 11, 8],
+    0xffb87e,
+    2.7,
+    0xdfd9ee,
+    0xb08f80,
+    1.55,
+    0.12,
+    0xf8dfc4,
+    0x9aaed6
+  ),
+  night: look(
+    [16, 26, 10],
+    0xa9bcff,
+    1.1,
+    0x6b7fb8,
+    0x3a3550,
+    1.5,
+    1,
+    0x0c2238,
+    0x030b16
+  ),
 };
 
 /** A mix of two looks: how the light changes while the sun climbs or sinks. */
@@ -72,6 +119,8 @@ const copyOf = (a: Look): Look => ({
   sun: a.sun.clone(),
   sky: a.sky.clone(),
   ground: a.ground.clone(),
+  haze: a.haze.clone(),
+  zenith: a.zenith.clone(),
 });
 
 function blend(into: Look, a: Look, b: Look, t: number) {
@@ -79,6 +128,8 @@ function blend(into: Look, a: Look, b: Look, t: number) {
   into.sun.lerpColors(a.sun, b.sun, t);
   into.sky.lerpColors(a.sky, b.sky, t);
   into.ground.lerpColors(a.ground, b.ground, t);
+  into.haze.lerpColors(a.haze, b.haze, t);
+  into.zenith.lerpColors(a.zenith, b.zenith, t);
   into.power = MathUtils.lerp(a.power, b.power, t);
   into.fill = MathUtils.lerp(a.fill, b.fill, t);
   into.night = MathUtils.lerp(a.night, b.night, t);
@@ -143,6 +194,7 @@ export function createLight(
       return true;
     },
     isMoving: () => progress < 1,
+    sky: () => ({ haze: now.haze, zenith: now.zenith }),
     dispose: () => sun.shadow.dispose(),
   };
 }

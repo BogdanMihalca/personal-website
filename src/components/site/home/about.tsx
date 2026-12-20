@@ -64,17 +64,36 @@ export function About() {
             More about me
             <Arrow />
           </Link>
-          <span className="meta text-muted">
-            {home.previousCities.map(({ city }) => (
-              <span key={city}>
-                {city}
-                <Arrow />{" "}
-              </span>
-            ))}
-            {home.city}
-          </span>
+          <WayHere />
         </p>
       </div>
     </Channel>
+  );
+}
+
+/** The flight from the last city to this one. It leads into the world. */
+function WayHere() {
+  const { city: before } = home.previousCities.at(-1) ?? {};
+  if (!before) return null;
+  const way = (
+    <>
+      {before}
+      <svg viewBox="0 0 96 26" className="h-[26px] w-24" aria-hidden>
+        <path className="way-arc" d="M4 23Q48-9 92 23" />
+        <circle cx="4" cy="23" r="2.5" />
+        <circle cx="92" cy="23" r="2.5" />
+        <path className="way-plane" d="M-5-3.4 5 0-5 3.4-3 0Z" />
+      </svg>
+      <span className="sr-only"> to </span>
+      {home.city}
+    </>
+  );
+  const className = "way meta inline-flex items-end gap-2 text-muted";
+  return home.scene.pack ? (
+    <a href={`#world/${home.scene.pack}`} className={className}>
+      {way}
+    </a>
+  ) : (
+    <span className={className}>{way}</span>
   );
 }

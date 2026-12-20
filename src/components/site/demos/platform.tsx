@@ -1,9 +1,23 @@
 // Purely simulated: generic names, and no script is ever added to the page
 const remotes = [
-  { name: "Remote A", x: 30 },
-  { name: "Remote B", x: 200 },
-  { name: "Remote C", x: 370 },
+  { name: "Remote A", x: 30, color: "--sea" },
+  { name: "Remote B", x: 200, color: "--hill" },
+  { name: "Remote C", x: 370, color: "--roof" },
 ];
+
+const clay = (color: string, share: number) =>
+  `color-mix(in oklab, var(${color}) ${share}%, var(--surface))`;
+
+/** A block of clay: its side below, its top above */
+function Slab(props: { x: number; y: number; width: number; color: string }) {
+  const { color, y, ...box } = props;
+  return (
+    <>
+      <rect {...box} y={y + 6} height="44" rx="10" fill={clay(color, 62)} />
+      <rect {...box} y={y} height="44" rx="10" fill={clay(color, 26)} />
+    </>
+  );
+}
 
 interface PlatformDemoProps {
   /** How often the button was pressed */
@@ -30,38 +44,23 @@ export function PlatformDemo({
         role="img"
         aria-label={`One shell application loading three remote applications.${blocked ? " A script that tried to reach the shell was stopped." : ""}`}
       >
+        <rect width="520" height="190" fill={clay("--sea", 9)} />
         <path
           d="M260 68V100H90V124M260 100V124M260 100H430V124"
           fill="none"
-          stroke="var(--muted)"
-          strokeOpacity="0.5"
-          strokeWidth="1.4"
+          stroke={clay("--ink", 30)}
+          strokeWidth="5"
+          strokeLinejoin="round"
         />
         <g fontSize="15" textAnchor="middle" fill="var(--ink)">
-          <rect
-            x="190"
-            y="24"
-            width="140"
-            height="44"
-            rx="8"
-            fill="var(--page)"
-            stroke="var(--ink)"
-          />
+          <Slab x={190} y={24} width={140} color="--gold" />
           <text x="260" y="51" fontWeight="600">
             Shell
           </text>
-          {remotes.map(({ name, x }) => (
+          {remotes.map(({ name, x, color }) => (
             <g key={name}>
-              <rect
-                x={x}
-                y="124"
-                width="120"
-                height="42"
-                rx="8"
-                fill="var(--surface)"
-                stroke="var(--line)"
-              />
-              <text x={x + 60} y="150">
+              <Slab x={x} y={124} width={120} color={color} />
+              <text x={x + 60} y="151">
                 {name}
               </text>
             </g>

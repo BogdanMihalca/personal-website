@@ -61,9 +61,11 @@ Done on 20 Dec 2026, results in `docs/redesign/v4-phase-b/`. "Explore world" mov
 
 ### Phase C: full-screen home city and scroll
 
-- [ ] Full-screen world with its own address, photo pins, time slider, discoveries, Journey Route
-- [ ] Journey strip on the home page, scroll-driven demos, clay case studies, About details, night skyline
+- [x] Full-screen world with its own address, photo pins, time slider, discoveries, Journey Route
+- [x] Journey strip on the home page, scroll-driven demos, clay case studies, About details, night skyline
 - Gate: keyboard, touch, reduced motion, all Easter eggs, budgets
+
+Done on 20 Dec 2026, results and one open test in `docs/redesign/v4-phase-c/`. Photos are placeholders.
 
 ### Phase D: Oradea, Bangkok, Bali
 

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, type ComponentType } from "react";
+import { worldCity } from "../../world/address";
+import { followWorldLinks } from "../../world/link-listener";
 
 /** Not in every browser, so not in TypeScript's types */
 interface DeviceHints {
@@ -46,8 +48,16 @@ export function SceneLoader({ pack }: { pack: string | null }) {
   }> | null>(null);
 
   useEffect(() => {
-    if (!canRun()) return;
+    if (!canRun())
+      return followWorldLinks(
+        () => false,
+        () => {}
+      );
     const stop = new AbortController();
+    const unlink = followWorldLinks(
+      () => true,
+      () => load()
+    );
     const once = { once: true, passive: true, signal: stop.signal };
     const load = () => {
       if (stop.signal.aborted) return;
@@ -64,9 +74,13 @@ export function SceneLoader({ pack }: { pack: string | null }) {
       "requestIdleCallback" in window
         ? requestIdleCallback(load, { timeout: 1500 })
         : setTimeout(load, 200);
-    if (document.readyState === "complete") idle();
+    if (worldCity()) load();
+    else if (document.readyState === "complete") idle();
     else window.addEventListener("load", idle, once);
-    return () => stop.abort();
+    return () => {
+      stop.abort();
+      unlink();
+    };
   }, []);
 
   return Live && <Live pack={pack} />;

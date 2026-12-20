@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import labels from "@/components/site/home/poster-labels.json";
 import { loadPack } from "@/scenes";
-import { labelled } from "@/scenes/types";
+import { named } from "@/scenes/types";
 import { home, person } from "@/site.config";
 import { Arrow } from "../arrow";
 import { PassCard } from "./pass-card";
@@ -83,7 +83,7 @@ function OrbitOnly() {
 }
 
 export async function Hero() {
-  const landmarks = labelled(await loadPack(pack));
+  const landmarks = named(await loadPack(pack));
 
   return (
     <div data-tone="hero" className="overflow-hidden">

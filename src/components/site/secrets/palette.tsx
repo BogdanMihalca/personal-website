@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { isOpen, journey } from "@/content/journey";
 import { products } from "@/content/work";
 import type { NoteTitle } from "@/lib/data/notes";
 import { person, siteUrl } from "@/site.config";
@@ -22,6 +23,10 @@ const pages = [
   ["About", "/about"],
   ["Contact", "/contact"],
 ];
+
+const world = journey
+  .filter(isOpen)
+  .map(({ id, city }) => [`Explore ${city}`, `#world/${id}`]);
 
 const LATEST = 5;
 
@@ -89,7 +94,10 @@ export function Palette({ onClose }: { onClose: () => void }) {
   const go = (path: string) => {
     handedOff.current = true;
     onClose();
-    router.push(path);
+    // The scene on the home page listens for its links
+    const link = document.querySelector<HTMLElement>(`a[href="${path}"]`);
+    if (path.startsWith("#") && link) link.click();
+    else router.push(path.startsWith("#") ? `/${path}` : path);
   };
   const copy = (text: string | undefined, done: string) => {
     if (!text) {
@@ -182,7 +190,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
             </Command.Group>
           )}
           <Command.Group heading="Go to">
-            {pages.map(([name, path]) => (
+            {[...pages, ...world].map(([name, path]) => (
               <Command.Item
                 key={path}
                 value={`page ${name}`}

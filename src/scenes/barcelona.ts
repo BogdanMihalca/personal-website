@@ -139,6 +139,14 @@ export const barcelona: CityPack = {
       label: 2.6,
       hover: 0.5,
     },
+    {
+      kind: "cafe",
+      at: [-2.6, coast(-2.6) - 2.05],
+      name: "Coffee stop",
+      quip: "Specialty coffee. The exact address follows.",
+      label: 1.1,
+      hover: 0.3,
+    },
     { kind: "twins", at: [3, coast(3) - 2.1], turn: 0.1 }, // Port Olímpic
     { kind: "pylon", at: BEACH_TOWER },
     { kind: "pylon", at: PIER_TOWER, scale: 1.15 },
@@ -151,6 +159,25 @@ export const barcelona: CityPack = {
       hover: 0.6,
     },
     { kind: "mast", at: [-13.4, -13.6] }, // Collserola tower
+  ],
+  movers: {
+    runner: { name: "A runner", quip: "Easy 10K, they said." },
+    cabin: {
+      name: "Cable car",
+      quip: "From the beach to the hill, over the port.",
+    },
+  },
+  finds: [
+    { id: "rocket", title: "Lift-off", hint: "Something waits on a pad" },
+    { id: "station", title: "Contact", hint: "Point at the ISS" },
+    { id: "trick", title: "Barrel roll", hint: "Tap a plane" },
+    { id: "A runner", title: "10K", hint: "Someone is in a hurry by the sea" },
+    { id: "Coffee stop", title: "Caffeine", hint: "Follow the steam" },
+    { id: "Cable car", title: "Red cabin", hint: "Look up over the port" },
+    { id: "Columbus", title: "That way", hint: "He is pointing at something" },
+    { id: "El Prat Airport", title: "Boarding", hint: "Head south-west" },
+    { id: "night", title: "Lights on", hint: "Wait until it gets dark" },
+    { id: "photo", title: "Postcard", hint: "Open a photo" },
   ],
   cableCar: [
     { at: BEACH_TOWER, height: 3.15 },

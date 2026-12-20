@@ -57,7 +57,7 @@ export function Notes({ lead, notes, total }: HomeNotes) {
       )}
 
       <div className="mt-6 lg:mt-10">
-        <NoteRows notes={notes} heading="h3" />
+        <NoteRows notes={notes} heading="h3" art />
       </div>
       <p className="mt-7">
         <Link href="/blog" prefetch={false} className="text-link">

@@ -1,4 +1,5 @@
 import type { ReactNode, SVGProps } from "react";
+import { stamps } from "@/scenes/stamps";
 
 type ArtProps = SVGProps<SVGSVGElement> & {
   size?: number;
@@ -333,6 +334,16 @@ export function RunArt({ size = 64 }: { size?: number }) {
         strokeWidth="3"
       />
       <circle cx="41" cy="16.5" r="4" fill="var(--roof)" />
+    </Art>
+  );
+}
+
+/** A small clay mark per city, like a stamp in a passport */
+export function CityStamp({ city }: { city: string }) {
+  return (
+    <Art size={64}>
+      <Ground />
+      {stamps[city]}
     </Art>
   );
 }

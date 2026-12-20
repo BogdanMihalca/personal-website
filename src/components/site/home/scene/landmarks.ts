@@ -534,6 +534,45 @@ export const landmarkShapes: Record<LandmarkKind, () => BufferGeometry> = {
     return paint(parts);
   },
 
+  // A kiosk by the promenade with two tables
+  cafe() {
+    const parts: Part[] = [
+      { geometry: box(0.62, 0.42, 0.4, 0.05), color: "#f3ead9" },
+      {
+        geometry: box(0.44, 0.2, 0.06, 0.02),
+        color: "#5a3422",
+        at: [0, 0.14, 0.19],
+        lamp: 2.4,
+      },
+      {
+        geometry: box(0.7, 0.06, 0.48, 0.02),
+        color: "#c65d3b",
+        at: [0, 0.42, 0],
+        lamp: 0.5,
+      },
+    ];
+    for (let i = 0; i < 5; i += 1) {
+      parts.push({
+        geometry: box(0.13, 0.025, 0.24, 0.01),
+        color: i % 2 ? "#f6f3ec" : "#c65d3b",
+        at: [(i - 2) * 0.14, 0.36, 0.3],
+        turn: [0.4, 0, 0],
+        lamp: 0.5,
+      });
+    }
+    for (const x of [-0.42, 0.42]) {
+      parts.push(
+        { geometry: rod(0.012, 0.14), color: "#2a3340", at: [x, 0.07, 0.42] },
+        {
+          geometry: new CylinderGeometry(0.09, 0.09, 0.02, 14),
+          color: "#f6f3ec",
+          at: [x, 0.15, 0.42],
+        }
+      );
+    }
+    return paint(parts);
+  },
+
   // Pontoons with yachts
   marina() {
     const parts: Part[] = [];

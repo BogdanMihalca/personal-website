@@ -44,6 +44,8 @@ interface Crowd {
   /** Points its nose up and down with the path */
   climbs?: boolean;
   /** Starts slowly and gets faster, like a plane on its runway */
+  /** Grows from nothing and shrinks away again, like steam */
+  vanishes?: boolean;
   takesOff?: boolean;
 }
 
@@ -75,6 +77,7 @@ export async function createLife(
     colors,
     climbs,
     takesOff,
+    vanishes,
   }: Crowd) {
     const [mesh, ...others] = layers.map(([geometry, material]) => {
       const layer = new InstancedMesh(geometry, material, count);
@@ -132,11 +135,22 @@ export async function createLife(
           turn.multiply(nose.setFromAxisAngle(ACROSS, -Math.asin(heading.y)));
         mesh.setMatrixAt(
           i,
-          place.compose(at, turn, scale.setScalar(member.size))
+          place.compose(
+            at,
+            turn,
+            scale.setScalar(
+              member.size * (vanishes ? Math.sin(share * Math.PI) : 1)
+            )
+          )
         );
       });
       mesh.instanceMatrix.needsUpdate = true;
     });
+    /** Where the first of them is right now */
+    return (into: Vector3) => {
+      mesh.getMatrixAt(0, place);
+      return into.setFromMatrixPosition(place);
+    };
   }
 
   // ---- the promenade
@@ -175,7 +189,7 @@ export async function createLife(
     });
   }
   // Someone is always running their 10K along the sea
-  crowd({
+  const runner = crowd({
     layers: [[person("#e4572e", "#16233b"), materials.life]],
     path: walk,
     count: 2,
@@ -252,6 +266,7 @@ export async function createLife(
   await breathe();
 
   // ---- the red cable car: beach, harbour, Montjuïc
+  let cabin: typeof runner | undefined;
   if (pack.cableCar) {
     const stops = pack.cableCar.map(
       ({ at: [x, z], height }) =>
@@ -271,7 +286,7 @@ export async function createLife(
       new MeshStandardMaterial({ color: 0x4a5866, roughness: 0.8 })
     );
     scene.add(rope);
-    crowd({
+    cabin = crowd({
       layers: [
         [
           paint([
@@ -341,6 +356,29 @@ export async function createLife(
       size: [size * 0.8, size * 0.6, size],
     }))
   );
+  const coffee = pack.landmarks.find(({ kind }) => kind === "cafe");
+  if (coffee) {
+    const [x, z] = coffee.at;
+    const y = land(x, z) + 0.4;
+    crowd({
+      layers: [
+        [
+          paint([{ geometry: blob.clone(), color: "#ffffff" }]),
+          materials.cloud,
+        ],
+      ],
+      path: new CatmullRomCurve3([
+        new Vector3(x, y, z),
+        new Vector3(x + 0.1, y + 0.4, z),
+        new Vector3(x - 0.04, y + 0.8, z),
+        new Vector3(x + 0.14, y + 1.2, z),
+      ]),
+      count: 7,
+      speed: 0.22,
+      size: 0.1,
+      vanishes: true,
+    });
+  }
   blob.dispose();
   const sky: Spot[] = [
     [WEST, -14],
@@ -361,5 +399,7 @@ export async function createLife(
 
   return {
     update: (time: number) => updates.forEach((update) => update(time)),
+    /** Things one can point at although they move */
+    movers: { runner, cabin },
   };
 }

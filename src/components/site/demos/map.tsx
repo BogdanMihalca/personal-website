@@ -27,6 +27,69 @@ const before = distance(asEntered);
 const after = distance(shortest);
 const km = (value: number) => `${value.toFixed(1)} km`;
 
+const clay = (color: string, share: number) =>
+  `color-mix(in oklab, var(${color}) ${share}%, var(--surface))`;
+
+/** A small clay town under the route: blocks, a park and a river */
+function Town() {
+  const blocks: [number, number, number, number][] = [];
+  for (let row = 0; row < 4; row += 1) {
+    for (let column = 0; column < 9; column += 1) {
+      if ((row === 1 || row === 2) && column > 3 && column < 6) continue;
+      const x = column * 60 - 14 + (row % 2) * 8;
+      blocks.push([x, row * 58 + 8, 46, 40]);
+    }
+  }
+  return (
+    <g>
+      <rect width="520" height="220" fill={clay("--gold", 12)} />
+      <path
+        d="M-10 206C90 176 150 214 250 200S420 150 530 176V230H-10Z"
+        fill={clay("--sea", 30)}
+      />
+      {blocks.map(([x, y, width, height], i) => (
+        <g key={i}>
+          <rect
+            x={x}
+            y={y + 4}
+            width={width}
+            height={height}
+            rx="9"
+            fill={clay("--ink", 14)}
+          />
+          <rect
+            x={x}
+            y={y}
+            width={width}
+            height={height}
+            rx="9"
+            fill={i % 5 === 2 ? clay("--roof", 30) : clay("--gold", 24)}
+          />
+        </g>
+      ))}
+      <rect
+        x="226"
+        y="68"
+        width="120"
+        height="92"
+        rx="22"
+        fill={clay("--hill", 36)}
+      />
+      {[
+        [250, 92],
+        [276, 138],
+        [318, 96],
+        [322, 136],
+      ].map(([x, y]) => (
+        <g key={x}>
+          <circle cx={x + 2} cy={y + 3} r="9" fill={clay("--hill", 62)} />
+          <circle cx={x} cy={y} r="9" fill={clay("--hill", 78)} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
 interface MapDemoProps {
   optimised?: boolean;
   /** The first route draws itself */
@@ -58,14 +121,6 @@ export function MapDemo({
         }
       >
         <defs>
-          <pattern
-            id="map-grid"
-            width="40"
-            height="40"
-            patternUnits="userSpaceOnUse"
-          >
-            <path d="M40 0H0V40" fill="none" stroke="var(--line)" />
-          </pattern>
           {drawing && (
             <mask id="map-draw" maskUnits="userSpaceOnUse">
               <path
@@ -75,17 +130,17 @@ export function MapDemo({
                 stroke="#fff"
                 strokeWidth="6"
                 strokeDasharray="1"
-                className="draw-route"
+                strokeDashoffset="calc(1 - var(--route, 0))"
               />
             </mask>
           )}
         </defs>
-        <rect width="520" height="220" fill="url(#map-grid)" />
+        <Town />
         <path
           d={path(asEntered)}
           fill="none"
-          stroke="var(--muted)"
-          strokeWidth="1.5"
+          stroke="var(--ink)"
+          strokeWidth="1.6"
           strokeDasharray="4 5"
           className="transition-opacity duration-300 motion-reduce:transition-none"
           opacity={optimised ? 0.35 : 1}
@@ -107,11 +162,19 @@ export function MapDemo({
               : ""
           }
         />
-        <g fill="var(--surface)" stroke="var(--ink)" strokeWidth="1.6">
-          {stops.map(([x, y]) => (
-            <circle key={x} cx={x} cy={y} r="5" />
-          ))}
-        </g>
+        {stops.map(([x, y]) => (
+          <g key={x}>
+            <ellipse cx={x} cy={y + 5} rx="7" ry="3" fill="rgb(0 0 0 / 0.16)" />
+            <circle
+              cx={x}
+              cy={y}
+              r="6"
+              fill="var(--surface)"
+              stroke="var(--ink)"
+              strokeWidth="2"
+            />
+          </g>
+        ))}
       </svg>
       <figcaption className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
         <div>
