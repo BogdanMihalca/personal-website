@@ -1,7 +1,9 @@
 import { getTimes } from "suncalc";
-import { getNextPass } from "@/lib/iss";
+import { getNextPasses } from "@/lib/iss";
 import { coordinates, home, station } from "@/site.config";
+import { passDay, passTime } from "./home/pass-card";
 import { LocalTime } from "./local-time";
+import { Upcoming } from "./upcoming";
 
 function sunset(): string | null {
   const time = getTimes(new Date(), home.lat, home.lon).sunset;
@@ -13,8 +15,8 @@ function sunset(): string | null {
   }).format(time);
 }
 
-export function StatusBar() {
-  const pass = getNextPass();
+export async function StatusBar() {
+  const passes = await getNextPasses();
   const sunsetTime = sunset();
 
   return (
@@ -31,7 +33,18 @@ export function StatusBar() {
         {sunsetTime && (
           <span className="max-md:hidden">Sunset {sunsetTime}</span>
         )}
-        <span>{pass ? `ISS next pass ${pass.time}` : "ISS data resting"}</span>
+        <span>
+          <Upcoming
+            ends={passes?.map(({ end }) => +end) ?? []}
+            fallback={passes ? "No ISS pass this week" : "ISS data resting"}
+          >
+            {(passes ?? []).map((pass) => (
+              <span key={+pass.start}>
+                ISS next pass {passDay(pass)} {passTime(pass)}
+              </span>
+            ))}
+          </Upcoming>
+        </span>
         <span className="ml-auto text-muted max-lg:hidden">
           All systems nominal
         </span>

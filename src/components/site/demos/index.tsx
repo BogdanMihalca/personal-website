@@ -1,13 +1,33 @@
 import type { ReactNode } from "react";
-import { MapPanel } from "./map-panel";
-import { PlanFlipPanel } from "./planflip-panel";
-import { PlatformPanel } from "./platform-panel";
-import { WealthDashPanel } from "./wealthdash-panel";
+import { DemoLoader } from "./loader";
+import { MapDemo } from "./map";
+import { PlanFlipDemo } from "./planflip";
+import { PlatformDemo } from "./platform";
+import { WealthDashDemo } from "./wealthdash";
 
-/** The demo of each work item, by slug. */
+/**
+ * The demo of each work item, by slug. The first state is part of the HTML; the
+ * loader makes it work when the reader gets close.
+ */
 export const demos: Record<string, ReactNode> = {
-  wealthdash: <WealthDashPanel />,
-  planflip: <PlanFlipPanel />,
-  "mapbox-migration": <MapPanel />,
-  "fintech-platform": <PlatformPanel />,
+  wealthdash: (
+    <DemoLoader name="wealthdash">
+      <WealthDashDemo />
+    </DemoLoader>
+  ),
+  planflip: (
+    <DemoLoader name="planflip">
+      <PlanFlipDemo />
+    </DemoLoader>
+  ),
+  "mapbox-migration": (
+    <DemoLoader name="map">
+      <MapDemo />
+    </DemoLoader>
+  ),
+  "fintech-platform": (
+    <DemoLoader name="platform">
+      <PlatformDemo />
+    </DemoLoader>
+  ),
 };

@@ -4,6 +4,7 @@ import { spawn, spawnSync } from "node:child_process";
 import {
   constants,
   cpSync,
+  existsSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -11,6 +12,50 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
+import puppeteer from "puppeteer-core";
+
+/** The generic 3D city draws, and no label names a landmark. Needs Chrome. */
+async function checkScene(url) {
+  const chrome = [
+    process.env.CHROME_PATH,
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/usr/bin/google-chrome",
+  ].find((path) => path && existsSync(path));
+  if (!chrome) {
+    console.log("SKIP the 3D scene: no Chrome found, set CHROME_PATH");
+    return;
+  }
+  const browser = await puppeteer.launch({
+    executablePath: chrome,
+    headless: true,
+    // Servers have no graphics card
+    args: ["--enable-unsafe-swiftshader"],
+  });
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1440, height: 1200 });
+    await page.goto(url);
+    const live = await page
+      .waitForSelector('[data-scene="live"]', { timeout: 60_000 })
+      .then(
+        () => true,
+        () => false
+      );
+    check(live, "the generic 3D scene draws");
+    const labels = await page.$$eval("[data-scene] .label", (elements) =>
+      elements.map((element) => element.textContent).filter(Boolean)
+    );
+    check(
+      labels.length === 2 && /^ISS/.test(labels[0]) && /LC-01/.test(labels[1]),
+      `only the ISS and the pad have labels: ${labels.join(", ")}`
+    );
+    if (process.env.SCREENSHOT) {
+      await page.screenshot({ path: process.env.SCREENSHOT });
+    }
+  } finally {
+    await browser.close();
+  }
+}
 
 if (!process.env.DATABASE_URL) {
   console.error("Set DATABASE_URL to a test database first.");
@@ -103,7 +148,7 @@ try {
     !/Sagrada|Gl[oò]ries|Tibidabo|Montju[iï]c|Hotel W/i.test(html),
     "no Barcelona landmark is named"
   );
-  // The generic 3D city is checked here too once the live scene exists (Phase 3)
+  await checkScene(url);
 } catch (error) {
   failed += 1;
   console.error(error.message);

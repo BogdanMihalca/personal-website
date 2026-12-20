@@ -42,6 +42,52 @@
   }
 }
 
+/* The live scene fades in over the poster, which must not shine through it */
+.hero-still {
+  transition: opacity 500ms;
+}
+.hero-scene:has([data-scene="live"]) .hero-still {
+  opacity: 0;
+}
+
+/* Demo figures: a strip of ten digits behind a window one line high. Whole
+   pixels, or the ninth digit would sit nine rounding errors too high. */
+.rolling-number {
+  display: inline-flex;
+  line-height: round(1.4em, 1px);
+  white-space: pre;
+  font-variant-numeric: tabular-nums;
+}
+.rolling-digit {
+  display: inline-block;
+  height: 1lh;
+  overflow: hidden;
+  &::before {
+    content: "0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";
+    display: block;
+    white-space: pre;
+    transform: translateY(calc(var(--digit) * -1lh));
+    transition: transform 300ms ease-out;
+  }
+}
+.vote-flip {
+  animation: vote-flip 250ms ease-out backwards;
+}
+@keyframes vote-flip {
+  from {
+    opacity: 0;
+    transform: rotateY(90deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rolling-digit::before {
+    transition: none;
+  }
+  .vote-flip {
+    animation: none;
+  }
+}
+
 /* Channel headers and rows fade up once. Reveal.tsx sets "wait" only on
    elements below the fold, so nothing is hidden without JavaScript. Screens
    only: a printed page never scrolls. */

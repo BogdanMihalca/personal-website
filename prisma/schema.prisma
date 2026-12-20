@@ -226,3 +226,14 @@ enum UserRole {
   EDITOR
   ADMIN
 }
+
+/// Orbit elements (a TLE) of one satellite, refreshed from CelesTrak
+model OrbitData {
+  /// NORAD catalogue number: the ISS is 25544
+  satelliteId Int      @id
+  line1       String
+  line2       String
+  fetchedAt   DateTime
+  /// The next refresh may start after this. Moving it forward is also the lock.
+  nextCheckAt DateTime
+}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { IssPosition } from "@/components/site/iss-position";
 import { PageHeader } from "@/components/site/page-header";
 
 export const metadata: Metadata = {
@@ -15,7 +16,7 @@ export default function NotFound() {
       intro="We lost contact with this page."
     >
       <p className="label mt-6 text-muted">
-        ISS position: data is resting. Back soon.
+        <IssPosition />
       </p>
       <div className="mt-8 flex flex-wrap gap-3">
         <Link href="/" prefetch={false} className="btn btn-primary">

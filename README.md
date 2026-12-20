@@ -25,6 +25,10 @@ The home page and the notes read from the database, so they show the "Interferen
 | `src/content/` | Text for the products, case studies and fixed pages |
 | `src/styles/design.css` | Design tokens and shared styles, used by the site and the dashboard |
 | `src/app/(site)/` | Every public page |
+| `src/components/site/home/scene/` | The 3D city (three.js). Loads after first paint on top of a poster. |
+| `src/scenes/` | Cities for the 3D scene: coast, blocks, landmarks |
+| `src/lib/iss.ts`, `src/lib/orbit.ts` | ISS orbit data, live position and next visible pass |
+| `src/components/site/demos/` | The four product demos |
 | `src/components/site/consent/` | The cookie card. Nothing from Google loads before a visitor allows it. |
 | `src/components/site/discussion/` | Likes, shares and comments under a note |
 | `src/app/(dashboard)/`, `src/components/dashboard/` | The CMS, for signed-in authors and admins |
@@ -41,12 +45,17 @@ The home page and the notes read from the database, so they show the "Interferen
 | `AUTOMATION_API_KEY`, `AUTOMATED_AUTHOR_ID` | The automation API |
 | `SHARE_HOOK_URL` | Sharing posts |
 | `CONTACT_HOOK_URL`, `CONTACT_AUTHENTICATION` | The contact and data deletion forms |
+| `ORBIT_REFRESH` | Set to `1` in production only. Fetches a new ISS orbit from CelesTrak, at most every 6 hours. Without it the site uses the bundled orbit, which is good for two weeks. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Bot check on the forms |
 
 ## Scripts
 
 - `npm run check-city`: no city facts are hard-coded outside the config
 - `npm run test-city`: builds the site for another city and checks the result. Needs a database.
-- `npm run render-posters`: renders the hero posters again
+- `npm run render-posters`: renders the hero posters from the 3D scene. Run it after changing the scene or a city, and commit the result. Needs Chrome.
+
+`npm run test-city` also checks the 3D scene when Chrome is installed.
+
+`satellite.js` stays on version 6: version 7 makes `next build` hang.
 
 Posts sent to the automation API without a `status` are saved as drafts.

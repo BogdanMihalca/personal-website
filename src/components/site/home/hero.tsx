@@ -1,9 +1,12 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import labels from "@/components/site/home/poster-labels.json";
+import { loadPack } from "@/scenes";
+import { labelled } from "@/scenes/types";
 import { home, person } from "@/site.config";
 import { Arrow } from "../arrow";
 import { PassCard } from "./pass-card";
+import { SceneLoader } from "./scene/loader";
 
 const { pack } = home.scene;
 
@@ -62,25 +65,26 @@ const preloads = [
 function OrbitOnly() {
   return (
     <svg
-      viewBox="0 0 1440 240"
+      viewBox="0 0 1440 600"
       preserveAspectRatio="xMidYMid slice"
-      className="mt-6 block h-[180px] w-full md:h-[240px]"
-      aria-hidden
+      className="size-full"
     >
       <path
-        d="M-20 220Q720 -80 1460 220"
+        d="M-20 320Q720 20 1460 320"
         fill="none"
         stroke="var(--accent)"
         strokeOpacity="0.5"
         strokeWidth="1.5"
         strokeDasharray="10 12"
       />
-      <circle cx="900" cy="79" r="6" fill="var(--accent)" />
+      <circle cx="900" cy="179" r="6" fill="var(--accent)" />
     </svg>
   );
 }
 
-export function Hero() {
+export async function Hero() {
+  const landmarks = labelled(await loadPack(pack));
+
   return (
     <div className="overflow-hidden border-b border-line">
       {pack &&
@@ -126,19 +130,33 @@ export function Hero() {
         <PassCard />
       </div>
 
-      {pack ? (
+      <div className="hero-scene relative h-[380px] md:mt-2 md:h-[600px]">
         <div
-          className="poster relative h-[380px] md:mt-2 md:h-[600px]"
-          style={posters}
+          className={`hero-still absolute inset-0 ${pack ? "poster" : ""}`}
+          style={pack ? posters : undefined}
           aria-hidden
         >
-          <SceneLabels size="phone" />
-          <SceneLabels size="desktop" />
+          {pack ? (
+            <>
+              <SceneLabels size="phone" />
+              <SceneLabels size="desktop" />
+            </>
+          ) : (
+            <OrbitOnly />
+          )}
         </div>
-      ) : (
-        <OrbitOnly />
-      )}
-      <p className="sr-only">{home.scene.summary}</p>
+        <SceneLoader pack={pack} />
+      </div>
+      <div className="sr-only">
+        <p>{home.scene.summary}</p>
+        {landmarks.length > 0 && (
+          <ul aria-label="In the scene">
+            {landmarks.map(({ name }) => (
+              <li key={name}>{name}</li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
