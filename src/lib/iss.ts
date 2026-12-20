@@ -43,11 +43,10 @@ export async function getOrbit(): Promise<Tle | null> {
 }
 
 /**
- * Fetches a new orbit when the stored one is older than 6 hours. Only runs where
- * ORBIT_REFRESH=1, so previews and builds never call CelesTrak.
+ * Fetches a new orbit when the stored one is older than 6 hours. The database
+ * keeps the time of the next try, so all servers together ask CelesTrak once.
  */
 export async function refreshOrbit() {
-  if (process.env.ORBIT_REFRESH !== "1") return;
   const stored = await readStored();
   const now = new Date();
   if (stored && stored.nextCheckAt > now) return;

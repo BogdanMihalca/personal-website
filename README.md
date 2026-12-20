@@ -47,7 +47,6 @@ The home page and the notes read from the database, so they show the "Interferen
 | `AUTOMATION_API_KEY`, `AUTOMATED_AUTHOR_ID` | The automation API |
 | `SHARE_HOOK_URL` | Sharing posts |
 | `CONTACT_HOOK_URL`, `CONTACT_AUTHENTICATION` | The contact and data deletion forms |
-| `ORBIT_REFRESH` | Set to `1` in production only. Fetches a new ISS orbit from CelesTrak, at most every 6 hours. Without it the site uses the bundled orbit, which is good for two weeks. |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Bot check on the forms |
 
 ## Scripts
