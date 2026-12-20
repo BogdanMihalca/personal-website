@@ -10,14 +10,12 @@ const links = [
   { href: "/contact", label: "Contact" },
 ];
 
-const number = (index: number) => String(index + 1).padStart(2, "0");
-
 export function Nav() {
   return (
-    <div className="wrap flex h-[60px] items-center gap-3 md:h-[76px] lg:gap-10">
+    <div className="wrap flex h-[60px] items-center gap-2 md:h-[76px] md:gap-3 lg:gap-10">
       <Link
         href="/"
-        className="text-xl font-bold tracking-[-0.02em] whitespace-nowrap"
+        className="font-display text-[19px] md:text-[21px] font-bold tracking-[-0.015em] whitespace-nowrap"
       >
         {person.name}
         <span className="font-normal text-muted max-md:hidden">
@@ -28,16 +26,13 @@ export function Nav() {
 
       <nav aria-label="Main" className="ml-auto max-lg:hidden">
         <ul className="flex gap-7 text-[15px]">
-          {links.map((link, i) => (
+          {links.map((link) => (
             <li key={link.href}>
               <Link
                 href={link.href}
                 prefetch={false}
-                className="flex items-baseline gap-2 underline-offset-4 hover:underline"
+                className="font-medium underline-offset-4 hover:underline"
               >
-                <span className="label text-[10px] text-muted" aria-hidden>
-                  {number(i)}
-                </span>
                 {link.label}
               </Link>
             </li>
@@ -45,7 +40,7 @@ export function Nav() {
         </ul>
       </nav>
 
-      <div className="flex gap-3 max-lg:ml-auto">
+      <div className="flex gap-2 max-lg:ml-auto md:gap-3">
         {/* Opens the command palette. Without JavaScript: the notes search. */}
         <Link
           href="/blog"
@@ -75,7 +70,7 @@ export function Nav() {
             </button>
           </div>
           <ul>
-            {links.map((link, i) => (
+            {links.map((link) => (
               <li
                 key={link.href}
                 className="border-b border-line last:border-0"
@@ -83,11 +78,8 @@ export function Nav() {
                 <Link
                   href={link.href}
                   prefetch={false}
-                  className="flex items-baseline gap-4 py-4 text-[28px] leading-none font-semibold tracking-[-0.025em]"
+                  className="block py-4 font-display text-[30px] leading-none font-semibold tracking-[-0.02em]"
                 >
-                  <span className="label text-muted" aria-hidden>
-                    {number(i)}
-                  </span>
                   {link.label}
                 </Link>
               </li>

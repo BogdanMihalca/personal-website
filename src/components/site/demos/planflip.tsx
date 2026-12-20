@@ -62,13 +62,13 @@ export function PlanFlipDemo({
           </i>
           PlanFlip
         </p>
-        <p className="label">Demo data</p>
+        <p className="meta">Demo data</p>
       </div>
 
       <div className="p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="label text-[var(--pf-muted)]">Story</p>
+            <p className="meta text-[var(--pf-muted)]">Story</p>
             <p className="font-medium">Export transactions to CSV</p>
           </div>
           <button
@@ -108,51 +108,54 @@ export function PlanFlipDemo({
           ))}
         </div>
 
-        <ul className="mt-4 flex flex-wrap gap-2" aria-label="Votes">
-          {votes.map(({ name, points }, i) => (
-            <li
-              key={name}
-              className={`flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-[13px] ${
-                isOutlier(points)
-                  ? "border-[var(--pf-flag)] text-[var(--pf-flag)]"
-                  : "border-[var(--pf-line)]"
-              }`}
-            >
-              <b className="flex h-6 min-w-6 items-center justify-center rounded-full border border-[var(--pf-line)] bg-[var(--pf-card)] px-1 text-xs">
-                {name}
-              </b>
-              {revealed ? (
-                <span
-                  key={picked}
-                  className="vote-flip"
-                  style={{ animationDelay: `${i * 90}ms` }}
-                >
-                  {points}
-                  {isOutlier(points) && " outlier"}
-                </span>
-              ) : (
-                <span className="text-[var(--pf-muted)]">
-                  <span aria-hidden>?</span>
-                  <span className="sr-only">not shown yet</span>
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
+        {/* Room for a second row of votes, so the panel never grows */}
+        <div className="mt-4 max-md:min-h-[156px] max-[22rem]:min-h-[178px]">
+          <ul className="flex flex-wrap gap-2" aria-label="Votes">
+            {votes.map(({ name, points }, i) => (
+              <li
+                key={name}
+                className={`flex items-center gap-2 rounded-full border py-1 pr-3 pl-1 text-[13px] ${
+                  isOutlier(points)
+                    ? "border-[var(--pf-flag)] text-[var(--pf-flag)]"
+                    : "border-[var(--pf-line)]"
+                }`}
+              >
+                <b className="flex h-6 min-w-6 items-center justify-center rounded-full border border-[var(--pf-line)] bg-[var(--pf-card)] px-1 text-xs">
+                  {name}
+                </b>
+                {revealed ? (
+                  <span
+                    key={picked}
+                    className="vote-flip"
+                    style={{ animationDelay: `${i * 90}ms` }}
+                  >
+                    {points}
+                    {isOutlier(points) && " outlier"}
+                  </span>
+                ) : (
+                  <span className="text-[var(--pf-muted)]">
+                    <span aria-hidden>?</span>
+                    <span className="sr-only">not shown yet</span>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
 
-        <p
-          role="status"
-          aria-live={live}
-          className="mt-4 min-h-[4.5em] border-l-2 border-[var(--pf)] pl-3 text-sm md:min-h-[3em]"
-        >
-          {revealed ? (
-            <span key={picked} className="late [animation-delay:600ms]">
-              {explain(picked)}
-            </span>
-          ) : (
-            "Pick a card. The team's votes stay hidden until you do."
-          )}
-        </p>
+          <p
+            role="status"
+            aria-live={live}
+            className="mt-4 min-h-[4.5em] border-l-2 border-[var(--pf)] pl-3 text-sm md:min-h-[3em]"
+          >
+            {revealed ? (
+              <span key={picked} className="late [animation-delay:600ms]">
+                {explain(picked)}
+              </span>
+            ) : (
+              "Pick a card. The team's votes stay hidden until you do."
+            )}
+          </p>
+        </div>
       </div>
     </figure>
   );

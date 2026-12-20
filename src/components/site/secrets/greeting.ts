@@ -18,6 +18,6 @@ Press Cmd or Ctrl + K to look around, or ~ for something older.
 
 ${person.email}
 `,
-  "color:#6f86ff;font-family:monospace",
+  "color:#6f93ff;font-family:monospace",
   "font-family:monospace"
 );

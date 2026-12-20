@@ -6,6 +6,7 @@ import {
   type SearchParams,
 } from "@/components/site/note-index";
 import { PageHeader } from "@/components/site/page-header";
+import { CategoryArt } from "@/components/site/spot-art";
 import { getCategory } from "@/lib/data/notes";
 import { Breadcrumbs, pageMetadata } from "@/lib/seo";
 
@@ -58,7 +59,13 @@ export default async function CategoryPage({
         ]}
       />
       <PageHeader
-        label="CH-03 · Category"
+        art={
+          <CategoryArt
+            category={category.name}
+            size={96}
+            className="max-lg:size-18"
+          />
+        }
         title={category.name}
         intro={category.description ?? undefined}
       />

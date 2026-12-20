@@ -1,11 +1,17 @@
 import type { ReactNode } from "react";
 import { Arrow } from "./arrow";
+import { Horizon, type HorizonShape } from "./horizon";
+import { WorkArt } from "./spot-art";
 
 interface ChannelProps {
   /** Anchor, e.g. "about" for /#about */
   id: string;
-  /** Background tone on the home page, see site.css */
+  /** Background tint on the home page, see site.css */
   tone?: string;
+  /** Shown on the orbit thread, e.g. "CH-01" */
+  channel: string;
+  /** The hills between this section and the one above */
+  horizon?: HorizonShape;
   /** The last channel, where the orbit thread ends */
   end?: boolean;
   className?: string;
@@ -13,7 +19,15 @@ interface ChannelProps {
 }
 
 /** A section of the home page with its piece of the orbit thread. */
-export function Channel({ id, tone, end, className, children }: ChannelProps) {
+export function Channel({
+  id,
+  tone,
+  channel,
+  horizon,
+  end,
+  className,
+  children,
+}: ChannelProps) {
   return (
     <section
       id={id}
@@ -21,7 +35,8 @@ export function Channel({ id, tone, end, className, children }: ChannelProps) {
       data-tone={tone}
       className={className}
     >
-      <div className="wrap relative pt-(--chapter) pb-[calc(var(--chapter)*0.55)]">
+      {horizon && <Horizon shape={horizon} />}
+      <div className="wrap relative pt-(--chapter) pb-[calc(var(--chapter)*0.5+5.4vw)]">
         <i
           className="thread"
           style={
@@ -31,7 +46,11 @@ export function Channel({ id, tone, end, className, children }: ChannelProps) {
           }
           aria-hidden
         />
-        <i className={`thread-node ${end ? "thread-end" : ""}`} aria-hidden />
+        <i
+          className={`thread-node ${end ? "thread-end" : ""}`}
+          data-channel={channel}
+          aria-hidden
+        />
         {children}
       </div>
     </section>
@@ -39,11 +58,14 @@ export function Channel({ id, tone, end, className, children }: ChannelProps) {
 }
 
 interface WorkCopyProps {
+  slug: string;
   live?: boolean;
   meta: string[];
+  /** What is still missing, said plainly */
+  status?: string;
   title: string;
   text?: string;
-  /** One short line in the personal voice */
+  /** One short personal line */
   aside?: string;
   tags?: string[];
   link: { href: string; label: string };
@@ -51,8 +73,10 @@ interface WorkCopyProps {
 
 /** Everything about a piece of work except its demo. */
 export function WorkCopy({
+  slug,
   live,
   meta,
+  status,
   title,
   text,
   aside,
@@ -61,38 +85,37 @@ export function WorkCopy({
 }: WorkCopyProps) {
   return (
     <>
-      <ul className="label mb-3 flex flex-wrap gap-x-4 gap-y-1 text-muted">
-        {live && (
-          <li className="inline-flex items-center gap-2 pl-[3px] text-ink">
-            <i className="dot" />
-            Live
-          </li>
-        )}
-        {meta.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-      <h3 className="mb-3 text-[28px] leading-[1.05] font-semibold tracking-[-0.025em] md:text-[34px]">
-        {title}
-      </h3>
-      {text && <p className="mb-3.5 max-w-[60ch] text-body">{text}</p>}
+      <div className="mb-3 flex items-center gap-4">
+        <WorkArt slug={slug} />
+        <div>
+          <h3 className="text-[30px] leading-[1.05] font-semibold tracking-[-0.02em] md:text-[36px]">
+            {title}
+          </h3>
+          <ul className="meta dotted mt-1.5 text-muted">
+            {live && (
+              <li className="pl-[3px] text-ink">
+                <i className="dot mr-2" />
+                Live
+              </li>
+            )}
+            {meta.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      {text && <p className="mb-3.5 max-w-[58ch] text-body">{text}</p>}
       {aside && (
-        <p className="voice mb-4 text-[21px] leading-snug text-terracotta-ink">
-          {aside}
-        </p>
+        <p className="mb-4 max-w-[58ch] font-medium text-roof-ink">{aside}</p>
       )}
       {tags && (
-        <ul className="mb-4 flex flex-wrap gap-1.5" aria-label="Stack">
+        <ul className="meta dotted mb-4 text-muted" aria-label="Stack">
           {tags.map((tag) => (
-            <li
-              key={tag}
-              className="rounded-[5px] border border-line bg-surface px-2 py-[3px] text-xs text-muted"
-            >
-              {tag}
-            </li>
+            <li key={tag}>{tag}</li>
           ))}
         </ul>
       )}
+      {status && <p className="label mb-3 text-muted">{status}</p>}
       <a href={link.href} className="text-link">
         {link.label}
         <Arrow />

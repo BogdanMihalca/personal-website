@@ -6,7 +6,7 @@ import { coordinates, person, station } from "@/site.config";
 const font = (file: string) =>
   readFile(join(process.cwd(), "src/assets/fonts", file));
 const fonts = Promise.all([
-  font("FamiljenGrotesk-SemiBold.ttf"),
+  font("BricolageGrotesque-SemiBold.ttf"),
   font("MartianMono-Regular.ttf"),
 ]);
 // Handled where the fonts are used; without this a missing file ends the process
@@ -49,9 +49,9 @@ export async function shareCard({ label, title, value }: ShareCard) {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: "56px 64px",
-        background: "#f9f9f8",
-        color: "#111214",
-        fontFamily: "Familjen",
+        background: "#ebf2f6",
+        color: "#16233b",
+        fontFamily: "Bricolage",
       }}
     >
       <svg
@@ -63,13 +63,13 @@ export async function shareCard({ label, title, value }: ShareCard) {
         <path
           d="M-20 560 Q 640 300 1220 520"
           fill="none"
-          stroke="#2346ff"
+          stroke="#2456e6"
           strokeOpacity="0.45"
           strokeWidth="2"
           strokeDasharray="10 12"
         />
-        <circle cx="1010" cy="455" r="18" fill="#2346ff" fillOpacity="0.12" />
-        <circle cx="1010" cy="455" r="8" fill="#2346ff" />
+        <circle cx="1010" cy="455" r="18" fill="#2456e6" fillOpacity="0.12" />
+        <circle cx="1010" cy="455" r="8" fill="#2456e6" />
       </svg>
       <div
         style={{
@@ -80,7 +80,7 @@ export async function shareCard({ label, title, value }: ShareCard) {
           fontSize: 20,
           letterSpacing: "0.03em",
           textTransform: "uppercase",
-          color: "#5c6166",
+          color: "#475873",
         }}
       >
         <span>{safeLabel}</span>
@@ -104,13 +104,13 @@ export async function shareCard({ label, title, value }: ShareCard) {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "baseline",
-          borderTop: "2px solid #d9dbdd",
+          borderTop: "2px solid #cdd8df",
           paddingTop: 24,
           fontSize: 30,
         }}
       >
         <span>{person.name}</span>
-        <span style={{ fontFamily: "Martian", fontSize: 20, color: "#5c6166" }}>
+        <span style={{ fontFamily: "Martian", fontSize: 20, color: "#475873" }}>
           {`${station} · ${coordinates}`}
         </span>
       </div>
@@ -119,7 +119,7 @@ export async function shareCard({ label, title, value }: ShareCard) {
       width: 1200,
       height: 630,
       fonts: [
-        { name: "Familjen", data: sans, weight: 600 },
+        { name: "Bricolage", data: sans, weight: 600 },
         { name: "Martian", data: mono, weight: 400 },
       ],
     }

@@ -1,7 +1,10 @@
 import { getImageProps } from "next/image";
 import { person } from "@/site.config";
 
-/** The photo from the site config, or a frame that says it is still missing. */
+const light = (color: string, percent: number) =>
+  `color-mix(in oklab, var(${color}), var(--gold-mist) ${percent}%)`;
+
+/** The photo from the site config. Until there is one, evening hills. */
 export function Portrait({ className = "" }: { className?: string }) {
   const { portrait, name } = person;
   if (portrait) {
@@ -9,18 +12,24 @@ export function Portrait({ className = "" }: { className?: string }) {
     const { props } = getImageProps({
       ...portrait,
       sizes: "(min-width: 1024px) 300px, 240px",
-      className: `aspect-[4/5] rounded-xl object-cover ${className}`,
+      className: `aspect-[4/5] rounded-2xl object-cover ${className}`,
     });
     // eslint-disable-next-line @next/next/no-img-element
     return <img {...props} alt={portrait.alt} />;
   }
   return (
-    <div
+    <svg
       role="img"
       aria-label={`Placeholder for a portrait of ${name}`}
-      className={`flex aspect-[4/5] items-end rounded-xl border border-line bg-surface p-4 ${className}`}
+      viewBox="0 0 400 500"
+      preserveAspectRatio="xMidYMid slice"
+      className={`aspect-[4/5] rounded-2xl ${className}`}
     >
-      <span className="label text-muted">Portrait to follow</span>
-    </div>
+      <rect width="400" height="500" fill={light("--gold", 60)} />
+      <circle cx="262" cy="196" r="62" fill={light("--gold", 18)} />
+      <path d="M0 300q90-60 190-30t210-24v254H0z" fill={light("--roof", 46)} />
+      <path d="M0 356q120-50 230-10t170-18v172H0z" fill={light("--roof", 18)} />
+      <path d="M0 428q130-44 240-8t160-14v94H0z" fill="var(--sea)" />
+    </svg>
   );
 }

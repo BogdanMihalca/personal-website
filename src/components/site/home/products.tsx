@@ -11,22 +11,21 @@ const layouts = [
 
 export function Products() {
   return (
-    <Channel id="projects" tone="products">
+    <Channel id="projects" tone="products" channel="CH-01">
       <span id="work" aria-hidden className="sr-only" />
       <div className="grid-12">
         <header
           data-reveal
           className="col-span-3 max-lg:mb-10 lg:sticky lg:top-24 lg:self-start"
         >
-          <p className="label text-muted">CH-01 · Products</p>
           <h2
             id="projects-title"
-            className="mt-2 text-[42px] leading-[0.98] font-semibold tracking-[-0.035em] md:text-[56px] lg:mt-4 lg:text-[46px]"
+            className="text-[44px] leading-[0.98] font-bold tracking-[-0.03em] md:text-[60px] lg:text-[50px]"
           >
             <span className="rise">Things I built and run</span>
           </h2>
-          <p className="label mt-5 text-muted max-lg:hidden">
-            {products.length} live
+          <p className="mt-5 max-w-[24ch] text-body max-lg:hidden">
+            Live products. The panels are small copies you can use.
           </p>
         </header>
 
@@ -41,6 +40,7 @@ export function Products() {
               >
                 <div className={layout.copy}>
                   <WorkCopy
+                    slug={product.slug}
                     live
                     meta={[product.platforms, "Indie product"]}
                     title={product.name}

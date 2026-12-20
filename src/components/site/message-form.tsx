@@ -21,7 +21,7 @@ const TURNSTILE_SRC =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 /** Loads Cloudflare Turnstile once. Only pages with a form ever call this. */
-function loadTurnstile(onReady: () => void) {
+function loadTurnstile(onReady: () => void, onBlocked: () => void) {
   if (getTurnstile()) return onReady();
   let script = document.querySelector<HTMLScriptElement>(
     `script[src="${TURNSTILE_SRC}"]`
@@ -33,6 +33,7 @@ function loadTurnstile(onReady: () => void) {
     document.head.append(script);
   }
   script.addEventListener("load", onReady, { once: true });
+  script.addEventListener("error", onBlocked, { once: true });
 }
 
 type Status = "idle" | "sending" | "sent" | "failed" | "limited";
@@ -62,6 +63,7 @@ export function MessageForm({
   const openedAt = useRef(0);
   const widget = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string>(undefined);
+  const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
     openedAt.current = performance.now();
@@ -69,14 +71,21 @@ export function MessageForm({
     if (!sitekey) return;
 
     let left = false;
-    loadTurnstile(() => {
-      if (left || !widget.current || widgetId.current) return;
-      widgetId.current = getTurnstile()?.render(widget.current, {
-        sitekey,
-        theme: document.documentElement.dataset.theme ?? "auto",
-        "error-callback": () => true,
-      });
-    });
+    loadTurnstile(
+      () => {
+        if (left || !widget.current || widgetId.current) return;
+        widgetId.current = getTurnstile()?.render(widget.current, {
+          sitekey,
+          theme: document.documentElement.dataset.theme ?? "auto",
+          "error-callback": () => {
+            setBlocked(true);
+            return true;
+          },
+          callback: () => setBlocked(false),
+        });
+      },
+      () => !left && setBlocked(true)
+    );
     return () => {
       left = true;
       if (widgetId.current) getTurnstile()?.remove(widgetId.current);
@@ -166,7 +175,18 @@ export function MessageForm({
           rows={7}
         />
       </label>
-      <div ref={widget} />
+      {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+        // Holds its place while Cloudflare loads, and stays off paper
+        <div className="print:hidden">
+          <div ref={widget} className={blocked ? "" : "min-h-[65px]"} />
+          {blocked && (
+            <p className="text-[15px] text-muted">
+              The check that you are human could not load. If sending fails,
+              write to the email address above.
+            </p>
+          )}
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-4">
         <button
           type="submit"

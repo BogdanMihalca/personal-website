@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/format-date";
 import { Discussion } from "@/components/site/discussion";
 import { CategoryDot, NoteMeta } from "@/components/site/note-rows";
 import { PageHeader } from "@/components/site/page-header";
+import { CategoryArt } from "@/components/site/spot-art";
 import { ContentRenderer } from "@/lib/content-renderer";
 import { getEngagement } from "@/lib/data/engagement";
 import { getNextNote, getNote } from "@/lib/data/notes";
@@ -18,6 +19,7 @@ import {
   shareImage,
 } from "@/lib/seo";
 import { minViewsShown, person, siteUrl } from "@/site.config";
+import { reading } from "./fonts";
 
 interface NotePageProps {
   params: Promise<{ slug: string }>;
@@ -125,18 +127,20 @@ export default async function NotePage({ params }: NotePageProps) {
       />
       <PageHeader
         small
-        label="CH-03 · Note"
-        title={note.title}
-        intro={
-          note.shortDesc && (
-            <span className="voice text-[23px] leading-[1.35] md:text-[28px]">
-              {note.shortDesc}
-            </span>
-          )
+        art={
+          <CategoryArt
+            category={note.category?.name}
+            size={112}
+            className="max-lg:size-18"
+          />
         }
+        title={note.title}
+        intro={note.shortDesc}
       >
-        <p className="label mt-6 flex flex-wrap gap-x-5 gap-y-1 text-muted">
-          <time dateTime={date.toISOString()}>{formatDate(date)}</time>
+        <p className="meta mt-6 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-muted">
+          <time className="label" dateTime={date.toISOString()}>
+            {formatDate(date)}
+          </time>
           {note.category && (
             <Link
               href={`/blog/category/${note.category.slug}`}
@@ -156,7 +160,9 @@ export default async function NotePage({ params }: NotePageProps) {
 
       <div className="wrap grid-12 py-9 md:py-14">
         <div className="col-span-8 col-start-4 text-[17px] leading-[1.65] md:text-[18px]">
-          <ContentRenderer content={note.content} />
+          <div className={`reading-text ${reading.variable}`}>
+            <ContentRenderer content={note.content} />
+          </div>
 
           <footer className="mt-12 max-w-[68ch] pt-2">
             {note.tags.length > 0 && (
@@ -194,23 +200,27 @@ export default async function NotePage({ params }: NotePageProps) {
           {next && (
             <nav
               aria-label="Next note"
-              className="group relative mt-14 max-w-[68ch] border-t border-line pt-6"
+              className="group relative mt-14 flex max-w-[68ch] items-center gap-6 rounded-2xl border border-line bg-surface p-6 md:p-8"
             >
-              <p className="label mb-3 flex items-center gap-2 pl-[3px] text-muted">
-                <i className="dot" />
-                Next transmission
-              </p>
-              <p className="mb-3 text-[26px] leading-[1.12] font-semibold tracking-[-0.025em] md:text-[34px]">
-                <Link
-                  href={`/blog/${next.slug}`}
-                  prefetch={false}
-                  className="underline-offset-4 after:absolute after:inset-0 hover:underline"
-                >
-                  {next.title}
-                  <Arrow />
-                </Link>
-              </p>
-              <NoteMeta note={next} />
+              <span className="max-md:hidden">
+                <CategoryArt category={next.category} size={96} />
+              </span>
+              <div>
+                <p className="meta mb-2 flex items-center gap-2 pl-[3px] text-muted">
+                  <i className="dot" />
+                  Next transmission
+                </p>
+                <p className="mb-3 font-display text-[26px] leading-[1.12] font-semibold tracking-[-0.02em] md:text-[32px]">
+                  <Link
+                    href={`/blog/${next.slug}`}
+                    prefetch={false}
+                    className="underline-offset-4 after:absolute after:inset-0 hover:underline"
+                  >
+                    {next.title}
+                  </Link>
+                </p>
+                <NoteMeta note={next} />
+              </div>
             </nav>
           )}
         </div>

@@ -4,6 +4,7 @@ import { ArchitectureDiagram } from "@/components/site/architecture-diagram";
 import { Arrow } from "@/components/site/arrow";
 import { demos } from "@/components/site/demos";
 import { PageHeader, Section } from "@/components/site/page-header";
+import { WorkArt } from "@/components/site/spot-art";
 import { findWork, work } from "@/content/work";
 import { Breadcrumbs, JsonLd, pageMetadata, personRef } from "@/lib/seo";
 import { siteUrl } from "@/site.config";
@@ -39,7 +40,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
   const path = `/work/${item.slug}`;
   const meta = isProduct
     ? [item.platforms, "Indie product"]
-    : ["Client confidential", "Copy pending clearance"];
+    : ["Client work, name withheld"];
 
   return (
     <article>
@@ -61,14 +62,14 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
         }}
       />
       <PageHeader
-        label={isProduct ? "CH-01 · Product" : "CH-02 · Case study"}
+        art={<WorkArt slug={item.slug} size={120} className="max-lg:size-18" />}
         title={item.name}
         intro={item.summary}
       >
-        <ul className="label mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-muted">
+        <ul className="meta dotted mt-6 text-muted">
           {isProduct && (
-            <li className="inline-flex items-center gap-2 pl-[3px] text-ink">
-              <i className="dot" />
+            <li className="pl-[3px] text-ink">
+              <i className="dot mr-2" />
               Live
             </li>
           )}
@@ -157,7 +158,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
       {item.stack.length > 0 && (
         <Section title="Stack">
           <p className="max-w-[60ch] text-lg text-body md:text-xl">
-            {item.stack.join(", ")}
+            {item.stack.join(" · ")}
           </p>
         </Section>
       )}

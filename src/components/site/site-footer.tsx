@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Horizon } from "./horizon";
 import { CookieSettingsButton } from "./consent/settings-button";
 import { coordinates, person, station } from "@/site.config";
 
@@ -15,8 +16,9 @@ const item =
 
 export function SiteFooter() {
   return (
-    <footer className="dusk">
-      <div className="wrap label flex flex-col gap-x-7 gap-y-2 py-[18px] text-muted lg:py-[22px] xl:flex-row xl:items-center">
+    <footer className="dusk footer-horizon relative mt-[6vw]">
+      <Horizon shape="wide" />
+      <div className="wrap meta flex flex-col gap-x-7 gap-y-2 py-[18px] text-muted lg:flex-row lg:flex-wrap lg:items-center lg:py-[22px]">
         <span>
           © {new Date().getFullYear()} {person.name}
         </span>
@@ -30,9 +32,7 @@ export function SiteFooter() {
               </li>
             ))}
             <li className="empty:hidden">
-              <CookieSettingsButton
-                className={`${item} cursor-pointer uppercase`}
-              />
+              <CookieSettingsButton className={`${item} cursor-pointer`} />
             </li>
             <li>
               <a href="/blog/rss.xml" className={item}>
@@ -41,7 +41,7 @@ export function SiteFooter() {
             </li>
           </ul>
         </nav>
-        <span className="xl:ml-auto">
+        <span className="label lg:ml-auto">
           <button
             type="button"
             data-secret="terminal"

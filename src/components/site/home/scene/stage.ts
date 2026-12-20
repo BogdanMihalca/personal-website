@@ -53,7 +53,7 @@ export function createStage(
   renderer.shadowMap.type = PCFShadowMap;
 
   const scene = new Scene();
-  const kit = createMaterials(pack.palette, dark ? 0x6f86ff : 0x2346ff);
+  const kit = createMaterials(pack.palette, dark ? 0x6f93ff : 0x2456e6);
   const { materials, night, clock } = kit;
   const light = createLight(scene, phone, night);
   light.set(stillLight(dark ? "night" : "day"), true);

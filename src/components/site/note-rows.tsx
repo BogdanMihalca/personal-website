@@ -2,21 +2,13 @@ import Link from "next/link";
 import type { Note } from "@/lib/data/notes";
 import { formatDate } from "@/lib/format-date";
 import { Arrow } from "./arrow";
-
-const dots = ["--terracotta", "--sea", "--pine", "--sandstone", "--muted"];
-
-/** Categories come and go with the post automation, so the name picks the colour. */
-function dotColor(category: string) {
-  let sum = 0;
-  for (const letter of category) sum = (sum * 31 + letter.charCodeAt(0)) % 997;
-  return `var(${dots[sum % dots.length]})`;
-}
+import { categoryColor } from "./spot-art";
 
 export function CategoryDot({ category }: { category: string }) {
   return (
     <i
       className="mr-2 inline-block size-[7px] rounded-full align-[0.05em]"
-      style={{ background: dotColor(category) }}
+      style={{ background: categoryColor(category) }}
       aria-hidden
     />
   );
@@ -25,8 +17,10 @@ export function CategoryDot({ category }: { category: string }) {
 /** Date, category and read time in one line. */
 export function NoteMeta({ note }: { note: Note }) {
   return (
-    <p className="label flex flex-wrap gap-x-4 gap-y-1 text-muted">
-      <time dateTime={note.date.toISOString()}>{formatDate(note.date)}</time>
+    <p className="meta flex flex-wrap items-baseline gap-x-4 gap-y-1 text-muted">
+      <time className="label" dateTime={note.date.toISOString()}>
+        {formatDate(note.date)}
+      </time>
       {note.category && (
         <span>
           <CategoryDot category={note.category} />
@@ -54,18 +48,18 @@ export function NoteRows({ notes, heading: Heading }: NoteRowsProps) {
           data-reveal
           className="group grid-12 relative items-baseline border-t border-line py-3.5 md:py-4"
         >
-          <p className="label text-muted max-lg:inline lg:col-span-2 lg:truncate">
+          <p className="label text-muted max-lg:inline lg:col-span-2">
             <time dateTime={note.date.toISOString()}>
               {formatDate(note.date)}
             </time>
           </p>
           {note.category && (
-            <p className="label text-muted max-lg:ml-4 max-lg:inline lg:col-span-2 lg:truncate">
+            <p className="meta text-muted max-lg:ml-4 max-lg:inline lg:col-span-3 lg:pr-2">
               <CategoryDot category={note.category} />
               {note.category}
             </p>
           )}
-          <Heading className="text-lg leading-snug font-medium tracking-[-0.01em] transition-transform duration-200 max-lg:mt-1 motion-safe:group-hover:translate-x-1.5 md:text-xl lg:col-span-7 lg:col-start-5">
+          <Heading className="text-lg leading-snug font-medium tracking-[-0.01em] transition-transform duration-200 max-lg:mt-1 motion-safe:group-hover:translate-x-1.5 md:text-xl lg:col-span-6 lg:col-start-6">
             <Link
               href={`/blog/${note.slug}`}
               prefetch={false}
@@ -78,7 +72,7 @@ export function NoteRows({ notes, heading: Heading }: NoteRowsProps) {
             </span>
           </Heading>
           {note.readingTime ? (
-            <p className="label text-right text-muted max-lg:hidden">
+            <p className="meta text-right text-muted tabular-nums max-lg:hidden">
               {note.readingTime} min
             </p>
           ) : null}

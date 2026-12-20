@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PageHeader, Section } from "@/components/site/page-header";
 import { Portrait } from "@/components/site/portrait";
+import { CoffeeArt, RunArt } from "@/components/site/spot-art";
 import { Trajectory } from "@/components/site/trajectory";
 import { Breadcrumbs, fixedPageMetadata, JsonLd, personLd } from "@/lib/seo";
 import { home, person } from "@/site.config";
@@ -58,7 +59,6 @@ export default function AboutPage() {
       <Breadcrumbs trail={[["About", "/about"]]} />
       <JsonLd data={personLd} />
       <PageHeader
-        label="About"
         title="About"
         intro={`I'm ${person.firstName}, a full-stack product engineer in ${home.city}. I care how products feel, not just whether they pass the tests.`}
       />
@@ -86,6 +86,10 @@ export default function AboutPage() {
               exploring {home.city}, and anything about space and where
               technology goes next. I still look up when the ISS goes over.
             </p>
+            <p className="small-art flex gap-3" aria-hidden>
+              <CoffeeArt size={76} />
+              <RunArt size={76} />
+            </p>
             <p className="flex flex-wrap gap-3 pt-2">
               <a href="/cv.pdf" className="btn btn-primary">
                 Download CV
@@ -98,7 +102,7 @@ export default function AboutPage() {
           <dl className="col-span-3 grid gap-6 max-lg:mt-10 md:max-lg:grid-cols-2 lg:content-start lg:pl-4">
             {facts.map(([name, values]) => (
               <div key={name}>
-                <dt className="label text-muted">{name}</dt>
+                <dt className="meta text-muted">{name}</dt>
                 {values.map((value) => (
                   <dd key={value} className="mt-1 text-[15px] leading-snug">
                     {value}
@@ -132,9 +136,7 @@ export default function AboutPage() {
                 </h3>
                 <p className="mt-2 max-w-[60ch] text-body">{text}</p>
                 {aside && (
-                  <p className="voice mt-2 text-[21px] leading-snug text-terracotta-ink">
-                    {aside}
-                  </p>
+                  <p className="mt-2 font-medium text-roof-ink">{aside}</p>
                 )}
               </div>
             </li>

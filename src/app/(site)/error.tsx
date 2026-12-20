@@ -7,7 +7,6 @@ import { person } from "@/site.config";
 export default function ErrorPage() {
   return (
     <PageHeader
-      label="500 · Interference"
       title="Interference"
       intro="Something on my side broke, and this page didn't load. Try again in a minute."
     >

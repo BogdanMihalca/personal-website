@@ -43,7 +43,7 @@ export function ArchitectureDiagram({
           </Fragment>
         ))}
       </ol>
-      <figcaption className="label border-t border-line px-5 py-2.5 text-muted">
+      <figcaption className="meta border-t border-line px-5 py-2.5 text-muted">
         {caption}
       </figcaption>
     </figure>

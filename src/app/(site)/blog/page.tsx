@@ -35,7 +35,6 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     <>
       <Breadcrumbs trail={[["Notes", "/blog"]]} />
       <PageHeader
-        label="CH-03 · Notes"
         title="Notes"
         intro="Software, AI and security, as they look from here."
       />

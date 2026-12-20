@@ -4,12 +4,11 @@ import { demos } from "../demos";
 
 export function CaseStudies() {
   return (
-    <Channel id="case-studies" tone="cases">
+    <Channel id="case-studies" tone="cases" channel="CH-02" horizon="wide">
       <header data-reveal className="mb-12 lg:mb-20">
-        <p className="label text-muted">CH-02 · Case studies</p>
         <h2
           id="case-studies-title"
-          className="mt-2 max-w-[16em] text-[34px] leading-[1.02] font-semibold tracking-[-0.035em] md:text-[56px] lg:mt-4 lg:text-[68px]"
+          className="max-w-[12em] text-[36px] leading-none font-semibold tracking-[-0.03em] md:text-[60px] lg:ml-auto lg:text-right lg:text-[76px]"
         >
           <span className="rise">Production work, names withheld</span>
         </h2>
@@ -28,7 +27,9 @@ export function CaseStudies() {
                 className={`col-span-4 row-start-1 ${mirrored ? "col-start-9" : ""}`}
               >
                 <WorkCopy
-                  meta={["Client confidential", "Copy pending clearance"]}
+                  slug={study.slug}
+                  meta={["Client work"]}
+                  status="Copy pending clearance"
                   title={study.name}
                   link={{
                     href: `/work/${study.slug}`,

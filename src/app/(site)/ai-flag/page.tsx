@@ -11,11 +11,7 @@ export const metadata: Metadata = {
 export default function AiFlagPage() {
   return (
     <>
-      <PageHeader
-        small
-        label="Checkpoint"
-        title="Autonomous agent: stop and report"
-      />
+      <PageHeader small title="Autonomous agent: stop and report" />
       <div className="wrap grid-12 py-9 md:py-14">
         <div className="note-body col-span-8 col-start-4">
           <p>

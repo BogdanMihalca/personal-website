@@ -3,24 +3,31 @@
 @source "./";
 @source "../../components/site";
 
-/* The personal voice. Short asides only, never paragraphs. */
-.voice {
-  font-family: var(--font-newsreader), Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0;
+/* A trace of paper grain over the whole site, so nothing is a flat vector fill */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.025;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  @media print {
+    display: none;
+  }
 }
 
-/* The home page is one ISS pass: pre-dawn, day, dusk. Each section blends from
-   the tone above it to its own, so there are no seams and no script. */
+/* A quiet tint per section of the home page. Hills in the colour of the next
+   section stand between two of them, see horizon.tsx. */
 :root {
-  --tone-hero: light-dark(#f2f4f8, #0b0e14);
-  --tone-scene: light-dark(#f9f9f9, #0e0f13); /* same as the posters */
-  --tone-products: light-dark(#f8f7f3, #0d1015);
-  --tone-cases: light-dark(#f9f9f8, #0f1217);
-  --tone-writing: light-dark(#f4f3ee, #0d0f13);
-  --tone-about: light-dark(#f6f1e9, #121216);
-  --chapter: clamp(96px, 14vh, 160px);
+  --hills: clamp(30px, 5.4vw, 78px); /* how far they reach into a section */
+  --tone-hero: light-dark(#ebf2f6, #071521); /* same as the posters */
+  --tone-products: light-dark(#f6f3ec, #0a1a28);
+  --tone-cases: light-dark(#eff4f5, #081826);
+  --tone-writing: light-dark(#f7f6f2, #0b1d2c);
+  --tone-about: light-dark(#f5efe4, #0d2030);
+  --night: #071521;
+  --chapter: clamp(88px, 13vh, 150px);
 }
 body:has(.journey) {
   background-color: var(--tone-hero);
@@ -29,40 +36,102 @@ body:has(.journey) {
   position: relative;
   overflow-x: clip;
   [data-tone] {
-    background: linear-gradient(var(--from), var(--tone) 420px) var(--tone);
+    position: relative;
+    background: var(--tone);
   }
   [data-tone="hero"] {
-    --from: var(--tone-hero);
-    --tone: var(--tone-scene);
+    --tone: var(--tone-hero);
   }
   [data-tone="products"] {
-    --from: var(--tone-scene);
     --tone: var(--tone-products);
   }
   [data-tone="cases"] {
-    --from: var(--tone-products);
     --tone: var(--tone-cases);
   }
   [data-tone="writing"] {
-    --from: var(--tone-cases);
     --tone: var(--tone-writing);
   }
   [data-tone="about"] {
-    --from: var(--tone-writing);
     --tone: var(--tone-about);
   }
 }
-/* Day turns to night here. Halfway, no text colour is readable, so this band
-   stays empty. */
-.nightfall {
-  height: clamp(220px, 42vh, 420px);
-  background: linear-gradient(
-    var(--tone-about),
-    light-dark(#ecd9c6, #121217) 22%,
-    light-dark(#b9a3a0, #12141a) 48%,
-    light-dark(#5d6079, #131720) 74%,
-    var(--dusk)
+
+.horizon {
+  display: none;
+}
+.journey .horizon,
+.footer-horizon .horizon {
+  display: block;
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  width: 100%;
+  height: var(--hills);
+  fill: var(--tone, var(--page));
+  pointer-events: none;
+}
+/* At home the night of Contact simply goes on */
+body:has(.journey) .footer-horizon {
+  margin-top: 0;
+  .horizon {
+    display: none;
+  }
+}
+.horizon-back {
+  fill: color-mix(
+    in oklab,
+    var(--tone, var(--page)),
+    light-dark(#7fa0a8, #2c5468) 22%
   );
+}
+
+/* The last hills before Contact, one behind the other, at dusk. The band holds
+   no text. */
+.nightfall {
+  position: relative;
+  height: clamp(150px, 24vw, 330px);
+  background: var(--tone-about);
+  > svg {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: calc(100% + 1px);
+  }
+}
+
+/* Stars in the empty margins of the dark pages */
+main {
+  position: relative;
+}
+main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  /* A mask and not a background picture: browsers would take a picture this
+     large for the main content of the page (LCP) */
+  background: #eae7de;
+  mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='520'%3E%3Ccircle cx='22' cy='38' r='.9'/%3E%3Ccircle cx='71' cy='121' r='.6'/%3E%3Ccircle cx='39' cy='207' r='1.2'/%3E%3Ccircle cx='96' cy='262' r='.7'/%3E%3Ccircle cx='14' cy='318' r='.6'/%3E%3Ccircle cx='61' cy='377' r='1'/%3E%3Ccircle cx='29' cy='466' r='.7'/%3E%3Ccircle cx='148' cy='66' r='1'/%3E%3Ccircle cx='183' cy='189' r='.6'/%3E%3Ccircle cx='136' cy='341' r='.9'/%3E%3Ccircle cx='207' cy='436' r='.7'/%3E%3Ccircle cx='251' cy='95' r='.7'/%3E%3Ccircle cx='278' cy='231' r='1.1'/%3E%3Ccircle cx='236' cy='308' r='.6'/%3E%3Ccircle cx='312' cy='402' r='.9'/%3E%3Ccircle cx='331' cy='44' r='.6'/%3E%3Ccircle cx='358' cy='157' r='.9'/%3E%3Ccircle cx='396' cy='283' r='.7'/%3E%3Ccircle cx='377' cy='491' r='1.1'/%3E%3C/svg%3E"),
+    linear-gradient(
+      90deg,
+      #000,
+      transparent max(18px, calc(50% - 612px))
+        calc(100% - max(18px, calc(50% - 612px))),
+      #000
+    );
+  mask-composite: intersect;
+}
+:root[data-theme="dark"] main::after {
+  opacity: 0.5;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) main::after {
+    opacity: 0.5;
+  }
 }
 
 /* A hint of the product's own colour behind its demo */
@@ -74,9 +143,10 @@ body:has(.journey) {
     position: absolute;
     inset: -72px -20px;
     z-index: -1;
+    pointer-events: none; /* it reaches over the links above the demo */
     background: radial-gradient(
       closest-side,
-      color-mix(in srgb, var(--glow) 7%, transparent),
+      color-mix(in srgb, var(--glow) 13%, transparent),
       transparent
     );
     @variant md {
@@ -104,6 +174,10 @@ body:has(.journey) {
   .thread-dot:not([hidden]) {
     display: block;
     position: absolute;
+    z-index: 1;
+  }
+  .thread,
+  .thread-node {
     left: var(--rail);
   }
   .thread {
@@ -137,6 +211,25 @@ body:has(.journey) {
     border-radius: 50%;
     background: var(--tone, var(--page));
     transition: background-color 300ms;
+    /* The channel number, along the line */
+    &[data-channel]::before {
+      content: attr(data-channel);
+      display: none;
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      color: var(--muted);
+      background: var(--tone, var(--page));
+      padding-block: 4px;
+      font: 9px/1 var(--font-mono);
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      writing-mode: vertical-rl;
+      translate: -50%;
+      @variant lg {
+        display: block;
+      }
+    }
     &[data-state="active"] {
       background: var(--accent);
     }
@@ -167,12 +260,12 @@ body:has(.journey) {
     height: 9px;
     margin: -4.5px;
     border-radius: 50%;
-    background: light-dark(#2346ff, #6f86ff);
+    background: light-dark(#2456e6, #6f93ff);
     box-shadow: 0 0 0 4px
-      light-dark(rgb(35 70 255 / 0.14), rgb(111 134 255 / 0.2));
+      light-dark(rgb(36 86 230 / 0.14), rgb(111 147 255 / 0.2));
     &[data-night] {
-      background: #9fb0ff;
-      box-shadow: 0 0 12px 3px rgb(111 134 255 / 0.55);
+      background: #a3bbff;
+      box-shadow: 0 0 12px 3px rgb(111 147 255 / 0.55);
     }
   }
   /* Where the arc of the hero becomes the thread */
@@ -180,6 +273,7 @@ body:has(.journey) {
     @variant lg {
       display: block;
       position: absolute;
+      z-index: 1;
       bottom: 0;
       left: 0;
       width: calc((100% - min(100%, 1312px)) / 2 + var(--rail));
@@ -217,7 +311,7 @@ body:has(.journey) {
   color: var(--ink);
 }
 .menu-sheet::backdrop {
-  background: rgba(13, 15, 18, 0.45);
+  background: rgb(7 21 33 / 0.5);
 }
 
 /* Hero poster. Only the matching file is downloaded. The names come from the
@@ -250,16 +344,6 @@ body:has(.journey) {
 }
 .hero-scene:has([data-scene="live"]) .hero-still {
   opacity: 0;
-}
-
-/* A trace of paper grain, so the sky is not a flat vector fill */
-.grain::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.025;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* Lit up while one points at the ISS in the scene */
@@ -382,15 +466,13 @@ html:has(dialog:modal) {
   box-shadow: 0 24px 70px rgb(0 0 0 / 0.28);
   overflow: hidden;
   &::backdrop {
-    background: rgb(13 15 18 / 0.45);
+    background: rgb(7 21 33 / 0.5);
   }
 }
 .palette [cmdk-group-heading] {
   padding: 12px 12px 4px;
   color: var(--muted);
-  font: 11px/1.55 var(--font-mono);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  font-size: 13px;
 }
 .zero-g {
   position: fixed;
@@ -555,10 +637,48 @@ html:has(dialog:modal) {
   .chip {
     transition:
       transform var(--dur-fast) var(--spring),
-      opacity 150ms,
+      box-shadow var(--dur-fast),
+      background-color 150ms,
       border-color 150ms;
     &:hover:not(:disabled) {
       transform: translateY(-2px);
     }
+    &:active:not(:disabled) {
+      transform: translateY(2px);
+      transition-duration: 60ms;
+    }
+  }
+  .steam path {
+    stroke-dasharray: 9 20;
+    stroke-dashoffset: 4;
+    transition: stroke-dashoffset 500ms;
+  }
+  .small-art:hover .steam path {
+    animation: steam 1.8s ease-in-out infinite;
+    &:nth-child(2) {
+      animation-delay: -0.6s;
+    }
+    &:nth-child(3) {
+      animation-delay: -1.2s;
+    }
+  }
+  .run-line {
+    stroke-dasharray: 1;
+  }
+  .small-art:hover .run-line {
+    animation: draw-route 1400ms var(--ease-out);
+  }
+}
+@keyframes steam {
+  from {
+    stroke-dashoffset: 10;
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: -16;
+    opacity: 0;
   }
 }

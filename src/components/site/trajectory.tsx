@@ -50,7 +50,7 @@ export function Trajectory() {
           </g>
         ))}
       </svg>
-      <figcaption className="label mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-muted">
+      <figcaption className="meta mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-muted">
         <span>
           {stops.map(({ city }, i) => (
             <span key={city}>
@@ -64,7 +64,7 @@ export function Trajectory() {
             </span>
           ))}
         </span>
-        <span>
+        <span className="label">
           {Math.round(total).toLocaleString("en-GB")} km in a straight line
         </span>
       </figcaption>

@@ -115,10 +115,14 @@ export function MapDemo({
       </svg>
       <figcaption className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
         <div>
-          <p className="label text-muted">
+          <p className="meta text-muted">
             Demo data · {optimised ? "optimised" : "as entered"}
           </p>
-          <p role="status" aria-live={live} className="num text-sm">
+          <p
+            role="status"
+            aria-live={live}
+            className="num text-sm max-[22rem]:min-h-[3em]"
+          >
             <RollingNumber value={km(optimised ? after : before)} />
             {optimised && (
               <span className="whitespace-nowrap text-muted">

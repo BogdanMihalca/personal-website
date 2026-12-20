@@ -18,14 +18,13 @@ export default function ContactPage() {
     <>
       <Breadcrumbs trail={[["Contact", "/contact"]]} />
       <PageHeader
-        label="Contact"
         title="Open a channel"
         intro="Hiring, or have a project that needs an engineer who'll own it? Tell me what you're building and where it hurts."
       />
       <Section title="Email">
         <a
           href={`mailto:${person.email}`}
-          className="block text-[min(10.6vw,56px)] leading-[1.02] font-semibold tracking-[-0.04em] decoration-terracotta decoration-2 underline-offset-8 hover:underline lg:text-[min(4.6vw,56px)]"
+          className="block font-display text-[min(10.6vw,56px)] leading-[1.02] font-semibold tracking-[-0.03em] decoration-roof decoration-2 underline-offset-8 hover:underline lg:text-[min(4.6vw,56px)]"
         >
           <EmailText />
         </a>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Toaster } from "sonner";
-import { mono, sans } from "@/app/fonts";
+import { display, mono, sans } from "@/app/fonts";
 import { signOut } from "@/auth";
 import { ThemeScript } from "@/components/site/theme-script";
 import { ThemeToggle } from "@/components/site/theme-toggle";
@@ -28,7 +28,7 @@ export default async function DashboardRootLayout({
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${mono.variable}`}
+      className={`${display.variable} ${sans.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>

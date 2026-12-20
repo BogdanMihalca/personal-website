@@ -25,7 +25,7 @@ const SIZES = {
   phone: { width: 719, height: 380, scale: 2, quality: 50 },
 };
 const THEMES = { chalk: "light", obsidian: "dark" };
-const PAGE = { light: "#f9f9f8", dark: "#0d0f12" };
+const PAGE = { light: "#ebf2f6", dark: "#071521" }; // --tone-hero in site.css
 
 const page = (dark, phone, { width, height, scale }) => `<!doctype html>
 <style>body{margin:0;background:${dark ? PAGE.dark : PAGE.light}}canvas{display:block}</style>

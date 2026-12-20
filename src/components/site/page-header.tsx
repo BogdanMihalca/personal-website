@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 
 interface PageHeaderProps {
-  label: string;
+  /** A drawing in the left margin */
+  art?: ReactNode;
   title: string;
   intro?: ReactNode;
-  value?: ReactNode;
   /** Long titles, such as a note's, use the smaller size */
   small?: boolean;
   children?: ReactNode;
@@ -12,25 +12,26 @@ interface PageHeaderProps {
 
 /** The top of every page except home. Holds the page's only h1. */
 export function PageHeader({
-  label,
+  art,
   title,
   intro,
-  value,
   small,
   children,
 }: PageHeaderProps) {
   return (
     <div>
       <div className="wrap grid-12 items-end pt-9 pb-6 md:pt-16 md:pb-8">
-        <p className="label col-span-3 text-muted max-lg:mb-4 lg:self-start lg:pt-3">
-          {label}
-        </p>
-        <div className={small ? "col-span-8" : "col-span-7"}>
+        {art && (
+          <div className="small-art col-span-3 max-lg:mb-5 lg:self-start">
+            {art}
+          </div>
+        )}
+        <div className={art ? "col-span-9" : "col-span-10"}>
           <h1
             className={
               small
-                ? "text-[38px] leading-[1.02] font-semibold tracking-[-0.035em] text-balance [overflow-wrap:anywhere] md:text-[56px]"
-                : "text-[50px] leading-[0.95] font-semibold tracking-[-0.04em] md:text-[88px]"
+                ? "text-[38px] leading-[1.03] font-semibold tracking-[-0.02em] text-balance [overflow-wrap:anywhere] md:text-[58px]"
+                : "text-[54px] leading-[0.94] font-bold tracking-[-0.024em] md:text-[96px]"
             }
           >
             {title}
@@ -42,11 +43,6 @@ export function PageHeader({
           )}
           {children}
         </div>
-        {value && (
-          <p className="label col-span-2 text-right text-muted max-lg:hidden">
-            {value}
-          </p>
-        )}
       </div>
     </div>
   );
@@ -64,10 +60,10 @@ export function Section({ title, note, children }: SectionProps) {
     <section>
       <div data-reveal className="wrap grid-12 py-9 md:py-14">
         <div className="col-span-3 max-lg:mb-5">
-          <h2 className="text-[22px] leading-tight font-semibold tracking-[-0.02em]">
+          <h2 className="text-[24px] leading-tight font-semibold tracking-[-0.015em]">
             {title}
           </h2>
-          {note && <p className="label mt-2 text-muted">{note}</p>}
+          {note && <p className="meta mt-2 text-muted">{note}</p>}
         </div>
         <div className="col-span-9">{children}</div>
       </div>

@@ -16,11 +16,11 @@ export function LegalPage({ path, updated, children }: LegalPageProps) {
   return (
     <>
       <Breadcrumbs trail={[[title, path]]} />
-      <PageHeader small label="Legal" title={title}>
-        <p className="label mt-5 text-muted">Last updated: {updated}</p>
+      <PageHeader small title={title}>
+        <p className="meta mt-5 text-muted">Last updated: {updated}</p>
       </PageHeader>
       <div className="wrap grid-12 py-9 md:py-14">
-        <div className="note-body col-span-8 col-start-4">{children}</div>
+        <div className="note-body col-span-9">{children}</div>
       </div>
     </>
   );

@@ -5,6 +5,17 @@ import { NoteRows } from "./note-rows";
 
 const TOP_CATEGORIES = 5;
 
+/** Filters have to fit in one row, so long names get a short form there. */
+const shortNames: Record<string, string> = {
+  ai: "AI",
+  "business-tech": "Business",
+  cybersecurity: "Security",
+  "health-tech": "Health",
+  software: "Software",
+  "sustainability-tech": "Sustainability",
+  "web-dev": "Web",
+};
+
 export type SearchParams = Promise<
   Record<string, string | string[] | undefined>
 >;
@@ -68,11 +79,12 @@ export async function NoteIndex({
     <li key={slug} className={`min-w-0 max-lg:flex-none ${className}`}>
       <Link
         href={`/blog/category/${slug}`}
+        title={shortNames[slug] && name}
         prefetch={false}
         aria-current={slug === activeCategory ? "page" : undefined}
         className="chip max-w-full whitespace-nowrap aria-[current]:border-ink aria-[current]:font-medium"
       >
-        <span className="truncate">{name}</span>
+        <span className="truncate">{shortNames[slug] ?? name}</span>
         <span className="num text-[11px] text-muted">{count}</span>
       </Link>
     </li>
@@ -169,7 +181,7 @@ export async function NoteIndex({
           ) : (
             <span />
           )}
-          <span className="label text-muted">
+          <span className="meta text-muted">
             Page {result.page} of {result.pageCount}
           </span>
           {result.page < result.pageCount ? (

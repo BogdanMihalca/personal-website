@@ -390,8 +390,8 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         aria-hidden
         className="pointer-events-none absolute top-0 left-0 w-max max-w-[min(230px,calc(100vw-24px))] rounded-md border border-line bg-surface px-2.5 py-1.5 opacity-0 shadow-md transition-opacity duration-150"
       >
-        <p className="label text-ink" />
-        <p className="voice text-[17px] leading-tight text-terracotta-ink" />
+        <p className="text-sm font-semibold text-ink" />
+        <p className="text-sm leading-snug text-muted" />
       </div>
       {spots.length > 0 && (
         <div
@@ -431,7 +431,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       >
         {phone ? "LC-01 · tap" : "LC-01 · tap to launch"}
       </button>
-      <div className="wrap pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-between gap-3">
+      <div className="wrap pointer-events-none absolute inset-x-0 bottom-[calc(var(--hills)+10px)] flex items-center justify-between gap-3">
         <div
           role="group"
           aria-label="Light in the scene"
@@ -478,7 +478,10 @@ function placeInside(
 ) {
   if (!label) return;
   const half = Math.min(label.offsetWidth / 2 + 8, frame.clientWidth / 2);
-  const inside = Math.min(Math.max(x, half), Math.max(half, frame.clientWidth - half));
+  const inside = Math.min(
+    Math.max(x, half),
+    Math.max(half, frame.clientWidth - half)
+  );
   const maxTop = Math.max(8, frame.clientHeight - label.offsetHeight - 48);
   const top = Math.min(maxTop, Math.max(8, y - label.offsetHeight - 6));
   place(label, { x: inside, y: top, onScreen }, 0);

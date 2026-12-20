@@ -100,36 +100,32 @@ export async function Hero() {
           />
         ))}
       <div className="wrap grid-12 pt-6 md:pt-14">
-        <p className="label col-span-8 mb-5 text-muted">
-          {person.role} · {home.city}
-        </p>
-        <h1 className="col-span-8 text-[58px] leading-[0.92] font-semibold tracking-[-0.045em] md:text-[128px] md:leading-[0.9]">
+        <h1 className="col-span-8 text-[60px] leading-[0.9] font-bold tracking-[-0.03em] md:text-[136px] md:leading-[0.86]">
           {person.firstName}
           <br />
           {person.lastName}
         </h1>
-        <p className="col-span-6 mt-[18px] max-w-[34em] text-lg leading-[1.45] text-body md:mt-7 md:text-[22px]">
+        <p className="col-span-7 mt-4 text-base font-medium text-muted md:mt-6 md:text-lg">
+          {person.role} in {home.city}
+        </p>
+        <p className="col-span-6 mt-2.5 max-w-[34em] text-lg leading-[1.45] text-body md:mt-3 md:text-[22px]">
           I build products people trust with their money.{" "}
           <strong className="font-semibold text-ink">
             Production fintech for clients, my own apps on the side.
           </strong>{" "}
           Currently in orbit: WealthDash and PlanFlip.
         </p>
-        <p className="voice col-span-7 mt-3 text-[19px] leading-snug text-terracotta-ink md:mt-4 md:text-[23px]">
-          — currently: shipping WealthDash, looking up when the ISS passes.
+        <p className="col-span-7 mt-2.5 leading-snug text-muted md:mt-3 md:text-lg">
+          Right now: shipping WealthDash, looking up when the ISS passes.
         </p>
-        <div className="col-span-7 mt-[22px] flex flex-wrap items-center gap-2.5 max-md:[&_svg]:hidden max-md:[&>a]:px-3 md:mt-8 md:gap-3">
+        <div className="col-span-7 mt-[22px] flex flex-wrap items-center gap-2 max-md:[&_svg]:hidden max-md:[&>.btn]:px-2 max-md:[&>a]:text-sm md:mt-8 md:gap-3">
           <Link prefetch={false} href="/work" className="btn btn-primary">
             See the work
           </Link>
           <a href="/cv.pdf" className="btn">
             Download CV
           </a>
-          <Link
-            prefetch={false}
-            href="/contact"
-            className="btn btn-text max-md:px-0.5!"
-          >
+          <Link prefetch={false} href="/contact" className="text-link md:ml-3">
             Work with me
             <Arrow />
           </Link>
@@ -137,7 +133,7 @@ export async function Hero() {
         <PassCard />
       </div>
 
-      <div className="hero-scene grain relative h-[380px] md:mt-2 md:h-[600px]">
+      <div className="hero-scene relative h-[380px] md:mt-2 md:h-[600px]">
         <div
           className={`hero-still absolute inset-0 ${pack ? "poster" : ""}`}
           style={pack ? posters : undefined}

@@ -6,7 +6,7 @@ import { Secrets } from "@/components/site/secrets";
 import { SiteFooter } from "@/components/site/site-footer";
 import { StatusBar } from "@/components/site/status-bar";
 import { ThemeScript } from "@/components/site/theme-script";
-import { mono, sans, voice } from "@/app/fonts";
+import { display, mono, sans } from "@/app/fonts";
 import { person, siteUrl } from "@/site.config";
 import "./site.css";
 
@@ -20,8 +20,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f9f9f8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d0f12" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f6f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#071521" },
   ],
 };
 
@@ -31,7 +31,7 @@ export default function SiteLayout({
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${mono.variable} ${voice.variable}`}
+      className={`${display.variable} ${sans.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <head>

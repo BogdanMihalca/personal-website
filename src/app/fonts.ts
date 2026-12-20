@@ -1,26 +1,26 @@
-import { Familjen_Grotesk, Martian_Mono, Newsreader } from "next/font/google";
+import localFont from "next/font/local";
 
-// Downloaded at build time and served from our own domain.
-export const sans = Familjen_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-familjen",
+// Cut down by scripts/subset-fonts.py to the letters (Western European and
+// Romanian), weights and widths the site uses. Served from our own domain.
+export const display = localFont({
+  src: "../assets/fonts/BricolageGrotesque.woff2",
+  weight: "500 700",
+  variable: "--font-bricolage",
   display: "swap",
 });
 
-export const mono = Martian_Mono({
-  subsets: ["latin"],
-  axes: ["wdth"],
+export const sans = localFont({
+  src: "../assets/fonts/Figtree.woff2",
+  weight: "400 700",
+  variable: "--font-figtree",
+  display: "swap",
+});
+
+/** Real data only: times, coordinates, distances, dates, code. */
+export const mono = localFont({
+  src: "../assets/fonts/MartianMono.woff2",
+  weight: "400 500",
   variable: "--font-martian",
   display: "swap",
-});
-
-/** The personal voice: a few short asides in italics. Not preloaded, because it
- * must not compete with the name and the poster. */
-export const voice = Newsreader({
-  subsets: ["latin"],
-  weight: "400",
-  style: "italic",
-  variable: "--font-newsreader",
-  display: "swap",
-  preload: false,
+  adjustFontFallback: false, // the fallback is a monospaced font
 });

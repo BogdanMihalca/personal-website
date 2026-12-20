@@ -38,12 +38,14 @@ Each phase ends with a commit, screenshots at 1440 and 390 px in both themes, a 
 
 ### Phase A: surface and fixes
 
-- [ ] Colours for both themes, a tint per section, faint stars in the dark margins
-- [ ] Bricolage Grotesque, Figtree, Newsreader upright in notes, far less mono
-- [ ] No labels above headings, no boxed tags, no italics; new buttons and links
-- [ ] Hill dividers, channel numbers on the thread, light grain on the whole site
-- [ ] First drawings: products, case studies, note categories, coffee, running
-- [ ] `/blog` category names in full and filters on one row, footer baseline, Turnstile in print and when blocked, warm portrait placeholder
+- [x] Colours for both themes, a tint per section, faint stars in the dark margins
+- [x] Bricolage Grotesque, Figtree, Newsreader upright in notes, far less mono
+- [x] No labels above headings, no boxed tags, no italics; new buttons and links
+- [x] Hill dividers, channel numbers on the thread, light grain on the whole site
+- [x] First drawings: products, case studies, note categories, coffee, running
+- [x] `/blog` category names in full and filters on one row, footer baseline, Turnstile in print and when blocked, warm portrait placeholder
+
+Done on 20 Dec 2026, results in `docs/redesign/v4-phase-a/`.
 
 ### Phase B: smooth clay city in the hero
 

@@ -58,12 +58,12 @@ export function WealthDashDemo({
           <i className="size-[18px] rounded-[5px] bg-[var(--wd)]" />
           WealthDash
         </p>
-        <p className="label text-[var(--wd-muted)]">Demo data and rates</p>
+        <p className="meta text-[var(--wd-muted)]">Demo data and rates</p>
       </div>
 
       <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="label text-[var(--wd-muted)]">Net worth</p>
+          <p className="meta text-[var(--wd-muted)]">Net worth</p>
           <p className="text-[34px] leading-tight font-semibold tracking-[-0.03em] md:text-[42px]">
             <RollingNumber value={shown(format(total))} />
           </p>
@@ -120,7 +120,7 @@ export function WealthDashDemo({
           </div>
         ))}
       </dl>
-      <p className="label mt-1 text-right text-[var(--wd-muted)]">
+      <p className="meta mt-1 text-right text-[var(--wd-muted)]">
         Full bar: {format(scale / rate, whole)}
       </p>
     </figure>

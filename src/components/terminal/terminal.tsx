@@ -1577,12 +1577,20 @@ export function Terminal({ onClose }: TerminalProps) {
               </div>
 
               <span
-                className={`ml-2 whitespace-nowrap sm:ml-6 text-cyan-400 font-mono font-bold tracking-wider ${
+                className={`ml-2 whitespace-nowrap sm:ml-6 text-cyan-400 font-mono font-bold max-sm:tracking-normal sm:tracking-wider ${
                   isMinimized ? "text-sm" : "text-xs sm:text-lg"
                 }`}
                 style={{ textShadow: "0 0 10px rgba(0, 255, 255, 0.5)" }}
               >
-                {isMinimized ? "NEURAL_TERMINAL" : "◉ NEURAL_TERMINAL_v4.2 ◉"}
+                {isMinimized ? (
+                  "NEURAL_TERMINAL"
+                ) : (
+                  <>
+                    <span className="max-sm:hidden">◉ </span>
+                    NEURAL_TERMINAL_v4.2
+                    <span className="max-sm:hidden"> ◉</span>
+                  </>
+                )}
               </span>
 
               {/* Status indicators */}

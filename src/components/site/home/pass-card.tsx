@@ -19,7 +19,7 @@ export async function PassCard() {
   const passes = await getNextPasses();
   if (!passes) return null; // never show old data as if it were live
   const heading = (
-    <p className="label flex items-center gap-2 pl-[3px] text-muted">
+    <p className="meta flex items-center gap-2 pl-[3px] text-muted">
       <i className="dot" />
       Next visible ISS pass · {home.city}
     </p>
@@ -29,7 +29,7 @@ export async function PassCard() {
     <aside
       aria-label="International Space Station"
       data-pass-card
-      className="col-span-4 col-start-9 row-span-4 row-start-2 self-start rounded-lg border border-line bg-surface px-3.5 py-3 max-lg:mt-[22px] lg:mt-3 lg:rounded-[10px] lg:px-5 lg:py-[18px]"
+      className="col-span-4 col-start-9 row-span-4 row-start-2 self-start rounded-xl border border-line bg-surface px-3.5 py-3 max-lg:mt-[22px] lg:mt-3 lg:rounded-2xl lg:px-5 lg:py-[18px]"
     >
       {heading}
       <Upcoming
@@ -80,7 +80,7 @@ function Pass({ pass }: { pass: IssPass }) {
             ["Altitude", `${pass.altitudeKm} km`],
           ].map(([name, value]) => (
             <div key={name}>
-              <dt className="label text-muted">{name}</dt>
+              <dt className="meta text-muted">{name}</dt>
               <dd className="num mt-0.5 text-[13px] text-body">{value}</dd>
             </div>
           ))}

@@ -1,5 +1,6 @@
 /** Words that come loose: labels, tags, buttons and headings */
-const LOOSE = "h1, h2, h3, .btn, .chip, .label, .text-link, ul[aria-label] li";
+const LOOSE =
+  "h1, h2, h3, .btn, .chip, .label, .meta, .text-link, ul[aria-label] li";
 const MAX = 70;
 const MAX_SPEED = 2200; // pixels a second
 
@@ -12,7 +13,7 @@ const tokens = [
   "--muted",
   "--accent",
   "--accent-soft",
-  "--terracotta-ink",
+  "--roof-ink",
 ];
 const copied = [
   "color",

@@ -92,9 +92,9 @@ export function PlatformDemo({
       </svg>
       <figcaption className="border-t border-line px-5 py-3">
         <div className="flex items-center justify-between gap-3">
-          <p className="label text-muted">
+          <p className="label text-muted max-[22rem]:min-h-[3lh]">
             Simulated ·{" "}
-            <span className={blocked ? "text-alert" : ""}>
+            <span className={blocked ? "text-alert-ink" : ""}>
               {blocked
                 ? `${attempts} blocked · CSP violation`
                 : "policy active"}
@@ -111,11 +111,11 @@ export function PlatformDemo({
         <div
           role="log"
           aria-live={live}
-          className="mt-2.5 min-h-[7.5em] text-sm md:min-h-[6em]"
+          className="mt-2.5 min-h-[10em] text-sm md:min-h-[6em]"
         >
           {blocked ? (
             <div key={attempts} className="late [animation-delay:450ms]">
-              <p className="num text-[12px] [overflow-wrap:anywhere] text-alert">
+              <p className="num text-[12px] [overflow-wrap:anywhere] text-alert-ink">
                 Refused to execute inline script because it violates the
                 directive &quot;script-src &#39;self&#39;&quot;.
               </p>

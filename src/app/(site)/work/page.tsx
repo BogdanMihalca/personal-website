@@ -10,7 +10,6 @@ export default function WorkPage() {
     <>
       <Breadcrumbs trail={[["Work", "/work"]]} />
       <PageHeader
-        label="Work"
         title="Work"
         intro="Two products of my own, then client work with the names taken out. Each one has the reasoning, not just the screenshots."
       />

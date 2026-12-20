@@ -29,7 +29,6 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
 
   return (
     <PageHeader
-      label="Account"
       title="Sign in"
       intro={
         next

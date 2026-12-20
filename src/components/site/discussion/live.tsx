@@ -142,7 +142,7 @@ export function LiveDiscussion({
           <div className="mt-2 flex flex-wrap gap-x-4 text-[14px] text-muted">
             <button
               type="button"
-              className={`${action} ${liked ? "text-terracotta-ink" : ""}`}
+              className={`${action} ${liked ? "text-roof-ink" : ""}`}
               aria-pressed={liked}
               aria-label={`Like ${comment.author}'s comment`}
               disabled={busy}

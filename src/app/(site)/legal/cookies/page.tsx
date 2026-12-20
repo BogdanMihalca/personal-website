@@ -22,7 +22,7 @@ export default function CookiePolicy() {
         protection against security threats.
       </p>
       <h3>__Host-authjs.*</h3>
-      <p className="label">Essential</p>
+      <p className="meta text-muted">Essential</p>
       <p>
         <strong>Purpose:</strong> Protects against Cross-Site Request Forgery
         (CSRF) attacks and manages authentication state
@@ -36,7 +36,7 @@ export default function CookiePolicy() {
         additional Host prefix security
       </p>
       <h3>__Secure-authjs.*</h3>
-      <p className="label">Essential</p>
+      <p className="meta text-muted">Essential</p>
       <p>
         <strong>Purpose:</strong> Manages authentication sessions, callback
         URLs, and user login state
@@ -57,7 +57,7 @@ export default function CookiePolicy() {
         no and do not ask.
       </p>
       <h3>_ga, _ga_*</h3>
-      <p className="label">Analytics, optional</p>
+      <p className="meta text-muted">Analytics, optional</p>
       <p>
         <strong>Purpose:</strong> Google Analytics: which pages are read and how
         visitors arrive
@@ -70,7 +70,7 @@ export default function CookiePolicy() {
         <strong>Provider:</strong> Google
       </p>
       <h3>_gcl_*</h3>
-      <p className="label">Advertising, optional</p>
+      <p className="meta text-muted">Advertising, optional</p>
       <p>
         <strong>Purpose:</strong> Measures visits that come from ads
       </p>
@@ -86,7 +86,7 @@ export default function CookiePolicy() {
         malicious activities.
       </p>
       <h3>cf_clearance</h3>
-      <p className="label">Security</p>
+      <p className="meta text-muted">Security</p>
       <p>
         <strong>Purpose:</strong> Cloudflare security - proves you passed a
         security challenge and helps protect against bot attacks
@@ -103,7 +103,7 @@ export default function CookiePolicy() {
         browser.
       </p>
       <h3>theme</h3>
-      <p className="label">Preference</p>
+      <p className="meta text-muted">Preference</p>
       <p>
         <strong>Purpose:</strong> Remembers the light or dark theme, if you pick
         one
@@ -115,7 +115,7 @@ export default function CookiePolicy() {
         <strong>Duration:</strong> Persistent (until manually cleared)
       </p>
       <h3>cookieConsent</h3>
-      <p className="label">Preference</p>
+      <p className="meta text-muted">Preference</p>
       <p>
         <strong>Purpose:</strong> Remembers which optional cookies you allowed
       </p>

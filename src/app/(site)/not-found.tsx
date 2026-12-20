@@ -10,11 +10,7 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <PageHeader
-      label="404 · Signal lost"
-      title="Signal lost"
-      intro="We lost contact with this page."
-    >
+    <PageHeader title="Signal lost" intro="We lost contact with this page.">
       <p className="label mt-6 text-muted">
         <IssPosition />
       </p>

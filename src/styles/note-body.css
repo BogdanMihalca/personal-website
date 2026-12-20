@@ -36,12 +36,16 @@
   :is(h2, h3, h4, h5, h6) + * {
     margin-top: 0.7em;
   }
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
   strong {
     color: var(--ink, #fafafa);
     font-weight: 600;
   }
   a {
-    color: var(--accent, #6f86ff);
+    color: var(--accent, #6f93ff);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 3px;
@@ -71,7 +75,7 @@
   }
   blockquote {
     padding-left: 1.1em;
-    border-left: 2px solid var(--accent, #6f86ff);
+    border-left: 2px solid var(--accent, #6f93ff);
     color: var(--ink, #fafafa);
     font-size: 1.1em;
     line-height: 1.45;
@@ -87,17 +91,17 @@
   pre {
     overflow-x: auto;
     padding: 1.1em 1.25em;
-    border: 1px solid #313b4e;
+    border: 1px solid #22394d;
     border-radius: 10px;
-    background: #101623; /* night in both themes */
-    color: #edebe4;
+    background: #071521; /* night in both themes */
+    color: #eae7de;
     line-height: 1.6;
   }
   pre[data-language]::before {
     content: attr(data-language);
     display: block;
     margin-bottom: 0.9em;
-    color: #9aa2b0;
+    color: #8fa3b8;
     font-family: var(--font-martian), ui-monospace, monospace;
     font-size: 11px;
     text-transform: uppercase;
@@ -120,12 +124,30 @@
   }
   mark {
     padding-inline: 0.15em;
-    background: var(--accent-soft, rgba(111, 134, 255, 0.2));
+    background: var(--accent-soft, rgb(111 147 255 / 0.2));
     color: inherit;
   }
   hr {
     margin-block: 2.2em;
     border: 0;
     border-top: 1px solid var(--line, #3f3f46);
+  }
+}
+
+/* The text of a published note: a serif made for long reading, upright only, so
+   emphasis is a heavier weight. */
+.reading-text .note-body {
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 19px;
+  line-height: 1.62;
+  @media (width >= 45rem) {
+    font-size: 20px;
+  }
+  em {
+    font-style: normal;
+    font-weight: 560;
+  }
+  figcaption {
+    font-family: var(--font-sans);
   }
 }
