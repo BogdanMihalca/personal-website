@@ -1,6 +1,74 @@
-# bogdanmihalca.com spec v3.0: Ground Station, one pass
+# bogdanmihalca.com spec v4.0: Ground Station, living diorama
 
-# Part 1: the v3.0 upgrade (20 Dec 2026)
+# Part 0: v4.0 (20 Dec 2026)
+
+Bogdan's full text is in `docs/redesign/SPEC_V4.md` ("the spec") and wins over everything below. Where it is silent, Part 1 (v3.0) holds, then Part 2 (v2.3).
+
+## Idea
+
+The same site, with a smoother and warmer miniature world, less of the look that AI-made portfolios share, and later a full-screen journey through four cities.
+
+## What v4.0 replaces
+
+| Before | v4.0 |
+| --- | --- |
+| Neutral ink, cream sections, near-black dark mode | Sea-indigo ink, quiet tints per section, sea-night dark mode with faint stars |
+| Familjen Grotesk | Bricolage Grotesque for headings, Figtree for text |
+| Newsreader italic asides in terracotta | The lines stay, upright in Figtree. Newsreader only for the text of notes |
+| Mono labels above every heading, mono for most small text | Mono for real data only. Channel numbers move onto the thread |
+| Tags in boxes | `React · React Native · Swift` |
+| Sections that blend into each other | Hill silhouettes between the sections |
+| Faceted city (phase B) | Smooth matte clay |
+
+## Decisions where the spec and the code or earlier decisions disagree
+
+1. **First-load JavaScript stays at 145 KB** (143.4 KB today). The spec repeats 120 KB, but Bogdan agreed to 145 in v2.3, because Next.js and React alone take most of it.
+2. **Small text uses darker shades of some colours.** On the new tints `--alert` `#D43A2F` reaches 4.1 to 4.4:1, the roof colour 3.7 and the sea colour 4.4, and text needs 4.5. The spec's values are for shapes and large text.
+3. **Colours are named by role, not by city** (`--roof`, `--sea`, `--hill`, `--gold`), because the home city can change.
+4. **The "§9" that holds the phases is section 7** of the spec.
+5. **Drones:** no copy or art mentions them. Three published notes are about drones; their URLs stay, as every note does.
+6. **Emphasis in notes is a heavier weight**, since Newsreader is upright only.
+7. **The skyline in Contact comes in phase C**, as the spec's phase list says. Phase A brings the night colour and the hills above it.
+8. **The city in the hero stays as it is until phase B.** Its posters are rendered again in phase A, only because the sky behind them changes colour.
+9. **Nothing is pushed** until Bogdan says so. One local commit per phase.
+
+## Phases
+
+Each phase ends with a commit, screenshots at 1440 and 390 px in both themes, a Lighthouse mobile report, and a stop until Bogdan says go.
+
+### Phase A: surface and fixes
+
+- [ ] Colours for both themes, a tint per section, faint stars in the dark margins
+- [ ] Bricolage Grotesque, Figtree, Newsreader upright in notes, far less mono
+- [ ] No labels above headings, no boxed tags, no italics; new buttons and links
+- [ ] Hill dividers, channel numbers on the thread, light grain on the whole site
+- [ ] First drawings: products, case studies, note categories, coffee, running
+- [ ] `/blog` category names in full and filters on one row, footer baseline, Turnstile in print and when blocked, warm portrait placeholder
+
+### Phase B: smooth clay city in the hero
+
+- [ ] Smooth hills, rounded blocks, soft water, clay light, people, runner, cable car, boats
+- [ ] Coast that melts into the sky, landmarks that lift, "Explore world" (shown once phase C gives it a destination), posters again
+- Gate: Lighthouse mobile 95 or higher, scene at most 220 KB gzipped, no text overlaps, the page still scrolls under a thumb
+
+### Phase C: full-screen home city and scroll
+
+- [ ] Full-screen world with its own address, photo pins, time slider, discoveries, Journey Route
+- [ ] Journey strip on the home page, scroll-driven demos, clay case studies, About details, night skyline
+- Gate: keyboard, touch, reduced motion, all Easter eggs, budgets
+
+### Phase D: Oradea, Bangkok, Bali
+
+- [ ] Flight between cities and three city packs, each switched on when its photos arrive
+- Gate: the spec's section 9
+
+## Needed from Bogdan
+
+Portrait, current CV, 4 to 8 photos per city with one line each (home city first, for phase C), and cleared text for the two case studies.
+
+---
+
+# Part 1: v3.0 (20 Dec 2026, built)
 
 A review of the v2.3 build asked for a continuous, warmer and more human home page. The reviewer's full text is in `docs/redesign/UPGRADE_SPEC_V3.md` ("the review"). Order of precedence: this part, then the review, then Part 2 (v2.3), which still holds wherever the first two are silent.
 
