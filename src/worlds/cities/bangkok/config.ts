@@ -1,4 +1,4 @@
-import { coffeePin, photoPin } from "../../core/pins";
+import { cafePin, photoPin } from "../../core/pins";
 import type { CityConfig } from "../../core/types";
 
 export const bangkok: CityConfig = {
@@ -56,27 +56,27 @@ export const bangkok: CityConfig = {
         "bangkok",
         "market-lane",
         "A lane of stalls",
-        "Old town",
-        [-14.6, 1, -6],
+        "Chinatown",
+        [-0.4, 1, -0.8],
         {
           summary:
             "Clothes, sweets and a burger sign, in a lane a few steps wide.",
         }
       ),
-      cameraOffset: [3.6, 2.7, 8.9],
+      cameraOffset: [3.6, 2.8, -8.9],
     },
     {
       ...photoPin(
         "bangkok",
         "market-crowd",
         "Elbow to elbow",
-        "Old town",
-        [-12.4, 1, -4.2],
+        "Chinatown",
+        [2.6, 1, -1],
         {
           summary: "A crowd under the signs, and bags with elephants for sale.",
         }
       ),
-      cameraOffset: [-2.8, 2.8, 9.2],
+      cameraOffset: [-2.7, 2.9, -9.2],
     },
     {
       ...photoPin(
@@ -208,23 +208,21 @@ export const bangkok: CityConfig = {
       ),
       cameraOffset: [9.0, 6.7, 4.3],
     },
-    coffeePin(
+    cafePin(
       "bkk-coffee",
-      "iced-coffee",
-      "An iced coffee by the market",
-      "Old town",
-      [-16.8, 1.2, -3.8],
-      "Oliang",
-      "Black, sweet and over crushed ice"
+      "old-town-cafe",
+      "Old Town Cafe",
+      "Phra Nakhon",
+      [-3.5, 1.2, -4.6],
+      "130/12 Wang Burapha Phirom, Phra Nakhon, Bangkok"
     ),
-    coffeePin(
+    cafePin(
       "bkk-coffee",
-      "iced-tea",
-      "An iced Thai tea",
+      "coffee-room",
+      "Coffee Room Yaowarat",
       "Chinatown",
-      [1.6, 1.2, 0.2],
-      "Cha yen",
-      "Orange, with condensed milk"
+      [2.1, 1.2, -4.2],
+      "206–208 Yaowarat Road, Samphanthawong, Bangkok 10100"
     ),
     {
       id: "porcelain",
@@ -421,7 +419,7 @@ export const bangkok: CityConfig = {
       label: "Iced Thai brew",
       hint: "An orange umbrella with cold drinks",
       meshName: "bkk-coffee-cart",
-      note: "Crushed ice up to the rim. The coffee pins say what to order.",
+      note: "Two cups: Old Town Cafe near the palace, and Coffee Room on Yaowarat Road.",
       sound: "steam",
     },
     {
