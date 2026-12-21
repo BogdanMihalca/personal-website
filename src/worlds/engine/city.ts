@@ -157,6 +157,10 @@ export async function buildCity(world: World) {
         );
       })
     );
+  const isCleared = (x: number, z: number) =>
+    pack.clearings?.some(
+      ({ at, radius }) => Math.hypot(at[0] - x, at[1] - z) < radius
+    );
   const grove = (
     shape: BufferGeometry,
     count: number,
@@ -166,7 +170,13 @@ export async function buildCity(world: World) {
     const trees: Matrix4[] = [];
     for (let i = 0; i < count; i += 1) {
       const at = where();
-      if (!at || shore(...at) > -0.7 || out(...at) > 1.05 || onRoad(...at))
+      if (
+        !at ||
+        shore(...at) > -0.7 ||
+        out(...at) > 1.05 ||
+        onRoad(...at) ||
+        isCleared(...at)
+      )
         continue;
       trees.push(
         matrix(

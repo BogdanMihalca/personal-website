@@ -130,7 +130,6 @@ export type SoundStem =
   // The voices only one city has
   | "tram"
   | "birds"
-  | "guitar"
   | "gulls"
   | "skytrain"
   | "tuktuk"
@@ -176,7 +175,7 @@ export type SoundEffect =
   | "monkey"
   | "paddle";
 /** What the landmarks of a city play when the mouse runs over them */
-export type Instrument = "bells" | "guitar" | "khim" | "gamelan";
+export type Instrument = "bells" | "khim" | "gamelan";
 export interface SoundSpot {
   stem: SoundStem;
   at: [x: number, z: number];
@@ -199,7 +198,6 @@ export type LandmarkKind =
   | "sail"
   | "fortress"
   | "column"
-  | "temple"
   | "mast"
   | "pylon"
   | "twins"
@@ -326,6 +324,8 @@ export interface CityScene {
   /** Main streets with their traffic. Null keeps a street free of it. */
   streets: { spots: Spot[]; width: number; traffic?: Traffic | null }[];
   hills: Hill[];
+  /** Where no wild tree grows, because something stands there */
+  clearings?: { at: Spot; radius: number }[];
   /** The stops of a cable car, with their height above the ground */
   cableCar?: CableStop[];
   /** The way a plane takes from the runway into the sky */

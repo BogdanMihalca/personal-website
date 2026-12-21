@@ -1,7 +1,6 @@
 import {
   CapsuleGeometry,
   Color,
-  ConeGeometry,
   CylinderGeometry,
   ExtrudeGeometry,
   Float32BufferAttribute,
@@ -336,76 +335,6 @@ export const landmarkShapes: Record<LandmarkKind, () => BufferGeometry> = {
         at: [Math.sin(angle) * 0.56, 0.16, Math.cos(angle) * 0.56],
         turn: [0, angle, 0],
       });
-    }
-    return paint(parts);
-  },
-
-  // The church on the summit, with the big wheel of the funfair next to it
-  temple() {
-    const WHITE = "#f1ebdf";
-    const parts: Part[] = [
-      { geometry: box(1.15, 0.5, 0.85, 0.1), color: "#d0ae84", lamp: 0.3 },
-      {
-        geometry: box(0.7, 0.55, 0.6, 0.1),
-        color: WHITE,
-        at: [0, 0.46, 0],
-        lamp: 0.5,
-      },
-      {
-        geometry: turned([
-          [0.22, 0],
-          [0.2, 0.4],
-          [0.08, 0.85],
-          [0.001, 0.95],
-        ]),
-        color: WHITE,
-        at: [0, 0.95, 0],
-        lamp: 0.6,
-      },
-      {
-        geometry: new CapsuleGeometry(0.05, 0.16, 4, 8),
-        color: "#d9a441",
-        at: [0, 2, 0],
-        lamp: 1.2,
-      },
-      {
-        geometry: new TorusGeometry(0.52, 0.045, 8, 28),
-        color: "#c65d3b",
-        at: [1.3, 0.62, 0.1],
-        lamp: 1.4,
-      },
-    ];
-    for (const x of [-0.28, 0.28]) {
-      for (const z of [-0.2, 0.2]) {
-        parts.push({
-          geometry: new ConeGeometry(0.1, 0.5, 12),
-          color: WHITE,
-          at: [x, 1.2, z],
-          lamp: 0.5,
-        });
-      }
-    }
-    for (let i = 0; i < 4; i += 1) {
-      const angle = (i * Math.PI) / 4;
-      parts.push({
-        geometry: rod(0.015, 1.02),
-        color: "#f3ead6",
-        at: [1.3, 0.62, 0.1],
-        turn: [0, 0, angle],
-        lamp: 0.8,
-      });
-      for (const end of [0, Math.PI]) {
-        parts.push({
-          geometry: new SphereGeometry(0.075, 8, 6),
-          color: i % 2 ? "#d9a441" : "#1f7a8c",
-          at: [
-            1.3 + Math.sin(angle + end) * 0.52,
-            0.62 + Math.cos(angle + end) * 0.52,
-            0.1,
-          ],
-          lamp: 1.2,
-        });
-      }
     }
     return paint(parts);
   },

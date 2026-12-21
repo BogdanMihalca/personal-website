@@ -17,6 +17,7 @@ import {
   woundedStar,
 } from "./assets/seafront";
 import { palau, stadium } from "./assets/stadium";
+import { observatory, sagratCor } from "./assets/tibidabo";
 import { build } from "./build";
 import {
   BUNKERS,
@@ -26,8 +27,10 @@ import {
   CAMP_NOU,
   coast,
   COLOM,
+  CUCA,
   diagonal,
   ESTEL,
+  FABRA,
   FORUM,
   GAS,
   GLORIES,
@@ -44,6 +47,7 @@ import {
   PORT,
   SAGRADA,
   SEBASTIA,
+  SUMMIT,
   TOWERS,
 } from "./plan";
 
@@ -85,6 +89,7 @@ export const barcelona: CityScene = {
       (x < -21 && z > -5.5) || // the fields around the airport
       near(x, z, [-14.4, -4.8], 2) || // Font Màgica
       near(x, z, CAFE_EIXAMPLE, 0.6) ||
+      near(x, z, CUCA.from, 0.95) ||
       near(x, z, TOWERS, 1.5) ||
       near(x, z, [TOWERS[0] + 1.3, TOWERS[1]], 0.9) ||
       (x < 2.6 && x > -13.2 && z > -5.2), // the old town and the park
@@ -110,10 +115,27 @@ export const barcelona: CityScene = {
     { at: [16.8, -14], size: [7, 2.2, 4] },
     { at: [24, -13.6], size: [7.4, 2.6, 4] },
     { at: [-16, -0.7], size: [5.2, 2.6, 4] }, // Montjuïc
+    { at: [-6.9, -11.6], size: [4.2, 1.75, 1.95] }, // the shoulder below it
+    // Its top is flat, with the church on it
+    { at: SUMMIT.at, size: [2.4, SUMMIT.top, 1.45], mesa: true },
     // Turó de la Rovira stands in front of the range, half as high as Tibidabo
     { at: [BUNKERS[0], BUNKERS[1]], size: [3, 2, 2.3] },
   ],
+  // Tibidabo's terraces, its roller coaster, and the way of the funicular
+  clearings: [
+    { at: [-7.9, -13], radius: 1.7 },
+    { at: [-5.6, -13], radius: 1.9 },
+    { at: [-10.2, -12], radius: 1.35 },
+    ...[0, 0.25, 0.5, 0.75].map((share) => ({
+      at: CUCA.from.map(
+        (from, i) => from + (CUCA.to[i] - from) * share
+      ) as Spot,
+      radius: 0.7,
+    })),
+  ],
   shapes: {
+    sagratCor,
+    observatory,
     fish: goldenFish,
     pergola,
     bunkers,
@@ -430,13 +452,27 @@ export const barcelona: CityScene = {
     {
       id: "bcn-tibidabo",
       sound: "waltz",
-      kind: "temple",
-      at: [-6.8, -14],
+      kind: "sagratCor",
+      at: SUMMIT.at,
+      scale: 1.1,
       name: "Tibidabo",
       quip: "Highest viewport in town.",
       fact: "At 512 metres it is the top of the Collserola hills. The amusement park next to the church opened in 1901.",
-      label: 2.6,
-      hover: 0.6,
+      label: 3.1,
+      hover: 1,
+    },
+    {
+      id: "bcn-observatori-fabra",
+      sound: "harp",
+      kind: "observatory",
+      at: FABRA,
+      turn: 0.1,
+      name: "Observatori Fabra",
+      quip: "The only house up here that hopes for darkness.",
+      fact: "It has watched the sky from this slope since 1904. In 1907 its first director, Josep Comas i Solà, saw signs that Titan, a moon of Saturn, has an atmosphere.",
+      reach: 0.8,
+      label: 1.4,
+      hover: 0.4,
     },
     {
       id: "bcn-collserola-tower",

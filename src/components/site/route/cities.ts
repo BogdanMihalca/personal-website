@@ -1,8 +1,10 @@
 import {
   BoxGeometry,
+  CatmullRomCurve3,
   CylinderGeometry,
   IcosahedronGeometry,
   SphereGeometry,
+  Vector3,
   type BufferGeometry,
 } from "three";
 import {
@@ -20,6 +22,13 @@ import {
   type Part,
   type Triple,
 } from "@/worlds/engine/clay";
+import {
+  cucaCabin,
+  rails,
+  sagratCor,
+  wheelRim,
+  wheelStand,
+} from "@/worlds/cities/barcelona/assets/tibidabo";
 import { landmarkShapes } from "@/worlds/engine/landmarks";
 
 interface Landmark {
@@ -92,6 +101,36 @@ function house(
   return parts;
 }
 
+/** The wheel on Tibidabo, and the cars that climb up to it */
+function funicular() {
+  const way = new CatmullRomCurve3(
+    [
+      [3.75, 0.12, -0.75],
+      [3.7, 0.62, -1.25],
+      [3.6, 1.55, -1.8],
+    ].map((at) => new Vector3(...at))
+  );
+  const wheel: Triple = [3.95, 1.95, -2.35];
+  const parts = rails(way, {
+    gauge: 0.14,
+    color: "#75808a",
+    bed: "#e6dcc6",
+    ground: () => 0,
+    posts: 99,
+  });
+  for (const [geometry, size] of [
+    [wheelRim(), 0.7],
+    [wheelStand(), 0.7],
+    [cucaCabin(), 1],
+    [cucaCabin(), 1],
+  ] as const)
+    parts.push({ geometry, at: wheel, size });
+  [0.42, 0.6].forEach((share, i) => {
+    parts[parts.length - 2 + i].at = way.getPointAt(share).toArray();
+  });
+  return paint(parts);
+}
+
 export const cities: Record<string, MiniCity> = {
   oradea: {
     landmarks: [
@@ -140,13 +179,13 @@ export const cities: Record<string, MiniCity> = {
     landmarks: [
       {
         shape: landmarkShapes.spires,
-        at: [0.7, 0, -0.75],
+        at: [0.3, 0, -0.75],
         size: 0.86,
         room: 1.3,
       },
       {
         shape: landmarkShapes.bullet,
-        at: [2.9, 0, -0.4],
+        at: [1.75, 0, -0.35],
         size: 0.78,
         room: 0.8,
       },
@@ -170,10 +209,16 @@ export const cities: Record<string, MiniCity> = {
         room: 0.5,
       },
       {
-        shape: landmarkShapes.temple,
-        at: [2.7, 0.92, -2.75],
-        size: 0.72,
-        room: 1.5,
+        shape: sagratCor,
+        at: [3.25, 1.5, -2.3],
+        size: 0.8,
+        room: 1.35,
+      },
+      {
+        shape: funicular,
+        at: [0, 0, 0],
+        size: 1,
+        room: 0,
       },
     ],
     streets(free) {
@@ -190,9 +235,9 @@ export const cities: Record<string, MiniCity> = {
             Math.PI * 2,
             0,
             Math.PI / 2
-          ).scale(2, 1, 1.15),
+          ).scale(1.3, 1.6, 1.3),
           color: "#7f9b6a",
-          at: [2.6, -0.02, -2.75],
+          at: [3.2, -0.02, -2.3],
         },
       ];
       // Blocks with cut corners, as in the Eixample

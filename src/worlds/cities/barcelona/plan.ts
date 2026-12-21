@@ -96,5 +96,11 @@ export const LAIETANA: Spot[] = [
 export const PARK = { at: [0.6, -2.1] as Spot, size: [1.6, 1.25] as Spot };
 /** Where the castellers meet, between the cathedral and La Rambla */
 export const CASTELL: Spot = [-8.5, -1.75];
+/** Tibidabo: where the church stands, and the terrace with the rides below it */
+export const SUMMIT = { at: [-6.85, -14.5] as Spot, top: 4.25 };
+export const RIDES = { top: 3.78 };
+/** The funicular up to it, from Plaça del Doctor Andreu */
+export const CUCA = { from: [-2.6, -10.6] as Spot, to: [-4.45, -12.7] as Spot };
+export const FABRA: Spot = [-7.3, -10.85];
 /** Park Güell, at the foot of the hills */
 export const GUELL: Spot = [0.6, -11];

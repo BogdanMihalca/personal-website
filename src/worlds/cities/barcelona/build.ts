@@ -8,6 +8,7 @@ import { fireworks } from "./fireworks";
 import { GLORIES, SAGRADA } from "./plan";
 import { seafront } from "./seafront";
 import { campNou } from "./stadium";
+import { tibidabo } from "./tibidabo";
 import { alongDiagonal, ciutadella, oldTown } from "./assets/quarters";
 
 const smooth = (t: number) => MathUtils.smoothstep(t, 0, 1);
@@ -19,6 +20,7 @@ export async function build(world: World) {
   ciutadella(world);
   await seafront(world);
   campNou(world);
+  tibidabo(world);
   await world.breathe();
   gold(world);
   torreGlories(world);

@@ -299,27 +299,6 @@ export function createAudio(
         }
       });
     },
-    // Barcelona: a guitar somewhere in the lanes, down the Andalusian cadence
-    guitar(into, show) {
-      const chords = [
-        [110, 220, 261.6, 329.6, 440],
-        [98, 196, 246.9, 293.7, 392],
-        [87.3, 174.6, 220, 261.6, 349.2],
-        [82.4, 164.8, 207.7, 246.9, 329.6],
-      ];
-      phrase(15000, () => {
-        chords.forEach((chord, bar) => {
-          const at = bar * 1.05;
-          // A quick strum, then a few single strings
-          chord.forEach((pitch, i) => pluck(pitch, 0.16, into, at + i * 0.022));
-          for (let i = 0; i < 4; i += 1) {
-            const pitch = pick(chord.slice(2)) * (i === 3 ? 2 : 1);
-            pluck(pitch, 0.13, into, at + 0.36 + i * 0.17);
-          }
-        });
-        show(5);
-      });
-    },
     gulls(into) {
       phrase(8000, () => {
         const pitch = 1150 + Math.random() * 350;
@@ -429,7 +408,6 @@ export function createAudio(
     tram: 1.3,
     birds: 1.5,
     gulls: 1.6,
-    guitar: 2,
     khim: 2,
     temple: 1.8,
     gamelan: 1.8,
@@ -539,10 +517,6 @@ export function createAudio(
         tone(pitch, 0.03, 1.1, master);
         tone(pitch * 2.76, 0.008, 0.5, master);
       },
-    },
-    guitar: {
-      scale: [220, 233, 277, 294, 330, 349, 415, 440],
-      hit: (pitch) => pluck(pitch, 0.13, master),
     },
     khim: {
       scale: [392, 440, 523, 587, 659, 784, 880],

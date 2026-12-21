@@ -53,7 +53,7 @@ export const barcelona: CityConfig = {
       "tibidabo",
       "Tibidabo",
       "Collserola",
-      [-4.9, 1.5, -13.2]
+      [-3.3, 1.3, -14.2]
     ),
     coffee(
       "caffeine-bcn",
@@ -272,6 +272,14 @@ export const barcelona: CityConfig = {
       sound: "swoosh",
     },
     {
+      id: "firefly",
+      label: "Cuca de Llum",
+      hint: "A firefly climbs the hill",
+      meshName: "bcn-cuca-de-llum",
+      note: "Its name means firefly. It took over in 2021 from Spain’s first funicular, which had been climbing Tibidabo since 1901.",
+      sound: "train",
+    },
+    {
       id: "port-ops",
       label: "Port shift",
       hint: "One more container",
@@ -318,7 +326,6 @@ export const barcelona: CityConfig = {
       sound: "chime",
     },
   ],
-  instrument: "guitar",
   clues: [
     {
       place: "The dragon of Park Güell",
@@ -368,6 +375,16 @@ export const barcelona: CityConfig = {
       story: "512 metres up. The amusement park opened in 1901.",
     },
     {
+      place: "Cuca de Llum",
+      clue: "I am named after a firefly, and I climb a hill all day.",
+      story: "The funicular to Tibidabo. The first one opened in 1901.",
+    },
+    {
+      place: "Avió del Tibidabo",
+      clue: "I am a red plane that has only ever flown in circles.",
+      story: "It has turned above the city since 1928.",
+    },
+    {
       place: "Arc de Triomf",
       clue: "I look like a victory arch, but there was no battle.",
       story:
@@ -396,7 +413,6 @@ export const barcelona: CityConfig = {
     { stem: "waves", at: [-12, 5], level: 0.6 },
     { stem: "cafe", at: [-8, -2.8], level: 0.7 },
     { stem: "bells", at: [2, -6], level: 0.4 },
-    { stem: "guitar", at: [-5.4, -2.6], level: 0.9 },
     { stem: "gulls", at: [-7.5, 2], level: 0.8, when: "day" },
   ],
 };
