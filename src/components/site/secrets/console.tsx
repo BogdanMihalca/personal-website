@@ -10,6 +10,7 @@ import {
 } from "react";
 import { journey } from "@/content/journey";
 import { work } from "@/content/work";
+import { currentBook } from "../use-pass";
 import { home, person, station } from "@/site.config";
 import { toggleTheme } from "../theme-toggle";
 import { enterWorld } from "../world/address";
@@ -62,17 +63,9 @@ const time = (at: Date | number, withDay = false) =>
     timeZoneName: withDay ? undefined : "short",
   }).format(at);
 
-/** The passes the status bar already knows, so nothing is fetched */
-const passes = (): { start: number; direction: string; peak: number }[] => {
-  try {
-    return JSON.parse(
-      document.querySelector<HTMLElement>("[data-passes]")?.dataset.passes ??
-        "[]"
-    );
-  } catch {
-    return [];
-  }
-};
+/** The passes the page already knows, so nothing is fetched */
+const passes = () =>
+  (currentBook().passes ?? []).filter(({ end }) => end > Date.now());
 
 const welcome: Line[] = [
   { text: `${station} station console · ${home.city}` },

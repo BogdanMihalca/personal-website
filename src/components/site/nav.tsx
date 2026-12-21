@@ -15,7 +15,7 @@ export function Nav() {
     <div className="wrap flex h-[60px] items-center gap-2 md:h-[76px] md:gap-3 lg:gap-10">
       <Link
         href="/"
-        className="font-display text-[19px] md:text-[21px] font-bold tracking-[-0.015em] whitespace-nowrap"
+        className="font-display text-[19px] md:text-[21px] font-semibold tracking-[-0.015em] whitespace-nowrap"
       >
         {person.name}
         <span className="font-normal text-muted max-md:hidden">

@@ -11,7 +11,7 @@ interface DiscussionProps {
 }
 
 /**
- * Likes and comments under a note, folded into one Discuss control. This
+ * Likes and comments under a note, folded into one control. This
  * version is part of the cached page, so comments read without JavaScript and
  * appear in search. The live version loads when the panel opens.
  */
@@ -35,7 +35,7 @@ export function Discussion({
   return (
     <details className="discuss">
       <summary className="chip">
-        Discuss
+        {counts.length > 0 ? "Comments and likes" : "Leave a comment or a like"}
         {counts.length > 0 && (
           <span className="num text-[12px] text-muted">
             {counts.join(" · ")}

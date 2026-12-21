@@ -27,7 +27,7 @@ export function ResearchDemo({
   return (
     <figure
       aria-label="Simulated headless publishing"
-      className="overflow-hidden rounded-xl border border-line bg-surface"
+      className="demo-frame bg-surface"
     >
       <div
         className="grid gap-4 p-5 md:grid-cols-[1fr_1.1fr]"
@@ -63,7 +63,7 @@ export function ResearchDemo({
               >
                 <span
                   aria-hidden
-                  className="num grid size-5 flex-none place-items-center rounded-full text-[10px]"
+                  className="num grid size-5 flex-none place-items-center rounded-full text-[11px]"
                   style={{
                     background: done ? "var(--accent)" : clay("--ink", 12),
                     color: done ? "var(--surface)" : "var(--muted)",
@@ -82,7 +82,7 @@ export function ResearchDemo({
           })}
         </ol>
       </div>
-      <figcaption className="border-t border-line px-5 py-3">
+      <figcaption className="demo-strip">
         <div className="flex items-center justify-between gap-3">
           <p className="label text-muted">
             Simulated · {published ? "live, static and fast" : "draft"}

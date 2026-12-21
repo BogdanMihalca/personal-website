@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { away } from "@/content/away";
-import { home } from "@/site.config";
+import { home, person } from "@/site.config";
+import { Countdown } from "../countdown";
+import { passTime, useNextPass } from "../use-pass";
 import { StationClock } from "../contact/station-clock";
 
 interface TileProps {
@@ -15,6 +17,8 @@ interface TileProps {
   onPress: () => void;
   /** Off for figures that change by themselves every second */
   announce?: boolean;
+  /** A way out of the card, next to the button */
+  link?: { href: string; label: string };
 }
 
 /** A card that answers one press. The button reaches over all of it. */
@@ -25,6 +29,7 @@ function Tile({
   action,
   onPress,
   announce = true,
+  link,
 }: TileProps) {
   return (
     <li className="away-tile plate small-art">
@@ -36,9 +41,20 @@ function Tile({
       >
         {line}
       </p>
-      <button type="button" onClick={onPress} className="tile-button">
-        {action}
-      </button>
+      <span className="mt-auto">
+        <button type="button" onClick={onPress} className="tile-button">
+          {action}
+        </button>
+        {link && (
+          // Over the button, which reaches across the whole card
+          <a
+            href={link.href}
+            className="text-link relative z-1 ml-5 text-[15px]"
+          >
+            {link.label}
+          </a>
+        )}
+      </span>
     </li>
   );
 }
@@ -70,9 +86,16 @@ export function RunTile() {
   return (
     <Tile
       title="Hybrid training and running"
-      line={away.training ?? away.trainingLine}
+      line={
+        laps
+          ? away.laps[(laps - 1) % away.laps.length]
+          : (away.training ?? away.trainingLine)
+      }
       action={laps ? "Another lap" : "Run the hills"}
       onPress={() => setLaps(laps + 1)}
+      link={
+        person.strava ? { href: person.strava, label: "Strava" } : undefined
+      }
     >
       <svg viewBox="0 0 180 56" className="hills" aria-hidden>
         <path
@@ -99,28 +122,12 @@ export function RunTile() {
   );
 }
 
-/** The next pass the status bar knows about; see status-bar.tsx */
-function nextPass(): string {
-  const list =
-    document.querySelector<HTMLElement>("[data-passes]")?.dataset.passes;
-  const passes: { start: number; direction: string; peak: number }[] =
-    JSON.parse(list ?? "[]");
-  const next = passes.find(({ start }) => start > Date.now());
-  if (!next) return "No visible pass this week. It still flies over by day.";
-  const when = new Intl.DateTimeFormat("en-GB", {
-    timeZone: home.timeZone,
-    weekday: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(next.start);
-  return `Next pass ${when}. Rises ${next.direction}, up to ${next.peak}°.`;
-}
-
 const round = (value: number) => Math.round(value).toLocaleString("en-GB");
 
 export function SpaceTile({ art }: { art: ReactNode }) {
   const [live, setLive] = useState("Listening for the station…");
-  const [pass, setPass] = useState<string | null>(null);
+  const [asked, setAsked] = useState(false);
+  const { pass } = useNextPass();
   const root = useRef<HTMLSpanElement>(null);
 
   // Works out the orbit only while the card is on screen
@@ -161,12 +168,28 @@ export function SpaceTile({ art }: { art: ReactNode }) {
   return (
     <Tile
       title="Space and where tech goes next"
-      line={<span className="tabular-nums">{pass ?? live}</span>}
-      action={pass ? "Where is it now?" : "When is the next pass?"}
-      onPress={() => setPass(pass ? null : nextPass())}
-      announce={pass !== null}
+      line={
+        <span className="tabular-nums">
+          {!asked ? (
+            live
+          ) : pass ? (
+            <>
+              Next pass {passTime(pass)}, look {pass.direction}, up to{" "}
+              {pass.peak}°.{" "}
+              <span className="num text-[13px] whitespace-nowrap text-ink">
+                <Countdown />
+              </span>
+            </>
+          ) : (
+            "No visible pass this week. It still flies over by day."
+          )}
+        </span>
+      }
+      action={asked ? "Where is it now?" : "When is the next pass?"}
+      onPress={() => setAsked(!asked)}
+      announce={false}
     >
-      <span ref={root} className="orbit-art">
+      <span ref={root} className="orbit-art" data-asked={asked || undefined}>
         {art}
       </span>
     </Tile>
@@ -177,6 +200,11 @@ const clock = (hour: number) => {
   const minutes = Math.round(hour * 60);
   const two = (value: number) => String(value).padStart(2, "0");
   return `${two(Math.floor(minutes / 60))}:${two(minutes % 60)}`;
+};
+
+const hoursAndMinutes = (hours: number) => {
+  const minutes = Math.round(hours * 60);
+  return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 };
 
 export function CityTile({
@@ -192,7 +220,7 @@ export function CityTile({
       title={`Exploring ${home.city}`}
       line={
         sun
-          ? `Sun up ${clock(sunrise)}, down ${clock(sunset)} today.`
+          ? `${hoursAndMinutes(sunset - sunrise)} of daylight: up ${clock(sunrise)}, down ${clock(sunset)}.`
           : "The arc shows where the sun or moon stands right now."
       }
       action={sun ? "Back to now" : "How long is the day?"}
@@ -202,6 +230,7 @@ export function CityTile({
         timeZone={home.timeZone}
         label={`${home.city} now`}
         note={false}
+        wholeDay={sun}
         sunrise={sunrise}
         sunset={sunset}
       />

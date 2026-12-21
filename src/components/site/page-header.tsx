@@ -6,6 +6,8 @@ export type BandTone = "sky" | "about" | "notes";
 interface PageHeaderProps {
   /** The page's tint, sky by default */
   tone?: BandTone;
+  /** A line over the title; the header then lines up with a note's text */
+  eyebrow?: ReactNode;
   /** A drawing in the left margin */
   art?: ReactNode;
   title: string;
@@ -20,6 +22,7 @@ interface PageHeaderProps {
 /** The top of every page except home. Holds the page's only h1. */
 export function PageHeader({
   tone = "sky",
+  eyebrow,
   art,
   title,
   intro,
@@ -39,7 +42,16 @@ export function PageHeader({
             {art}
           </div>
         )}
-        <div className={art ? "col-span-9" : "col-span-10"}>
+        <div
+          className={
+            eyebrow
+              ? "col-span-9 col-start-4"
+              : art
+                ? "col-span-9"
+                : "col-span-10"
+          }
+        >
+          {eyebrow}
           <h1
             className={
               small

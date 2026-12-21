@@ -181,14 +181,14 @@ function Town() {
           strokeWidth="1.2"
         />
       ))}
-      <g className="label" fontSize="9" fill="var(--muted)">
+      <g className="label text-[14px]! md:text-[9.5px]!" fill="var(--muted)">
         <text x="300" y="60">
           Industrial zone
         </text>
-        <text x="212" y="104">
+        <text x="240" y="152" textAnchor="middle">
           Park
         </text>
-        <text x="484" y="30" fill="var(--muted)">
+        <text x="514" y="30" textAnchor="end">
           River
         </text>
       </g>
@@ -225,7 +225,7 @@ export function MapDemo({
   return (
     <figure
       aria-label="Waste collection route on a map, with demo data"
-      className="overflow-hidden rounded-xl border border-line bg-surface"
+      className="demo-frame bg-surface"
     >
       <svg
         viewBox="0 0 520 260"
@@ -291,8 +291,7 @@ export function MapDemo({
         <text
           x={depotX + 16}
           y={depotY + 4}
-          fontSize="10"
-          className="label"
+          className="label text-[15px]! md:text-[10px]!"
           fill="var(--ink)"
         >
           Depot
@@ -323,9 +322,8 @@ export function MapDemo({
                   <text
                     x={x}
                     y={y + 3.2}
-                    fontSize="8.5"
                     textAnchor="middle"
-                    className="num"
+                    className="num text-[12px] md:text-[9px]"
                     fill="var(--ink)"
                   >
                     {visit + 1}
@@ -357,10 +355,10 @@ export function MapDemo({
           );
         })}
       </svg>
-      <figcaption className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
+      <figcaption className="demo-strip flex items-center justify-between gap-3">
         <div>
-          <p className="meta text-muted max-md:min-h-[2lh]">
-            Demo data · {bins.length} bins ·{" "}
+          <p className="label text-muted max-md:min-h-[2lh]">
+            Simulated · {bins.length} bins ·{" "}
             {optimised ? "shortest round trip" : "as entered"}
           </p>
           <p

@@ -8,7 +8,7 @@ import { Discussion } from "@/components/site/discussion";
 import { Figure, Frame } from "@/components/site/frame";
 import { FrameKeeper } from "@/components/site/frame/keeper";
 import { NoteTools } from "@/components/site/note/tools";
-import { CategoryDot, NoteMeta } from "@/components/site/note-rows";
+import { NoteMeta } from "@/components/site/note-rows";
 import { PageHeader } from "@/components/site/page-header";
 import { CardPicture } from "@/components/site/start-here";
 import {
@@ -164,12 +164,17 @@ export default async function NotePage({ params }: NotePageProps) {
       <PageHeader
         small
         tone="notes"
-        art={
-          <CategoryArt
-            category={note.category?.name}
-            size={112}
-            className="max-lg:size-18"
-          />
+        eyebrow={
+          note.category && (
+            <Link
+              href={`/blog/category/${note.category.slug}`}
+              prefetch={false}
+              className="note-eyebrow"
+            >
+              <CategoryArt category={note.category.name} size={44} />
+              {note.category.name}
+            </Link>
+          )
         }
         title={note.title}
         intro={intro}
@@ -179,16 +184,6 @@ export default async function NotePage({ params }: NotePageProps) {
           <time className="label" dateTime={date.toISOString()}>
             {formatDate(date)}
           </time>
-          {note.category && (
-            <Link
-              href={`/blog/category/${note.category.slug}`}
-              prefetch={false}
-              className="underline-offset-4 hover:underline"
-            >
-              <CategoryDot category={note.category.name} />
-              {note.category.name}
-            </Link>
-          )}
           {note.readingTime ? <span>{note.readingTime} min</span> : null}
           {engagement && engagement.views >= minViewsShown && (
             <span>{engagement.views.toLocaleString("en-GB")} views</span>
@@ -375,7 +370,8 @@ export default async function NotePage({ params }: NotePageProps) {
                   <li key={other.slug} className="start-card plate group">
                     <CardPicture
                       note={other}
-                      sizes="(width < 45rem) 100vw, 380px"
+                      sizes="(width < 45rem) 100vw, 420px"
+                      bare
                     />
                     <h3 className="mt-2 mb-3 text-[19px] leading-snug tracking-[-0.012em]">
                       <Link

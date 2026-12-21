@@ -7,7 +7,7 @@ import { CategoryArt } from "./spot-art";
 /** A few notes picked by hand, as cards above the archive */
 export function StartHere({ notes }: { notes: StartNote[] }) {
   return (
-    <section aria-labelledby="start-title" className="wrap pt-8 md:pt-12">
+    <section aria-labelledby="start-title" className="wrap pt-8 pb-[calc(var(--hills)+24px)] md:pt-12">
       <h2
         id="start-title"
         className="text-[24px] leading-tight tracking-[-0.015em]"
@@ -20,6 +20,7 @@ export function StartHere({ notes }: { notes: StartNote[] }) {
             <CardPicture
               note={note}
               sizes="(width < 45rem) 320px, (width < 82rem) 33vw, 400px"
+              bare
             />
             <p className="meta mt-3 text-muted">{note.category}</p>
             <h3 className="mt-1 text-[21px] leading-snug tracking-[-0.012em]">
@@ -52,10 +53,13 @@ export function CardPicture({
   note,
   sizes,
   ratio = "16 / 10",
+  bare,
 }: {
   note: Note;
   sizes: string;
   ratio?: string;
+  /** No drawing on a picture: cards side by side often share a category */
+  bare?: boolean;
 }) {
   return (
     <span className="card-picture" aria-hidden>
@@ -68,9 +72,11 @@ export function CardPicture({
           sizes={sizes}
         />
       )}
-      <span className="card-glyph">
-        <CategoryArt category={note.category} size={64} />
-      </span>
+      {!(bare && note.image) && (
+        <span className="card-glyph">
+          <CategoryArt category={note.category} size={64} />
+        </span>
+      )}
     </span>
   );
 }

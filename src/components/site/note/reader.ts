@@ -124,6 +124,14 @@ function quoteSelection() {
   const onKey = (event: KeyboardEvent) => event.key === "Escape" && hide();
 
   // A click would first clear the selection
+  // From a selection Tab goes to the pill, not to the next link in the text
+  const toPill = (event: KeyboardEvent) => {
+    if (event.key !== "Tab" || event.shiftKey || pill.hidden) return;
+    if (document.activeElement === pill) return;
+    event.preventDefault();
+    pill.focus({ preventScroll: true });
+  };
+  addEventListener("keydown", toPill);
   pill.addEventListener("pointerdown", (event) => event.preventDefault());
   pill.addEventListener("click", copy);
   document.addEventListener("selectionchange", later);
@@ -135,6 +143,7 @@ function quoteSelection() {
     document.removeEventListener("selectionchange", later);
     removeEventListener("scroll", hide);
     removeEventListener("keydown", onKey);
+    removeEventListener("keydown", toPill);
   };
 }
 

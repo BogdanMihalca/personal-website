@@ -273,7 +273,7 @@ const themeTokens = {
   "--pfc-brand-ink": "light-dark(#136b4e, #6ee7b7)",
   "--pfc-ink": "light-dark(#12261e, #e6f2ec)",
   "--pfc-muted": "light-dark(#566f64, #8ab09f)",
-  "--pfc-rim": "light-dark(#6d4f34, #4f3924)",
+  "--pfc-rim": "light-dark(#6d4f34, #2f5145)",
   "--pfc-felt-shadow":
     "light-dark(0 10px 24px -6px rgba(18,52,38,0.22), 0 12px 28px -6px rgba(0,0,0,0.5))",
 } as CSSProperties;
@@ -381,7 +381,7 @@ export function PlanFlipDemo({
     <figure
       aria-label="PlanFlip planning poker table with seated team voting"
       style={themeTokens}
-      className="@container overflow-hidden rounded-2xl border border-[var(--pfc-line)] bg-[var(--pfc-canvas)] text-[var(--pfc-ink)] shadow-[0_8px_28px_-12px_rgba(16,40,32,0.16)]"
+      className="@container demo-frame bg-[var(--pfc-canvas)] text-[var(--pfc-ink)]"
     >
       <div className="grid grid-cols-[minmax(0,1fr)] @[660px]:grid-cols-[152px_minmax(0,1fr)_214px]">
         {/* Left pane: Ticket Lineup */}
@@ -676,6 +676,9 @@ export function PlanFlipDemo({
           </div>
         </div>
       </div>
+      <figcaption className="demo-strip">
+        <p className="label text-muted">Simulated · the team, the votes and the Jira sync</p>
+      </figcaption>
     </figure>
   );
 }

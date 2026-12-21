@@ -45,7 +45,7 @@ export function PlatformDemo({
   return (
     <figure
       aria-label="Simulated micro-frontend deployment"
-      className="overflow-hidden rounded-xl border border-line bg-surface"
+      className="demo-frame bg-surface"
     >
       <svg
         viewBox="0 0 520 200"
@@ -63,17 +63,21 @@ export function PlatformDemo({
         />
         <g textAnchor="middle" fill="var(--ink)">
           <Slab x={175} y={20} width={170} color="--gold" />
-          <text x="260" y="44" fontSize="15" fontWeight="600">
+          <text
+            x="260"
+            y="44"
+            className="text-[17px] md:text-[15px]"
+            fontWeight="600"
+          >
             Loan suite shell
           </text>
           <text
             x="260"
             y="61"
-            fontSize="10"
-            className="num"
+            className="num text-[14px] md:text-[11px]"
             fill="var(--muted)"
           >
-            loads each module at run time
+            loads modules live
           </text>
           {modules.map(({ name, x, color }, i) => (
             <g key={name}>
@@ -92,14 +96,13 @@ export function PlatformDemo({
                   strokeWidth="2.5"
                 />
               )}
-              <text x={x + 68} y="151" fontSize="14">
+              <text x={x + 68} y="151" className="text-[17px] md:text-[14px]">
                 {name}
               </text>
               <text
                 x={x + 68}
                 y="168"
-                fontSize="10"
-                className="num"
+                className="num text-[14px] md:text-[11px]"
                 fill={i === last ? "var(--accent)" : "var(--muted)"}
               >
                 v1.{versions[i]}
@@ -109,7 +112,7 @@ export function PlatformDemo({
           ))}
         </g>
       </svg>
-      <figcaption className="border-t border-line px-5 py-3">
+      <figcaption className="demo-strip">
         <div className="flex items-center justify-between gap-3">
           <p className="label text-muted max-md:min-h-[3lh]">
             Simulated · {attempts} {attempts === 1 ? "deploy" : "deploys"} · 0

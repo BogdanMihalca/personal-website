@@ -36,6 +36,8 @@ export function Secrets() {
     let keys: string[] = [];
     let typedAt = 0;
     const onKey = (event: KeyboardEvent) => {
+      // Autofill sends key events that name no key
+      if (!event.key) return;
       keys = [...keys.slice(-9), event.key.toLowerCase()];
       if (keys.join(" ") === KONAMI && !isTyping(event.target)) {
         import("./zero-g")

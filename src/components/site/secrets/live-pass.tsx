@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { home, station } from "@/site.config";
 import { Countdown } from "../countdown";
-import type { Overhead } from "../iss-signal";
+import { currentBook, passTime, useNextPass } from "../use-pass";
 
 type Locate = Awaited<
   ReturnType<(typeof import("@/lib/iss-live"))["watchIss"]>
@@ -13,34 +13,14 @@ const points = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
 const degrees = (radians: number) => Math.round((radians * 180) / Math.PI);
 const round = (value: number) => Math.round(value).toLocaleString("en-GB");
 
-const time = (at: number) =>
-  new Intl.DateTimeFormat("en-GB", {
-    timeZone: home.timeZone,
-    weekday: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(at);
-
-/** What the status bar already knows; see status-bar.tsx */
-function read<T>(name: string): T[] {
-  const element = document.querySelector<HTMLElement>(`[data-${name}]`);
-  try {
-    return JSON.parse(element?.dataset[name] ?? "[]");
-  } catch {
-    return [];
-  }
-}
-
 /** Where the ISS is this second, seen from the station, and when it is next up. */
 export function LivePass({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [locate, setLocate] = useState<{ at: Locate }>();
   const [failed, setFailed] = useState(false);
   const [now, setNow] = useState(() => Date.now());
-  const [lists] = useState(() => ({
-    seen: read<{ start: number; direction: string; peak: number }>("passes"),
-    all: read<Overhead>("overhead"),
-  }));
+  const { pass: next } = useNextPass();
+  const { overhead } = currentBook();
 
   useLayoutEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -68,8 +48,7 @@ export function LivePass({ onClose }: { onClose: () => void }) {
   }, []);
 
   const at = locate?.at(new Date(now));
-  const over = lists.all.find(([start, end]) => now > start && now < end);
-  const next = lists.seen.find(({ start }) => start > now);
+  const over = overhead.find(([start, end]) => now > start && now < end);
   const up = !!at && at.elevation > 0;
 
   const facts = [
@@ -130,10 +109,10 @@ export function LivePass({ onClose }: { onClose: () => void }) {
               <p className="meta text-muted">Next one you can see</p>
               <p className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-4">
                 <span>
-                  {time(next.start)}, look {next.direction}, up to {next.peak}°
+                  {passTime(next)}, look {next.direction}, up to {next.peak}°
                 </span>
                 <span className="num text-[14px]">
-                  <Countdown start={next.start} />
+                  <Countdown />
                 </span>
               </p>
             </>

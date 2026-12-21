@@ -1,11 +1,9 @@
 import { getTimes } from "suncalc";
-import { getNextPasses, getOverhead } from "@/lib/iss";
+import { getPassBook } from "@/lib/iss";
 import { daylight } from "@/lib/daylight";
 import { coordinates, home, station } from "@/site.config";
-import { passDay, passTime } from "./home/pass-card";
 import { IssSignal } from "./iss-signal";
 import { LocalTime } from "./local-time";
-import { Upcoming } from "./upcoming";
 
 function sunset(): string | null {
   const time = getTimes(new Date(), home.lat, home.lon).sunset;
@@ -18,10 +16,7 @@ function sunset(): string | null {
 }
 
 export async function StatusBar() {
-  const [passes, overhead] = await Promise.all([
-    getNextPasses(),
-    getOverhead(),
-  ]);
+  const book = await getPassBook();
   const { sunrise, sunset: dusk } = daylight();
   const sunsetTime = sunset();
 
@@ -45,41 +40,8 @@ export async function StatusBar() {
           data-secret="pass"
           aria-haspopup="dialog"
           className="cursor-pointer uppercase underline-offset-4 hover:underline"
-          // For the station console, so it needs no request of its own
-          data-overhead={JSON.stringify(
-            overhead.map(({ start, end, visible }) => [
-              +start,
-              +end,
-              visible ? 1 : 0,
-            ])
-          )}
-          data-passes={JSON.stringify(
-            (passes ?? []).map(({ start, direction, maxElevation }) => ({
-              start: +start,
-              direction,
-              peak: Math.round(maxElevation),
-            }))
-          )}
         >
-          <IssSignal
-            overhead={overhead.map(({ start, end, visible }) => [
-              +start,
-              +end,
-              visible ? 1 : 0,
-            ])}
-          >
-            <Upcoming
-              ends={passes?.map(({ end }) => +end) ?? []}
-              fallback={passes ? "No ISS pass this week" : "ISS data resting"}
-            >
-              {(passes ?? []).map((pass) => (
-                <span key={+pass.start}>
-                  ISS <span className="max-md:hidden">next </span>pass{" "}
-                  {passDay(pass)} {passTime(pass)}
-                </span>
-              ))}
-            </Upcoming>
-          </IssSignal>
+          <IssSignal book={book} />
           <span className="sr-only">: open the live pass card</span>
         </button>
         <span className="ml-auto text-muted max-lg:hidden">

@@ -1,53 +1,50 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { MessageForm } from "../message-form";
+import { useSignal } from "./desk";
+import { topics } from "./topics";
 
-/** What a message is about, and the hint each one puts in the empty field */
-const intents = [
-  [
-    "B2B / Contract",
-    "The product, the team, the timeline, and where it hurts right now.",
-  ],
-  [
-    "Product Engineering Role",
-    "The role, the team, and what the first three months look like.",
-  ],
-  [
-    "WealthDash / PlanFlip",
-    "A bug, an idea, or something you wish one of the apps did.",
-  ],
-  ["Just saying hi", "Say hi. Coffee tips from your city are welcome too."],
-] as const;
+interface DeskFormProps {
+  sentMessage: ReactNode;
+  /** Lands on the empty message field once it is sent */
+  stamp: ReactNode;
+}
 
-/** The form on the night desk: pick a reason, and the message field follows. */
-export function DeskForm({ sentMessage }: { sentMessage: ReactNode }) {
-  const [intent, setIntent] = useState(0);
+/** Pick a reason, and the hint, the subject and the dish follow. */
+export function DeskForm({ sentMessage, stamp }: DeskFormProps) {
+  const { topic, setTopic, setStatus } = useSignal();
 
   return (
     <MessageForm
       className="desk-form"
       submitLabel="Send transmission"
+      sendingLabel="Transmitting…"
       messageLabel="Message"
-      placeholder={intents[intent][1]}
+      placeholder={topics[topic].hint}
+      subject={topics[topic].subject}
+      guide="2–3 sentences is plenty."
+      privacy="Only used to reply. No newsletter, no sharing."
       sentMessage={sentMessage}
+      stamp={stamp}
+      onStatus={setStatus}
       before={
         <fieldset>
           <legend className="label mb-3 text-muted">
             What it&apos;s about
           </legend>
-          <div className="flex flex-wrap gap-2">
-            {intents.map(([name], i) => (
-              <label key={name} className="intent">
+          <div className="flex flex-wrap gap-x-2 gap-y-3">
+            {topics.map(({ id, value }, i) => (
+              <label key={id} className="intent" data-topic={id}>
                 <input
                   type="radio"
                   name="intent"
-                  value={name}
-                  checked={intent === i}
-                  onChange={() => setIntent(i)}
+                  value={value}
+                  checked={topic === i}
+                  onChange={() => setTopic(i)}
                   className="sr-only"
                 />
-                {name}
+                {value}
               </label>
             ))}
           </div>

@@ -23,9 +23,9 @@ const hourIn = (timeZone: string) => {
 
 /** A short note on what the day there probably looks like */
 function note(hour: number): string {
-  if (hour < 7) return "Night here. The station keeps listening.";
+  if (hour < 7) return "Asleep. The ISS is still up, though.";
   if (hour < 9) return "Morning coffee, then code.";
-  if (hour < 13) return "Working hours. Replies come fastest now.";
+  if (hour < 13) return "Deep work. Replies come between blocks.";
   if (hour < 15) return "Lunch break, back at the desk soon.";
   if (hour < 19) return "Working hours. Replies come fastest now.";
   if (hour < 21) return "Out training. Back online later.";
@@ -41,13 +41,17 @@ interface StationClockProps {
   /** Sunrise and sunset there today, as hours like 8.2 and 17.4 */
   sunrise: number;
   sunset: number;
+  /** Sends the sun once from sunrise to sunset */
+  wholeDay?: boolean;
 }
 
 const W = 220;
-const H = 72;
-const BASE = H - 8;
-const RX = W / 2 - 12;
-const RY = BASE - 10;
+const H = 76;
+// Room for the whole sun or moon at both ends of the arc and at the top
+const BASE = H - 14;
+const RX = W / 2 - 18;
+const RY = BASE - 12;
+const ARC = `M${W / 2 - RX} ${BASE}A${RX} ${RY} 0 0 1 ${W / 2 + RX} ${BASE}`;
 
 /** Local time, the sun (or moon) on its arc, and a note on the hour. */
 export function StationClock({
@@ -56,11 +60,11 @@ export function StationClock({
   sunset,
   note: withNote = true,
   label = "Local time",
+  wholeDay,
 }: StationClockProps) {
-  // Rounded to the quarter hour, so the snapshot only changes when it should
   const hour = useSyncExternalStore(
     subscribe,
-    () => Math.floor(hourIn(timeZone) * 4) / 4,
+    () => hourIn(timeZone), // moves once a minute
     () => null
   );
   const time = useSyncExternalStore(
@@ -93,18 +97,20 @@ export function StationClock({
       <div className="flex items-end justify-between gap-4">
         <div>
           <p className="label text-muted">{label}</p>
-          <p className="num mt-1 text-[28px] leading-none text-ink">{time}</p>
+          <p className="num mt-1 text-[28px] leading-none whitespace-nowrap text-ink">
+            {time}
+          </p>
         </div>
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="w-[150px] md:w-[180px]"
+          className="w-[150px] min-w-0 overflow-visible md:w-[180px]"
           role="img"
           aria-label={
             hour === null ? "Sun and moon" : day ? "The sun is up" : "Night"
           }
         >
           <path
-            d={`M${W / 2 - RX} ${BASE}A${RX} ${RY} 0 0 1 ${W / 2 + RX} ${BASE}`}
+            d={ARC}
             fill="none"
             stroke="var(--line)"
             strokeWidth="1.5"
@@ -119,14 +125,26 @@ export function StationClock({
             stroke="var(--line)"
             strokeWidth="1"
           />
+          {wholeDay && (
+            <circle
+              r="7"
+              fill="var(--gold)"
+              className="day-run"
+              style={{ offsetPath: `path("${ARC}")` }}
+            />
+          )}
           {hour !== null &&
+            !wholeDay &&
             (day ? (
               <circle cx={x} cy={y} r="7" fill="var(--gold)" />
             ) : (
-              <path
-                d={`M${x + 3} ${y - 7}a7 7 0 1 0 4 12.5 5.6 5.6 0 0 1-4-12.5z`}
-                                fill="var(--ink)"
-              />
+              <g fill="var(--ink)">
+                {/* The dark side, so it reads as a whole moon */}
+                <circle cx={x} cy={y} r="8" opacity="0.16" />
+                <path
+                  d={`M${x + 1} ${y - 8}A8 8 0 1 0 ${x + 7.4} ${y + 3} 6.6 6.6 0 0 1 ${x + 1} ${y - 8}z`}
+                />
+              </g>
             ))}
         </svg>
       </div>

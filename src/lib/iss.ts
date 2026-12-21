@@ -1,8 +1,10 @@
 import "server-only";
 
 import { getPosition } from "suncalc";
+import { revalidatePath } from "next/cache";
 import { cache } from "react";
 import { home } from "@/site.config";
+import type { PassBook } from "./iss-passes";
 import { epochOf, isSunlit, parseTle, trackSatellite, type Tle } from "./orbit";
 import { prisma } from "./prisma";
 
@@ -116,6 +118,8 @@ async function runRefresh() {
         nextCheckAt: new Date(+now + 6 * 60 * MINUTE),
       },
     });
+    // Every page counts down to a pass, and all of them from the same orbit
+    revalidatePath("/", "layout");
   } catch (error) {
     console.error("Could not refresh the ISS orbit:", error);
   }
@@ -162,7 +166,9 @@ export function findPasses(
   const passes: IssPass[] = [];
   let current: IssPass | null = null;
 
-  for (let time = +from; time < +from + days * DAY;) {
+  // On a fixed grid of moments, so the same pass always starts at the same second
+  const first = Math.floor(+from / STEP) * STEP;
+  for (let time = first; time < +from + days * DAY;) {
     const date = new Date(time);
     const at = locate(date);
     if (!at) break;
@@ -206,32 +212,37 @@ export function findPasses(
   return passes;
 }
 
-let hourly: { key: string; passes: IssPass[]; all: IssPass[] } | undefined;
+let hourly: { key: string; book: PassBook } | undefined;
+/** Longer than any pass, so one under way is found from its beginning */
+const LOOK_BACK = 15 * MINUTE;
 
-/** Both lists, worked out once an hour. Null without orbit data. */
-async function getHourly() {
+/** Worked out once an hour, for every page and every part of it. */
+export async function getPassBook(): Promise<PassBook> {
   const tle = await getOrbit();
-  if (!tle) return null;
-  const key = `${tle[0]} ${home.lat},${home.lon} ${Math.floor(Date.now() / (60 * MINUTE))}`;
+  const now = Date.now();
+  if (!tle) return { madeAt: now, passes: null, overhead: [] };
+  const key = `${tle[0]} ${home.lat},${home.lon} ${Math.floor(now / (60 * MINUTE))}`;
   if (hourly?.key !== key) {
-    const now = new Date();
+    const from = new Date(now - LOOK_BACK);
+    const ahead = ({ end }: IssPass) => +end > now;
     hourly = {
       key,
-      passes: findPasses(tle, now, 4),
-      all: findPasses(tle, now, 12, { days: 1.5, unseen: true }),
+      book: {
+        madeAt: now,
+        passes: findPasses(tle, from, 5)
+          .filter(ahead)
+          .map(({ start, end, direction, maxElevation, altitudeKm }) => ({
+            start: +start,
+            end: +end,
+            direction,
+            peak: maxElevation,
+            altitudeKm,
+          })),
+        overhead: findPasses(tle, from, 12, { days: 1.5, unseen: true })
+          .filter(ahead)
+          .map(({ start, end, visible }) => [+start, +end, visible ? 1 : 0]),
+      },
     };
   }
-  return hourly;
-}
-
-const ahead = ({ end }: IssPass) => +end > Date.now();
-
-/** The next passes one can see */
-export async function getNextPasses(): Promise<IssPass[] | null> {
-  return (await getHourly())?.passes.filter(ahead) ?? null;
-}
-
-/** Every time it comes over in the next day and a half, seen or not */
-export async function getOverhead(): Promise<IssPass[]> {
-  return (await getHourly())?.all.filter(ahead) ?? [];
+  return hourly.book;
 }

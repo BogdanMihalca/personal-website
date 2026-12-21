@@ -116,15 +116,22 @@ export function Skyline({ city, dress }: { city: string; dress: Dress }) {
         <path key={i} d={d} fill={`var(--house-${i + 1})`} />
       ))}
       <g fill="var(--window)">
-        {windows.map(([x, y]) => (
-          <rect
-            key={`${x} ${y}`}
-            x={x.toFixed(1)}
-            y={y}
-            width="2.6"
-            height="3.6"
-            rx="0.6"
-          />
+        {/* Somebody goes to bed, somebody comes home: three groups take turns */}
+        {[0, 1, 2, 3].map((group) => (
+          <g key={group} className={group ? "sky-window" : undefined}>
+            {windows
+              .filter((_, i) => (i % 5 === 0 ? 1 + ((i / 5) % 3) : 0) === group)
+              .map(([x, y]) => (
+                <rect
+                  key={`${x} ${y}`}
+                  x={x.toFixed(1)}
+                  y={y}
+                  width="2.6"
+                  height="3.6"
+                  rx="0.6"
+                />
+              ))}
+          </g>
         ))}
         {lights[city]?.map(([x, y]) => (
           <circle key={`${x} ${y}`} cx={x} cy={lift(y)} r="1.7" />

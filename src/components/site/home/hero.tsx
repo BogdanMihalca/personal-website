@@ -79,10 +79,10 @@ export async function Hero() {
         <p className="col-span-7 mt-4 text-base font-medium text-muted md:mt-6 md:text-lg">
           {person.role} in {home.city}
         </p>
-        <p className="col-span-6 mt-2.5 max-w-[34em] text-lg leading-[1.45] text-body md:mt-3 md:text-[22px]">
+        <p className="col-span-6 mt-2.5 max-w-[34em] text-lg leading-[1.45] text-balance text-body md:mt-3 md:text-[22px]">
           I build products people trust with their money.{" "}
           <strong className="font-semibold text-ink">
-            Careful where it counts, simple where you touch it.
+            Mostly fintech: careful where it counts, simple where you touch it.
           </strong>
         </p>
         <p className="col-span-7 mt-2.5 leading-snug text-muted md:mt-3 md:text-lg">

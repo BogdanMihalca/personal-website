@@ -8,11 +8,11 @@ export function CaseStudies() {
       <header data-reveal className="mb-12 lg:mb-16">
         <h2
           id="case-studies-title"
-          className="max-w-[12em] text-[36px] leading-none font-semibold tracking-[-0.03em] md:text-[60px] lg:ml-auto lg:text-right lg:text-[76px]"
+          className="max-w-[12em] text-[36px] leading-none font-semibold tracking-[-0.03em] md:text-[60px] lg:text-[68px]"
         >
           <span className="rise">Built with other teams</span>
         </h2>
-        <p className="mt-4 text-lg text-body lg:text-right">
+        <p className="mt-4 text-lg text-body">
           Client work. The names stay private, the work doesn&apos;t.
         </p>
       </header>

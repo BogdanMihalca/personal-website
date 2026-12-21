@@ -30,7 +30,7 @@ export function Contact() {
           </h2>
           <a
             href={`mailto:${person.email}`}
-            className="mt-6 block font-display text-[min(10.6vw,64px)] leading-[1.02] font-bold tracking-[-0.022em] decoration-roof decoration-2 underline-offset-8 hover:underline md:text-[6.8vw] lg:mt-8 lg:text-[min(6.8vw,93px)]"
+            className="mt-6 block font-display text-[min(10.6vw,64px)] leading-[1.02] font-semibold tracking-[-0.022em] decoration-roof decoration-2 underline-offset-8 hover:underline md:text-[6.8vw] lg:mt-8 lg:text-[min(6.8vw,93px)]"
           >
             <EmailText />
           </a>

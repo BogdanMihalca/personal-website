@@ -87,7 +87,12 @@ export const personLd = {
     addressLocality: home.city,
     addressCountry: home.country,
   },
-  sameAs: [person.linkedin, person.github, person.instagram],
+  sameAs: [
+    person.linkedin,
+    person.github,
+    person.instagram,
+    ...(person.strava ? [person.strava] : []),
+  ],
 };
 
 /** Breadcrumbs from the home page down: [name, path] pairs. */

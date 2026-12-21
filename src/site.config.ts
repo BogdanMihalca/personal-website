@@ -33,6 +33,8 @@ export const person = {
     height: number;
   } | null,
   instagram: "https://www.instagram.com/mihalcabogdan/",
+  /** Your profile, such as "https://www.strava.com/athletes/…". Null: no link. */
+  strava: "https://www.strava.com/athletes/174554669" as string | null,
 };
 
 /** Google Tag Manager. Loads only after a visitor allows it. Null: never. */
@@ -45,7 +47,7 @@ export const leadNote = "a-practical-social-contract-for-an-aiintensive-world";
 export const minViewsShown = 25;
 
 /** "Products live" count is shown in the home strip once there are this many. */
-export const minProductsShown = 1;
+export const minProductsShown = 3;
 
 export const siteUrl = (
   process.env.NEXT_PUBLIC_BASE_URL || "https://bogdanmihalca.com"

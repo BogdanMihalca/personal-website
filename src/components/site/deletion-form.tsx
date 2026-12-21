@@ -1,4 +1,4 @@
-import { MessageForm } from "./message-form";
+import { MessageForm, Required } from "./message-form";
 
 const requestTypes = [
   "Full account deletion",
@@ -16,7 +16,10 @@ export function DeletionForm() {
       messageLabel="Details: what should be removed, and how do we recognise it?"
     >
       <label className="field">
-        Request type
+        <span>
+          Request type
+          <Required />
+        </span>
         <select name="requestType" required defaultValue="">
           <option value="" disabled>
             Choose one

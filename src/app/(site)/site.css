@@ -23,10 +23,10 @@ body::after {
 :root {
   --hills: clamp(24px, 4.4vw, 64px); /* how far the ridge reaches up */
   --tone-hero: light-dark(#ebf2f6, #071521); /* same as the posters */
-  --tone-products: light-dark(#f4efe4, #081b26); /* sand / slate-teal */
-  --tone-cases: light-dark(#e2ecee, #0a1a1e); /* sea tint / pine-slate */
+  --tone-products: light-dark(#f4efe4, #0a202c); /* sand / slate-teal */
+  --tone-cases: light-dark(#dfebee, #0b2429); /* sea tint / pine-slate */
   --tone-writing: light-dark(#f6f5f0, #0d1b2a); /* clean paper / night slate */
-  --tone-about: light-dark(#f3e9d4, #121a26); /* gold tint / warm slate */
+  --tone-about: light-dark(#f3e9d4, #191e2b); /* gold tint / warm slate */
   --tone-paper: light-dark(#f6f5f0, #0b1622);
   --night: #071521;
   --chapter: clamp(88px, 13vh, 150px);
@@ -62,7 +62,13 @@ body:has(.journey) {
 .horizon {
   display: none;
 }
-.journey .horizon,
+/* /work has the client work on the sea tint too, down to the footer */
+.work-page [data-tone="cases"] {
+  --tone: var(--tone-cases);
+  position: relative;
+  background: var(--tone);
+}
+:is(.journey, .work-page) .horizon,
 .footer-horizon .horizon {
   display: block;
   position: absolute;
@@ -74,6 +80,9 @@ body:has(.journey) {
   pointer-events: none;
 }
 /* At home the night of Contact simply goes on */
+body:has(.work-page) .footer-horizon {
+  margin-top: 0;
+}
 body:has(.journey) .footer-horizon {
   margin-top: 0;
   .horizon {
@@ -82,7 +91,7 @@ body:has(.journey) .footer-horizon {
 }
 /* Faint stars in the open dark of every chapter. Gradients, not a picture, so
    the browser never takes them for the page's main image. */
-:root[data-theme="dark"] .journey [data-tone],
+:root[data-theme="dark"] :is(.journey, .work-page) [data-tone],
 :root[data-theme="dark"] .page-band {
   background-image:
     radial-gradient(
@@ -106,7 +115,7 @@ body:has(.journey) .footer-horizon {
     410px 380px;
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .journey [data-tone],
+  :root:not([data-theme]) :is(.journey, .work-page) [data-tone],
   :root:not([data-theme]) .page-band {
     background-image:
       radial-gradient(
@@ -131,16 +140,53 @@ body:has(.journey) .footer-horizon {
   }
 }
 
+/* A stretch of a page in a tint of its own. What sits on it and takes the colour
+   of the page, such as the frosted bar, takes the tint. */
+.tint {
+  --page: var(--tone);
+  background: var(--tone);
+}
+:is(.tint, .tint-end) {
+  position: relative;
+  > .horizon {
+    display: block;
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: 0;
+    width: 100%;
+    height: var(--hills);
+    fill: var(--page);
+    pointer-events: none;
+  }
+}
+.tint-archive {
+  --tone: var(--tone-products);
+}
+.tint-about {
+  --tone: var(--tone-about);
+  padding-bottom: var(--hills);
+}
+/* Straight under the header, its ridge is the only one */
+.page-band + .tint > .horizon {
+  display: none;
+}
+.page-band:has(+ .tint-archive) .band-ridge {
+  fill: var(--tone-products);
+}
+body:has(.tint-archive) .footer-horizon {
+  margin-top: 0;
+}
+
 /* The tinted band every page but home opens on, with one ridge at its foot */
 .page-band {
   position: relative;
   background-color: var(--band);
   --band: light-dark(#e6f0f4, #071521);
   &[data-band="about"] {
-    --band: light-dark(#f3e9d4, #121a26);
+    --band: var(--tone-about);
   }
   &[data-band="notes"] {
-    --band: light-dark(#e2ecee, #091c28);
+    --band: light-dark(#e2ecee, #0b2429);
   }
   .band-ridge {
     position: absolute;
@@ -426,13 +472,12 @@ main {
   border-radius: 18px;
   padding: 14px 14px 20px;
 }
-/* Right under the header, frosted from edge to edge. On phones the search
-   scrolls away under the header and the categories stay. */
+/* The topics stay right under the header, frosted from edge to edge */
 .filter-bar {
   position: sticky;
-  top: 6px;
+  top: 60px;
   z-index: 20;
-  @variant lg {
+  @variant md {
     top: 76px;
   }
   &::before {
@@ -442,11 +487,6 @@ main {
     z-index: -1;
     background: color-mix(in srgb, var(--page) 86%, transparent);
     backdrop-filter: blur(10px);
-  }
-}
-.note-search {
-  @media (width < 64rem) {
-    order: -1;
   }
 }
 .note-row {
@@ -548,6 +588,9 @@ main {
       background: var(--accent);
       offset-path: circle(34px);
       animation: orbit-dot 6s linear infinite;
+    }
+    &[data-asked]::after {
+      animation-duration: 1.5s;
     }
   }
 }
@@ -692,7 +735,7 @@ body:has(:is(.reading-thread, .filter-bar)) > header {
 }
 .rail {
   position: sticky;
-  top: 104px;
+  top: 98px; /* 22 px under the header */
   max-width: 236px;
   max-height: calc(100dvh - 140px);
   overflow-y: auto;
@@ -777,6 +820,21 @@ body:has(:is(.reading-thread, .filter-bar)) > header {
   }
 }
 
+/* What a note is about, over its title */
+.note-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--body);
+  text-underline-offset: 4px;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 /* A pull quote speaks up, with a bar in the note's own colour */
 .reading-text .note-body blockquote {
   margin-block: 1.8em;
@@ -818,7 +876,7 @@ body:has(:is(.reading-thread, .filter-bar)) > header {
   body > header,
   .rail-column,
   .note-tools > *,
-  .page-band .small-art,
+  .note-eyebrow,
   .footer-horizon,
   .note-column > :is(footer, .author-card, .next-card, .related)
 ) {
@@ -829,7 +887,7 @@ body:has(:is(.reading-thread, .filter-bar)) > header {
     body > header,
     .rail-column,
     .note-tools > :not(.focus-toggle),
-    .page-band .small-art,
+    .note-eyebrow,
     .footer-horizon,
     .note-column > :is(footer, .author-card, .next-card, .related)
   ):not(:hover, :focus-within) {
@@ -943,6 +1001,22 @@ body:has(:is(.reading-thread, .filter-bar)) > header {
   from {
     stroke-dashoffset: 1;
   }
+}
+
+/* Every small copy of a product or a system sits in the same frame, and a line
+   at its foot says that it is one */
+.demo-frame {
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--ink) 16%, transparent);
+  border-radius: 16px;
+  box-shadow:
+    0 1px 2px rgb(7 21 33 / 0.05),
+    0 18px 36px -22px rgb(7 21 33 / 0.35);
+}
+.demo-strip {
+  border-top: 1px solid color-mix(in oklab, var(--ink) 14%, transparent);
+  background: var(--surface);
+  padding: 11px 18px;
 }
 
 .lost {
@@ -1812,75 +1886,211 @@ html[data-world-open] {
   }
 }
 
-/* ---- /contact: the comms desk, by day on pale sea, by night under stars */
+/* ---- /contact: the comms desk. Dawn at the top, the sea behind the cards, and
+   at the foot the colour the footer's sky has at this hour. */
 .comms {
+  --hill-near: light-dark(#7f9b72, #24453f);
+  --hill-shade: light-dark(#64825a, #1a3530);
+  --clay-1: light-dark(#eef0f0, #dcd6c8);
+  --clay-2: light-dark(#d9dfe2, #b3b1aa);
+  --clay-3: light-dark(#c3ccd2, #8f98a0);
+  --clay-4: light-dark(#8f9aa4, #66757f);
   position: relative;
-  overflow: hidden;
-  background: light-dark(#e6f0f4, #071521);
-  color: var(--ink);
-  /* Room for the footer's ridge, which rises into the desk */
-  padding-bottom: var(--hills);
-  /* Stars only at night; by day the chart lines carry it */
-  .desk-stars {
-    color: light-dark(transparent, rgb(234 231 222 / 0.5));
-  }
-  .desk-contours {
-    color: light-dark(rgb(22 35 59 / 0.1), rgb(234 231 222 / 0.05));
-  }
-  .desk-chart {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-  }
+  isolation: isolate;
+  overflow: clip;
+  padding-bottom: calc(var(--hills) + 40px);
+  background: linear-gradient(
+    light-dark(#f7f1e6, #071521),
+    light-dark(#dfecf1, #0a2236) 24%,
+    light-dark(#9fc4d5, #0e3049) 58%,
+    light-dark(#6d9fb8, #0d2c44) 82%,
+    color-mix(
+      in oklab,
+      light-dark(#6d9fb8, #0d2c44),
+      var(--sky-page, #071521) 65%
+    )
+  );
+}
+[data-topic="b2b"] {
+  --topic: var(--sea);
+  --turn: -6deg;
+}
+[data-topic="role"] {
+  --topic: var(--roof);
+  --turn: -2deg;
+}
+[data-topic="apps"] {
+  --topic: var(--hill);
+  --turn: 2deg;
+}
+[data-topic="hi"] {
+  --topic: light-dark(#a06c12, #e0b04f);
+  --turn: 6deg;
+}
+.desk-stars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  fill: light-dark(transparent, rgb(234 231 222 / 0.5));
+  pointer-events: none;
 }
 .desk-grid {
   display: grid;
-  gap: 20px;
-  margin-top: clamp(32px, 5vw, 56px);
+  gap: 24px;
+  padding-top: clamp(36px, 6vw, 80px);
   @variant lg {
     grid-template-columns: 7fr 5fr;
-    gap: 28px;
+    column-gap: 32px;
+    row-gap: 0;
     align-items: start;
   }
+  /* The rings of the scene pass under everything else */
+  > * {
+    position: relative;
+    min-width: 0;
+  }
 }
-.desk-panel {
-  --plate: light-dark(#f5fafb, #0c1f30);
-  min-width: 0;
-  border-radius: 18px;
-  padding: clamp(20px, 3.4vw, 36px);
+.desk-intro {
+  z-index: 1;
+  @variant lg {
+    padding-bottom: 36px;
+  }
 }
-/* The reasons to write, as chips that light up */
+/* The two classes outweigh the size the font's own class leaves alone */
+.desk-aside {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: light-dark(#1b4b66, #a5d0dc);
+  font-size: 25px;
+  line-height: 1.1;
+  rotate: -2deg;
+  max-width: 8.8em; /* two lines beside the dish */
+  @variant md {
+    max-width: none;
+  }
+  > svg {
+    flex: none;
+  }
+}
+
+/* ---- Paper cards, cut out and laid on the desk */
+.sheet {
+  --paper: light-dark(#fcf5e8, #14293a);
+  --surface: light-dark(#fffaf0, #1b3346);
+  --ink: light-dark(#16233b, #f4ebdb);
+  --body: light-dark(#2b3a54, #ddd3c2);
+  --muted: light-dark(#4c5a70, #b3ada0);
+  --line: light-dark(rgb(22 35 59 / 0.16), rgb(244 235 219 / 0.18));
+  z-index: 1;
+  padding: clamp(20px, 3.2vw, 36px);
+  border: 1px solid color-mix(in oklab, var(--ink) 18%, transparent);
+  border-radius: 16px;
+  background: var(--grain), var(--paper);
+  box-shadow:
+    inset 0 1px light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.05)),
+    0 1px 2px rgb(7 21 33 / 0.06),
+    0 18px 36px -20px rgb(7 21 33 / 0.38);
+  color: var(--ink);
+}
+.station-sheet {
+  container-type: inline-size;
+  rotate: -0.5deg;
+}
+/* One line at every width: the address is about 12 times as wide as high */
+.desk-email {
+  font-size: min(38px, 7.9cqi);
+  white-space: nowrap;
+}
+.comms .btn-primary {
+  box-shadow: 4px 4px 0 var(--topic);
+  color: var(--paper);
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+  &:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--topic);
+  }
+}
+
+/* ---- The state of the station: four bars and a line of text */
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--line);
+  color: var(--muted);
+  > :last-child {
+    color: var(--ink);
+    @variant md {
+      margin-left: auto;
+    }
+  }
+}
+.mini-dish {
+  width: 40px;
+  margin-right: -4px;
+}
+.bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 14px;
+  > i {
+    width: 5px;
+    height: calc(5px + var(--i, 0) * 3px);
+    border-radius: 1.5px;
+    background: var(--topic);
+    opacity: 0.25;
+    &:nth-child(2) {
+      --i: 1;
+    }
+    &:nth-child(3) {
+      --i: 2;
+    }
+    &:nth-child(4) {
+      --i: 3;
+    }
+    &[data-on] {
+      opacity: 1;
+    }
+  }
+}
+
+/* The reasons to write, as stickers in the colour of each topic */
 .intent {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  padding-inline: 14px;
-  border: 1px solid var(--line);
+  padding-inline: 9px;
+  border: 1.5px solid color-mix(in srgb, var(--topic) 70%, transparent);
   border-radius: 11px;
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
-  font-size: 15px;
+  background: color-mix(in oklab, var(--paper), var(--topic) 9%);
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
-  transition:
-    border-color 0.2s,
-    background-color 0.2s,
-    transform 0.2s var(--spring);
   &:hover {
-    border-color: var(--muted);
-    transform: translateY(-2px);
+    border-color: var(--ink);
   }
   &:has(:checked) {
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    color: var(--ink);
+    border-color: var(--ink);
+    background: color-mix(in oklab, var(--paper), var(--topic) 26%);
+    box-shadow: 3px 3px 0 var(--topic);
+    rotate: -1.5deg;
   }
   &:has(:focus-visible) {
     outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline-offset: 3px;
   }
 }
-/* Fields: mono names, a quiet surface and an underline that lights up */
+/* Fields: mono names and an underline that draws in the topic's colour */
 .desk-form .field {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -1890,81 +2100,245 @@ html[data-world-open] {
   color: var(--muted);
   > :is(input, textarea) {
     border: 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
     border-radius: 8px 8px 0 0;
-    background: color-mix(in srgb, var(--ink) 5%, transparent);
+    background:
+      linear-gradient(var(--topic), var(--topic)) 0 100% / 0 3px no-repeat,
+      linear-gradient(var(--muted), var(--muted)) 0 100% / 100% 1px no-repeat,
+      color-mix(in srgb, var(--ink) 6%, transparent);
     font-family: var(--font-sans);
     letter-spacing: 0;
     text-transform: none;
-    transition:
-      border-color 0.2s,
-      box-shadow 0.2s;
     &:focus {
       outline: none;
-      border-bottom-color: var(--accent);
-      box-shadow: 0 2px 0 var(--accent);
+      background-size:
+        100% 3px,
+        100% 1px,
+        auto;
+    }
+    &[aria-invalid] {
+      --topic: var(--alert);
+      background-size:
+        100% 2px,
+        100% 1px,
+        auto;
     }
   }
 }
-.desk-form [type="submit"] {
-  transition: transform 0.2s var(--spring);
-  &:hover {
-    transform: translateY(-2px);
+.comms[data-status="sent"] textarea::placeholder {
+  color: transparent;
+}
+.received {
+  display: block;
+  margin-bottom: 4px;
+}
+/* As in a passport, over the field that is empty again */
+.received-stamp {
+  position: absolute;
+  top: 46px;
+  left: 50%;
+  padding: 10px 20px 8px;
+  border: 3px double currentColor;
+  border-radius: 8px;
+  color: light-dark(#9f4524, #f0a585);
+  font-family: var(--font-display);
+  font-size: clamp(22px, 5vw, 32px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: -50% 0;
+  rotate: -4deg;
+  small {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
   }
 }
-/* Sent: a paper plane leaves from the button */
-.desk-form[data-status="sent"] [role="status"]::before {
-  content: "";
-  display: inline-block;
-  width: 18px;
-  height: 18px;
-  margin-right: 8px;
-  vertical-align: -3px;
-  background: var(--accent);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 11 22 3l-6 18-4-7-7-3zm10 3 10-11'/%3E%3C/svg%3E")
-    center / contain no-repeat;
-  @media (prefers-reduced-motion: no-preference) {
-    animation: plane-off 0.9s var(--spring) both;
-  }
-}
-@keyframes plane-off {
-  from {
-    transform: translate(-40px, 16px) rotate(-12deg);
-    opacity: 0;
-  }
-}
-.station .channel-link {
+.station-sheet .channel-link {
   display: inline-flex;
   align-items: baseline;
   gap: 12px;
   min-height: 32px;
 }
-.dish-head {
-  transform: rotate(calc(-28deg + var(--aim, 0deg)));
-  transform-origin: 97px 92px;
-  @media (prefers-reduced-motion: no-preference) {
-    transition: transform 0.7s var(--spring);
+
+/* ---- The dish on its hill. Small beside the aside on phones, and on wide
+   screens on the edge of the card with the address. */
+.station-scene {
+  overflow: visible;
+  width: min(62%, 300px);
+  margin: -92px 0 -30px auto;
+  pointer-events: none;
+  @variant lg {
+    align-self: end;
+    width: 100%;
+    margin: 0 0 -4px;
   }
 }
-.received {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--accent);
+.signal-rings {
+  fill: none;
+  stroke: light-dark(rgb(22 35 59 / 0.13), rgb(234 231 222 / 0.08));
+  stroke-width: 1.4;
+}
+:is(.route, .packets) {
+  fill: none;
+  stroke: var(--topic);
+  stroke-linecap: round;
+}
+.route {
+  stroke-width: 2;
+  stroke-dasharray: 1 8;
+  opacity: 0.55;
+}
+.packets {
+  stroke-width: 8;
+  stroke-dasharray: 0.1 46;
+  opacity: 0;
+}
+.route-wide {
+  @media (width < 64rem) {
+    display: none;
+  }
+}
+.route-narrow {
+  @variant lg {
+    display: none;
+  }
+}
+.dish-head {
+  transform: rotate(
+    calc(-28deg + var(--turn, 0deg) + var(--lean, 0deg) + var(--droop, 0deg))
+  );
+  transform-origin: 97px 92px;
+}
+.comms[data-aimed] {
+  --lean: -6deg;
+}
+.comms:is(
+  [data-status="invalid"],
+  [data-status="failed"],
+  [data-status="limited"]
+) {
+  --droop: -6deg;
+}
+/* The form cannot send from here, so nothing on the desk acts as if it could */
+.comms[data-status="email"] {
+  --droop: -6deg;
+  :is(.bars, .packets) {
+    display: none;
+  }
+  .dish-waves {
+    opacity: 0.25;
+  }
+}
+.dish-lamp {
+  fill: var(--topic);
+}
+.dish-waves {
+  fill: none;
+  stroke: var(--topic);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.comms:is(
+    [data-status="invalid"],
+    [data-status="failed"],
+    [data-status="limited"]
+  )
+  .dish-waves {
+  stroke-dasharray: 1 7;
+}
+.dish-beam {
+  opacity: 0;
+  > path {
+    fill: none;
+    stroke: var(--topic);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 1 13;
+  }
 }
 /* A sent message flies out over the desk and down behind the skyline */
 .outbound {
   position: absolute;
-  bottom: 60px;
-  left: 40px;
+  bottom: 90px;
+  left: 60px;
+  z-index: 2;
   width: 48px;
   opacity: 0;
   pointer-events: none;
 }
-.desk-grid {
-  position: relative;
-}
+
 @media (prefers-reduced-motion: no-preference) {
-  .desk-grid:has([data-status="sent"]) {
+  .dish-head,
+  .intent {
+    transition:
+      transform 0.8s var(--spring),
+      rotate 0.3s var(--spring);
+  }
+  .desk-form .field > :is(input, textarea) {
+    transition: background-size 0.35s var(--ease-out);
+  }
+  :is(.dish-waves, .packets, .route, .bars > i) {
+    transition:
+      stroke 0.4s,
+      opacity 0.3s;
+  }
+  .dish-scan {
+    transform-origin: 97px 92px;
+    animation: scan 12s ease-in-out infinite;
+  }
+  .dish-lamp {
+    animation: breathe 3s ease-in-out infinite;
+  }
+  .dish-waves path {
+    animation: wave 3s ease-out infinite;
+    &:nth-child(2) {
+      animation-delay: 0.18s;
+    }
+    &:nth-child(3) {
+      animation-delay: 0.36s;
+    }
+  }
+  /* While one types, the rings run out from the dish over the page */
+  .comms[data-typing]:not([data-status="email"]) {
+    .dish-waves path {
+      animation-duration: 1s;
+    }
+    .signal-rings > * {
+      animation: ring 1.6s ease-out infinite;
+      animation-delay: calc(var(--i) * 0.11s);
+    }
+  }
+  /* It stands still to listen */
+  .comms[data-aimed] .dish-scan {
+    animation-play-state: paused;
+  }
+  .comms[data-typing] .packets {
+    opacity: 1;
+    animation: packets 0.7s linear infinite;
+  }
+  .comms[data-status="sending"] {
+    .dish-waves path {
+      animation-duration: 0.7s;
+    }
+    [type="submit"] {
+      background-image: radial-gradient(
+        circle,
+        var(--topic) 2.5px,
+        transparent 3px
+      );
+      background-size: 22px 8px;
+      background-position: 0 100%;
+      background-repeat: repeat-x;
+      animation: under-way 0.6s linear infinite;
+    }
+  }
+  .comms:is([data-status="sending"], [data-status="sent"]) {
     .outbound {
       offset-path: path("M40 0C140 -190 330 -240 480 -90S760 140 860 460");
       offset-rotate: auto 18deg;
@@ -1973,15 +2347,108 @@ html[data-world-open] {
         offset-path: path("M20 0C60 -140 190 -150 240 -20S150 260 260 620");
       }
     }
-    .dish-waves path {
-      animation: signal 0.7s ease-out 4;
-      &:nth-child(2) {
-        animation-delay: 0.12s;
-      }
-      &:nth-child(3) {
-        animation-delay: 0.24s;
+    .dish-beam {
+      animation: beam 2.6s ease-out both;
+      > path {
+        animation: packets-up 0.5s linear infinite;
       }
     }
+    .beam-iss {
+      animation: iss-over 2.6s linear both;
+    }
+  }
+  .comms[data-status="sent"] {
+    .dish-scan {
+      animation: nod 0.5s var(--ease-out) 2;
+    }
+    .dish-waves path {
+      animation: wave 0.55s ease-out 2;
+    }
+    .received-stamp {
+      animation: stamp-down 0.45s 0.15s var(--spring) backwards;
+    }
+  }
+  .comms:is(
+      [data-status="invalid"],
+      [data-status="failed"],
+      [data-status="limited"]
+    )
+    :is(.dish-scan, .dish-waves path) {
+    animation: none;
+  }
+}
+@keyframes scan {
+  25% {
+    transform: rotate(8deg);
+  }
+  75% {
+    transform: rotate(-8deg);
+  }
+}
+@keyframes breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes wave {
+  0%,
+  70%,
+  to {
+    opacity: 0.3;
+  }
+  20% {
+    opacity: 1;
+  }
+}
+@keyframes ring {
+  25% {
+    stroke: var(--topic);
+    stroke-width: 2.6;
+  }
+}
+@keyframes packets {
+  to {
+    stroke-dashoffset: -46.1;
+  }
+}
+@keyframes packets-up {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+@keyframes under-way {
+  to {
+    background-position-x: 22px;
+  }
+}
+@keyframes beam {
+  15%,
+  75% {
+    opacity: 1;
+  }
+}
+@keyframes iss-over {
+  from {
+    transform: translateX(-90px);
+  }
+  30%,
+  65% {
+    transform: none;
+  }
+  to {
+    transform: translateX(90px);
+  }
+}
+@keyframes nod {
+  45% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes stamp-down {
+  from {
+    opacity: 0;
+    scale: 2.2;
+    rotate: 6deg;
   }
 }
 @keyframes outbound {
@@ -2001,26 +2468,6 @@ html[data-world-open] {
     scale: 0.35;
   }
 }
-/* The dish sends a pulse while someone types */
-.dish-waves path {
-  opacity: 0.18;
-}
-@media (prefers-reduced-motion: no-preference) {
-  [data-typing] .dish-waves path {
-    animation: signal 0.7s ease-out infinite;
-    &:nth-child(2) {
-      animation-delay: 0.12s;
-    }
-    &:nth-child(3) {
-      animation-delay: 0.24s;
-    }
-  }
-}
-@keyframes signal {
-  40% {
-    opacity: 1;
-  }
-}
 /* The footer's ridge rises straight out of the desk */
 body:has(.comms) .footer-horizon {
   margin-top: 0;
@@ -2030,9 +2477,11 @@ body:has(.comms) .footer-horizon {
     color-scheme: light;
     background: none;
     color: #000;
-    .desk-chart,
-    .dish {
+    :is(.desk-stars, .station-scene) {
       display: none;
+    }
+    .sheet {
+      box-shadow: none;
     }
   }
 }
@@ -2146,7 +2595,8 @@ body:has(.comms) .footer-horizon {
   html,
   body,
   .page-band,
-  .journey [data-tone],
+  :is(.journey, .work-page) [data-tone],
+  .tint,
   .dusk {
     background: #fff !important;
     color: #000;
@@ -2264,11 +2714,13 @@ body:has(.comms) .footer-horizon {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      160deg,
-      light-dark(#f3e9d4, #4fa3b5),
-      light-dark(#1f7a8c, #071521)
-    );
+    background:
+      var(--grain),
+      linear-gradient(
+        160deg,
+        light-dark(#f3e9d4, #4fa3b5),
+        light-dark(#1f7a8c, #071521)
+      );
     opacity: 0.12;
     transition: opacity 400ms;
     pointer-events: none;
@@ -2294,7 +2746,8 @@ body:has(.comms) .footer-horizon {
   justify-content: space-between;
   gap: 16px;
   padding: 9px 6px 3px;
-  color: var(--muted);
+  color: var(--body);
+  font-size: 12px;
 }
 .frame-open {
   flex: none;
@@ -2546,6 +2999,21 @@ body:has(.comms) .footer-horizon {
 }
 .pacer {
   offset-distance: 47%;
+}
+/* Asked for the length of the day, the sun runs through it and stays at noon */
+.day-run {
+  offset-distance: 50%;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: day-run 2.4s ease-in-out;
+  }
+}
+@keyframes day-run {
+  0% {
+    offset-distance: 0%;
+  }
+  70% {
+    offset-distance: 100%;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .pacer[data-running] {
@@ -3020,5 +3488,30 @@ body:has(.comms) .footer-horizon {
   to {
     transform: scale(1.12);
     opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sky-window {
+    animation: window-off 17s ease-in-out infinite;
+    &:nth-child(3) {
+      animation-duration: 23s;
+      animation-delay: -9s;
+    }
+    &:nth-child(4) {
+      animation-duration: 29s;
+      animation-delay: -4s;
+    }
+  }
+}
+@keyframes window-off {
+  0%,
+  40%,
+  70%,
+  to {
+    opacity: 1;
+  }
+  48%,
+  62% {
+    opacity: 0.25;
   }
 }

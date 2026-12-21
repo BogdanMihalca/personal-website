@@ -1,26 +1,15 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import type { PassBook } from "@/lib/iss-passes";
+import { countdown, useNextPass } from "./use-pass";
 
-const subscribe = (onChange: () => void) => {
-  const timer = setInterval(onChange, 1000);
-  return () => clearInterval(timer);
-};
-const two = (value: number) => String(value).padStart(2, "0");
-
-/** T-hh:mm:ss until a moment. The server cannot know how old its page gets. */
-export function Countdown({ start }: { start: number }) {
-  const left = useSyncExternalStore(
-    subscribe,
-    () => Math.ceil((start - Date.now()) / 1000),
-    () => null
-  );
-  if (left === null) return <span aria-hidden>T-––:––:––</span>;
-  if (left <= 0) return "Overhead now";
+/** The time until the next pass one can see */
+export function Countdown({ book }: { book?: PassBook }) {
+  const { left } = useNextPass(book);
+  if (left === null) return <span aria-hidden>{countdown(left)}</span>;
   return (
     <span role="timer" aria-label="Time until the pass">
-      T-{two(Math.floor(left / 3600))}:{two(Math.floor(left / 60) % 60)}:
-      {two(left % 60)}
+      {countdown(left)}
     </span>
   );
 }

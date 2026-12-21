@@ -43,7 +43,11 @@ function logSuspiciousSubmission(
 const fakeOk = () => new Response("Message sent", { status: 200 });
 
 async function passesTurnstile(token: unknown, ip: string): Promise<boolean> {
-  const secret = process.env.TURNSTILE_SECRET_KEY;
+  // In development the pair of the form's test key, which always passes
+  const secret =
+    process.env.NODE_ENV === "development"
+      ? "1x0000000000000000000000000000000AA"
+      : process.env.TURNSTILE_SECRET_KEY;
   if (!secret) return true;
   if (typeof token !== "string" || !token) return false;
 

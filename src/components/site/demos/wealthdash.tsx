@@ -264,7 +264,7 @@ export function WealthDashDemo({
     <figure
       aria-label="WealthDash interactive workspace with demo data"
       style={themeTokens}
-      className="@container overflow-hidden rounded-2xl border border-[var(--wdc-line)] bg-[var(--wdc-shell)] shadow-[0_8px_28px_-12px_rgba(16,40,32,0.14)]"
+      className="@container demo-frame bg-[var(--wdc-shell)]"
     >
       {/* Top chrome bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--wdc-line)] bg-[var(--wdc-header)] px-3.5 py-2">
@@ -272,7 +272,7 @@ export function WealthDashDemo({
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[-0.01em]">
             <span
               aria-hidden
-              className="inline-flex size-5 items-center justify-center rounded-md bg-[var(--wdc-hero-from)] bg-[linear-gradient(135deg,var(--wdc-hero-from),var(--wdc-hero-to))] text-[10px] font-bold text-[#ffffff] shadow-xs"
+              className="inline-flex size-5 items-center justify-center rounded-md bg-[var(--wdc-hero-from)] bg-[linear-gradient(135deg,var(--wdc-hero-from),var(--wdc-hero-to))] text-[11px] font-bold text-[#ffffff] shadow-xs"
             >
               W.
             </span>
@@ -340,7 +340,7 @@ export function WealthDashDemo({
       <div className="border-b border-[var(--wdc-line)] px-3.5 py-2.5">
         <div className="grid grid-cols-3 gap-2">
           <div className="rounded-xl bg-[var(--wdc-hero-from)] bg-[linear-gradient(135deg,var(--wdc-hero-from),var(--wdc-hero-to))] px-3 py-2 text-[#ffffff] shadow-xs">
-            <p className="text-[10px] font-medium text-[rgb(255_255_255/0.84)]">
+            <p className="text-[11px] font-medium text-[rgb(255_255_255/0.84)]">
               Total Balance
             </p>
             <p className="mt-0.5 font-display text-base leading-tight font-semibold tracking-[-0.02em] text-[#ffffff] tabular-nums @[480px]:text-lg">
@@ -349,7 +349,7 @@ export function WealthDashDemo({
           </div>
 
           <div className="rounded-xl border border-[var(--wdc-line)] bg-[var(--wdc-card)] px-3 py-2">
-            <p className="text-[10px] font-medium text-[var(--wdc-muted)]">
+            <p className="text-[11px] font-medium text-[var(--wdc-muted)]">
               Monthly Spend
             </p>
             <p className="mt-0.5 font-display text-base leading-tight font-semibold tracking-[-0.02em] tabular-nums @[480px]:text-lg">
@@ -360,7 +360,7 @@ export function WealthDashDemo({
           <div className="rounded-xl border border-[var(--wdc-line)] bg-[var(--wdc-card)] px-3 py-2">
             {calmMode ? (
               <>
-                <p className="text-[10px] font-medium text-[var(--wdc-muted)]">
+                <p className="text-[11px] font-medium text-[var(--wdc-muted)]">
                   Privacy
                 </p>
                 <p className="mt-0.5 truncate text-xs leading-tight font-semibold @[480px]:text-sm">
@@ -369,7 +369,7 @@ export function WealthDashDemo({
               </>
             ) : (
               <>
-                <p className="text-[10px] font-medium text-[var(--wdc-muted)]">
+                <p className="text-[11px] font-medium text-[var(--wdc-muted)]">
                   Daily Streak
                 </p>
                 <p className="mt-0.5 truncate font-display text-sm leading-tight font-semibold tracking-[-0.015em] tabular-nums @[480px]:text-base">
@@ -469,7 +469,7 @@ export function WealthDashDemo({
                   >
                     <span className="truncate font-medium">
                       {account.name}{" "}
-                      <span className="text-[10px] font-normal text-[var(--wdc-muted)]">
+                      <span className="text-[11px] font-normal text-[var(--wdc-muted)]">
                         {account.native}
                       </span>
                     </span>
@@ -534,7 +534,7 @@ export function WealthDashDemo({
                         {tx.merchant}
                       </span>
                       {tx.aiSorted && (
-                        <span className="rounded bg-[var(--wdc-brand-soft)] px-1.5 py-0.2 text-[10px] font-semibold text-[var(--wdc-brand-ink)]">
+                        <span className="rounded bg-[var(--wdc-brand-soft)] px-1.5 py-0.2 text-[11px] font-semibold text-[var(--wdc-brand-ink)]">
                           AI
                         </span>
                       )}
@@ -554,7 +554,7 @@ export function WealthDashDemo({
                   <span className="text-[var(--wdc-brand-ink)]">
                     AI Weekly Recap
                   </span>
-                  <span className="rounded bg-[var(--wdc-card)] px-1.5 py-0.2 text-[10px] font-semibold text-roof-ink">
+                  <span className="rounded bg-[var(--wdc-card)] px-1.5 py-0.2 text-[11px] font-semibold text-roof-ink">
                     Hike +33%
                   </span>
                 </p>
@@ -699,6 +699,9 @@ export function WealthDashDemo({
           </div>
         </div>
       </div>
+      <figcaption className="demo-strip">
+        <p className="label text-muted">Simulated · demo money, nothing is saved</p>
+      </figcaption>
     </figure>
   );
 }

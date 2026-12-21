@@ -2,8 +2,10 @@
 
 import {
   useEffect,
+  useId,
   useRef,
   useState,
+  type FocusEvent,
   type FormEvent,
   type ReactNode,
 } from "react";
@@ -38,16 +40,48 @@ function loadTurnstile(onReady: () => void, onBlocked: () => void) {
   script.addEventListener("error", onBlocked, { once: true });
 }
 
+/** In development Cloudflare's key that always passes, so no domain is needed */
+const SITE_KEY =
+  process.env.NODE_ENV === "development"
+    ? "1x00000000000000000000AA"
+    : process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
 /** How long sending waits for Cloudflare before it goes on without an answer */
 const PATIENCE = 8000;
 
-type Status = "idle" | "sending" | "sent" | "failed" | "limited";
+export type FormStatus =
+  | "idle"
+  | "invalid"
+  | "sending"
+  | "sent"
+  | "failed"
+  | "limited"
+  /** It cannot be sent from here; the button opens an email instead */
+  | "email";
 
-const messages: Partial<Record<Status, string>> = {
+const messages: Partial<Record<FormStatus, string>> = {
   sent: "Sent. I'll get back to you soon.",
-  failed: "That didn't go through. Try again, or use email:",
-  limited: "That's a lot of messages. Give it ten minutes, or use email:",
+  failed: "That didn't go through, but your text is still here. Try again, or",
+  limited: "That's a lot of messages. Give it ten minutes, or",
 };
+
+type FieldName = "name" | "email" | "message";
+type Field = HTMLInputElement | HTMLTextAreaElement;
+
+export const looksLikeEmail = (value: string) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
+
+/** What is wrong with a field, the way one would say it. Empty when it is fine. */
+function problemWith({ name, value }: Field): string {
+  const text = value.trim();
+  if (name === "name") return text ? "" : "Who should I write back to?";
+  if (name === "email") {
+    if (!text) return "I need an address to reply to.";
+    return looksLikeEmail(text) ? "" : "That email looks incomplete.";
+  }
+  if (!text) return "Write me a line or two first.";
+  return text.length < 10 ? "A few more words, please." : "";
+}
 
 const EmailLink = () => (
   <a href={`mailto:${person.email}`} className="text-link">
@@ -55,15 +89,33 @@ const EmailLink = () => (
   </a>
 );
 
+export const Required = () => (
+  <span className="text-roof-ink" aria-hidden>
+    {" "}
+    *
+  </span>
+);
+
 interface MessageFormProps {
   submitLabel: string;
+  /** On the button while it is under way */
+  sendingLabel?: string;
   /** Fields above the name, such as the intent chips on /contact */
   before?: ReactNode;
   /** A hint in the empty message field */
   placeholder?: string;
+  /** Of the email, for those who send one instead */
+  subject?: string;
+  /** A line under the message field on how much to write */
+  guide?: string;
+  /** What happens with the answers */
+  privacy?: string;
   /** Replaces the usual "Sent" line */
   sentMessage?: ReactNode;
-  /** Makes the field labels small mono codes, for the night desk */
+  /** Lies over the message field once it is sent */
+  stamp?: ReactNode;
+  onStatus?: (status: FormStatus) => void;
+  /** Makes the field labels small mono codes, for the comms desk */
   className?: string;
   /** Fields between the email and the message */
   children?: ReactNode;
@@ -74,39 +126,58 @@ interface MessageFormProps {
 
 export function MessageForm({
   submitLabel,
+  sendingLabel = "Sending…",
   before,
   placeholder,
+  subject = submitLabel,
+  guide,
+  privacy,
   sentMessage,
+  stamp,
+  onStatus,
   className = "",
   children,
   messageLabel,
   kind = "contact",
 }: MessageFormProps) {
-  const [status, setStatus] = useState<Status>("idle");
+  const [status, setOwnStatus] = useState<FormStatus>("idle");
+  const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
+  const id = useId();
   const openedAt = useRef(0);
   const widget = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string>(undefined);
   const token = useRef<string>(undefined);
-  const [blocked, setBlocked] = useState(false);
+  /** The spam check cannot run here, so the button writes an email instead */
+  const [byEmail, setByEmail] = useState(false);
+
+  const setStatus = (next: FormStatus) => {
+    setOwnStatus(next);
+    onStatus?.(byEmail ? "email" : next);
+  };
+  useEffect(() => {
+    if (byEmail) onStatus?.("email");
+  }, [byEmail, onStatus]);
 
   useEffect(() => {
     openedAt.current = performance.now();
-    const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-    if (!sitekey) return;
+    if (!SITE_KEY) return;
 
     let left = false;
+    let retried = false;
     // Its own error box would only confuse people, so the widget goes away
     const giveUp = () => {
       if (left) return;
       if (widgetId.current) getTurnstile()?.remove(widgetId.current);
       widgetId.current = undefined;
       token.current = undefined;
-      setBlocked(true);
+      if (retried || !getTurnstile()) return setByEmail(true);
+      retried = true; // most hiccups are gone a moment later
+      setTimeout(render, 800);
     };
-    loadTurnstile(() => {
+    const render = () => {
       if (left || !widget.current || widgetId.current) return;
       widgetId.current = getTurnstile()?.render(widget.current, {
-        sitekey,
+        sitekey: SITE_KEY,
         theme: document.documentElement.dataset.theme ?? "auto",
         // Seen only by the few who have to tick something
         appearance: "interaction-only",
@@ -121,7 +192,8 @@ export function MessageForm({
         callback: (answer: string) => (token.current = answer),
       });
       if (!widgetId.current) giveUp();
-    }, giveUp);
+    };
+    loadTurnstile(render, giveUp);
     return () => {
       left = true;
       if (widgetId.current) getTurnstile()?.remove(widgetId.current);
@@ -129,11 +201,36 @@ export function MessageForm({
     };
   }, []);
 
+  /** The text as it arrives, by the form or by email */
+  function compose(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const value = (name: string) => String(data.get(name) ?? "");
+    const text = value("message");
+    const about =
+      kind === "data-deletion"
+        ? `Data deletion request (${value("requestType")})`
+        : data.get("intent") && `About: ${value("intent")}`;
+    return { value, message: about ? `${about}\n\n${text}` : text };
+  }
+
+  function openEmail(form: HTMLFormElement) {
+    const { value, message } = compose(form);
+    let body = [message, value("name")].filter(Boolean).join("\n\n");
+    // Some systems cut long links, so a long text travels on the clipboard
+    if (encodeURIComponent(body).length > 1800) {
+      void navigator.clipboard?.writeText(body).catch(() => {});
+      body = "(Your message is on the clipboard: paste it here.)";
+    }
+    location.href = `mailto:${person.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    const data = new FormData(form);
-    const value = (name: string) => String(data.get(name) ?? "");
+    if (status === "sending") return;
+    if (byEmail) return openEmail(form);
+    const { value, message } = compose(form);
+    setErrors({});
     setStatus("sending");
 
     // The check runs quietly and may still be busy
@@ -152,24 +249,34 @@ export function MessageForm({
         body: JSON.stringify({
           name: value("name"),
           email: value("email"),
-          message:
-            kind === "data-deletion"
-              ? `Data deletion request (${value("requestType")})\n\n${value("message")}`
-              : data.get("intent")
-                ? `About: ${value("intent")}\n\n${value("message")}`
-                : value("message"),
+          message,
           _hp: value("_hp"),
           _t: Math.round(performance.now() - openedAt.current),
           turnstileToken: token.current,
         }),
       });
       if (response.ok) {
-        form.reset();
+        // Not the reason they picked: that one still stands
+        for (const name of ["name", "email", "message"]) {
+          (form.elements.namedItem(name) as Field).value = "";
+        }
         openedAt.current = performance.now();
+        return setStatus("sent");
       }
-      setStatus(
-        response.ok ? "sent" : response.status === 429 ? "limited" : "failed"
-      );
+      if (response.status === 403) {
+        setOwnStatus("idle");
+        return setByEmail(true);
+      }
+      // "Invalid email": the field that failed gets the line
+      const failed = /^Invalid (name|email|message)$/.exec(
+        await response.text()
+      )?.[1] as FieldName | undefined;
+      if (response.status === 400 && failed) {
+        setErrors({ [failed]: "The station couldn't read this one." });
+        (form.elements.namedItem(failed) as Field).focus();
+        return setStatus("invalid");
+      }
+      setStatus(response.status === 429 ? "limited" : "failed");
     } catch {
       setStatus("failed");
     } finally {
@@ -179,15 +286,57 @@ export function MessageForm({
     }
   }
 
+  /** Everything the three written fields have in common */
+  const field = (name: FieldName) => ({
+    name,
+    required: true,
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `${id}-${name}` : undefined,
+    onInput: ({ currentTarget }: FormEvent<Field>) => {
+      const problem = problemWith(currentTarget);
+      currentTarget.setCustomValidity(currentTarget.value ? problem : "");
+      if (errors[name] && !problem) setErrors({ ...errors, [name]: undefined });
+      if (status !== "idle" && status !== "sending") setStatus("idle");
+    },
+    // An empty field one only passed through is no mistake yet
+    onBlur: ({ currentTarget }: FocusEvent<Field>) => {
+      if (!currentTarget.value) return;
+      setErrors((all) => ({ ...all, [name]: problemWith(currentTarget) }));
+    },
+    // Our own words in place of the browser's bubble
+    onInvalid: (event: FormEvent<Field>) => {
+      event.preventDefault();
+      const { currentTarget } = event;
+      setErrors((all) => ({ ...all, [name]: problemWith(currentTarget) }));
+      setStatus("invalid");
+      const first = currentTarget.form?.querySelector<HTMLElement>(
+        ":is(input, select, textarea):invalid"
+      );
+      if (first === currentTarget) first.focus();
+    },
+  });
+
+  const error = (name: FieldName) =>
+    errors[name] && (
+      <p id={`${id}-${name}`} className="mt-1.5 text-[15px] text-alert-ink">
+        {errors[name]}
+      </p>
+    );
+
   return (
     <form
       onSubmit={submit}
+      // Without JavaScript the button opens an email with the fields in it
+      action={`mailto:${person.email}`}
+      method="post"
+      encType="text/plain"
       data-status={status}
       className={`max-w-[640px] space-y-5 ${className}`}
     >
       <noscript>
         <p className="text-body">
-          This form needs JavaScript. Email works without it.
+          Without JavaScript the button opens your email app. Or write to{" "}
+          <EmailLink />
         </p>
       </noscript>
       {/* Bots fill every field they find; people never see this one */}
@@ -202,63 +351,97 @@ export function MessageForm({
       </div>
       {before}
       <div className="grid gap-5 md:grid-cols-2">
-        <label className="field">
-          Name
-          <input name="name" required maxLength={100} autoComplete="name" />
-        </label>
-        <label className="field">
-          Email
-          <input
-            name="email"
-            type="email"
-            required
-            maxLength={254}
-            autoComplete="email"
-          />
-        </label>
+        <div>
+          <label className="field">
+            <span>
+              Name
+              <Required />
+            </span>
+            <input {...field("name")} maxLength={100} autoComplete="name" />
+          </label>
+          {error("name")}
+        </div>
+        <div>
+          <label className="field">
+            <span>
+              Email
+              <Required />
+            </span>
+            <input
+              {...field("email")}
+              type="email"
+              maxLength={254}
+              autoComplete="email"
+            />
+          </label>
+          {error("email")}
+        </div>
       </div>
       {children}
-      <label className="field">
-        {messageLabel}
-        <textarea
-          name="message"
-          required
-          minLength={10}
-          maxLength={4900}
-          rows={7}
-          placeholder={placeholder}
-        />
-      </label>
-      {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
+      <div className="relative">
+        <label className="field">
+          <span>
+            {messageLabel}
+            <Required />
+          </span>
+          <textarea
+            {...field("message")}
+            minLength={10}
+            maxLength={4900}
+            rows={6}
+            placeholder={placeholder}
+          />
+        </label>
+        {error("message")}
+        {guide && <p className="mt-1.5 text-[15px] text-muted">{guide}</p>}
+        {status === "sent" && stamp}
+      </div>
+      {SITE_KEY && !byEmail && (
         // Empty unless Cloudflare needs an answer, and off paper
         <div className="empty:hidden has-[>div:only-child:empty]:hidden print:hidden">
           <div ref={widget} />
-          {blocked && (
-            <p className="text-[15px] text-muted">
-              The spam check can&apos;t load in this browser. Email always
-              works: <EmailLink />
-            </p>
-          )}
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <button
           type="submit"
-          disabled={status === "sending"}
-          className="btn btn-primary disabled:opacity-60"
+          formNoValidate={byEmail}
+          aria-disabled={status === "sending"}
+          className="btn btn-primary"
         >
-          {status === "sending" ? "Sending…" : submitLabel}
+          {byEmail
+            ? "Email instead"
+            : status === "sending"
+              ? sendingLabel
+              : submitLabel}
         </button>
-        <p role="status" className="text-[15px] text-body">
-          {status === "sent" && sentMessage ? sentMessage : messages[status]}
-          {(status === "failed" || status === "limited") && (
+        <div role="status" className="min-w-0 flex-1 basis-60 text-[15px]">
+          {byEmail ? (
+            <p>
+              Opens your email app with your message in it. Or write to{" "}
+              <EmailLink />
+            </p>
+          ) : status === "sent" && sentMessage ? (
+            sentMessage
+          ) : (
+            messages[status]
+          )}
+          {!byEmail && (status === "failed" || status === "limited") && (
             <>
               {" "}
-              <EmailLink />
+              <button
+                type="button"
+                className="text-link cursor-pointer"
+                onClick={({ currentTarget }) => openEmail(currentTarget.form!)}
+              >
+                send it by email
+              </button>
+              .
             </>
           )}
-        </p>
+        </div>
       </div>
+      {privacy && <p className="text-[15px] text-muted">{privacy}</p>}
     </form>
   );
 }

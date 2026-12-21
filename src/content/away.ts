@@ -12,6 +12,13 @@ export const away = {
 
   coffeeLine: "Morning coffee, then code.",
   trainingLine: "Strength work and long runs.",
+  /** One per lap, then from the top */
+  laps: [
+    "Lap 1. This is fine.",
+    "Lap 2. Who put a hill here?",
+    "Lap 3. Negotiating with my legs.",
+    "Lap 4. Runner's high, or low sugar.",
+  ],
   /** One dry line per shot; after the last one the day starts over */
   shots: [
     "Shot 1. Boot sequence.",

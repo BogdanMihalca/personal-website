@@ -9,6 +9,7 @@ import {
   SpaceTile,
 } from "@/components/site/about/away";
 import { Dots } from "@/components/site/dots";
+import { Horizon } from "@/components/site/horizon";
 import { CoffeeArt, StationArt } from "@/components/site/spot-art";
 import { Trajectory } from "@/components/site/trajectory";
 import { isOpen, journey } from "@/content/journey";
@@ -129,25 +130,32 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <section
-        aria-labelledby="away-title"
-        className="no-print wrap py-8 md:py-12"
-      >
-        <h2
-          id="away-title"
-          className="text-[24px] leading-tight tracking-[-0.015em]"
+      <div className="tint tint-about mt-[calc(var(--hills)+8px)]">
+        <Horizon shape="wide" />
+        <section
+          aria-labelledby="away-title"
+          className="no-print wrap py-8 md:py-12"
         >
-          Away from the desk
-        </h2>
-        <ul className="away mt-5">
-          <CoffeeTile art={<CoffeeArt size={72} />} />
-          <RunTile />
-          <SpaceTile art={<StationArt name="iss" size={72} />} />
-          <CityTile {...daylight()} />
-        </ul>
-      </section>
+          <h2
+            id="away-title"
+            className="text-[24px] leading-tight tracking-[-0.015em]"
+          >
+            Away from the desk
+          </h2>
+          <ul className="away mt-5">
+            <CoffeeTile art={<CoffeeArt size={72} />} />
+            <RunTile />
+            <SpaceTile art={<StationArt name="iss" size={72} />} />
+            <CityTile {...daylight()} />
+          </ul>
+        </section>
 
-      <Trajectory />
+        <Trajectory />
+      </div>
+      {/* The page again, over the tint */}
+      <div className="tint-end no-print">
+        <Horizon shape="low" />
+      </div>
 
       {/* The photos live in the 3D world; here they are as plain text */}
       <section className="no-print sr-only" aria-labelledby="photos-title">

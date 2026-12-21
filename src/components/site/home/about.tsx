@@ -5,7 +5,6 @@ import { Arrow } from "../arrow";
 import { Channel } from "../channel";
 import { Dots } from "../dots";
 import { Portrait } from "../portrait";
-import { CoffeeArt, RunArt } from "../spot-art";
 
 const statement =
   "I'm a full-stack engineer who cares how products feel, not just whether they pass the tests.";
@@ -35,17 +34,11 @@ export function About() {
                 <span key={i}>{word} </span>
               ))}
             </p>
-            <div className="mt-8 flex items-end gap-5 lg:mt-10">
-              <p className="max-w-[46ch] text-lg leading-[1.5] text-body md:text-[21px]">
-                I taught kids to code before I wrote code for a living, and I
-                still look up when the ISS goes over. Away from the desk
-                it&apos;s good coffee and long runs.
-              </p>
-              <span className="small-art flex flex-none gap-2 max-md:hidden">
-                <CoffeeArt size={84} />
-                <RunArt size={84} />
-              </span>
-            </div>
+            <p className="mt-8 max-w-[46ch] text-lg leading-[1.5] text-body md:text-[21px] lg:mt-10">
+              I taught kids to code before I wrote code for a living, and I
+              still look up when the ISS goes over. Away from the desk it&apos;s
+              good coffee and long runs.
+            </p>
           </div>
           <div className="col-span-3 max-lg:mt-8">
             <Portrait className="w-full max-lg:max-w-[200px]" />
@@ -61,7 +54,7 @@ export function About() {
             </div>
           ))}
         </dl>
-        <p className="mt-8 flex flex-wrap items-baseline gap-x-7 gap-y-2">
+        <p className="mt-8 flex flex-wrap items-end gap-x-10 gap-y-5">
           <Link prefetch={false} href="/about" className="text-link personal">
             More about me
             <Arrow />
@@ -80,7 +73,7 @@ function WayHere() {
   const way = (
     <>
       {before}
-      <svg viewBox="0 0 96 26" className="h-[26px] w-24" aria-hidden>
+      <svg viewBox="0 0 96 26" className="h-[42px] w-[155px]" aria-hidden>
         <path className="way-arc" d="M4 23Q48-9 92 23" />
         <circle cx="4" cy="23" r="2.5" />
         <circle cx="92" cy="23" r="2.5" />
@@ -90,7 +83,8 @@ function WayHere() {
       {home.city}
     </>
   );
-  const className = "way meta inline-flex items-end gap-2 text-muted";
+  const className =
+    "way inline-flex items-end gap-2.5 text-[16px] leading-none text-body";
   return home.scene.pack ? (
     <a href={`#world/${home.scene.pack}`} className={className}>
       {way}
