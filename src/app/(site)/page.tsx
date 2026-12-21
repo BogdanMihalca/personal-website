@@ -7,12 +7,17 @@ import { Notes } from "@/components/site/home/notes";
 import { NumbersStrip } from "@/components/site/home/numbers-strip";
 import { OrbitThread } from "@/components/site/home/orbit-thread";
 import { Products } from "@/components/site/home/products";
+import { caseStudies, products } from "@/content/work";
 import { getHomeNotes } from "@/lib/data/notes";
 import { JsonLd, pageMetadata, personLd, personRef } from "@/lib/seo";
 import { home, person, siteUrl } from "@/site.config";
 
 const title = `${person.name} · Full-stack Product Engineer in ${home.city}`;
 const description = `${person.name} is a full-stack product engineer in ${home.city}. Production fintech for clients, plus his own apps: WealthDash and PlanFlip.`;
+
+/** The home page shows the two live apps and one case study; /work has them all */
+const HOME_PRODUCTS = 2;
+const HOME_CASES = 1;
 
 export const metadata = pageMetadata({
   path: "/",
@@ -38,9 +43,15 @@ export default async function HomePage() {
       <div className="journey">
         <Hero />
         <NumbersStrip notesWritten={homeNotes.total} />
-        <Products />
-        <CaseStudies />
-        
+        <Products limit={HOME_PRODUCTS} />
+        <CaseStudies
+          limit={HOME_CASES}
+          hidden={[
+            ...products.slice(HOME_PRODUCTS),
+            ...caseStudies.slice(HOME_CASES),
+          ]}
+        />
+
         <Notes {...homeNotes} />
         <About />
         <Contact />

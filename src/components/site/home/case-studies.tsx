@@ -1,8 +1,17 @@
-import { caseStudies } from "@/content/work";
+import Link from "next/link";
+import { caseStudies, work, type WorkItem } from "@/content/work";
+import { Arrow } from "../arrow";
 import { Channel, WorkCopy } from "../channel";
 import { demos } from "../demos";
 
-export function CaseStudies() {
+interface CaseStudiesProps {
+  /** On the home page only the first few show; /work has them all */
+  limit?: number;
+  /** What the home page leaves out, named under the button to /work */
+  hidden?: WorkItem[];
+}
+
+export function CaseStudies({ limit, hidden }: CaseStudiesProps) {
   return (
     <Channel id="case-studies" tone="cases" channel="CH-02" horizon="wide">
       <div className="grid-12">
@@ -22,7 +31,7 @@ export function CaseStudies() {
         </header>
 
         <div className="work-list col-span-9">
-          {caseStudies.map((study) => (
+          {caseStudies.slice(0, limit).map((study) => (
             <article
               key={study.slug}
               data-reveal
@@ -47,6 +56,21 @@ export function CaseStudies() {
               </div>
             </article>
           ))}
+          {hidden && hidden.length > 0 && (
+            <div data-reveal className="border-t border-line pt-8">
+              <Link href="/work" className="btn btn-primary">
+                See all {work.length} projects
+                <Arrow />
+              </Link>
+              <p className="mt-4 max-w-[60ch] text-body">
+                Also there:{" "}
+                {new Intl.ListFormat("en").format(
+                  hidden.map(({ name }) => name)
+                )}
+                .
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </Channel>

@@ -15,7 +15,8 @@ const layouts = [
   },
 ];
 
-export function Products() {
+/** On the home page only the first few show; /work has them all */
+export function Products({ limit }: { limit?: number }) {
   return (
     <Channel id="projects" tone="products" channel="CH-01">
       <span id="work" aria-hidden className="sr-only" />
@@ -36,7 +37,7 @@ export function Products() {
         </header>
 
         <div className="work-list col-span-9">
-          {products.map((product, i) => {
+          {products.slice(0, limit).map((product, i) => {
             const layout = layouts[Math.min(i, layouts.length - 1)];
             return (
               <article
