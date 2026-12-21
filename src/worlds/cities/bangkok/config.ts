@@ -26,25 +26,187 @@ export const bangkok: CityConfig = {
     target: [-4.6, 2.9, -4],
   },
   pins: [
-    photoPin("bangkok", "wat-arun", "Wat Arun", "Thonburi", [1.2, 1, 6.7]),
-    photoPin("bangkok", "river", "Chao Phraya", "Riverside", [4.6, 0.8, 3.9]),
-    photoPin("bangkok", "market", "Night market", "Old town", [-10.7, 1, -7]),
-    photoPin(
-      "bangkok",
-      "palace",
-      "Grand Palace",
-      "Phra Nakhon",
-      [-10.6, 1, -2.2]
-    ),
     {
       ...photoPin(
         "bangkok",
-        "skybar",
-        "The city from above",
-        "Bang Rak",
-        [8.2, 1.1, 0.5]
+        "wat-arun-sunset",
+        "Wat Arun at sunset",
+        "Thonburi",
+        [-1.2, 1.6, 5.4],
+        { summary: "The central prang lit gold, seen across the Chao Phraya." }
       ),
-      cameraOffset: [4, 5, 9],
+      cameraOffset: [0.0, 2.4, -9.7],
+    },
+    {
+      ...photoPin(
+        "bangkok",
+        "chakri",
+        "Chakri Maha Prasat",
+        "Grand Palace",
+        [-8.4, 1.6, -2.4],
+        {
+          summary:
+            "The throne hall of the Grand Palace: a European body under a Thai roof.",
+        }
+      ),
+      cameraOffset: [5.7, 2.9, 7.7],
+    },
+    {
+      ...photoPin(
+        "bangkok",
+        "market-lane",
+        "A lane of stalls",
+        "Old town",
+        [-14.6, 1, -6],
+        {
+          summary:
+            "Clothes, sweets and a burger sign, in a lane a few steps wide.",
+        }
+      ),
+      cameraOffset: [3.6, 2.7, 8.9],
+    },
+    {
+      ...photoPin(
+        "bangkok",
+        "market-crowd",
+        "Elbow to elbow",
+        "Old town",
+        [-12.4, 1, -4.2],
+        {
+          summary: "A crowd under the signs, and bags with elephants for sale.",
+        }
+      ),
+      cameraOffset: [-2.8, 2.8, 9.2],
+    },
+    {
+      ...photoPin(
+        "bangkok",
+        "back-street",
+        "Wires over a back street",
+        "Old town",
+        [-11.6, 1, -1.6],
+        { summary: "A scooter, a parked car, and cables crossing the sky." }
+      ),
+      cameraOffset: [2.8, 2.3, 9.3],
+    },
+    {
+      ...photoPin(
+        "bangkok",
+        "scala",
+        "China Town Scala",
+        "Chinatown",
+        [0.8, 1.2, -3.6],
+        {
+          summary:
+            "Neon over Yaowarat Road, and a green and yellow taxi in the traffic.",
+        }
+      ),
+      cameraOffset: [2.8, 2.8, 9.2],
+    },
+    {
+      ...photoPin(
+        "bangkok",
+        "tuktuks",
+        "Tuk-tuks at night",
+        "Chinatown",
+        [3.4, 1, -2.4],
+        { summary: "A row of tuk-tuks waiting under the Chinese signs." }
+      ),
+      cameraOffset: [-9.2, 2.8, -2.8],
+    },
+    {
+      ...photoPin(
+        "bangkok",
+        "river-ferry",
+        "A ferry on the Chao Phraya",
+        "Riverside",
+        [5.5, 0.8, 3.6],
+        { summary: "Boats on the river, and the Mahanakhon on the skyline." }
+      ),
+      cameraOffset: [-6.0, 2.9, 7.5],
+    },
+    {
+      ...photoPin(
+        "bangkok",
+        "song-phra-wires",
+        "One pole, many cables",
+        "Bang Rak",
+        [11.4, 1.1, -4.6],
+        {
+          summary:
+            "More cables than anyone could count. The sign below says Soi Song Phra.",
+        }
+      ),
+      cameraOffset: [4.8, 3.3, 8.1],
+    },
+    {
+      ...photoPin(
+        "bangkok",
+        "bts",
+        "The Skytrain pulls in",
+        "On the Silom line",
+        [15, 1.9, -1.6],
+        {
+          summary: "A BTS train coming into the station, under the steel roof.",
+        }
+      ),
+      cameraOffset: [1.4, 2.4, 9.6],
+    },
+    {
+      ...photoPin(
+        "bangkok",
+        "mahanakhon",
+        "King Power Mahanakhon",
+        "Silom",
+        [13.8, 3, -6.6],
+        {
+          summary:
+            "The pixelated tower, from the street below. It is 314 metres tall.",
+        }
+      ),
+      cameraOffset: [-5.0, 4.5, 7.4],
+    },
+    {
+      ...photoPin(
+        "bangkok",
+        "under-skytrain",
+        "Under the Skytrain",
+        "Sathorn",
+        [16.6, 1.2, -9.6],
+        {
+          summary:
+            "A train on the viaduct over the canal, and the AIA tower ahead.",
+        }
+      ),
+      cameraOffset: [2.3, 2.8, -9.3],
+    },
+    {
+      ...photoPin(
+        "bangkok",
+        "river-sunset",
+        "The river at sunset",
+        "Bang Rak",
+        [6.5, 1.5, 1.2],
+        {
+          summary:
+            "The Chao Phraya bends through the city, and Wat Arun glows up the river.",
+        }
+      ),
+      cameraOffset: [7.0, 5.7, -7.6],
+    },
+    {
+      ...photoPin(
+        "bangkok",
+        "sam-yan",
+        "North over Sam Yan",
+        "Sam Yan",
+        [3, 1.2, -9],
+        {
+          summary:
+            "Samyan Mitrtown below, and a road running north between the trees.",
+        }
+      ),
+      cameraOffset: [9.0, 6.7, 4.3],
     },
     coffeePin(
       "bkk-coffee",
