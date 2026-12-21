@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 import { imageHosts } from "./src/lib/image-hosts";
 
+/** Files in public/ have no hash in their names, so they may change in place */
+const publicCache = "public, max-age=86400, stale-while-revalidate=604800";
+
 const nextConfig: NextConfig = {
+  // No need to tell everyone what the site runs on
+  poweredByHeader: false,
   images: {
     remotePatterns: imageHosts.map((hostname) => ({ hostname })),
     formats: ["image/avif", "image/webp"],
@@ -27,8 +32,19 @@ const nextConfig: NextConfig = {
           },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // Nothing here uses them
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=(), payment=()",
+          },
+          // Browsers ignore it over plain http, so local work is unaffected
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
         ],
       },
+      ...["/hero/:path*", "/photos/:path*", "/images/:path*"].map((source) => ({
+        source,
+        headers: [{ key: "Cache-Control", value: publicCache }],
+      })),
     ];
   },
   turbopack: {
