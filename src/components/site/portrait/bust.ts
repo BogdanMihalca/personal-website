@@ -1,11 +1,11 @@
 /**
- * Turns the head of the clay bust. The pictures share one body, so a shader
- * moves only the head: up and down by bending the middle picture around the
- * face, sideways by blending into the pictures that look left and right.
+ * Turns the head of the clay bust. Every angle comes from one picture, which a
+ * shader bends around the shape of the head, so the face never changes on the
+ * way. Only the angry face is a second picture, on the same body.
  */
 
 const SIZE = 768;
-const PICTURES = ["center", "left", "right", "angry"] as const;
+const PICTURES = ["center", "angry"] as const;
 
 const vertex = `
 attribute vec2 corner;
@@ -19,8 +19,8 @@ void main() {
 const fragment = `
 precision highp float;
 varying vec2 place;
-uniform sampler2D center, side, angry;
-uniform vec2 turn;  // -1 to 1: as far as the side pictures; down is 1
+uniform sampler2D center, angry;
+uniform vec2 turn;  // -1 to 1; down is 1
 uniform vec2 gaze;
 uniform float lid, rage;
 
@@ -28,7 +28,7 @@ uniform float lid, rage;
 float depth(vec2 p) {
   vec2 e = (p - vec2(385.0, 278.0)) / vec2(128.0, 182.0);
   vec2 n = (p - vec2(383.0, 315.0)) / vec2(24.0, 34.0);
-  return pow(max(0.0, 1.0 - dot(e, e)), 1.15) + 0.12 * exp(-dot(n, n));
+  return pow(max(0.0, 1.0 - dot(e, e)), 1.15) + 0.2 * exp(-dot(n, n));
 }
 
 /* The head moves, the neck gives way and the jacket stays */
@@ -41,7 +41,13 @@ float head(vec2 p) {
 vec2 moved(vec2 p, vec2 by) {
   float d = depth(p);
   float nod = by.y > 0.0 ? 25.0 * d + 11.0 : 15.0 * d + 3.0;
-  return head(p) * vec2(28.0 * d * by.x, nod * by.y + 2.5 * d * abs(by.x));
+  // The ears sit behind the axis, so they go the other way: the far one slips
+  // behind the cheek and the near one opens up
+  float side = (p.x - 385.0) / 128.0;
+  float ear = smoothstep(0.72, 1.0, abs(side)) *
+    (1.0 - smoothstep(60.0, 120.0, abs(p.y - 306.0)));
+  float yaw = 31.0 * d - 6.0 * ear;
+  return head(p) * vec2(yaw * by.x, nod * by.y + 2.5 * d * abs(by.x));
 }
 
 /* Lowers the lid and moves the iris of one eye */
@@ -68,12 +74,11 @@ void main() {
   vec2 p = place;
   for (int i = 0; i < 7; i++) p = place - moved(p, turn);
   vec2 seen = look(look(p, vec2(337.0, 278.0)), vec2(430.0, 278.0));
-  vec4 calm = picture(center, seen);
-  float turned = smoothstep(0.44, 0.6, abs(turn.x));
-  if (turned > 0.0)
-    calm = mix(calm,
-      picture(side, seen + moved(seen, vec2(sign(turn.x), 0.0))), turned);
-  gl_FragColor = mix(calm, picture(angry, p), rage);
+  vec4 clay = mix(picture(center, seen), picture(angry, p), rage);
+  // The light stays where it is while the head turns under it
+  float side = clamp((p.x - 385.0) / 128.0, -1.0, 1.0);
+  clay.rgb *= 1.0 - head(p) * (0.13 * turn.x * side + 0.07 * max(turn.y, 0.0));
+  gl_FragColor = clay;
 }`;
 
 const load = async (name: string) => {
@@ -143,14 +148,13 @@ export async function createBust(
   });
   const at = (name: string) => gl.getUniformLocation(program, name);
   const slots = {
-    side: at("side"),
     turn: at("turn"),
     gaze: at("gaze"),
     lid: at("lid"),
     rage: at("rage"),
   };
   gl.uniform1i(at("center"), 0);
-  gl.uniform1i(at("angry"), 3);
+  gl.uniform1i(at("angry"), 1);
 
   const goal = { x: 0, y: 0, rage: 0 };
   const now = { x: 0, y: 0, vx: 0, vy: 0, gx: 0, gy: 0, rage: 0 };
@@ -164,7 +168,6 @@ export async function createBust(
     const eyeX = now.gx - now.x * 0.75;
     const eyeY = now.gy - now.y * 0.55;
     const shut = blink < BLINK ? Math.sin((blink / BLINK) * Math.PI) : 0;
-    gl.uniform1i(slots.side, now.x < 0 ? 1 : 2);
     gl.uniform2f(slots.turn, now.x, now.y);
     gl.uniform2f(slots.gaze, eyeX * 6, eyeY * 4);
     gl.uniform1f(
