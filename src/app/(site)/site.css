@@ -1126,39 +1126,57 @@ body:has(:is(.reading-thread, .filter-bar))>header {
   padding: 11px 18px;
 }
 
-.lost {
-  display: grid;
-  width: 200px;
-
-  @media (width < 64rem) {
-    width: 130px;
-  }
-
-  >* {
-    grid-area: 1 / 1;
-  }
-
-  .lost-plane {
-    justify-self: end;
-    margin: -34px -46px 0 0;
-
-    @media (width < 64rem) {
-      margin: -24px -34px 0 0;
-    }
+/* 404: interactive 3D clay ground station antenna */
+.lost-dish {
+  width: 196px;
+  @variant lg {
+    width: 100%;
+    max-width: 276px;
+    margin-top: -12px;
   }
 }
 
-/* 404: the plane drifts, a little off course */
-@media (prefers-reduced-motion: no-preference) {
-  .lost-plane {
-    display: inline-block;
-    animation: lost 7s ease-in-out infinite;
+.lost-stage {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 18px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  &[data-dragging] {
+    cursor: grabbing;
+  }
+  &[data-live] .lost-fallback {
+    opacity: 0;
+    pointer-events: none;
+  }
+  &[data-live] .lost-canvas {
+    opacity: 1;
   }
 }
 
-@keyframes lost {
-  50% {
-    transform: translate(10px, -8px) rotate(-8deg);
+.lost-fallback {
+  display: block;
+  transition: opacity 320ms var(--ease-out);
+}
+
+.lost-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 360ms var(--ease-out);
+}
+
+@media print {
+  .lost-canvas,
+  .lost-dish figcaption {
+    display: none !important;
+  }
+  .lost-stage[data-live] .lost-fallback {
+    opacity: 1;
   }
 }
 
