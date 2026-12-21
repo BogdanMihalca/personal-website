@@ -16,9 +16,8 @@ export const posterVars = {
 } as CSSProperties;
 
 /**
- * CSS picks the poster, so the browser would find it late. The visitor's theme
- * lives in their browser, so a small script preloads the one poster that will
- * show: the saved theme, else the system's. [href, media] for each width.
+ * CSS picks the poster, so the browser would find it late: these are preloaded
+ * by poster-preload.tsx. [href, media] for each width.
  */
 export const posterPreloads = Object.fromEntries(
   [
