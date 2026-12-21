@@ -349,8 +349,12 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
           }
         });
         const landmark = anchors.targets.find(({ name }) => name === shown);
-        if (landmark) placeInside(landmarkLabel.current, landmark.label, frame);
-        else if (landmarkLabel.current) hide(landmarkLabel.current);
+        if (landmark) {
+          // Close up its top may be out of the picture
+          const { label, hover } = landmark;
+          const above = label.onScreen && label.y > 90;
+          placeInside(landmarkLabel.current, above ? label : hover, frame);
+        } else if (landmarkLabel.current) hide(landmarkLabel.current);
         if (away.share > 0) {
           const { haze, zenith } = scene.sky();
           const style = sky.current!.style;
@@ -534,19 +538,28 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       // ---- pointer: drag to look around, hover to read, click to find
       const nearest = (event: PointerEvent, atLeast: number) => {
         const box = surface.getBoundingClientRect();
-        const distance = ({ x, y }: Anchor) =>
-          Math.hypot(
-            x - (event.clientX - box.left),
-            y - (event.clientY - box.top)
-          );
+        const px = event.clientX - box.left;
+        const py = event.clientY - box.top;
+        const distance = ({ x, y }: Anchor) => Math.hypot(x - px, y - py);
+        /** To the line from its middle up to just under its label */
+        const along = (from: Anchor, to: Anchor) => {
+          const dx = (to.x - from.x) * 0.75;
+          const dy = (to.y - from.y) * 0.75;
+          const share =
+            ((px - from.x) * dx + (py - from.y) * dy) /
+            (dx * dx + dy * dy || 1);
+          const t = Math.min(1, Math.max(0, share));
+          return Math.hypot(from.x + dx * t - px, from.y + dy * t - py);
+        };
         if (anchors.station && distance(anchors.station) < 44) {
           return { station: true, name: null };
         }
         // Whatever is hit closest to its middle, for its size
         const [best] = anchors.targets
-          .map(({ name, hover, reach }) => ({
+          .filter(({ hover }) => hover.ahead)
+          .map(({ name, hover, label, reach }) => ({
             name,
-            off: distance(hover) / Math.min(150, Math.max(atLeast, reach)),
+            off: along(hover, label) / Math.min(150, Math.max(atLeast, reach)),
           }))
           .filter(({ off }) => off < 1)
           .sort((a, b) => a.off - b.off);
@@ -841,7 +854,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       <div
         ref={landmarkLabel}
         aria-hidden
-        className="pointer-events-none absolute top-0 left-0 w-max max-w-[min(230px,calc(100vw-24px))] rounded-md border border-line bg-surface px-2.5 py-1.5 opacity-0 shadow-md transition-opacity duration-150"
+        className="pointer-events-none absolute top-0 left-0 z-5 w-max max-w-[min(230px,calc(100vw-24px))] rounded-md border border-line bg-surface px-2.5 py-1.5 opacity-0 shadow-md transition-opacity duration-150"
       >
         <p className="text-sm font-semibold text-ink" />
         <p className="text-sm leading-snug text-muted" />
@@ -948,10 +961,11 @@ function place(
 /** The same, above the point and never cut off at the sides or bottom controls. */
 function placeInside(
   label: HTMLElement | null,
-  { x, y, onScreen, scale }: Anchor,
+  anchor: Anchor,
   frame: HTMLElement
 ) {
   if (!label) return;
+  const { x, y, ahead } = anchor;
   const half = Math.min(label.offsetWidth / 2 + 8, frame.clientWidth / 2);
   const inside = Math.min(
     Math.max(x, half),
@@ -959,7 +973,7 @@ function placeInside(
   );
   const maxTop = Math.max(8, frame.clientHeight - label.offsetHeight - 48);
   const top = Math.min(maxTop, Math.max(8, y - label.offsetHeight - 6));
-  place(label, { x: inside, y: top, onScreen, scale }, 0);
+  place(label, { ...anchor, x: inside, y: top, onScreen: ahead }, 0);
 }
 
 function hide(label: HTMLElement) {

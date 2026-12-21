@@ -254,6 +254,7 @@ export async function createLife(world: World) {
     world.target({
       name: info.name,
       quip: info.quip,
+      fact: info.fact,
       mesh: info.id,
       reach: 1.1,
       label: (into) => mover.locate(into).setY(into.y + 0.5),

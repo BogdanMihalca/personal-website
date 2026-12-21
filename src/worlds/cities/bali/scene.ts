@@ -106,6 +106,7 @@ export const bali: CityScene = {
       at: ULUWATU,
       name: "Uluwatu",
       quip: "A temple, a cliff and a very long way down.",
+      fact: "The temple stands about 70 metres above the sea. At sunset the kecak is danced here, and the monkeys are known for stealing sunglasses.",
       scale: 1.2,
       label: 2.5,
       hover: 0.6,

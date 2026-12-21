@@ -143,6 +143,8 @@ export async function createStage(
 
   /** The chosen landmark. It lifts a little and the camera leans towards it. */
   let chosen: string | null = null;
+  /** It hops when it is clicked */
+  let hop = { name: "", height: 0 };
   /** The part of the orbit that is on screen, as angles from its top */
   let arc = { from: -0.2, to: 0.2 };
   let clockNow = POSTER_TIME;
@@ -399,7 +401,21 @@ export async function createStage(
       }
       if (egg) return run(egg.id, at);
       const says = answer(target.mesh, at);
-      return says ? { title: target.name, ...says } : null;
+      if (says) return { title: target.name, ...says };
+      if (!target.fact) return null;
+      fx.ring({
+        at: at.setY(world.ground(at.x, at.z) + 0.06),
+        color: "#f2b134",
+        radius: 1 + target.reach,
+        strength: 0.5,
+      });
+      if (!calm) {
+        const mine = (hop = { name, height: 0 });
+        fx.during(0.7, (share) => {
+          mine.height = 2.4 * Math.sin(share * Math.PI);
+        });
+      }
+      return { title: target.name, text: target.fact, sound: "chime" };
     },
     /** Finds an easter egg without a click on its object, from a pin */
     reveal(egg: string): Discovery | null {
@@ -464,7 +480,9 @@ export async function createStage(
       view.update(seconds, Math.sin((flying - POSTER_TIME) * 0.16) * 0.045);
       const ease = 1 - Math.exp(-seconds * 7);
       for (const { name, mesh, base, size } of monuments) {
-        const up = name && name === chosen ? 1 : 0;
+        const up =
+          (name && name === chosen ? 1 : 0) +
+          (name === hop.name ? hop.height : 0);
         const lift = (up * 0.18 * size - (mesh.position.y - base)) * ease;
         mesh.position.y += lift;
         mesh.scale.setScalar(

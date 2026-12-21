@@ -419,6 +419,7 @@ function overTheBridge({ crowd, kit, target }: World) {
   target({
     name: "Rama VIII Bridge",
     quip: "One pylon, 84 cables, no legs in the water.",
+    fact: "Open since 2002, with a span of 300 metres. It was one of the largest bridges of its kind that hang from a single tower.",
     mesh: "bkk-rama8-bridge",
     reach: 1.2,
     label: (into) => into.set(RAMA[0], 4.9, RAMA[1] + 5),

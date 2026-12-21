@@ -14,6 +14,8 @@ export interface Anchor {
   x: number;
   y: number;
   onScreen: boolean;
+  /** In front of the camera, even if it is out of the picture */
+  ahead: boolean;
   /** Pixels one unit of the scene takes there */
   scale: number;
 }
@@ -211,6 +213,7 @@ export function createCamera(
       x,
       y,
       scale: size.height / (2 * tangentNow() * away),
+      ahead: position.z < 1,
       onScreen:
         position.z < 1 &&
         x > margin &&

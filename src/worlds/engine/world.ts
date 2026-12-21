@@ -122,6 +122,8 @@ export type EggRun = (context: {
 export interface Target {
   name: string;
   quip?: string;
+  /** What a click tells, when there is no easter egg */
+  fact?: string;
   /** The object in the scene it stands for: easter eggs find it by this */
   mesh: string;
   /** The easter egg behind it, when several objects share one */

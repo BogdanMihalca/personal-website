@@ -178,6 +178,8 @@ export interface Landmark {
   name?: string;
   /** A short remark under the name */
   quip?: string;
+  /** Something true about it, for a click. An easter egg answers instead. */
+  fact?: string;
   /** Heights above the ground of the label and of the point one hovers */
   label?: number;
   hover?: number;
@@ -205,6 +207,7 @@ export interface MoverInfo {
   id: string;
   name: string;
   quip: string;
+  fact?: string;
 }
 
 /** The 3D side of a city. `home.scene.pack` in site.config.ts picks the one of the hero. */
