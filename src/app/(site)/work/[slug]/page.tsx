@@ -110,7 +110,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
       </div>
 
       {!item.problem && (
-        <Section title="Case study">
+        <Section title="Case study" horizon="low">
           <p className="label">Copy pending clearance</p>
           <p className="mt-3 max-w-[60ch] text-lg text-body md:text-xl">
             The problem, what I built and how it turned out go online once the
@@ -120,7 +120,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
       )}
 
       {item.problem && (
-        <Section title="The problem">
+        <Section title="The problem" horizon="low">
           <div className="max-w-[60ch] space-y-4 text-lg text-body md:text-xl">
             {item.problem.map((text) => (
               <p key={text}>{text}</p>
@@ -130,7 +130,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
       )}
 
       {item.built && (
-        <Section title="What I built">
+        <Section title="What I built" horizon="wide">
           <ul className="grid gap-x-6 gap-y-6 md:grid-cols-2">
             {item.built.map((entry) =>
               typeof entry === "string" ? (
@@ -151,13 +151,13 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
       )}
 
       {item.architecture && (
-        <Section title="Architecture">
+        <Section title="Architecture" horizon="steep">
           <Architecture slug={item.slug} architecture={item.architecture} />
         </Section>
       )}
 
       {item.decisions && (
-        <Section title="Decisions and trade-offs">
+        <Section title="Decisions and trade-offs" horizon="low">
           <dl className="grid gap-x-6 gap-y-8 md:grid-cols-2">
             {item.decisions.map(({ title, text }) => (
               <div key={title}>
@@ -172,7 +172,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
       )}
 
       {item.outcome && (
-        <Section title="Outcome">
+        <Section title="Outcome" horizon="wide">
           <p className="max-w-[60ch] text-lg text-body md:text-xl">
             {item.outcome}
           </p>
@@ -180,7 +180,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
       )}
 
       {item.stack.length > 0 && (
-        <Section title="Stack">
+        <Section title="Stack" horizon="steep">
           <p className="max-w-[60ch] text-lg text-body md:text-xl">
             {item.stack.join(" · ")}
           </p>

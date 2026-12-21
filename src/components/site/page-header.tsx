@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ClayModel } from "./clay";
+import { Horizon, type HorizonShape } from "./horizon";
 import type { ModelName } from "./clay/models";
 
 /** The tint a page opens on; the same chapters as the home page */
@@ -92,13 +93,16 @@ export function PageHeader({
 interface SectionProps {
   title: string;
   note?: string;
+  /** Hills in the section's own colour along its top, as between chapters */
+  horizon?: HorizonShape;
   children: ReactNode;
 }
 
 /** A part of a page: small heading in columns 1 to 3, content from column 4. */
-export function Section({ title, note, children }: SectionProps) {
+export function Section({ title, note, horizon, children }: SectionProps) {
   return (
     <section>
+      {horizon && <Horizon shape={horizon} />}
       <div data-reveal className="wrap grid-12 py-9 md:py-14">
         <div className="col-span-3 max-lg:mb-5">
           <h2 className="text-[24px] leading-tight font-semibold tracking-[-0.015em]">

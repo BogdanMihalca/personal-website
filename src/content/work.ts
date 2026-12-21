@@ -118,8 +118,8 @@ export const products: WorkItem[] = [
           text: "PostgreSQL through Drizzle ORM, with every amount in Decimal.js so money is exact.",
         },
         {
-          name: "AI, billing and monitoring",
-          text: "An OpenAI-powered copilot, one plan synced across Paddle on the web and RevenueCat in the app stores, i18n, PostHog for product analytics and Sentry for errors and performance.",
+          name: "AI, billing, languages and monitoring",
+          text: "An OpenAI-powered copilot, and one plan synced across Paddle on the web and RevenueCat in the app stores. Both apps are translated through i18n. PostHog watches how the product is used, and Sentry catches errors and slow screens.",
         },
       ],
     },

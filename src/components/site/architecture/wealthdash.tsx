@@ -4,7 +4,7 @@ import { Box, Chips, Steps, Wire, Zone } from "./parts";
 export function WealthDashArchitecture() {
   return (
     <div className="arch-flow">
-      <Zone name="Clients · typed from the schema">
+      <Zone name="Clients · typed from the schema · i18n">
         <div className="grid gap-3 md:grid-cols-3">
           <Box
             title="Web dashboard"
@@ -144,7 +144,7 @@ export function WealthDashArchitecture() {
               <b>Plus</b>
             </div>
           </Box>
-          <Box title="Monitoring" tech="Sentry · PostHog · i18n" tone="--sea">
+          <Box title="Monitoring" tech="Sentry · PostHog" tone="--sea">
             <svg viewBox="0 0 220 36" className="arch-beat" aria-hidden>
               <path d="M0 22h60l8-14 10 26 9-18 7 6h126" />
             </svg>

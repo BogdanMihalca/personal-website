@@ -89,9 +89,26 @@ body:has(.journey) {
 .work-detail {
   --project-band: color-mix(in oklab, var(--project) 6%, var(--page));
 
+  > section {
+    position: relative;
+    background: var(--page);
+    /* room for the hills of the next section to rise into */
+    padding-bottom: calc(var(--hills) * 0.45);
+  }
+
   > section:nth-of-type(odd) {
     --page: var(--project-band);
-    background: var(--project-band);
+  }
+
+  > section > .horizon {
+    display: block;
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: 0;
+    width: 100%;
+    height: var(--hills);
+    fill: var(--page);
+    pointer-events: none;
   }
 }
 
