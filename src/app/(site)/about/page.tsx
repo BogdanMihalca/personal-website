@@ -23,7 +23,8 @@ import { home, person, siteUrl } from "@/site.config";
 export const metadata = fixedPageMetadata("/about");
 
 interface Step {
-  year: number;
+  /** "Now" for where things stand today */
+  year: number | "Now";
   when: string;
   role: string;
   place: string;
@@ -34,6 +35,15 @@ interface Step {
 }
 
 const timeline: Step[] = [
+  {
+    year: "Now",
+    when: "Today, from Barcelona",
+    role: "Fintech by day, my own products after hours",
+    place: "Lateral Group and home",
+    text: "For clients I work mostly in fintech, the kind of code where a rounding error is a real error. After hours I build my own. WealthDash and PlanFlip are live, and there is always a next one on the desk.",
+    aside: "The clients keep me careful. My own products keep me curious.",
+    link: { href: "/work", label: "See what I'm building" },
+  },
   {
     year: 2022,
     when: "2022 to 2024",
@@ -224,6 +234,7 @@ export default async function AboutPage() {
           {timeline.map(({ year, when, role, place, text, aside, link }) => (
             <li
               key={when}
+              data-now={year === "Now" || undefined}
               className="pb-10 last:pb-0 md:grid md:grid-cols-9 md:gap-6"
             >
               <div className="max-md:mb-2 md:col-span-2">
