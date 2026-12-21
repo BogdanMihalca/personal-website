@@ -30,7 +30,7 @@ const PAGE = { light: "#ebf2f6", dark: "#071521" }; // --tone-hero in site.css
 const page = (dark, phone, { width, height, scale }) => `<!doctype html>
 <style>body{margin:0;background:${dark ? PAGE.dark : PAGE.light}}canvas{display:block}</style>
 <canvas style="width:${width}px;height:${height}px"></canvas>
-<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","@/":"/src/"}}</script>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/","@/":"/src/"}}</script>
 <script type="module">
   import { findCity, loadScene } from "@/worlds/core/registry";
   import { createStage, POSTER_TIME } from "@/worlds/engine/stage";
