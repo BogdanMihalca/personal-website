@@ -88,7 +88,7 @@ export const barcelona: CityScene = {
       near(x, z, [-16, -0.7], 4.7) || // Montjuïc
       (x < -21 && z > -5.5) || // the fields around the airport
       near(x, z, [-14.4, -4.8], 2) || // Font Màgica
-      near(x, z, CAFE_SAGA, 0.6) ||
+      near(x, z, CAFE_JOMO, 0.6) ||
       near(x, z, CUCA.from, 0.95) ||
       near(x, z, TOWERS, 1.5) ||
       near(x, z, [TOWERS[0] + 1.3, TOWERS[1]], 0.9) ||

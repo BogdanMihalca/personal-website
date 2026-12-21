@@ -33,6 +33,7 @@ export const oradea: CityConfig = {
       "Old Town",
       [-5.2, 0.7, 6.4],
       {
+        cameraOffset: [-2.3, 3.2, 9.2],
         summary:
           "City Hall on the left, Saint Ladislaus Church on the right, and King Ferdinand on his horse in front.",
       }
@@ -44,6 +45,7 @@ export const oradea: CityConfig = {
       "Piața Unirii",
       [-7.1, 1.6, 5.1],
       {
+        cameraOffset: [9.5, 2.9, 1.0],
         summary:
           "The Greek Catholic Bishop’s Palace, with its roof back in place after the fire of 2018.",
       }
@@ -91,6 +93,7 @@ export const oradea: CityConfig = {
       "Piața Regele Ferdinand",
       [-2.9, 0.8, -4.2],
       {
+        cameraOffset: [1.9, 2.8, 9.4],
         summary:
           "Its name stands over the columns in two languages, Romanian and Hungarian.",
       }
@@ -102,6 +105,7 @@ export const oradea: CityConfig = {
       "Șirul Canonicilor",
       [-9.6, 1.2, -10.3],
       {
+        cameraOffset: [1, 2, 3.2],
         summary:
           "A Baroque cathedral, built between 1752 and 1780. It stands in its own park, north of the centre.",
       }
@@ -113,6 +117,7 @@ export const oradea: CityConfig = {
       "Piața Emanuil Gojdu",
       [9.2, 1, 3.3],
       {
+        cameraOffset: [-2, 2, 3.4],
         summary:
           "The new Orthodox cathedral, close to the citadel. It was consecrated in September 2020.",
       }
@@ -123,7 +128,10 @@ export const oradea: CityConfig = {
       "Pink sky after the rain",
       "Rogerius",
       [-19.9, 0.8, -7.6],
-      { summary: "Wet asphalt and the last light on the blocks." }
+      {
+        cameraOffset: [2.2, 2.6, 2],
+        summary: "Wet asphalt and the last light on the blocks.",
+      }
     ),
     photoPin(
       "oradea",
@@ -131,7 +139,10 @@ export const oradea: CityConfig = {
       "Frost in the square",
       "Rogerius",
       [-15.8, 1.1, -6.6],
-      { summary: "Every branch is white, down to the last twig." }
+      {
+        cameraOffset: [1.6, 1.6, 2.6],
+        summary: "Every branch is white, down to the last twig.",
+      }
     ),
     coffeePin(
       "republicii-coffee",

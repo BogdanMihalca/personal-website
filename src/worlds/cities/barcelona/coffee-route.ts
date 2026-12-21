@@ -11,15 +11,15 @@ import type { Spot } from "../../core/types";
 import type { World } from "../../engine/world";
 import { CAFE_JOMO, CAFE_PRIMATE, CAFE_SAGA } from "./plan";
 
-/** From the Paral·lel over La Rambla and along the Ronda to the Eixample */
+/** From SAGA over La Rambla and along the Ronda, by Casa Primate, to JOMO */
 const STOPS: Spot[] = [
-  CAFE_JOMO,
+  CAFE_SAGA,
   [-10.5, -3.25],
   [-8.6, -4.3],
   [-6.7, -4.75],
   CAFE_PRIMATE,
   [-4.75, -5.35],
-  CAFE_SAGA,
+  CAFE_JOMO,
 ];
 const PULSES = 4;
 

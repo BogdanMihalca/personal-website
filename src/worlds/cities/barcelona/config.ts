@@ -31,8 +31,9 @@ export const barcelona: CityConfig = {
       "sagrada-night",
       "The cross, lit at night",
       "Sagrada Família",
-      [1.2, 1.4, -4.9],
+      [3.4, 1.6, -5.9],
       {
+        cameraOffset: [-4.9, 3.9, 7.8],
         summary:
           "The cross on the Tower of Jesus Christ was finished in February 2026. It made this the tallest church in the world, at 172.5 metres.",
       }
@@ -42,8 +43,9 @@ export const barcelona: CityConfig = {
       "sagrada-sunset",
       "Sagrada Família at sunset",
       "Eixample",
-      [0.2, 2.4, -6.6],
+      [1.6, 2.4, -4.6],
       {
+        cameraOffset: [-2.9, 4.9, 8.2],
         summary:
           "The towers over the roofs, still with a crane beside them and no cross on top.",
       }
@@ -54,7 +56,10 @@ export const barcelona: CityConfig = {
       "Torre Glòries",
       "Glòries",
       [5.6, 1.2, -2],
-      { summary: "Glass and metal scales in the midday sun." }
+      {
+        cameraOffset: [-6.8, 2.9, 6.8],
+        summary: "Glass and metal scales in the midday sun.",
+      }
     ),
     photoPin(
       "barcelona",
@@ -63,6 +68,7 @@ export const barcelona: CityConfig = {
       "On the race course",
       [10, 0.9, -2.3],
       {
+        cameraOffset: [9.2, 2.8, 2.8],
         summary:
           "The Tour de France began in Barcelona in July 2026. A rider in Visma colours, between the barriers.",
       }
@@ -74,6 +80,7 @@ export const barcelona: CityConfig = {
       "A side street",
       [9.9, 1.5, -6.4],
       {
+        cameraOffset: [5.7, 3.3, -7.6],
         summary:
           "The street is already in the shade. The house at its end still has the light.",
       }
@@ -85,6 +92,7 @@ export const barcelona: CityConfig = {
       "Up the hill",
       [4.4, 1, -9],
       {
+        cameraOffset: [5.4, 4.0, -7.4],
         summary:
           "A steep street, a row of scooters, and the outline of the Hotel W in the haze.",
       }
@@ -96,6 +104,7 @@ export const barcelona: CityConfig = {
       "Collserola",
       [-3.3, 1.3, -14.2],
       {
+        cameraOffset: [-4.9, 4.9, -7.2],
         summary:
           "Torre Glòries on the left, the Sagrada Família in the middle, the twin towers by the sea on the right.",
       }
@@ -107,7 +116,7 @@ export const barcelona: CityConfig = {
       "Montjuïc",
       [-14.1, 1, -5.3],
       {
-        cameraOffset: [1.2, 3.6, 5.2],
+        cameraOffset: [-5.0, 4.6, 7.3],
         summary:
           "Four columns, the Font Màgica and the Venetian Towers, all in one line.",
       }
@@ -119,7 +128,7 @@ export const barcelona: CityConfig = {
       "Plaça d’Espanya",
       [-12.9, 1, -7],
       {
-        cameraOffset: [1.2, 3.6, 5.2],
+        cameraOffset: [-5.8, 3.8, 7.2],
         summary:
           "The two Venetian Towers, with the lights of Tibidabo on the hill behind them.",
       }
@@ -131,6 +140,7 @@ export const barcelona: CityConfig = {
       "Montjuïc",
       [-14.7, 1.2, 0.6],
       {
+        cameraOffset: [-6.1, 5.1, 6.1],
         summary:
           "The senyera over the walls of Montjuïc Castle, and the city below.",
       }
@@ -142,6 +152,7 @@ export const barcelona: CityConfig = {
       "The port",
       [-18.6, 1.5, 2.3],
       {
+        cameraOffset: [4.2, 4, -4],
         summary:
           "Containers and cranes in the last sun, and ships at anchor outside.",
       }
@@ -153,6 +164,7 @@ export const barcelona: CityConfig = {
       "Over the port",
       [-13.1, 2.6, 0.7],
       {
+        cameraOffset: [-0.4, 2.8, -4.4],
         summary:
           "A cabin of the port cable car on its way to the Jaume I tower.",
       }
@@ -164,6 +176,7 @@ export const barcelona: CityConfig = {
       "Port Vell",
       [-11.8, 1.6, 2.1],
       {
+        cameraOffset: [1, 1.4, -3.8],
         summary:
           "Two red cabins, one on each side of the tower in the middle of the line.",
       }
@@ -175,6 +188,7 @@ export const barcelona: CityConfig = {
       "Port Vell",
       [-10.1, 0.8, 0.5],
       {
+        cameraOffset: [5, 2, 1.6],
         summary:
           "The wheel by the harbour, with Columbus on the right and Montjuïc behind.",
       }
@@ -185,7 +199,10 @@ export const barcelona: CityConfig = {
       "Columbus from behind",
       "La Rambla",
       [-10.9, 2.7, -2.2],
-      { summary: "The statue over the autumn trees." }
+      {
+        cameraOffset: [-1.9, 2.8, -9.4],
+        summary: "The statue over the autumn trees.",
+      }
     ),
     photoPin(
       "barcelona",
@@ -193,7 +210,10 @@ export const barcelona: CityConfig = {
       "The Liceu in red",
       "La Rambla",
       [-9.9, 1.1, -3.4],
-      { summary: "The opera house on La Rambla, lit up for the night." }
+      {
+        cameraOffset: [3.2, 1.4, 1],
+        summary: "The opera house on La Rambla, lit up for the night.",
+      }
     ),
     photoPin(
       "barcelona",
@@ -202,6 +222,7 @@ export const barcelona: CityConfig = {
       "Plaça de Sant Jaume",
       [-8, 1.3, -1.5],
       {
+        cameraOffset: [-3, 2.2, 3.2],
         summary: "Red shirts, white trousers, and the whole square looking up.",
       }
     ),
@@ -212,6 +233,7 @@ export const barcelona: CityConfig = {
       "Barri Gòtic",
       [-7.3, 1.2, -2.7],
       {
+        cameraOffset: [1.6, 1.4, 2.6],
         summary: "A few of the thirteen white geese that live in the cloister.",
       }
     ),
@@ -222,6 +244,7 @@ export const barcelona: CityConfig = {
       "Plaça d’Isidre Nonell",
       [-7.9, 1.3, -4.3],
       {
+        cameraOffset: [1, 1.4, 3.2],
         summary:
           "A mural by Joan Fontcuberta from 2014, made of thousands of photos sent in by people of the city.",
       }
@@ -233,6 +256,7 @@ export const barcelona: CityConfig = {
       "Sant Pere",
       [-5.3, 1.1, -4.2],
       {
+        cameraOffset: [-1, 1.4, 3.4],
         summary:
           "Umbrellas, wet stone, and the carved corner of the concert hall.",
       }
@@ -243,7 +267,10 @@ export const barcelona: CityConfig = {
       "The golden chariot",
       "Parc de la Ciutadella",
       [1.1, 1.3, -1.9],
-      { summary: "Four golden horses on top of the waterfall in the park." }
+      {
+        cameraOffset: [0.5, 1.4, 3.8],
+        summary: "Four golden horses on top of the waterfall in the park.",
+      }
     ),
     photoPin(
       "barcelona",
@@ -252,6 +279,7 @@ export const barcelona: CityConfig = {
       "Port Olímpic",
       [3.4, 1.1, -0.2],
       {
+        cameraOffset: [5.2, 2.8, 8.0],
         summary:
           "Gehry’s fish on the left, Hotel Arts and Torre Mapfre on the right.",
       }
@@ -261,24 +289,31 @@ export const barcelona: CityConfig = {
       "w-sunset",
       "A pink evening at the W",
       "La Barceloneta",
-      [0.9, 0.9, 1.3],
-      { summary: "The hotel with its edges lit, seen from the beach." }
+      [-3.3, 1.2, 3.1],
+      {
+        cameraOffset: [9.2, 2.8, -2.8],
+        summary: "The hotel with its edges lit, seen from the beach.",
+      }
     ),
     photoPin(
       "barcelona",
       "w-night",
       "The W at night",
       "Platja de Sant Sebastià",
-      [-2.4, 0.9, 2.5],
-      { summary: "A blue outline, and an almost empty beach." }
+      [-3.9, 2.4, 2.6],
+      {
+        cameraOffset: [9.3, 3.4, 1.5],
+        summary: "A blue outline, and an almost empty beach.",
+      }
     ),
     photoPin(
       "barcelona",
       "w-breakwater",
       "The walk along the breakwater",
       "Passeig de l’Escullera",
-      [-6, 0.9, 4.2],
+      [-5.4, 0.9, 4.7],
       {
+        cameraOffset: [-3.8, 3.3, 8.6],
         summary:
           "People on foot and on bikes, with the sea right behind the wall.",
       }
@@ -288,7 +323,7 @@ export const barcelona: CityConfig = {
       "cafe-saga",
       "SAGA Coffee Stories",
       "L’Eixample",
-      [-4.3, 0.9, -5.65],
+      [-11.4, 0.9, -3.4],
       "Carrer de Casp, 70, Eixample, 08010 Barcelona"
     ),
     cafe(
@@ -304,7 +339,7 @@ export const barcelona: CityConfig = {
       "cafe-jomo",
       "JOMO",
       "Sants-Montjuïc",
-      [-11.4, 0.9, -3.4],
+      [-4.3, 0.9, -5.65],
       "Avinguda del Paral·lel, 65, Sants-Montjuïc, 08004 Barcelona"
     ),
     {
@@ -468,7 +503,7 @@ export const barcelona: CityConfig = {
       label: "Caffeine",
       hint: "Follow the steam",
       meshName: "bcn-cafe-primate",
-      note: "Three cups: JOMO on the Paral·lel, then Casa Primate and SAGA Coffee Stories in the Eixample.",
+      note: "Three cups: SAGA Coffee Stories, Casa Primate and JOMO.",
       sound: "steam",
     },
     {
