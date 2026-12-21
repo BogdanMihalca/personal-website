@@ -63,3 +63,8 @@ One local commit for each phase. Nothing is pushed.
 - Barcelona: [castells](https://ich.unesco.org/en/RL/human-towers-00364), [Park Güell](https://parkguell.barcelona/en/park-guell/over-hundred-years-history), [beaches](https://barcelona.cat/en/what-to-do-in-bcn/bathing-and-beaches/history-beaches)
 - Bangkok: [Giant Swing](https://en.wikipedia.org/wiki/Giant_Swing), [monitor lizards](https://time.com/4502364/lumpini-park-monitor-lizards/), [the long name](https://guinnessworldrecords.com/world-records/67273-longest-place-name)
 - Bali: [Nyepi](https://www.lonelyplanet.com/articles/bali-nyepi-new-year-day-of-silence), [kecak](https://en.wikipedia.org/wiki/Kecak), [monkeys](https://pubmed.ncbi.nlm.nih.gov/33423623/), [names](https://en.wikipedia.org/wiki/Balinese_name)
+
+## State
+
+All five phases are done. Every city now has twelve secrets.
+Not checked: how the sounds are to the ear (only that each one plays, without clipping), a real phone, Firefox.
