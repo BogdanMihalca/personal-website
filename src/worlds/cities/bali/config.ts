@@ -1,4 +1,4 @@
-import { coffeePin, photoPin } from "../../core/pins";
+import { cafePin, photoPin } from "../../core/pins";
 import type { CityConfig } from "../../core/types";
 
 export const bali: CityConfig = {
@@ -26,43 +26,258 @@ export const bali: CityConfig = {
     target: [-4.6, 2.9, -4],
   },
   pins: [
-    photoPin(
-      "bali",
-      "terraces",
-      "Rice terraces",
-      "Tegallalang",
-      [-0.8, 0.9, -8]
-    ),
-    photoPin("bali", "gate", "Split gate", "Ubud", [-1.5, 1, -2.7]),
-    photoPin("bali", "beach", "The beach", "South coast", [0.9, 0.8, 1]),
     {
       ...photoPin(
         "bali",
-        "agung",
-        "Above the clouds",
-        "Karangasem",
-        [1.4, 0.9, -12.8]
+        "dreamland",
+        "Dreamland Beach",
+        "Bukit",
+        [7.6, 0.6, 2.4],
+        {
+          summary:
+            "The sand runs out at a cliff, and the houses climb the next headland.",
+        }
       ),
-      cameraOffset: [3, 3.5, 10],
+      cameraOffset: [8.57, 2.86, 4.29],
     },
-    coffeePin(
+    {
+      ...photoPin(
+        "bali",
+        "jatiluwih-dusk",
+        "Jatiluwih at dusk",
+        "Jatiluwih",
+        [-17.4, 1.7, -9.8],
+        {
+          summary:
+            "The last light over the terraces, with the mountains behind.",
+        }
+      ),
+      cameraOffset: [6.97, 3.98, -5.97],
+    },
+    {
+      ...photoPin(
+        "bali",
+        "jatiluwih-harvest",
+        "Harvest time",
+        "Jatiluwih",
+        [-15.2, 1.9, -10.6],
+        {
+          summary: "Gold below, green above: the low fields ripen first.",
+        }
+      ),
+      cameraOffset: [1.85, 3.25, 9.27],
+    },
+    {
+      ...photoPin(
+        "bali",
+        "coffee-cherries",
+        "Coffee on the branch",
+        "Kintamani",
+        [0.4, 3, -12.2],
+        {
+          summary:
+            "Coffee grows in the cool hills. Each cherry turns red when it is ripe.",
+        }
+      ),
+      cameraOffset: [2.68, 3.58, 8.94],
+    },
+    {
+      ...photoPin(
+        "bali",
+        "sekumpul",
+        "Sekumpul",
+        "Buleleng",
+        [-6.4, 2.4, -14.6],
+        {
+          summary: "Several falls come down one green wall into the same pool.",
+        }
+      ),
+      cameraOffset: [3.98, 6.97, 5.97],
+    },
+    {
+      ...photoPin(
+        "bali",
+        "ulun-danu",
+        "Ulun Danu Beratan",
+        "Bedugul",
+        [-11.4, 3.3, -14.2],
+        {
+          summary:
+            "The temple stands on the lake, with eleven roofs on its highest shrine.",
+        }
+      ),
+      cameraOffset: [-3.98, 5.97, 6.97],
+    },
+    {
+      ...photoPin("bali", "besakih", "Besakih", "Karangasem", [3.2, 2.7, -12], {
+        summary:
+          "The mother temple, on the slope of Mount Agung. The steps go up through a split gate.",
+      }),
+      cameraOffset: [-4.97, 3.48, 7.95],
+    },
+    {
+      ...photoPin(
+        "bali",
+        "tegallalang",
+        "Tegallalang in the morning",
+        "Tegallalang",
+        [-3.8, 1.3, -9.4],
+        {
+          summary: "The haze has not lifted yet from the valley.",
+        }
+      ),
+      cameraOffset: [2.72, 3.18, 9.08],
+    },
+    {
+      ...photoPin(
+        "bali",
+        "terrace-dawn",
+        "First light",
+        "Tegallalang",
+        [-1.6, 2.5, -9.8],
+        {
+          summary: "The sun reaches the top fields before the bottom ones.",
+        }
+      ),
+      cameraOffset: [-6.67, 3.33, 6.67],
+    },
+    {
+      ...photoPin(
+        "bali",
+        "farmer",
+        "On the terrace path",
+        "Tegallalang",
+        [-4.6, 0.7, -7.9],
+        {
+          summary: "Two baskets on a pole, and a sickle for the rice.",
+        }
+      ),
+      cameraOffset: [4.32, 2.59, 8.64],
+    },
+    {
+      ...photoPin(
+        "bali",
+        "jungle-lane",
+        "Up the lane",
+        "Ubud",
+        [-9.6, 0.6, -6.4],
+        {
+          summary: "A road through banana and palm, on the way to the fields.",
+        }
+      ),
+      cameraOffset: [9.21, 2.76, 2.76],
+    },
+    {
+      ...photoPin(
+        "bali",
+        "village-dusk",
+        "A village street at dusk",
+        "Ubud",
+        [-5, 0.6, -2.4],
+        {
+          summary:
+            "The basket goes on the head, and the temple roofs go dark against the sky.",
+        }
+      ),
+      cameraOffset: [8.48, 3.18, -4.24],
+    },
+    {
+      ...photoPin(
+        "bali",
+        "la-brisa",
+        "La Brisa",
+        "Canggu",
+        [-14.2, 0.9, -0.4],
+        {
+          summary:
+            "A beach club built from old fishing boats, with nets for curtains.",
+        }
+      ),
+      cameraOffset: [2.72, 3.18, -9.08],
+    },
+    {
+      ...photoPin(
+        "bali",
+        "west-sunset",
+        "Sunset on the west coast",
+        "Canggu",
+        [-16.4, 0.6, 0.6],
+        {
+          summary: "The wet sand keeps the sun twice.",
+        }
+      ),
+      cameraOffset: [7.81, 2.79, -5.58],
+    },
+    {
+      ...photoPin(
+        "bali",
+        "penida-harbour",
+        "The boat back",
+        "Nusa Penida",
+        [17.8, 0.5, 2.6],
+        {
+          summary:
+            "The fast boats leave from the harbour at Buyuk, with Bali across the strait.",
+        }
+      ),
+      cameraOffset: [3.58, 2.68, 8.94],
+    },
+    {
+      ...photoPin(
+        "bali",
+        "diamond-beach",
+        "Diamond Beach",
+        "Nusa Penida",
+        [19.6, 0.9, 3.6],
+        {
+          summary:
+            "A stair cut into the cliff is the only way down to the sand.",
+        }
+      ),
+      cameraOffset: [7.16, 4.47, 5.37],
+    },
+    {
+      ...photoPin(
+        "bali",
+        "boats-shade",
+        "Lunch in the shade",
+        "Nusa Penida",
+        [18.4, 0.6, 4.6],
+        {
+          summary:
+            "Boats on the reef, and the mountains of Bali across the water.",
+        }
+      ),
+      cameraOffset: [2.76, 2.76, 9.21],
+    },
+    {
+      ...photoPin(
+        "bali",
+        "turtle",
+        "A green turtle",
+        "Nusa Penida",
+        [17.2, 0.2, 5.4],
+        {
+          summary: "Grazing on the reef, and in no hurry at all.",
+        }
+      ),
+      cameraOffset: [0, 8, 6],
+    },
+    cafePin(
       "warung-coffee",
-      "kopi",
-      "A coffee with sand on the feet",
-      "South coast",
+      "revolver",
+      "Revolver Espresso",
+      "Seminyak",
       [4.5, 1, 0.5],
-      "Kopi tubruk",
-      "Let the grounds sink before the first sip"
+      "Jl. Kayu Aya Gang 51, Seminyak, Bali 80361"
     ),
-    coffeePin(
+    cafePin(
       "warung-coffee",
-      "nasi",
-      "Lunch between two waves",
-      "South coast",
-      [-7.9, 1, -0.4],
-      "Nasi goreng",
-      "With a fried egg on top",
-      "food"
+      "seniman",
+      "Seniman Coffee Studio",
+      "Ubud",
+      [-2.2, 1, -2.4],
+      "Jl. Sri Wedari No. 5, Ubud, Bali"
     ),
     {
       id: "subak",
@@ -231,7 +446,7 @@ export const bali: CityConfig = {
       label: "Island coffee",
       hint: "A roof of grass by the beach",
       meshName: "dps-warung",
-      note: "Kopi tubruk and a plate of nasi goreng. The sand comes for free.",
+      note: "Two cups: Revolver Espresso in Seminyak, and Seniman Coffee Studio in Ubud.",
       sound: "steam",
     },
     {
@@ -248,7 +463,7 @@ export const bali: CityConfig = {
       label: "Above the clouds",
       hint: "Something hides the top of the volcano",
       meshName: "dps-agung",
-      note: "The ring opens. Up here the sun rises before the island wakes up. The photo pin on the slope keeps a place for that morning.",
+      note: "The ring opens. Up here the sun rises before the island wakes up.",
       sound: "chime",
     },
     {
