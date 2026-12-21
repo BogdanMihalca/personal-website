@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { person } from "@/site.config";
+import { AccountMenu } from "./account";
 import { MenuSheet } from "./menu-sheet";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -52,6 +53,7 @@ export function Nav() {
           <span className="text-muted max-md:sr-only">Search</span>
         </Link>
         <ThemeToggle />
+        <AccountMenu />
         <button type="button" popoverTarget="menu" className="chip lg:hidden">
           Menu
         </button>
