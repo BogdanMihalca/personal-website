@@ -30,6 +30,30 @@ export function photoPin(
 }
 
 /**
+ * A café that exists: its name, its address and a link to the map. The order
+ * stays out until somebody says what they drink there.
+ */
+export const cafePin = (
+  egg: string,
+  id: string,
+  title: string,
+  neighborhood: string,
+  position: Vec3,
+  address: string
+): WorldPin => ({
+  id,
+  category: "coffee",
+  title,
+  neighborhood,
+  position,
+  summary: address,
+  meta: {
+    mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${title}, ${address}`)}`,
+  },
+  egg,
+});
+
+/**
  * A place for coffee. It stands in until the real address is known, so it names
  * a neighbourhood and an order, and no café. Opening it finds the easter egg.
  */

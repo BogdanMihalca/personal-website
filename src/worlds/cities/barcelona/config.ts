@@ -1,4 +1,4 @@
-import { coffeePin as coffee, photoPin } from "../../core/pins";
+import { cafePin as cafe, photoPin } from "../../core/pins";
 import type { CityConfig } from "../../core/types";
 
 export const barcelona: CityConfig = {
@@ -283,32 +283,29 @@ export const barcelona: CityConfig = {
           "People on foot and on bikes, with the sea right behind the wall.",
       }
     ),
-    coffee(
+    cafe(
       "caffeine-bcn",
-      "cafe-raval",
-      "A coffee in the Raval",
-      "El Raval",
-      [-11.7, 0.9, -3.8],
-      "Cortado",
-      "Medium roast, short and strong"
-    ),
-    coffee(
-      "caffeine-bcn",
-      "cafe-born",
-      "A coffee in the Born",
-      "El Born",
-      [-3.9, 0.9, -2.5],
-      "Flat white",
-      "Light roast, fruity"
-    ),
-    coffee(
-      "caffeine-bcn",
-      "cafe-eixample",
-      "A coffee in the Eixample",
+      "cafe-saga",
+      "SAGA Coffee Stories",
       "L’Eixample",
-      [-1.3, 0.9, -7.9],
-      "Filter coffee",
-      "Light roast, no sugar"
+      [-4.3, 0.9, -5.65],
+      "Carrer de Casp, 70, Eixample, 08010 Barcelona"
+    ),
+    cafe(
+      "caffeine-bcn",
+      "cafe-primate",
+      "Casa Primate",
+      "L’Eixample",
+      [-5.2, 0.9, -4.85],
+      "Carrer del Bruc, 6, Eixample, 08010 Barcelona"
+    ),
+    cafe(
+      "caffeine-bcn",
+      "cafe-jomo",
+      "JOMO",
+      "Sants-Montjuïc",
+      [-11.4, 0.9, -3.4],
+      "Avinguda del Paral·lel, 65, Sants-Montjuïc, 08004 Barcelona"
     ),
     {
       id: "peix",
@@ -470,8 +467,8 @@ export const barcelona: CityConfig = {
       id: "caffeine-bcn",
       label: "Caffeine",
       hint: "Follow the steam",
-      meshName: "bcn-cafe-born",
-      note: "Fresh in the Raval, the Born and the Eixample. The coffee pins say what to order.",
+      meshName: "bcn-cafe-primate",
+      note: "Three cups: JOMO on the Paral·lel, then Casa Primate and SAGA Coffee Stories in the Eixample.",
       sound: "steam",
     },
     {

@@ -21,9 +21,9 @@ import { observatory, sagratCor } from "./assets/tibidabo";
 import { build } from "./build";
 import {
   BUNKERS,
-  CAFE_BORN,
-  CAFE_EIXAMPLE,
-  CAFE_RAVAL,
+  CAFE_JOMO,
+  CAFE_PRIMATE,
+  CAFE_SAGA,
   CAMP_NOU,
   coast,
   COLOM,
@@ -88,7 +88,7 @@ export const barcelona: CityScene = {
       near(x, z, [-16, -0.7], 4.7) || // Montjuïc
       (x < -21 && z > -5.5) || // the fields around the airport
       near(x, z, [-14.4, -4.8], 2) || // Font Màgica
-      near(x, z, CAFE_EIXAMPLE, 0.6) ||
+      near(x, z, CAFE_SAGA, 0.6) ||
       near(x, z, CUCA.from, 0.95) ||
       near(x, z, TOWERS, 1.5) ||
       near(x, z, [TOWERS[0] + 1.3, TOWERS[1]], 0.9) ||
@@ -261,31 +261,31 @@ export const barcelona: CityScene = {
       hover: 0.5,
     },
     {
-      id: "bcn-cafe-born",
+      id: "bcn-cafe-primate",
       kind: "cafe",
-      at: CAFE_BORN,
+      at: CAFE_PRIMATE,
       turn: 0.3,
-      name: "Café in the Born",
+      name: "Casa Primate",
       quip: "Follow the steam.",
       egg: "caffeine-bcn",
       label: 1.1,
       hover: 0.3,
     },
     {
-      id: "bcn-cafe-raval",
+      id: "bcn-cafe-jomo",
       kind: "cafe",
-      at: CAFE_RAVAL,
-      name: "Café in the Raval",
+      at: CAFE_JOMO,
+      name: "JOMO",
       quip: "Follow the steam.",
       egg: "caffeine-bcn",
       label: 1.1,
       hover: 0.3,
     },
     {
-      id: "bcn-cafe-eixample",
+      id: "bcn-cafe-saga",
       kind: "cafe",
-      at: CAFE_EIXAMPLE,
-      name: "Café in the Eixample",
+      at: CAFE_SAGA,
+      name: "SAGA Coffee Stories",
       quip: "Follow the steam.",
       egg: "caffeine-bcn",
       label: 1.1,

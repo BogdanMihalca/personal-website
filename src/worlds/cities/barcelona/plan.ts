@@ -72,9 +72,10 @@ export const MIRAMAR: Spot = [-12.9, -0.3];
 export const JAUME: Spot = [-12.5, 2];
 export const SEBASTIA: Spot = [-3.75, shoreline(-3.75) - 1.1];
 
-export const CAFE_RAVAL: Spot = [-11.7, -3.8];
-export const CAFE_BORN: Spot = [-3.9, -2.5];
-export const CAFE_EIXAMPLE: Spot = [-1.3, -7.9];
+/** Three cafés: on the Paral·lel, and two in the Eixample by Urquinaona */
+export const CAFE_JOMO: Spot = [-11.4, -3.4];
+export const CAFE_PRIMATE: Spot = [-5.2, -4.85];
+export const CAFE_SAGA: Spot = [-4.3, -5.65];
 
 /** Avinguda Diagonal, which cuts across the whole grid and through Glòries */
 export const DIAGONAL = 0.34;

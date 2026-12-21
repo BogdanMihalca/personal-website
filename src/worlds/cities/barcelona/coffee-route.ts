@@ -9,17 +9,17 @@ import {
 } from "three";
 import type { Spot } from "../../core/types";
 import type { World } from "../../engine/world";
-import { CAFE_BORN, CAFE_EIXAMPLE, CAFE_RAVAL } from "./plan";
+import { CAFE_JOMO, CAFE_PRIMATE, CAFE_SAGA } from "./plan";
 
-/** Raval, La Rambla, the Born, Arc de Triomf, up into the Eixample */
+/** From the Paral·lel over La Rambla and along the Ronda to the Eixample */
 const STOPS: Spot[] = [
-  CAFE_RAVAL,
-  [-10.1, -3.1],
-  [-7, -2.1],
-  CAFE_BORN,
-  [-2, -3.5],
-  [-1.3, -5.4],
-  CAFE_EIXAMPLE,
+  CAFE_JOMO,
+  [-10.5, -3.25],
+  [-8.6, -4.3],
+  [-6.7, -4.75],
+  CAFE_PRIMATE,
+  [-4.75, -5.35],
+  CAFE_SAGA,
 ];
 const PULSES = 4;
 
