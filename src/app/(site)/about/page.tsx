@@ -8,6 +8,7 @@ import {
   RunTile,
   SpaceTile,
 } from "@/components/site/about/away";
+import { Arrow } from "@/components/site/arrow";
 import { Dots } from "@/components/site/dots";
 import { Horizon } from "@/components/site/horizon";
 import { CoffeeArt, StationArt } from "@/components/site/spot-art";
@@ -21,7 +22,26 @@ import { home, person, siteUrl } from "@/site.config";
 
 export const metadata = fixedPageMetadata("/about");
 
-const timeline = [
+interface Step {
+  year: number;
+  when: string;
+  role: string;
+  place: string;
+  text: string;
+  aside?: string;
+  /** A page that tells more */
+  link?: { href: string; label: string };
+}
+
+const timeline: Step[] = [
+  {
+    year: 2022,
+    when: "2022 to 2024",
+    role: "MSc, Computer and IT Administration and Management",
+    place: "University of Oradea",
+    text: "Studied alongside the job at Lateral Group. My dissertation was the Fake News Detector: a BERT model that sorts Romanian news into real news, fake news, misinformation, propaganda and satire, and now runs in the browser.",
+    link: { href: "/work/fake-news-detector", label: "See the dissertation" },
+  },
   {
     year: 2021,
     when: "Jul 2021 to now",
@@ -43,6 +63,13 @@ const timeline = [
     place: "Logiscool România",
     text: "Taught children to think in steps with Scratch, and teenagers to build games in JavaScript.",
     aside: "Nothing tests an explanation like a room of ten-year-olds.",
+  },
+  {
+    year: 2018,
+    when: "2018 to 2022",
+    role: "BSc, Computer Science",
+    place: "University of Oradea",
+    text: "Where it started. From 2020 I worked alongside it, first teaching code to children, then writing React for clients.",
   },
 ];
 
@@ -194,7 +221,7 @@ export default async function AboutPage() {
 
       <Section title="Timeline">
         <ol className="spine">
-          {timeline.map(({ year, when, role, place, text, aside }) => (
+          {timeline.map(({ year, when, role, place, text, aside, link }) => (
             <li
               key={when}
               className="pb-10 last:pb-0 md:grid md:grid-cols-9 md:gap-6"
@@ -212,6 +239,14 @@ export default async function AboutPage() {
                 </h3>
                 <p className="mt-2 max-w-[60ch] text-body">{text}</p>
                 {aside && <p className="aside mt-3">{aside}</p>}
+                {link && (
+                  <p className="mt-3">
+                    <Link href={link.href} className="text-link">
+                      {link.label}
+                      <Arrow />
+                    </Link>
+                  </p>
+                )}
               </div>
             </li>
           ))}
