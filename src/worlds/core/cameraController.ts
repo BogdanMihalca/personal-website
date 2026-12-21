@@ -131,6 +131,18 @@ export function createCamera(
     );
   }
 
+  /**
+   * Nothing stands between the clouds and a camera above them. A near plane that
+   * moves out with the height leaves enough depth to tell a roof from the wall
+   * right under it; too close, and they flicker.
+   */
+  function reach() {
+    const near = MathUtils.clamp(camera.position.y * 0.09, 0.1, 4);
+    if (Math.abs(near / camera.near - 1) < 0.04) return;
+    camera.near = near;
+    camera.updateProjectionMatrix();
+  }
+
   const focus = new Vector3();
   function aim(at: typeof view, sway = 0) {
     const yaw = at.yaw + sway + glance.x * GLANCE;
@@ -150,6 +162,7 @@ export function createCamera(
       focus.z + Math.cos(yaw) * Math.cos(pitch) * away
     );
     camera.lookAt(focus);
+    reach();
     camera.updateMatrixWorld();
   }
 
@@ -184,6 +197,7 @@ export function createCamera(
     camera.position.lerp(seat, share);
     focus.lerp(gaze, share);
     camera.lookAt(focus);
+    reach();
     camera.updateMatrixWorld();
   }
 

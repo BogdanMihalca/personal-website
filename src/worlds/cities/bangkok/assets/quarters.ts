@@ -150,7 +150,7 @@ export function shophouses(world: World) {
     },
     (x, z) => palms.push(matrix([x, 0, z], 1 + random() * 0.4, random() * 7))
   );
-  const shape = gabled(0.22, 0.05);
+  const shape = gabled(0.22, 0.05, 0);
   const { along } = shape.attributes;
   for (let i = 0; i < along.count; i += 1) along.setX(i, along.getX(i) * 0.4);
   scatter("shophouses", shape, kit.materials.block, houses, roofs);

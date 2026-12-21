@@ -4,6 +4,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  ShaderChunk,
   Vector2,
   Vector3,
   Vector4,
@@ -33,6 +34,23 @@ interface Dress {
   wets?: boolean;
   uniforms?: Record<string, { value: unknown }>;
 }
+
+/**
+ * three.js turns its few shadow samples by a noise that is fixed to the screen,
+ * so soft edges crawl whenever the camera drifts. Here they are more, and they
+ * stay where they are.
+ */
+const STILL_SHADOWS = ShaderChunk.shadowmap_pars_fragment
+  .replaceAll(/interleavedGradientNoise\( gl_FragCoord\.xy \)/g, "0.13")
+  .replace(
+    /shadow = \(\s*(?:texture\( shadowMap, vec3\( shadowCoord\.xy \+ vogelDiskSample\( \d, 5, phi \) \* radius, shadowCoord\.z \) \)[\s+]*){5}\) \* 0\.2;/,
+    `shadow = 0.0;
+    for (int i = 0; i < 12; i ++) {
+      shadow += texture(shadowMap, vec3(shadowCoord.xy
+        + vogelDiskSample(i, 12, phi) * radius, shadowCoord.z));
+    }
+    shadow /= 12.0;`
+  );
 
 /** Clay materials. `page` is the colour behind the canvas. */
 export function createMaterials(
@@ -119,6 +137,10 @@ export function createMaterials(
         "fragmentShader",
         "#include <emissivemap_fragment>",
         look.light && `{ ${look.light} }`
+      );
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <shadowmap_pars_fragment>",
+        STILL_SHADOWS
       );
       if (look.wets) {
         // Puddles where the ground is flat: darker, slick, and full of lights
@@ -324,11 +346,12 @@ export function createMaterials(
         melts: true,
         vertexHead: `attribute float part; attribute float along;
           varying float vPart; varying float vAlong; varying float vRise;
-          varying vec2 vBlock;`,
+          // The same for the whole house: a hash of it must not differ by a hair
+          flat varying vec2 vBlock;`,
         vertex: `vPart = part; vAlong = along; vRise = position.y;
           vBlock = origin.xz;`,
         head: `varying float vPart; varying float vAlong; varying float vRise;
-          varying vec2 vBlock;
+          flat varying vec2 vBlock;
           uniform vec3 uWalls[${palette.walls.length}]; uniform vec3 uYard; float lit;`,
         color: `float shade = hash(vBlock) - 0.5;
           vec3 wall = uWalls[int(hash(vBlock * 1.7) * ${(palette.walls.length - 0.01).toFixed(2)})] * (1.0 + shade * 0.1);

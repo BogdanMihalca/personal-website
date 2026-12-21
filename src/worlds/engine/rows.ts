@@ -62,11 +62,14 @@ export function houseRows(
           }
         }
         for (const end of [-1, 1]) {
-          for (const off of [-0.27, 0.27]) {
+          // Between the two rows, and a hair behind their gables
+          const gap = deep - depth * 2;
+          const many = Math.max(1, Math.round(gap / 0.54));
+          for (let i = 0; i < many; i += 1) {
             house(
-              middle + (end * (wide - depth)) / 2,
-              z + off,
-              0.54,
+              middle + end * ((wide - depth) / 2 - 0.03),
+              z + ((i + 0.5) / many - 0.5) * gap,
+              gap / many,
               Math.PI / 2
             );
           }

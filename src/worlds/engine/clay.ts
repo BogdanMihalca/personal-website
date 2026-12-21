@@ -258,10 +258,12 @@ export function sweep(
 
 /**
  * A house with a ridge along x, 1 wide, 1 deep and with walls 1 high. `rise` is
- * the height of the roof, `over` how far it reaches past the walls. The
+ * the height of the roof, `over` how far it reaches past the walls, and `side`
+ * how far past the gables: 0 where houses stand wall to wall, or two roofs of
+ * the same height would lie in one plane and flicker. The
  * attributes are those of slab(), so it takes the same material.
  */
-export function gabled(rise = 0.5, over = 0.06) {
+export function gabled(rise = 0.5, over = 0.06, side = over) {
   const position: number[] = [];
   const parts: number[] = [];
   const along: number[] = [];
@@ -341,15 +343,16 @@ export function gabled(rise = 0.5, over = 0.06) {
     0
   );
   const e = h + over;
+  const w = h + side;
   const drop = 1 - over * rise * 2;
   const thick = 0.05;
   for (const s of [1, -1]) {
     quad(
       [
-        [-e * s, drop, e * s],
-        [e * s, drop, e * s],
-        [e * s, top, 0],
-        [-e * s, top, 0],
+        [-w * s, drop, e * s],
+        [w * s, drop, e * s],
+        [w * s, top, 0],
+        [-w * s, top, 0],
       ],
       1.3,
       0,
@@ -357,10 +360,10 @@ export function gabled(rise = 0.5, over = 0.06) {
     );
     quad(
       [
-        [-e * s, drop - thick, e * s],
-        [e * s, drop - thick, e * s],
-        [e * s, drop, e * s],
-        [-e * s, drop, e * s],
+        [-w * s, drop - thick, e * s],
+        [w * s, drop - thick, e * s],
+        [w * s, drop, e * s],
+        [-w * s, drop, e * s],
       ],
       1.3,
       0,
