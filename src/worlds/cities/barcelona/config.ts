@@ -28,32 +28,260 @@ export const barcelona: CityConfig = {
   pins: [
     photoPin(
       "barcelona",
-      "beach",
-      "Barceloneta",
-      "La Barceloneta",
-      [1.1, 0.9, 1.05]
+      "sagrada-night",
+      "The cross, lit at night",
+      "Sagrada Família",
+      [1.2, 1.4, -4.9],
+      {
+        summary:
+          "The cross on the Tower of Jesus Christ was finished in February 2026. It made this the tallest church in the world, at 172.5 metres.",
+      }
     ),
-    photoPin("barcelona", "port", "Port Vell", "Port Vell", [-7.1, 0.9, 1.9]),
     photoPin(
       "barcelona",
-      "eixample",
+      "sagrada-sunset",
+      "Sagrada Família at sunset",
       "Eixample",
-      "Dreta de l’Eixample",
-      [9.9, 1.5, -6.4]
+      [0.2, 2.4, -6.6],
+      {
+        summary:
+          "The towers over the roofs, still with a crane beside them and no cross on top.",
+      }
     ),
     photoPin(
       "barcelona",
-      "montjuic",
-      "Montjuïc",
-      "Montjuïc",
-      [-14.7, 1.2, 0.9]
+      "glories",
+      "Torre Glòries",
+      "Glòries",
+      [5.6, 1.2, -2],
+      { summary: "Glass and metal scales in the midday sun." }
     ),
     photoPin(
       "barcelona",
-      "tibidabo",
-      "Tibidabo",
+      "tour-de-france",
+      "The Tour comes to town",
+      "On the race course",
+      [10, 0.9, -2.3],
+      {
+        summary:
+          "The Tour de France began in Barcelona in July 2026. A rider in Visma colours, between the barriers.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "awnings",
+      "Awnings in the late sun",
+      "A side street",
+      [9.9, 1.5, -6.4],
+      {
+        summary:
+          "The street is already in the shade. The house at its end still has the light.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "steep-street",
+      "Straight down to the sea",
+      "Up the hill",
+      [4.4, 1, -9],
+      {
+        summary:
+          "A steep street, a row of scooters, and the outline of the Hotel W in the haze.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "tibidabo-view",
+      "The city from the hills",
       "Collserola",
-      [-3.3, 1.3, -14.2]
+      [-3.3, 1.3, -14.2],
+      {
+        summary:
+          "Torre Glòries on the left, the Sagrada Família in the middle, the twin towers by the sea on the right.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "four-columns",
+      "The Four Columns",
+      "Montjuïc",
+      [-14.1, 1, -5.3],
+      {
+        cameraOffset: [1.2, 3.6, 5.2],
+        summary:
+          "Four columns, the Font Màgica and the Venetian Towers, all in one line.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "espanya-dusk",
+      "Plaça d’Espanya at dusk",
+      "Plaça d’Espanya",
+      [-12.9, 1, -7],
+      {
+        cameraOffset: [1.2, 3.6, 5.2],
+        summary:
+          "The two Venetian Towers, with the lights of Tibidabo on the hill behind them.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "castle-flag",
+      "The flag at the castle",
+      "Montjuïc",
+      [-14.7, 1.2, 0.6],
+      {
+        summary:
+          "The senyera over the walls of Montjuïc Castle, and the city below.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "cargo-port",
+      "The working port",
+      "The port",
+      [-18.6, 1.5, 2.3],
+      {
+        summary:
+          "Containers and cranes in the last sun, and ships at anchor outside.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "port-cable-car",
+      "Cabin II",
+      "Over the port",
+      [-13.1, 2.6, 0.7],
+      {
+        summary:
+          "A cabin of the port cable car on its way to the Jaume I tower.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "jaume-tower",
+      "The Jaume I tower",
+      "Port Vell",
+      [-11.8, 1.6, 2.1],
+      {
+        summary:
+          "Two red cabins, one on each side of the tower in the middle of the line.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "ferris-wheel",
+      "The big wheel",
+      "Port Vell",
+      [-10.1, 0.8, 0.5],
+      {
+        summary:
+          "The wheel by the harbour, with Columbus on the right and Montjuïc behind.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "columbus",
+      "Columbus from behind",
+      "La Rambla",
+      [-10.9, 2.7, -2.2],
+      { summary: "The statue over the autumn trees." }
+    ),
+    photoPin(
+      "barcelona",
+      "liceu",
+      "The Liceu in red",
+      "La Rambla",
+      [-9.9, 1.1, -3.4],
+      { summary: "The opera house on La Rambla, lit up for the night." }
+    ),
+    photoPin(
+      "barcelona",
+      "castellers",
+      "Castellers at City Hall",
+      "Plaça de Sant Jaume",
+      [-8, 1.3, -1.5],
+      {
+        summary: "Red shirts, white trousers, and the whole square looking up.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "cathedral-geese",
+      "The geese of the cathedral",
+      "Barri Gòtic",
+      [-7.3, 1.2, -2.7],
+      {
+        summary: "A few of the thirteen white geese that live in the cloister.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "kiss-mural",
+      "The world begins with every kiss",
+      "Plaça d’Isidre Nonell",
+      [-7.9, 1.3, -4.3],
+      {
+        summary:
+          "A mural by Joan Fontcuberta from 2014, made of thousands of photos sent in by people of the city.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "palau-musica",
+      "Rain at the Palau de la Música",
+      "Sant Pere",
+      [-5.3, 1.1, -4.2],
+      {
+        summary:
+          "Umbrellas, wet stone, and the carved corner of the concert hall.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "cascada",
+      "The golden chariot",
+      "Parc de la Ciutadella",
+      [1.1, 1.3, -1.9],
+      { summary: "Four golden horses on top of the waterfall in the park." }
+    ),
+    photoPin(
+      "barcelona",
+      "port-olimpic",
+      "Past the twin towers",
+      "Port Olímpic",
+      [3.4, 1.1, -0.2],
+      {
+        summary:
+          "Gehry’s fish on the left, Hotel Arts and Torre Mapfre on the right.",
+      }
+    ),
+    photoPin(
+      "barcelona",
+      "w-sunset",
+      "A pink evening at the W",
+      "La Barceloneta",
+      [0.9, 0.9, 1.3],
+      { summary: "The hotel with its edges lit, seen from the beach." }
+    ),
+    photoPin(
+      "barcelona",
+      "w-night",
+      "The W at night",
+      "Platja de Sant Sebastià",
+      [-2.4, 0.9, 2.5],
+      { summary: "A blue outline, and an almost empty beach." }
+    ),
+    photoPin(
+      "barcelona",
+      "w-breakwater",
+      "The walk along the breakwater",
+      "Passeig de l’Escullera",
+      [-6, 0.9, 4.2],
+      {
+        summary:
+          "People on foot and on bikes, with the sea right behind the wall.",
+      }
     ),
     coffee(
       "caffeine-bcn",
