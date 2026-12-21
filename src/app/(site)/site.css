@@ -2245,7 +2245,9 @@ html[data-world-open] {
   bottom: 0;
   left: 0;
   z-index: 4;
-  overflow: hidden;
+  max-height: calc(100dvh - 2 * var(--gap));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   border-radius: 18px 18px 0 0;
   background: var(--glass-solid);
 
@@ -2261,7 +2263,9 @@ html[data-world-open] {
     right: var(--gap);
     bottom: var(--gap);
     left: auto;
-    width: 380px;
+    width: min(380px, calc(100vw - 2 * var(--gap)));
+    /* Below the time and the weather, unless the window is too low for both */
+    max-height: max(360px, calc(100dvh - 2 * var(--gap) - 206px));
     border-radius: 18px;
 
     img {
@@ -2439,9 +2443,10 @@ html[data-world-open] {
   bottom: max(var(--gap), env(safe-area-inset-bottom));
   left: 50%;
   display: flex;
-  gap: 2px;
+  /* Room for the ring around the part that has the focus */
+  gap: 8px;
   max-width: calc(100vw - 2 * var(--gap));
-  padding: 4px;
+  padding: 5px;
   border-radius: 16px;
   translate: -50% 0;
 }
