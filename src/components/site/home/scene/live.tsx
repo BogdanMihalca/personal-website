@@ -70,7 +70,7 @@ export function hourNow(timeZone = home.timeZone) {
     hour: "2-digit",
     minute: "2-digit",
   })
-    .format()
+    .format(new Date())
     .split(":")
     .map(Number);
   return hour + minute / 60;
@@ -95,6 +95,14 @@ function lightOf(choice: Choice | number, place: Place): Light {
 export interface WorldControls {
   canvas: HTMLCanvasElement;
   light(choice: Choice | number): void;
+  /** One step of a sweep through the day: no easing on top of it */
+  sweep(hour: number): void;
+  /** Tells the city which pins are shown */
+  filter(name: string): void;
+  /** Gets off whatever the camera rides along with */
+  leaveRide(): void;
+  blueprint(on: boolean): void;
+  telemetry(): Telemetry;
   weather(choice: WeatherChoice): void;
   /** Finds the easter egg behind a pin */
   reveal(egg: string): void;
@@ -107,6 +115,12 @@ export interface WorldControls {
   follow(listener: ((frame: WorldFrame) => void) | null): void;
 }
 
+/** What the drawing of the city costs */
+export type Telemetry = ReturnType<Stage["telemetry"]> & {
+  /** Drawn so far, to count them per second */
+  frames: number;
+};
+
 /** A flight from one city to the next */
 export interface Travel {
   from: string;
@@ -118,6 +132,8 @@ export interface WorldFrame {
   pins: (Anchor & { foot: Anchor })[];
   zoom: number;
   night: number;
+  /** What the camera rides along with */
+  riding: string | null;
 }
 /** A discovery with a number, so the same one can show twice */
 export type Notice = Discovery & { key: number; isNew: boolean };
@@ -286,6 +302,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       let shown: string | null = null;
       let linked = false;
       let notices = 0;
+      let frames = 0;
 
       scene.setWeather(skyFor("live", null), true);
       await scene.prepare();
@@ -299,6 +316,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
 
       /** Without the seconds since the last frame, nothing eases */
       function draw(seconds?: number) {
+        frames += 1;
         scene.render(time, {
           seconds,
           flying: reducedMotion ? POSTER_TIME : time,
@@ -339,6 +357,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
             pins: anchors.pins,
             zoom: anchors.zoom,
             night: scene.night(),
+            riding: scene.riding(),
           });
         }
       }
@@ -547,6 +566,9 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       clickLandmark.current = (name) => {
         show(name);
         discover(scene.trigger(name));
+        // On board, a label on the vehicle would only be in the way
+        if (scene.riding()) show(null);
+        resume();
       };
       /** The beam from the station to the city, and the card about the next pass */
       const link = (on: boolean) => {
@@ -567,15 +589,26 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
           const over = event && nearest(event, 26);
           show(over?.name ?? null);
           link(!!over?.station);
+          const { offsetX, offsetY } = event ?? { offsetX: -1, offsetY: -1 };
           surface.style.cursor =
-            over && (over.station || over.name) ? "pointer" : "";
+            over &&
+            (over.station || over.name || scene.isPlayful(offsetX, offsetY))
+              ? "pointer"
+              : "";
         },
+        onDrag: ({ offsetX, offsetY }) =>
+          void scene.pokeAir(offsetX, offsetY, true),
         onTap(event) {
           const { station, name } = nearest(event, 34);
+          const { offsetX, offsetY } = event;
+          if (!station && scene.pokeAir(offsetX, offsetY)) return resume();
           if (event.pointerType !== "mouse") link(station && !linked);
           if (station) discover(scene.contact());
           else if (name) clickLandmark.current(name);
-          else show(null);
+          else {
+            show(null);
+            if (scene.pokeGround(offsetX, offsetY)) resume();
+          }
         },
       });
       // The same with the keyboard
@@ -638,6 +671,21 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       setControls({
         canvas: surface,
         light: (next) => relight.current(next),
+        sweep(hour) {
+          light = hour;
+          scene.setLight(lightOf(hour, here), true);
+          redraw();
+        },
+        filter: scene.setFilter,
+        leaveRide() {
+          scene.leave();
+          redraw();
+        },
+        blueprint(on) {
+          scene.setBlueprint(on);
+          redraw();
+        },
+        telemetry: () => ({ ...scene.telemetry(), frames }),
         weather: (next) => {
           weatherChoice = next;
           applyWeather(reducedMotion);

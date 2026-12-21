@@ -159,6 +159,14 @@ function skytrain(world: World) {
     })
   );
   const [train] = trains;
+  world.vehicle("bkk-bts", {
+    ...train,
+    name: "BTS Skytrain",
+    behind: 5.4,
+    up: 1.1,
+    ahead: -0.6,
+    side: 1.5,
+  });
   target({
     name: "BTS Skytrain",
     quip: "Above the traffic, and on time.",
@@ -305,6 +313,14 @@ function boats(world: World) {
       { turn: side > 0 ? Math.PI : 0, scale: 0.8 }
     );
   }
+  world.vehicle("bkk-longtail", {
+    ...boat,
+    name: "Chao Phraya longtail",
+    behind: 2.3,
+    up: 0.75,
+    ahead: 0.6,
+    side: 0.7,
+  });
   target({
     name: "Longtail boat",
     quip: "Loud engine, long tail.",

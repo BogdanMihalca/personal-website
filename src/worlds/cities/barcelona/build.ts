@@ -18,7 +18,7 @@ export async function build(world: World) {
   harbour(world);
   promenade(world);
   coffee(world);
-  redCabin(world);
+  rides(world);
 }
 
 /** The steel skin of the fish: bands of light that run along its scales */
@@ -326,10 +326,31 @@ function coffee({ fx, egg, scene, ground }: World) {
   });
 }
 
-/** Along in the cable car, from the beach over the harbour */
-function redCabin({ egg, ride, targets }: World) {
-  egg("red-cabin", () => {
-    const cabin = targets.find(({ mesh }) => mesh === "bcn-cabin");
-    if (cabin) ride(16, cabin.hover, [5.5, 3.4, 9]);
-  });
+/** Along in the cable car over the harbour, or with a runner by the sea */
+function rides({ vehicle, movers, egg }: World) {
+  const cabin = movers.get("bcn-cabin");
+  if (cabin) {
+    vehicle("bcn-cabin", {
+      ...cabin,
+      name: "Port Vell cable car",
+      // The cabin hangs below its rope
+      locate: (into) => cabin.locate(into).setY(into.y - 0.55),
+      behind: 2.7,
+      up: 0.85,
+      ahead: 0.6,
+      seaward: -0.75,
+    });
+  }
+  const runner = movers.get("bcn-runner");
+  if (runner) {
+    vehicle("bcn-runner", {
+      ...runner,
+      name: "Barceloneta 10K",
+      behind: 1.5,
+      up: 0.7,
+      ahead: 0.5,
+      seaward: 0.55,
+    });
+  }
+  egg("red-cabin", () => {});
 }

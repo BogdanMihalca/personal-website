@@ -67,6 +67,13 @@ export const bangkok: CityConfig = {
     {
       id: "porcelain",
       category: "trivia",
+      quiz: {
+        question: "What does the name Wat Arun mean?",
+        options: ["Temple of Dawn", "Temple of the River", "Temple of Gold"],
+        correctIndex: 0,
+        explanation:
+          "Aruna is the Hindu god of dawn. The first light catches the porcelain on the towers.",
+      },
       title: "A temple of broken plates",
       neighborhood: "Thonburi",
       position: [-10.6, 1.9, 5],
@@ -76,6 +83,13 @@ export const bangkok: CityConfig = {
     {
       id: "pixels",
       category: "trivia",
+      quiz: {
+        question: "What are the missing pixels of Mahanakhon?",
+        options: ["Unfinished floors", "Terraces and balconies", "Billboards"],
+        correctIndex: 1,
+        explanation:
+          "They wind around the tower like a ribbon, so many flats have open space high above the city.",
+      },
       title: "The missing pixels",
       neighborhood: "Silom",
       position: [10.9, 5.6, -3.7],
@@ -85,6 +99,13 @@ export const bangkok: CityConfig = {
     {
       id: "rama",
       category: "trivia",
+      quiz: {
+        question: "How many pylons carry the Rama VIII bridge?",
+        options: ["One", "Two", "Four"],
+        correctIndex: 0,
+        explanation:
+          "The cables on the river side pull against the ones on land, so a single pylon is enough.",
+      },
       title: "One leg to stand on",
       neighborhood: "Rama VIII",
       position: [1.4, 3.1, 5],

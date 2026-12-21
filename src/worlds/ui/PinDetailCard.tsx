@@ -1,6 +1,7 @@
 import { getImageProps } from "next/image";
-import { useEffect, useRef } from "react";
-import type { PinCategory, WorldPin } from "../core/types";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { onSolve, solve, solvedOnServer, solvedSoFar } from "../core/quizzes";
+import type { PinCategory, PinQuiz, WorldPin } from "../core/types";
 import { Icon } from "./icons";
 
 const categories: Record<PinCategory, string> = {
@@ -33,6 +34,8 @@ export function PinPicture({
 }
 
 interface Props {
+  /** The city and the pin, to remember its quiz by */
+  id: string;
   pin: WorldPin;
   city: string;
   count: string;
@@ -41,10 +44,18 @@ interface Props {
 }
 
 /** What stands behind a pin. Previous and Next stay within the chosen filter. */
-export function PinDetailCard({ pin, city, count, onStep, onClose }: Props) {
+export function PinDetailCard({
+  id,
+  pin,
+  city,
+  count,
+  onStep,
+  onClose,
+}: Props) {
   const close = useRef<HTMLButtonElement>(null);
   useEffect(() => close.current?.focus({ preventScroll: true }), []);
-  const { title, neighborhood, summary, photoUrl, placeholder, meta } = pin;
+  const { title, neighborhood, summary, photoUrl, placeholder, meta, quiz } =
+    pin;
 
   return (
     <section className="hud-card hud-photo" aria-label={title}>
@@ -82,7 +93,11 @@ export function PinDetailCard({ pin, city, count, onStep, onClose }: Props) {
         <h3 className="mt-2 text-[22px] leading-tight font-semibold">
           {title}
         </h3>
-        <p className="mt-1.5 text-[16px] leading-snug text-body">{summary}</p>
+        {quiz ? (
+          <Quiz id={id} quiz={quiz} summary={summary} />
+        ) : (
+          <p className="mt-1.5 text-[16px] leading-snug text-body">{summary}</p>
+        )}
         {(meta?.order || meta?.tip) && (
           <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[15px] leading-snug">
             {meta.order && (
@@ -138,5 +153,74 @@ export function PinDetailCard({ pin, city, count, onStep, onClose }: Props) {
         </div>
       </div>
     </section>
+  );
+}
+
+/** One tap answers. The story behind the pin comes after it, not to spoil it. */
+function Quiz({
+  id,
+  quiz: { question, options, correctIndex, explanation },
+  summary,
+}: {
+  id: string;
+  quiz: PinQuiz;
+  summary: string;
+}) {
+  const solved = useSyncExternalStore(
+    onSolve,
+    solvedSoFar,
+    solvedOnServer
+  ).includes(id);
+  const [picked, setPicked] = useState<number | null>(null);
+  const answer = picked ?? (solved ? correctIndex : null);
+  const done = answer !== null;
+  const right = answer === correctIndex;
+  return (
+    <div className="mt-2">
+      <p className="text-[16px] leading-snug font-medium text-body">
+        {question}
+      </p>
+      <div role="group" aria-label={question} className="mt-3 grid gap-1.5">
+        {options.map((option, i) => (
+          <button
+            key={option}
+            type="button"
+            className="quiz-option"
+            data-state={
+              !done
+                ? undefined
+                : i === correctIndex
+                  ? "right"
+                  : i === answer
+                    ? "wrong"
+                    : "rest"
+            }
+            aria-disabled={done}
+            onClick={() => {
+              if (done) return;
+              setPicked(i);
+              if (i === correctIndex) solve(id);
+            }}
+          >
+            {option}
+            {done && i === correctIndex && <Icon name="check" />}
+            {done && !right && i === answer && <Icon name="close" />}
+          </button>
+        ))}
+      </div>
+      <div role="status">
+        {done && (
+          <div className="quiz-story">
+            <p className="text-[15px] font-semibold">
+              {right ? "Right." : `Not quite. It is: ${options[correctIndex]}.`}
+            </p>
+            <p className="mt-1 text-[15px] leading-snug text-body">
+              {explanation}
+            </p>
+            <p className="mt-2 text-[15px] leading-snug text-body">{summary}</p>
+          </div>
+        )}
+      </div>
+    </div>
   );
 }

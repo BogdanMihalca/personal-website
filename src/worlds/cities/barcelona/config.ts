@@ -79,6 +79,17 @@ export const barcelona: CityConfig = {
     {
       id: "peix",
       category: "trivia",
+      quiz: {
+        question: "What was Frank Gehry’s fish designed with?",
+        options: [
+          "Wax and wire models only",
+          "Software made for aircraft",
+          "A drawing by Gaudí",
+        ],
+        correctIndex: 1,
+        explanation:
+          "The office used CATIA, a program for building planes. The same way of working later led to the Guggenheim in Bilbao.",
+      },
       title: "A fish drawn by a computer",
       neighborhood: "Port Olímpic",
       position: [5.9, 2, 0.8],
@@ -88,11 +99,42 @@ export const barcelona: CityConfig = {
     {
       id: "octagons",
       category: "trivia",
+      quiz: {
+        question: "Why does the Eixample have cut corners?",
+        options: [
+          "To let trams turn",
+          "To save on bricks",
+          "To keep the wind out",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Cerdà expected steam trams at every crossing and gave them room to turn. Today the space goes to terraces and parked scooters.",
+      },
       title: "Why the corners are cut",
       neighborhood: "L’Eixample",
       position: [12.6, 1.3, -6.6],
       summary:
         "Ildefons Cerdà planned the blocks in 1859 with chamfered corners, so that trams could turn and every crossing became a small square.",
+    },
+    {
+      id: "diagonal",
+      category: "trivia",
+      quiz: {
+        question: "Where does Avinguda Diagonal run?",
+        options: [
+          "Along the beach",
+          "Up to Tibidabo",
+          "From the sea to the west side",
+        ],
+        correctIndex: 2,
+        explanation:
+          "It starts by the sea at the Fòrum and leaves the city at Pedralbes. The grid itself is turned by about 45 degrees, so that every flat gets some sun.",
+      },
+      title: "The line that breaks the grid",
+      neighborhood: "Avinguda Diagonal",
+      position: [12.9, 1.2, 0.89],
+      summary:
+        "Avinguda Diagonal is about eleven kilometres long. Cerdà drew it straight through his own grid, and every crossing with it became an odd corner.",
     },
     {
       id: "bunkers",

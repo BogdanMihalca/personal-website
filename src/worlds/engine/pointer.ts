@@ -10,6 +10,8 @@ interface Options {
   /** A mouse over the scene. Null when it leaves. */
   onPoint: (event: PointerEvent | null) => void;
   onTap: (event: PointerEvent) => void;
+  /** Every move of a drag */
+  onDrag: (event: PointerEvent) => void;
 }
 
 /**
@@ -18,7 +20,8 @@ interface Options {
  * wheel zoom.
  */
 export function followPointer(options: Options) {
-  const { surface, scene, signal, isWorld, onMove, onPoint, onTap } = options;
+  const { surface, scene, signal, isWorld, onMove, onPoint, onTap, onDrag } =
+    options;
   const fingers = new Map<number, { x: number; y: number }>();
   let spread = 0;
   let pinched = false;
@@ -81,6 +84,15 @@ export function followPointer(options: Options) {
         drag.active = true;
         surface.setPointerCapture(pointerId);
       }
+      if (scene.riding()) {
+        // A tap may tremble. A real drag takes over from the ride, right here.
+        if (Math.hypot(dx, dy) < 6) return;
+        scene.leave();
+        const { yaw, pitch } = scene.goal;
+        Object.assign(drag, { fromX: x, fromY: y, yaw, pitch });
+        return onMove();
+      }
+      onDrag(event);
       scene.look(drag.yaw - dx * 0.005, drag.pitch + dy * 0.003);
       onMove();
     } else if (event.pointerType === "mouse") {

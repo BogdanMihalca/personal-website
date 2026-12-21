@@ -15,7 +15,7 @@ import {
   type Object3D,
   type WebGLRenderer,
 } from "three";
-import { EDGE_FADE_SHARE } from "./edge";
+import { EDGE_SHARE, NOISE } from "./edge";
 import type { Kit } from "./materials";
 
 /** Further away than anything in the scene */
@@ -58,6 +58,7 @@ export function createBlueprint(renderer: WebGLRenderer, kit: Kit) {
       }`,
     fragmentShader: `varying vec3 vPlace; varying vec3 vFacing; varying float vAway;
       uniform vec4 uFrame;
+      ${NOISE}
       float line(float at, float wide) {
         float soft = max(fwidth(at), 1e-5);
         float off = abs(fract(at - 0.5) - 0.5) / soft;
@@ -65,13 +66,13 @@ export function createBlueprint(renderer: WebGLRenderer, kit: Kit) {
         return (1.0 - smoothstep(wide, wide + 1.0, off)) * (1.0 - smoothstep(0.16, 0.42, soft));
       }
       void main() {
-        ${EDGE_FADE_SHARE}
+        ${EDGE_SHARE}
         float here = 1.0 - smoothstep(0.6, 0.98, edge);
         if (here <= 0.0) discard;
         float low = 1.0 - smoothstep(0.02, 0.12, abs(vPlace.y));
         float heights = line(vPlace.y / 0.36, 0.4) * (1.0 - low);
         float plan = max(line(vPlace.x / 2.0, 0.4), line(vPlace.z / 2.0, 0.4)) * low;
-        vec3 facing = normalize(vFacing);
+        vec3 facing = normalize(vFacing + vec3(0.0, 0.0, 1e-5));
         gl_FragColor = vec4(facing.xy * here, max(heights * 0.6, plan * 0.75) * here,
           mix(${NOWHERE.toFixed(1)}, vAway, here));
       }`,
@@ -124,7 +125,11 @@ export function createBlueprint(renderer: WebGLRenderer, kit: Kit) {
   const flat = new Camera();
   const oldColor = new Color();
 
+  const drawn = { calls: 0, triangles: 0 };
+
   return {
+    /** What the city itself took to draw, without the sheet on top */
+    drawn,
     render(scene: Scene, camera: Camera) {
       renderer.getDrawingBufferSize(size);
       if (target.width !== size.x || target.height !== size.y) {
@@ -153,6 +158,8 @@ export function createBlueprint(renderer: WebGLRenderer, kit: Kit) {
       renderer.setClearColor(0x000000, NOWHERE);
       renderer.setRenderTarget(target);
       renderer.render(scene, camera);
+      drawn.calls = renderer.info.render.calls;
+      drawn.triangles = renderer.info.render.triangles;
       renderer.setRenderTarget(null);
       renderer.setClearColor(oldColor, alpha);
       scene.overrideMaterial = null;

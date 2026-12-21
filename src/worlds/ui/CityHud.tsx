@@ -11,6 +11,7 @@ import {
 } from "react";
 import type {
   Notice,
+  Telemetry,
   Travel,
   WorldControls,
   WorldFrame,
@@ -23,7 +24,7 @@ import {
   setSound,
   soundIsOn,
 } from "../core/audioManager";
-import { find } from "../core/finds";
+import { find, foundOnServer, foundSoFar, onFind } from "../core/finds";
 import { cities, findCity, isReady, kmBetween } from "../core/registry";
 import { glassFor } from "../core/timeOfDay";
 import type { CityConfig, LiveWeather, PinCategory } from "../core/types";
@@ -55,6 +56,10 @@ export interface CityHudProps {
 /** From this close on, photo pins open into thumbnails */
 const NEAR = 1.7;
 const NOTICE = 9000; // ms
+/** Seconds a whole day takes when it plays */
+const DAY = 12;
+/** Secrets one needs before the drawing of the city gets its button */
+const DRAFTSMAN = 5;
 
 const axis = (value: number, positive: string, negative: string) =>
   `${Math.abs(value).toFixed(2)}°${value >= 0 ? positive : negative}`;
@@ -81,11 +86,34 @@ const pinIcons: Record<PinCategory, IconName> = {
 
 /** Everything on top of the full-screen city. */
 export function CityHud(props: CityHudProps) {
-  const { city, travel, onLanded } = props;
+  const { city, travel, onLanded, controls } = props;
+  const [blueprint, setBlueprint] = useState(false);
+  useEffect(() => controls.blueprint(blueprint), [controls, blueprint]);
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const { key, metaKey, ctrlKey, altKey, repeat, target } = event;
+      if (key.toLowerCase() !== "w" || metaKey || ctrlKey || altKey || repeat)
+        return;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.closest("textarea, select, input:not([type='range'])"))
+      )
+        return;
+      setBlueprint((on) => !on);
+    };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, []);
   return (
     <>
       {/* A new city starts over: live light, no pin open */}
-      <Panel key={city.id} {...props} />
+      <Panel
+        key={city.id}
+        {...props}
+        blueprint={blueprint}
+        onBlueprint={setBlueprint}
+      />
       {travel && (
         <Flight
           key={`${travel.from}-${travel.to}`}
@@ -97,9 +125,15 @@ export function CityHud(props: CityHudProps) {
   );
 }
 
-function Panel(props: CityHudProps) {
+interface PanelProps extends CityHudProps {
+  blueprint: boolean;
+  onBlueprint: (on: boolean) => void;
+}
+
+function Panel(props: PanelProps) {
   const { city, controls, weather, notice, onNotice } = props;
-  const { follow, visit, reveal, light, weather: setSky } = controls;
+  const { blueprint, onBlueprint } = props;
+  const { follow, visit, reveal, light, weather: setSky, sweep } = controls;
   const root = useRef<HTMLDivElement>(null);
   const pins = useRef(new Map<string, HTMLButtonElement>());
   const glow = useRef<((night: number) => void) | null>(null);
@@ -112,6 +146,9 @@ function Panel(props: CityHudProps) {
   const [postcard, setPostcard] = useState<PostcardFacts | null>(null);
   const [hour, setHour] = useState<number | null>(null);
   const [sky, setSkyChoice] = useState<WeatherChoice>("live");
+  const [riding, setRiding] = useState<string | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const found = useSyncExternalStore(onFind, foundSoFar, foundOnServer);
 
   const shown = useMemo(
     () => city.pins.filter(({ category }) => passes(filter, category)),
@@ -123,7 +160,8 @@ function Panel(props: CityHudProps) {
   // Plain styles and no state: this runs after every frame
   useEffect(() => {
     const world = root.current!.closest<HTMLElement>("[data-world]");
-    follow(({ pins: places, zoom, night }: WorldFrame) => {
+    follow(({ pins: places, zoom, night, riding: vehicle }: WorldFrame) => {
+      setRiding(vehicle);
       places.forEach(({ x, y, onScreen, foot }, i) => {
         const button = pins.current.get(city.pins[i]?.id);
         if (!button) return;
@@ -146,15 +184,33 @@ function Panel(props: CityHudProps) {
       if (root.current && root.current.dataset.near !== near) {
         root.current.dataset.near = near;
       }
-      const glass = glassFor(night);
+      const glass = blueprint ? "dark" : glassFor(night);
       if (world && world.dataset.glass !== glass) world.dataset.glass = glass;
-      glow.current?.(night);
+      glow.current?.(blueprint ? 0 : night);
     });
     return () => {
       follow(null);
       delete world?.dataset.glass;
     };
-  }, [follow, city]);
+  }, [follow, city, blueprint]);
+
+  // The day in fast motion: the light on every frame, the clock now and then
+  const from = useRef(0);
+  useEffect(() => {
+    if (!playing) return;
+    let last = performance.now();
+    let at = from.current;
+    let frame = requestAnimationFrame(function step(now) {
+      at = (at + (Math.min(100, now - last) / 1000) * (24 / DAY)) % 24;
+      last = now;
+      sweep(at);
+      setHour(Math.floor(at * 4) / 4);
+      frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [playing, sweep]);
+  const { filter: tellFilter } = controls;
+  useEffect(() => tellFilter(filter), [tellFilter, filter]);
 
   const open = useCallback(
     (id: string | null) => {
@@ -171,6 +227,7 @@ function Panel(props: CityHudProps) {
     enterWorld(id);
   };
   const time = (next: number | null) => {
+    setPlaying(false);
     setHour(next);
     light(next ?? "live");
   };
@@ -192,6 +249,7 @@ function Panel(props: CityHudProps) {
       }
       if (key !== "Escape") return;
       if (postcard) setPostcard(null);
+      else if (riding && !passport) controls.leaveRide();
       else if (chosen && !passport) open(null);
       else if (passport) setPassport(false);
       else if (findsOpen) setFindsOpen(false);
@@ -202,7 +260,7 @@ function Panel(props: CityHudProps) {
     };
     addEventListener("keydown", onKey, true);
     return () => removeEventListener("keydown", onKey, true);
-  }, [postcard, chosen, passport, findsOpen, skyOpen, open]);
+  }, [postcard, chosen, passport, findsOpen, skyOpen, open, riding, controls]);
 
   useEffect(() => {
     if (!notice) return;
@@ -236,7 +294,12 @@ function Panel(props: CityHudProps) {
   };
 
   return (
-    <div ref={root} className="hud">
+    <div
+      ref={root}
+      className="hud"
+      data-riding={riding ? "" : undefined}
+      data-blueprint={blueprint ? "" : undefined}
+    >
       <Lens canvas={controls.canvas} glow={glow} />
 
       <div role="group" aria-label="Pins on the map">
@@ -287,6 +350,19 @@ function Panel(props: CityHudProps) {
           >
             <Icon name="camera" />
           </button>
+          {(blueprint || found.length >= DRAFTSMAN) && (
+            <button
+              type="button"
+              className="hud-chip hud-icon"
+              aria-pressed={blueprint}
+              aria-keyshortcuts="W"
+              aria-label="Blueprint of the city"
+              title="Blueprint (W)"
+              onClick={() => onBlueprint(!blueprint)}
+            >
+              <Icon name="wireframe" />
+            </button>
+          )}
           <DiscoveryChecklist
             city={city}
             open={findsOpen}
@@ -327,11 +403,33 @@ function Panel(props: CityHudProps) {
             hour={hour}
             now={hour ?? hourNow(city.timezone)}
             sky={sky}
+            playing={playing}
+            onPlay={() => {
+              from.current = hour ?? hourNow(city.timezone);
+              setPlaying(!playing);
+            }}
             onHour={time}
             onSky={makeSky}
           />
         </div>
       </div>
+
+      {blueprint && <TelemetryBadge telemetry={controls.telemetry} />}
+
+      {riding && (
+        <div className="hud-card hud-ride" role="status">
+          <span>
+            Riding: <b>{riding}</b>
+          </span>
+          <button
+            type="button"
+            className="pill-part"
+            onClick={controls.leaveRide}
+          >
+            Exit <kbd className="num text-[11px] text-muted">Esc</kbd>
+          </button>
+        </div>
+      )}
 
       {notice && !postcard && (
         <Toast
@@ -356,6 +454,7 @@ function Panel(props: CityHudProps) {
       {pin && (
         <PinDetailCard
           key={pin.id}
+          id={`${city.id}:${pin.id}`}
           pin={pin}
           city={city.name}
           count={`${at + 1} / ${shown.length}`}
@@ -445,29 +544,51 @@ interface SkyControlsProps {
   hour: number | null;
   now: number;
   sky: WeatherChoice;
+  playing: boolean;
+  onPlay: () => void;
   onHour: (hour: number | null) => void;
   onSky: (sky: WeatherChoice) => void;
 }
 
 /** Moves the sun through today, and swaps the weather. Live puts both back. */
-function SkyControls({ hour, now, sky, onHour, onSky }: SkyControlsProps) {
+function SkyControls({
+  hour,
+  now,
+  sky,
+  playing,
+  onPlay,
+  onHour,
+  onSky,
+}: SkyControlsProps) {
   return (
     <div className="hud-card hud-sun">
-      <label className="flex items-center gap-3 px-2.5">
-        <span className="sr-only">Time of day</span>
-        <input
-          type="range"
-          min={0}
-          max={23.75}
-          step={0.25}
-          value={Math.min(23.75, Math.round(now * 4) / 4)}
-          aria-valuetext={clock(now)}
-          onChange={(event) => onHour(Number(event.target.value))}
-        />
-        <span className="num w-[5ch] text-sm" aria-hidden>
-          {clock(now)}
-        </span>
-      </label>
+      <div className="flex items-center gap-1 pr-2.5 pl-0.5">
+        <button
+          type="button"
+          className="pill-part hud-play"
+          aria-pressed={playing}
+          aria-label="Play the whole day"
+          title={playing ? "Pause" : "Play the whole day"}
+          onClick={onPlay}
+        >
+          <Icon name={playing ? "pause" : "play"} />
+        </button>
+        <label className="flex grow items-center gap-3">
+          <span className="sr-only">Time of day</span>
+          <input
+            type="range"
+            min={0}
+            max={23.75}
+            step={0.25}
+            value={Math.min(23.75, Math.round(now * 4) / 4)}
+            aria-valuetext={clock(now)}
+            onChange={(event) => onHour(Number(event.target.value))}
+          />
+          <span className="num w-[5ch] text-sm" aria-hidden>
+            {clock(now)}
+          </span>
+        </label>
+      </div>
       <div role="group" aria-label="Weather" className="hud-tabs">
         {(Object.keys(skyNames) as WeatherChoice[]).map((name) => (
           <button
@@ -482,6 +603,48 @@ function SkyControls({ hour, now, sky, onHour, onSky }: SkyControlsProps) {
         ))}
       </div>
     </div>
+  );
+}
+
+/** What the graphics card is doing, in the margin of the drawing */
+function TelemetryBadge({
+  telemetry,
+}: {
+  telemetry: WorldControls["telemetry"];
+}) {
+  const [read, setRead] = useState<Omit<Telemetry, "frames"> & { fps: number }>(
+    () => ({ ...telemetry(), fps: 0 })
+  );
+  useEffect(() => {
+    let { frames } = telemetry();
+    let last = performance.now();
+    const timer = setInterval(() => {
+      const next = telemetry();
+      const now = performance.now();
+      const fps = Math.round(((next.frames - frames) * 1000) / (now - last));
+      ({ frames } = next);
+      last = now;
+      setRead({ ...next, fps });
+    }, 500);
+    return () => clearInterval(timer);
+  }, [telemetry]);
+  const { fps, calls, triangles, geometries } = read;
+  return (
+    <dl className="hud-card hud-telemetry num">
+      {(
+        [
+          ["FPS", fps],
+          ["Draw calls", calls],
+          ["Triangles", triangles],
+          ["Geometries", geometries],
+        ] as const
+      ).map(([name, value]) => (
+        <div key={name}>
+          <dt>{name}</dt>
+          <dd>{value.toLocaleString("en-GB")}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

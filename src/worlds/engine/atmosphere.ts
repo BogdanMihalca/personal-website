@@ -8,6 +8,7 @@ import {
   MathUtils,
   Matrix4,
   Mesh,
+  Object3D,
   PlaneGeometry,
   Quaternion,
   ShaderMaterial,
@@ -80,7 +81,16 @@ export function createAtmosphere(
     y: (i < 5 ? 5.8 : 7.4) + random() * 1.4,
     size: 0.7 + random() * 0.45,
     turn: (random() - 0.5) * 0.5,
+    /** 0 while it is a puff of vapour, then it grows back at the edge */
+    whole: 1,
   }));
+  /** Where each of them is, to be found by name and by a click */
+  const marks = flock.map((_, i) => {
+    const mark = new Object3D();
+    mark.name = `cloud-clickable-${i}`;
+    scene.add(mark);
+    return mark;
+  });
 
   // ---- rain and snow: thin quads that fall in the shader
   const DROPS = phone ? 900 : 2200;
@@ -215,6 +225,12 @@ export function createAtmosphere(
   return {
     now,
     goal,
+    clouds: marks,
+    /** Sends a cloud back to where the wind brings new ones from */
+    renew(i: number) {
+      flock[i].x = now.wind[0] < 0 ? BOX.width - 0.01 : 0.01;
+      flock[i].whole = 0;
+    },
     set(sky: Sky) {
       Object.assign(goal, sky, { wind: [...sky.wind] });
     },
@@ -272,19 +288,25 @@ export function createAtmosphere(
         item.x = ((item.x % BOX.width) + BOX.width) % BOX.width;
         const edge = Math.min(item.x, BOX.width - item.x) / 6;
         turn.setFromAxisAngle(up, item.turn);
-        const grown = item.size * (1 + now.cloud * 0.55);
+        item.whole = Math.min(1, item.whole + Math.min(seconds, 0.1) / 4);
+        const grown =
+          item.size *
+          (1 + now.cloud * 0.55) *
+          MathUtils.clamp(edge, 0.001, 1) *
+          Math.max(0.001, MathUtils.smoothstep(item.whole, 0, 1));
+        marks[i].visible = i < count;
+        marks[i].position.set(BOX.x - BOX.width / 2 + item.x, item.y, item.z);
+        marks[i].scale.setScalar(grown);
         clouds.setMatrixAt(
           i,
-          place.compose(
-            at.set(BOX.x - BOX.width / 2 + item.x, item.y, item.z),
-            turn,
-            size.setScalar(grown * MathUtils.clamp(edge, 0.001, 1))
-          )
+          place.compose(at.copy(marks[i].position), turn, size.setScalar(grown))
         );
       });
       clouds.instanceMatrix.needsUpdate = true;
     },
   };
 }
+
+export type Atmosphere = ReturnType<typeof createAtmosphere>;
 
 const WHITE = new Color(1, 1, 1);

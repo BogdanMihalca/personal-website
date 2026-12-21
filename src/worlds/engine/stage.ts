@@ -6,6 +6,7 @@ import {
   PCFShadowMap,
   Points,
   Scene,
+  Vector2,
   Vector3,
   WebGLRenderer,
   type Material,
@@ -21,13 +22,15 @@ import type { SoundEffect, CityConfig, CityScene } from "../core/types";
 import type { Sky } from "../core/weatherService";
 import { createAirspace } from "./airspace";
 import { createAtmosphere } from "./atmosphere";
+import { createBlueprint, type Blueprint } from "./blueprint";
+import { cloudPlay } from "./clouds";
 import { buildCity } from "./city";
 import { createEffects } from "./effects";
 import { landOf, shoreOf } from "./ground";
 import { createLife } from "./life";
 import { createMaterials } from "./materials";
 import { createStation } from "./station";
-import { createWorld, type Target } from "./world";
+import { createWorld, type Target, type Vehicle } from "./world";
 
 export type { Anchor } from "../core/cameraController";
 
@@ -60,6 +63,9 @@ export interface Discovery {
 
 /** The moment the posters show. The live scene starts here, so they match. */
 export const POSTER_TIME = 19.5;
+
+/** The height of the water */
+const WATER = -0.1;
 
 /** Where the station stands on the posters and while there is no orbit data. */
 const RESTING = { desktop: 0.19, phone: -0.01 };
@@ -123,6 +129,7 @@ export async function createStage(
   await pack.build?.(world);
   await breathe();
   const airspace = createAirspace(world, city.airspace);
+  cloudPlay(world, atmosphere);
   const station = city.airspace.issPass
     ? createStation(root, kit, phone)
     : null;
@@ -139,6 +146,7 @@ export async function createStage(
   let clockNow = POSTER_TIME;
   let calm = false;
   const point = new Vector3();
+  const size2 = new Vector2();
   const { targets } = world;
   const eggOf = (target: Target) =>
     city.easterEggs.find(({ id, meshName }) =>
@@ -184,6 +192,60 @@ export async function createStage(
     return typeof says === "string" ? { text: says } : says;
   };
 
+  // ---- riding along
+  let ride: Vehicle | null = null;
+  const heading = new Vector3();
+  const leave = () => {
+    if (!ride) return;
+    ride = null;
+    view.letGo();
+  };
+  /** Gets on, or off again */
+  const board = (vehicle: Vehicle) => {
+    const same = ride === vehicle;
+    leave();
+    if (!same) ride = vehicle;
+  };
+
+  // ---- the city as a drawing
+  let blueprint: Blueprint | null = null;
+  const paint = () =>
+    blueprint
+      ? blueprint.render(scene, camera)
+      : renderer.render(scene, camera);
+
+  // ---- what answers a poke without being a target
+  const poked = new Vector3();
+  const handleAt = (x: number, y: number, drag = false) => {
+    let best: (typeof world.handles)[number] | null = null;
+    let closest = 1;
+    for (const handle of world.handles) {
+      if (!handle.reach || (drag ? !handle.drags : handle.onlyDrags)) continue;
+      const at = project(handle.at(point), 0);
+      const off =
+        Math.hypot(at.x - x, at.y - y) / Math.max(16, handle.reach * at.scale);
+      if (!at.onScreen || off >= closest) continue;
+      closest = off;
+      best = handle;
+    }
+    return best;
+  };
+  const patchAt = (x: number, y: number) => {
+    const { width, height } = renderer.getSize(size2);
+    poked
+      .set((x / width) * 2 - 1, 1 - (y / height) * 2, 0.5)
+      .unproject(camera)
+      .sub(camera.position);
+    if (poked.y > -0.001) return null;
+    poked
+      .multiplyScalar((WATER - camera.position.y) / poked.y)
+      .add(camera.position);
+    return (
+      world.patches.find(({ holds }) => holds(poked.x, poked.z, night.value)) ??
+      null
+    );
+  };
+
   /** The words in the air right now, and where */
   const floating = () => {
     const { float } = world.now;
@@ -221,14 +283,46 @@ export async function createStage(
     },
 
     look(yaw: number, pitch: number) {
-      world.now.ride = null;
+      leave();
       view.look(yaw, pitch);
     },
     zoom(factor: number) {
-      world.now.ride = null;
+      leave();
       view.zoomBy(factor);
     },
-    depart: view.depart,
+    /** What the camera drives along with */
+    riding: () => ride?.name ?? null,
+    leave,
+    /** Pokes a cloud or a kite. False when there is none. */
+    pokeAir(x: number, y: number, drag = false) {
+      const handle = handleAt(x, y, drag);
+      handle?.poke();
+      return !!handle;
+    },
+    /** Pokes the water or the beach. False when nothing happens there. */
+    pokeGround(x: number, y: number) {
+      const patch = patchAt(x, y);
+      patch?.poke(poked.clone());
+      return !!patch;
+    },
+    /** True where a poke would do something */
+    isPlayful: (x: number, y: number) => !!handleAt(x, y) || !!patchAt(x, y),
+    setFilter: world.setFilter,
+    setBlueprint(on: boolean) {
+      if (on === !!blueprint) return;
+      blueprint?.dispose();
+      blueprint = on ? createBlueprint(renderer, kit) : null;
+    },
+    /** What the picture costs right now */
+    telemetry: () => ({
+      calls: (blueprint?.drawn ?? renderer.info.render).calls,
+      triangles: (blueprint?.drawn ?? renderer.info.render).triangles,
+      geometries: renderer.info.memory.geometries,
+    }),
+    depart() {
+      leave();
+      view.depart();
+    },
     arrive: view.arrive,
     startFrom: view.startFrom,
     expand: view.expand,
@@ -238,7 +332,7 @@ export async function createStage(
 
     /** Goes to a pin. Null goes back to the whole city. */
     visit(id: string | null) {
-      world.now.ride = null;
+      leave();
       const index = city.pins.findIndex((pin) => pin.id === id);
       view.flyTo(pinSpots[index] ?? null, city.pins[index]?.cameraOffset);
     },
@@ -289,6 +383,12 @@ export async function createStage(
       if (!target) return null;
       const egg = eggOf(target);
       const at = target.hover(new Vector3());
+      const vehicle = world.vehicles.get(target.mesh);
+      if (vehicle && view.share() === 1 && !calm) {
+        const leaving = ride === vehicle;
+        board(vehicle);
+        if (leaving) return null;
+      }
       if (egg) return run(egg.id, at);
       const says = answer(target.mesh, at);
       return says ? { title: target.name, ...says } : null;
@@ -317,7 +417,7 @@ export async function createStage(
       return found;
     },
     linkStation: (on: boolean) => station?.link(on),
-    isBusy: () => fx.isBusy(),
+    isBusy: () => fx.isBusy() || world.isPlaying(),
 
     /**
      * Shows the station's real progress. One lap of the Earth is one crossing of
@@ -339,13 +439,18 @@ export async function createStage(
      */
     render(time: number, { seconds = Infinity, flying = time } = {}) {
       clockNow = time;
-      const { ride } = world.now;
+      if (ride?.isGone?.()) leave();
       if (ride) {
-        const over = time > ride.start + ride.seconds;
-        if (over) world.now.ride = null;
-        if (view.isOpen() && !calm) {
-          view.flyTo(over ? null : ride.locate(point), ride.offset);
-        }
+        const { behind, up, ahead = 1, side = 0, seaward = 0 } = ride;
+        view.follow({
+          at: ride.locate(point),
+          heading: ride.course(heading),
+          behind,
+          up,
+          ahead,
+          side,
+          seaward,
+        });
       }
       // Drifts on its own, and starts where the poster stands
       view.update(seconds, Math.sin((flying - POSTER_TIME) * 0.16) * 0.045);
@@ -373,14 +478,14 @@ export async function createStage(
 
       fx.update(time);
       world.update(flying, time);
-      renderer.render(scene, camera);
+      paint();
       // Moving shadows are too much for phones: only a new light redraws them
       if (phone) renderer.shadowMap.autoUpdate = false;
     },
 
     /** The picture of this moment, with nothing of the interface */
     snapshot(time: number) {
-      renderer.render(scene, camera);
+      paint();
       clockNow = time;
       const copy = document.createElement("canvas");
       copy.width = canvas.width;
@@ -420,13 +525,15 @@ export async function createStage(
     /** For the checks: what the graphics card holds, and what is in the scene */
     inspect: () => ({
       memory: { ...renderer.info.memory },
-      calls: renderer.info.render.calls,
-      triangles: renderer.info.render.triangles,
+      ...stage.telemetry(),
+      riding: stage.riding(),
+      blueprint: !!blueprint,
       weather: atmosphere.now,
       night: night.value,
     }),
 
     dispose() {
+      stage.setBlueprint(false);
       fx.dispose();
       airspace.dispose();
       [...Object.values(materials), ...kit.own].forEach((material) =>

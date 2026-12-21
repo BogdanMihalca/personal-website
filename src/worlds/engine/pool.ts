@@ -1,10 +1,13 @@
 import {
   Color,
   InstancedMesh,
+  Matrix4,
   Object3D,
   type BufferGeometry,
   type Material,
 } from "three";
+
+const NOTHING = new Matrix4().makeScale(0, 0, 0);
 
 export interface PoolOptions<T> {
   /** The object's name in the scene */
@@ -12,6 +15,8 @@ export interface PoolOptions<T> {
   layers: [BufferGeometry, Material][];
   /** How many there can be. One more takes the place of the oldest. */
   most: number;
+  /** The layers are different shapes, and each toy has one of them */
+  kinds?: boolean;
   /** Copies of the shape that belong to each of them, like sparks */
   per?: number;
   /** Puts copy `k` where it belongs. `share` goes from 0 to 1. */
@@ -24,7 +29,7 @@ export interface PoolOptions<T> {
 /** Things a visitor can make as many of as they like: a ring buffer of them. */
 export function createPool<T>(
   parent: Object3D,
-  { name, layers, most, per = 1, step }: PoolOptions<T>
+  { name, layers, most, per = 1, kinds = false, step }: PoolOptions<T>
 ) {
   const [mesh, ...others] = layers.map(([geometry, material], i) => {
     const layer = new InstancedMesh(geometry, material, most * per);
@@ -34,10 +39,16 @@ export function createPool<T>(
     parent.add(layer);
     return layer;
   });
-  others.forEach((layer) => (layer.instanceMatrix = mesh.instanceMatrix));
+  if (!kinds) {
+    others.forEach((layer) => (layer.instanceMatrix = mesh.instanceMatrix));
+  }
   const all = [mesh, ...others];
-  const slots: ({ data: T; start: number; seconds: number } | null)[] =
-    Array.from({ length: most }, () => null);
+  const slots: ({
+    data: T;
+    start: number;
+    seconds: number;
+    kind: number;
+  } | null)[] = Array.from({ length: most }, () => null);
   const item = new Object3D();
   const tint = new Color();
   let next = 0;
@@ -47,10 +58,14 @@ export function createPool<T>(
     mesh,
     alive: () => slots.filter(Boolean).length,
     /** `colors` paint its copies, one after the other */
-    spawn(data: T, seconds: number, colors?: string[]) {
+    spawn(
+      data: T,
+      seconds: number,
+      { colors, kind = 0 }: { colors?: string[]; kind?: number } = {}
+    ) {
       const slot = next % most;
       next += 1;
-      slots[slot] = { data, seconds, start: now };
+      slots[slot] = { data, seconds, kind, start: now };
       if (!colors) return;
       for (let k = 0; k < per; k += 1) {
         tint.set(colors[k % colors.length]);
@@ -73,10 +88,21 @@ export function createPool<T>(
           item.scale.setScalar(lives ? 1 : 0);
           if (lives) step(item, { data: toy.data, share, age, k, time });
           item.updateMatrix();
-          mesh.setMatrixAt(slot * per + k, item.matrix);
+          if (!kinds) {
+            mesh.setMatrixAt(slot * per + k, item.matrix);
+            continue;
+          }
+          all.forEach((layer, i) =>
+            layer.setMatrixAt(
+              slot * per + k,
+              lives && toy.kind === i ? item.matrix : NOTHING
+            )
+          );
         }
       });
-      if (busy || mesh.visible) mesh.instanceMatrix.needsUpdate = true;
+      if (busy || mesh.visible) {
+        all.forEach((layer) => (layer.instanceMatrix.needsUpdate = true));
+      }
       all.forEach((layer) => (layer.visible = busy));
     },
   };

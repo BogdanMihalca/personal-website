@@ -64,6 +64,17 @@ export const oradea: CityConfig = {
     {
       id: "moon",
       category: "trivia",
+      quiz: {
+        question: "What does the ball in the church tower show?",
+        options: [
+          "The phase of the moon",
+          "The next holiday",
+          "Tomorrow’s weather",
+        ],
+        correctIndex: 0,
+        explanation:
+          "A mechanism behind the clock turns it once every moon month, about 29 and a half days. That is why people call it the Moon Church.",
+      },
       title: "A clock for the moon",
       neighborhood: "Piața Unirii",
       position: [1.6, 2.1, 5.3],
@@ -73,6 +84,17 @@ export const oradea: CityConfig = {
     {
       id: "star",
       category: "trivia",
+      quiz: {
+        question: "Why is the citadel built as a star?",
+        options: [
+          "It looked good on maps",
+          "To leave no blind corner",
+          "To fit five churches",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Cannon had made tall, round towers useless. Low bastions that cover each other were the Italian answer.",
+      },
       title: "Why a star?",
       neighborhood: "Cetate",
       position: [8.7, 1.1, 5],
@@ -82,6 +104,13 @@ export const oradea: CityConfig = {
     {
       id: "eagle",
       category: "trivia",
+      quiz: {
+        question: "What runs through the Black Eagle Palace?",
+        options: ["A tram line", "A canal", "A passage with a glass roof"],
+        correctIndex: 2,
+        explanation:
+          "The passage has three ways in, and the glass eagle that gives the palace its name.",
+      },
       title: "Under stained glass",
       neighborhood: "Piața Unirii",
       position: [-10.5, 1.9, 6],

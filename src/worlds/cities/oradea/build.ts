@@ -228,6 +228,14 @@ function tram(world: World) {
     size: 1.12,
   });
   world.movers.set("omr-tram", mover);
+  world.vehicle("omr-tram", {
+    ...mover,
+    name: "Tram #1",
+    behind: 3.1,
+    up: 0.85,
+    ahead: 0.4,
+    side: 1,
+  });
   target({
     name: "Tram #1",
     quip: "Ding ding, over the river.",

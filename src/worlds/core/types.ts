@@ -27,6 +27,15 @@ export interface LiveWeather {
   fetchedAt: number;
 }
 
+/** A question behind a pin, with one right answer */
+export interface PinQuiz {
+  question: string;
+  options: string[];
+  correctIndex: number;
+  /** Shown once it is answered */
+  explanation: string;
+}
+
 export interface WorldPin {
   id: string;
   category: PinCategory;
@@ -44,6 +53,7 @@ export interface WorldPin {
   /** Stands in until the real photo and story arrive */
   placeholder?: boolean;
   meta?: { order?: string; tip?: string; mapsUrl?: string };
+  quiz?: PinQuiz;
   /** The easter egg that opening this pin finds */
   egg?: string;
 }

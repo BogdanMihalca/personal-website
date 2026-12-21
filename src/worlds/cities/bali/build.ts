@@ -69,7 +69,7 @@ function outriggers({ crowd, kit }: World) {
 }
 
 /** One scooter has its board along */
-function scooter({ crowd, kit, path, target, egg, fx }: World) {
+function scooter({ crowd, kit, path, target, egg, fx, vehicle }: World) {
   const rider = crowd({
     name: "dps-scooter",
     layers: [[surfScooter(), kit.materials.life]],
@@ -82,6 +82,13 @@ function scooter({ crowd, kit, path, target, egg, fx }: World) {
     returns: true,
     lane: 0.1,
     size: 1.45,
+  });
+  vehicle("dps-scooter", {
+    ...rider,
+    name: "Surfboard scooter",
+    behind: 1.5,
+    up: 0.62,
+    ahead: 0.6,
   });
   target({
     name: "Scooter",

@@ -5,6 +5,9 @@ import type { CityConfig, Vec3 } from "./types";
 const GLANCE = 0.035;
 /** How far a drag turns the city on the page, 35 degrees either way */
 const TURN = 0.61;
+/** Seconds until the camera has caught up with a ride, and its wider lens */
+const BOARDING = 1.8;
+const RIDE_FOV = 48;
 
 /** A point in the scene, in pixels from the top left of the canvas. */
 export interface Anchor {
@@ -13,6 +16,21 @@ export interface Anchor {
   onScreen: boolean;
   /** Pixels one unit of the scene takes there */
   scale: number;
+}
+
+/** Something the camera drives along behind */
+export interface Lead {
+  at: Vector3;
+  /** Where it is heading, along the ground */
+  heading: Vector3;
+  /** Where the camera sits and how far ahead it looks, in units of the scene */
+  behind: number;
+  up: number;
+  ahead: number;
+  /** And how far to the right of it */
+  side: number;
+  /** Towards the sea (or away from it), whichever way it goes */
+  seaward: number;
 }
 
 /** A camera position and what it looks at, as angles and a distance */
@@ -59,6 +77,15 @@ export function createCamera(
   /** A little of the view follows the pointer: -1 to 1, across and down */
   const glance = { x: 0, y: 0, toX: 0, toY: 0 };
   const size = { width: 1, height: 1 };
+  /** Riding along: what it follows, how far it got there, and how wide the lens is */
+  let lead: Lead | null = null;
+  let aboard = 0;
+  let wide = 0;
+  let course = 0;
+  const place = new Vector3();
+  const seat = new Vector3();
+  const gaze = new Vector3();
+  let usualFov = 30;
   /** A valley is shown with all its outskirts, a coast is cropped */
   const whole = framing === "river-valley";
 
@@ -91,7 +118,17 @@ export function createCamera(
         whole ? 92 : 84
       );
     }
+    usualFov = camera.fov;
     camera.updateProjectionMatrix();
+  }
+
+  /** A turn also slides along the city. Close to something it orbits instead. */
+  function slideOf({ yaw, zoom }: Pick<typeof view, "yaw" | "zoom">) {
+    const along = MathUtils.lerp(slide, phone ? 17 : 11, open) / TURN;
+    return (
+      (MathUtils.clamp(yaw - start.yaw, -TURN, TURN) * along) /
+      Math.max(1, zoom) ** 2
+    );
   }
 
   const focus = new Vector3();
@@ -103,11 +140,8 @@ export function createCamera(
       worldAway / at.zoom,
       open
     );
-    // Close to something, a turn orbits it instead of sliding past
-    const loose = 1 / Math.max(1, at.zoom) ** 2;
-    const along = (MathUtils.lerp(slide, phone ? 17 : 11, open) / TURN) * loose;
     focus.copy(target).add(lean);
-    focus.x += MathUtils.clamp(at.yaw - start.yaw, -TURN, TURN) * along + at.x;
+    focus.x += slideOf(at) + at.x;
     focus.y += at.y;
     focus.z += at.z;
     camera.position.set(
@@ -115,6 +149,40 @@ export function createCamera(
       focus.y + Math.sin(pitch) * away,
       focus.z + Math.cos(yaw) * Math.cos(pitch) * away
     );
+    camera.lookAt(focus);
+    camera.updateMatrixWorld();
+  }
+
+  /** Behind the lead and low, at the height of the people of the model */
+  function rideAlong(seconds: number) {
+    if (!lead) return;
+    const { at, heading, behind, up, ahead, side, seaward } = lead;
+    const wanted = Math.atan2(heading.x, heading.z);
+    if (aboard === 0) {
+      place.copy(at);
+      course = wanted;
+    }
+    const turn = MathUtils.euclideanModulo(
+      wanted - course + Math.PI,
+      Math.PI * 2
+    );
+    course += (turn - Math.PI) * (1 - Math.exp(-seconds * 2.2));
+    place.lerp(at, 1 - Math.exp(-seconds * 9));
+    seat.set(
+      place.x - Math.sin(course) * behind - Math.cos(course) * side,
+      place.y + up,
+      place.z - Math.cos(course) * behind + Math.sin(course) * side + seaward
+    );
+    gaze.set(
+      place.x + Math.sin(course) * ahead,
+      place.y + up * 0.3,
+      place.z + Math.cos(course) * ahead
+    );
+    aboard = Math.min(1, aboard + seconds / BOARDING);
+    const share = MathUtils.smootherstep(aboard, 0, 1);
+    wide = share;
+    camera.position.lerp(seat, share);
+    focus.lerp(gaze, share);
     camera.lookAt(focus);
     camera.updateMatrixWorld();
   }
@@ -204,6 +272,32 @@ export function createCamera(
       goal.pitch = pitch;
       goal.zoom = MathUtils.clamp(worldAway / away, 1, 5);
     },
+    /** Drives along behind something. Call it every frame with where it is. */
+    follow: (next: Lead) => void (lead = next),
+    /**
+     * Lets go of it. The free view takes over exactly where the camera is, then
+     * rises a little, so nothing jumps.
+     */
+    letGo() {
+      if (!lead) return;
+      lead = null;
+      aboard = 0;
+      const off = camera.position.clone().sub(focus);
+      const seen = angles([off.x, off.y, off.z], [0, 0, 0]);
+      const from = seen.yaw - glance.x * GLANCE - start.yaw + Math.PI;
+      view.yaw =
+        start.yaw - Math.PI + MathUtils.euclideanModulo(from, Math.PI * 2);
+      view.pitch = seen.pitch - glance.y * GLANCE;
+      view.zoom = worldAway / seen.away;
+      goal.yaw = MathUtils.clamp(view.yaw, start.yaw - 2.6, start.yaw + 2.6);
+      goal.pitch = MathUtils.clamp(view.pitch, 0.42, 1);
+      goal.zoom = 2.6;
+      for (const at of [view, goal]) {
+        at.x = focus.x - target.x - lean.x - slideOf(at);
+        at.y = focus.y - target.y - lean.y;
+        at.z = focus.z - target.z - lean.z;
+      }
+    },
     glance(x: number, y: number) {
       glance.toX = x;
       glance.toY = y;
@@ -236,6 +330,14 @@ export function createCamera(
       glance.x = MathUtils.lerp(glance.x, glance.toX, slow);
       glance.y = MathUtils.lerp(glance.y, glance.toY, slow);
       aim(view, sway / Math.max(1, view.zoom));
+      rideAlong(seconds);
+      if (!lead && wide > 0) {
+        wide = wide < 0.002 ? 0 : MathUtils.lerp(wide, 0, glide);
+      }
+      const fov = MathUtils.lerp(usualFov, RIDE_FOV, wide);
+      if (camera.fov === fov) return;
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
     },
   };
 }

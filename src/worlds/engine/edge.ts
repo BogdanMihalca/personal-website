@@ -38,15 +38,32 @@ export function thinning(scene: Pick<CityScene, "edge">) {
     );
 }
 
+export const NOISE = `
+  float hash(vec2 p) {
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+  }
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = smoothstep(0.0, 1.0, fract(p));
+    return mix(
+      mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+      mix(hash(i + vec2(0.0, 1.0)), hash(i + 1.0), f.x),
+      f.y
+    );
+  }`;
+
+/** How far out vPlace is, in GLSL. It needs vPlace, uFrame and noise(). */
+export const EDGE_SHARE = `float edge = pow(
+    pow(abs(vPlace.x - uFrame.x) / uFrame.z, ${POWER})
+      + pow(abs(vPlace.z - uFrame.y) / uFrame.w, ${POWER}),
+    1.0 / ${POWER}
+  ) + (noise(vPlace.xz * 0.35) - 0.5) * 0.12;`;
+
 /**
  * The edge fade of the diorama. First everything takes on the colour of the
  * page, like haze, then there is nothing at all. It goes after the conversion to
  * screen colours and needs vPlace, uPage, uFrame and noise().
  */
-export const EDGE_FADE = `float edge = pow(
-    pow(abs(vPlace.x - uFrame.x) / uFrame.z, ${POWER})
-      + pow(abs(vPlace.z - uFrame.y) / uFrame.w, ${POWER}),
-    1.0 / ${POWER}
-  ) + (noise(vPlace.xz * 0.35) - 0.5) * 0.12;
+export const EDGE_FADE = `${EDGE_SHARE}
   gl_FragColor.rgb = mix(gl_FragColor.rgb, uPage, smoothstep(0.62, 0.98, edge));
   gl_FragColor.a *= 1.0 - smoothstep(0.8, 1.0, edge);`;

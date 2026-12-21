@@ -13,6 +13,7 @@ import {
   LatheGeometry,
   Line,
   LineBasicMaterial,
+  LineSegments,
   MathUtils,
   Mesh,
   MeshBasicMaterial,
@@ -22,6 +23,7 @@ import {
   SphereGeometry,
   Vector2,
   Vector3,
+  Vector4,
 } from "three";
 import type { AirspaceConfig, Vec3 } from "../core/types";
 import type { Kit } from "./materials";
@@ -572,6 +574,16 @@ export function createAirspace(world: World, config: AirspaceConfig) {
       label: (into) => into.copy(group.position).setY(group.position.y + 0.9),
       hover: (into) => into.copy(group.position),
     });
+    world.vehicle(group.name, {
+      name: "Departure from El Prat",
+      locate: (into) => into.copy(group.position),
+      course: (into) => group.getWorldDirection(into),
+      behind: 3.4,
+      up: 1,
+      ahead: 1,
+      side: 1,
+      isGone: () => !group.visible || group.position.y > 12,
+    });
     world.egg("barrel-roll", ({ time, at }) => {
       rolledAt = time;
       world.fx.burst({
@@ -705,7 +717,8 @@ function addLanterns(world: World) {
 
 /** Balinese kites with very long tails. The wind of the hour holds them. */
 function addKites(world: World) {
-  const { kit, root, random } = world;
+  const { kit, root, random, ground } = world;
+  const tugs = { value: new Vector4() };
   const material = kit.dress(
     new MeshStandardMaterial({
       vertexColors: true,
@@ -713,10 +726,17 @@ function addKites(world: World) {
       roughness: 0.8,
     }),
     {
+      // A tug runs down the ribbon as a wave of its own
+      vertexHead: "attribute float which; uniform vec4 uTug;",
       vertex: `float down = max(0.0, -position.z - 0.3);
-        transformed.x += sin(uTime * 3.2 - down * 2.4) * 0.1 * down;
-        transformed.y += sin(uTime * 2.3 - down * 1.7) * 0.07 * down;`,
+        float tug = which < 0.5 ? uTug.x : which < 1.5 ? uTug.y
+          : which < 2.5 ? uTug.z : uTug.w;
+        transformed.x += sin(uTime * 3.2 - down * 2.4) * 0.1 * down
+          + sin(uTime * 13.0 - down * 4.2) * 0.13 * tug * min(1.4, down);
+        transformed.y += sin(uTime * 2.3 - down * 1.7) * 0.07 * down
+          + cos(uTime * 11.0 - down * 3.6) * 0.1 * tug * min(1.4, down);`,
       head: "",
+      uniforms: { uTug: tugs },
       light: "totalEmissiveRadiance += diffuseColor.rgb * uNight * 0.35;",
     }
   );
@@ -734,39 +754,109 @@ function addKites(world: World) {
     [-18, 7.8, -5],
   ];
   const kites = spots.map((spot, i) => {
-    const mesh = new Mesh(kiteShape(palettes[i]), material);
+    const shape = kiteShape(palettes[i]);
+    shape.setAttribute(
+      "which",
+      new Float32BufferAttribute(
+        new Float32Array(shape.attributes.position.count).fill(i),
+        1
+      )
+    );
+    const mesh = new Mesh(shape, material);
     mesh.name = `sky-kite-${i}`;
     mesh.scale.setScalar(i ? 0.85 : 1.15);
     mesh.castShadow = true;
     root.add(mesh);
-    return { mesh, spot, phase: random() * 7, flownAt: -Infinity };
+    // Somebody down there holds the line
+    const hand = new Vector3(spot[0] - 1.5, 0, Math.min(1.2, spot[2] + 3.6));
+    hand.y = ground(hand.x, hand.z) + 0.14;
+    return {
+      mesh,
+      spot,
+      hand,
+      phase: random() * 7,
+      flownAt: -Infinity,
+      pulledAt: -Infinity,
+    };
   });
-  world.each((time, real) => {
+
+  const PIECES = 10;
+  const thread = new LineBasicMaterial({
+    color: 0xffffff,
+    transparent: true,
+    opacity: 0.55,
+  });
+  kit.own.push(thread);
+  const lines = new LineSegments(
+    new BufferGeometry().setAttribute(
+      "position",
+      new Float32BufferAttribute(kites.length * PIECES * 6, 3)
+    ),
+    thread
+  );
+  lines.name = "dps-kite-lines";
+  lines.frustumCulled = false;
+  root.add(lines);
+  const knot = new Vector3();
+
+  let real = 0;
+  const pull = (kite: (typeof kites)[number]) => {
+    if (real - kite.pulledAt > 0.9) kite.pulledAt = real;
+  };
+  world.each((time, seconds) => {
+    real = seconds;
     const [windX, windZ] = world.sky.wind;
     const strong = Math.hypot(windX, windZ);
-    kites.forEach(({ mesh, spot, phase, flownAt }) => {
+    kites.forEach(({ mesh, spot, hand, phase, flownAt, pulledAt }, i) => {
       const t = (real - flownAt) / 6;
       const flying = t >= 0 && t < 1 ? Math.sin(t * Math.PI) : 0;
       const loop = t >= 0 && t < 1 ? t * Math.PI * 4 : 0;
+      // Down towards the hand, up again and over, then it settles
+      const since = real - pulledAt;
+      const tug = since < 2.8 ? Math.exp(-since * 1.5) : 0;
+      const swoop = tug && tug * Math.sin(since * 4.6);
+      tugs.value.setComponent(i, Math.max(tug, flying * 0.7));
       mesh.position.set(
         spot[0] +
+          swoop * (0.9 + windX) +
           windX * 1.6 +
           Math.sin(time * 0.6 + phase) * (0.4 + strong) +
           Math.sin(loop) * 2.2 * flying,
         spot[1] +
-          strong * 0.8 +
+          strong * 0.8 -
+          swoop * 1.5 +
           Math.sin(time * 0.9 + phase) * 0.35 +
           (1 - Math.cos(loop)) * 1.3 * flying,
-        spot[2] + windZ * 1.2
+        spot[2] + windZ * 1.2 + swoop * 0.6
       );
       // The nose stands into the wind, the tail follows it
       const into = strong > 0.05 ? Math.atan2(-windX, -windZ) : 0.4;
       mesh.rotation.set(
-        -0.55 - flying * 0.5 * Math.cos(loop),
+        -0.55 - flying * 0.5 * Math.cos(loop) + swoop * 0.7,
         into + Math.sin(time * 0.8 + phase) * 0.18,
-        Math.sin(time * 1.3 + phase) * 0.22 + flying * Math.sin(loop) * 0.9,
+        Math.sin(time * 1.3 + phase) * 0.22 +
+          flying * Math.sin(loop) * 0.9 +
+          swoop * 0.8,
         "YXZ"
       );
+      const { position } = lines.geometry.attributes;
+      const slack = 0.9 * (1 - tug);
+      const at = (t: number) =>
+        knot
+          .lerpVectors(hand, mesh.position, t)
+          .setY(
+            hand.y +
+              (mesh.position.y - hand.y) * t -
+              Math.sin(t * Math.PI) * slack
+          );
+      for (let k = 0; k < PIECES; k += 1) {
+        const start = (i * PIECES + k) * 2;
+        at(k / PIECES);
+        position.setXYZ(start, knot.x, knot.y, knot.z);
+        at((k + 1) / PIECES);
+        position.setXYZ(start + 1, knot.x, knot.y, knot.z);
+      }
+      position.needsUpdate = true;
     });
   });
   const [first] = kites;
@@ -778,7 +868,18 @@ function addKites(world: World) {
     label: (into) => into.copy(first.mesh.position).setY(into.y + 0.9),
     hover: (into) => into.copy(first.mesh.position),
   });
+  kites.forEach((kite, i) =>
+    world.handle({
+      at: (into) => into.copy(kite.mesh.position),
+      // The first one is a target of its own, and hides the egg
+      reach: 1.1,
+      drags: true,
+      onlyDrags: i === 0,
+      poke: () => pull(kite),
+    })
+  );
   world.egg("bali-kites", ({ time }) => {
+    pull(first);
     kites.forEach((kite, i) => {
       if (i < 2) kite.flownAt = time + i * 0.4;
     });

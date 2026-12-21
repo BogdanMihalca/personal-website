@@ -17,6 +17,7 @@ import { createRandom } from "./clay";
 import type { Effects } from "./effects";
 import type { Land } from "./ground";
 import type { Kit } from "./materials";
+import { createPool, type Pool, type PoolOptions } from "./pool";
 
 const UP = new Vector3(0, 1, 0);
 const ACROSS = new Vector3(1, 0, 0);
@@ -58,6 +59,8 @@ export interface Mover {
   mesh: InstancedMesh;
   /** Where the first of them is right now */
   locate: (into: Vector3) => Vector3;
+  /** Which way it is heading */
+  course: (into: Vector3) => Vector3;
   /** Hurries this much further, over so many seconds */
   dash: (distance: number, seconds: number) => void;
 }
@@ -71,13 +74,38 @@ export interface Float {
   seconds: number;
 }
 
-/** The camera goes along with something */
-export interface Ride {
+/** Something that takes the camera along when it is clicked */
+export interface Vehicle {
+  /** What the sign says one is riding */
+  name: string;
   locate: (into: Vector3) => Vector3;
-  /** Where the camera is, seen from there */
-  offset: Vec3;
-  start: number;
-  seconds: number;
+  course: (into: Vector3) => Vector3;
+  /** Where the camera sits, and how far ahead it looks */
+  behind: number;
+  up: number;
+  ahead?: number;
+  side?: number;
+  /** Which side of it to stay on, whichever way it goes: positive is the sea */
+  seaward?: number;
+  /** True once it has left, like a plane */
+  isGone?: () => boolean;
+}
+
+/** Something in the air one can poke. It has no label and hides no egg. */
+export interface Handle {
+  at: (into: Vector3) => Vector3;
+  reach: number;
+  poke: () => void;
+  /** A drag across it does the same */
+  drags?: boolean;
+  /** A click belongs to the target in the same place */
+  onlyDrags?: boolean;
+}
+
+/** A piece of ground or water that answers a click */
+export interface Patch {
+  holds: (x: number, z: number, night: number) => boolean;
+  poke: (at: Vector3) => void;
 }
 
 /**
@@ -134,10 +162,12 @@ export function createWorld({
   const targets: Target[] = [];
   const runs = new Map<string, EggRun>();
   const movers = new Map<string, Mover>();
-  const now: { float: Float | null; ride: Ride | null } = {
-    float: null,
-    ride: null,
-  };
+  const vehicles = new Map<string, Vehicle>();
+  const handles: Handle[] = [];
+  const patches: Patch[] = [];
+  const pools: { alive: () => number }[] = [];
+  const filters: ((filter: string) => void)[] = [];
+  const now: { float: Float | null } = { float: null };
   /** Seconds that do not stand still with reduced motion */
   let real = 0;
 
@@ -318,6 +348,10 @@ export function createWorld({
         mesh.getMatrixAt(0, place);
         return into.setFromMatrixPosition(place);
       },
+      course: (into) => {
+        mesh.getMatrixAt(0, place);
+        return into.setFromMatrixColumn(place, 2).normalize();
+      },
       dash: (distance, seconds) =>
         void dashes.push({ start: real, seconds, distance }),
     };
@@ -351,10 +385,27 @@ export function createWorld({
     float(seconds: number, at: Float["at"], text: Float["text"]) {
       now.float = { seconds, at, text, start: real };
     },
-    /** Takes the camera along, unless the visitor steers */
-    ride(seconds: number, locate: Ride["locate"], offset: Vec3) {
-      now.ride = { seconds, locate, offset, start: real };
+    /** A click on the object with this name takes the camera along */
+    vehicle: (mesh: string, vehicle: Vehicle) =>
+      void vehicles.set(mesh, vehicle),
+    vehicles,
+    handle: (handle: Handle) => void handles.push(handle),
+    handles,
+    patch: (patch: Patch) => void patches.push(patch),
+    patches,
+    /** Toys a visitor can have many of, up to a limit */
+    pool<T>(options: PoolOptions<T>): Pool<T> {
+      const pool = createPool(root, options);
+      pools.push(pool);
+      updates.push((time, now) => pool.update(now, time));
+      return pool;
     },
+    /** True while some of them are still about */
+    isPlaying: () => pools.some((pool) => pool.alive() > 0),
+    /** Hears which pins the visitor wants to see */
+    onFilter: (listener: (filter: string) => void) =>
+      void filters.push(listener),
+    setFilter: (filter: string) => filters.forEach((tell) => tell(filter)),
     /** A gust that bends the trees and dies down again */
     gust(seconds: number, strength = 1) {
       fx.during(seconds, (share) => {

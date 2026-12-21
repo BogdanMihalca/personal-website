@@ -67,6 +67,13 @@ export const bali: CityConfig = {
     {
       id: "subak",
       category: "trivia",
+      quiz: {
+        question: "Who decides about the water in the terraces?",
+        options: ["Each farmer alone", "The hotels", "The farmers together"],
+        correctIndex: 2,
+        explanation:
+          "Farmers of one subak meet at water temples and agree on who floods the fields when. Shared timing also keeps pests down.",
+      },
       title: "Water by agreement",
       neighborhood: "Jatiluwih",
       position: [4.4, 0.8, -8.2],
@@ -76,6 +83,12 @@ export const bali: CityConfig = {
     {
       id: "tanah-lot",
       category: "trivia",
+      quiz: {
+        question: "When can one walk over to Tanah Lot?",
+        options: ["At low tide", "At full moon", "Never"],
+        correctIndex: 0,
+        explanation: "The rock is only an island when the sea is high.",
+      },
       title: "A temple in the surf",
       neighborhood: "Tanah Lot",
       position: [10.6, 1.9, 4.6],
