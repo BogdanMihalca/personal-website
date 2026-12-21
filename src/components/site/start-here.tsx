@@ -1,6 +1,7 @@
 import Link from "next/link";
-import type { StartNote } from "@/lib/data/notes";
+import type { Note, StartNote } from "@/lib/data/notes";
 import { Arrow } from "./arrow";
+import { Frame } from "./frame";
 import { CategoryArt } from "./spot-art";
 
 /** A few notes picked by hand, as cards above the archive */
@@ -15,8 +16,11 @@ export function StartHere({ notes }: { notes: StartNote[] }) {
       </h2>
       <ul className="start-here mt-5">
         {notes.map((note) => (
-          <li key={note.slug} className="start-card group">
-            <CategoryArt category={note.category} size={64} />
+          <li key={note.slug} className="start-card plate group">
+            <CardPicture
+              note={note}
+              sizes="(width < 45rem) 320px, (width < 82rem) 33vw, 400px"
+            />
             <p className="meta mt-3 text-muted">{note.category}</p>
             <h3 className="mt-1 text-[21px] leading-snug tracking-[-0.012em]">
               <Link
@@ -40,5 +44,33 @@ export function StartHere({ notes }: { notes: StartNote[] }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** The note's picture with its clay glyph in the corner, or the glyph alone */
+export function CardPicture({
+  note,
+  sizes,
+  ratio = "16 / 10",
+}: {
+  note: Note;
+  sizes: string;
+  ratio?: string;
+}) {
+  return (
+    <span className="card-picture" aria-hidden>
+      {note.image && (
+        <Frame
+          src={note.image}
+          alt=""
+          category={note.category}
+          ratio={ratio}
+          sizes={sizes}
+        />
+      )}
+      <span className="card-glyph">
+        <CategoryArt category={note.category} size={64} />
+      </span>
+    </span>
   );
 }

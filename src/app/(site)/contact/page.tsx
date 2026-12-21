@@ -30,12 +30,17 @@ function NightChart() {
       preserveAspectRatio="xMidYMin slice"
       aria-hidden
     >
-      <g fill="#eae7de" opacity="0.5">
+      <g className="desk-stars" fill="currentColor">
         {stars.map(({ x, y, r }) => (
           <circle key={`${x} ${y}`} cx={x} cy={y} r={r} />
         ))}
       </g>
-      <g fill="none" stroke="#eae7de" opacity="0.05" strokeWidth="1.2">
+      <g
+        className="desk-contours"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.2"
+      >
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <path
             key={i}
@@ -51,7 +56,7 @@ export default function ContactPage() {
   return (
     <>
       <Breadcrumbs trail={[["Contact", "/contact"]]} />
-      <section className="dusk comms" aria-labelledby="contact-title">
+      <section className="comms" aria-labelledby="contact-title">
         <NightChart />
         <div className="wrap relative pt-[clamp(40px,7vw,96px)] pb-10">
           <p className="label text-muted">{station} · comms desk</p>
@@ -67,14 +72,21 @@ export default function ContactPage() {
           </p>
 
           <TypingSignal>
-            <div className="desk-panel">
+            <div className="desk-panel plate">
               <h2 className="sr-only">Send a message</h2>
               <DeskForm
-                sentMessage={`Transmission received — I'll reply from ${home.city} within 24h.`}
+                sentMessage={
+                  <>
+                    <strong className="label received">
+                      Transmission received
+                    </strong>
+                    I&apos;ll reply from {home.city} within 24h.
+                  </>
+                }
               />
             </div>
 
-            <aside className="desk-panel station" aria-label="Station">
+            <aside className="desk-panel plate station" aria-label="Station">
               <p className="label text-muted">Direct line</p>
               <a
                 href={`mailto:${person.email}`}

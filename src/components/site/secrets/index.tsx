@@ -8,7 +8,11 @@ type Overlay = ComponentType<{ onClose: () => void }>;
 const overlays: Record<string, () => Promise<Overlay>> = {
   palette: () => import("./palette").then((module) => module.Palette),
   terminal: () => import("./console").then((module) => module.Console),
+  pass: () => import("./live-pass").then((module) => module.LivePass),
 };
+
+const KONAMI =
+  "arrowup arrowup arrowdown arrowdown arrowleft arrowright arrowleft arrowright b a";
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
@@ -28,7 +32,23 @@ export function Secrets() {
         .then((View) => setCurrent({ path, View }))
         .catch(() => {}); // offline
 
+    let typed = "";
+    let keys: string[] = [];
+    let typedAt = 0;
     const onKey = (event: KeyboardEvent) => {
+      keys = [...keys.slice(-9), event.key.toLowerCase()];
+      if (keys.join(" ") === KONAMI && !isTyping(event.target)) {
+        import("./zero-g")
+          .then(({ toggleZeroG }) => toggleZeroG())
+          .catch(() => {});
+        return;
+      }
+      // By its place on the keyboard: with Alt a Mac types ≈ there
+      if (event.altKey && event.code === "KeyX" && !isTyping(event.target)) {
+        event.preventDefault();
+        import("./xray").then(({ toggleXray }) => toggleXray()).catch(() => {});
+        return;
+      }
       const command = event.metaKey || event.ctrlKey;
       if (command && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -42,6 +62,21 @@ export function Secrets() {
       ) {
         event.preventDefault();
         open("terminal");
+      } else if (
+        !command &&
+        !event.altKey &&
+        !isTyping(event.target) &&
+        !document.querySelector("dialog[open]")
+      ) {
+        // The station's name, typed anywhere: gs
+        const fresh = event.timeStamp - typedAt < 900;
+        typed = (fresh ? typed : "").slice(-1) + event.key.toLowerCase();
+        typedAt = event.timeStamp;
+        if (typed === "gs") {
+          typed = "";
+          event.preventDefault();
+          open("terminal");
+        }
       }
     };
     const onClick = (event: MouseEvent) => {
@@ -66,6 +101,10 @@ export function Secrets() {
   useEffect(() => {
     import("./greeting").catch(() => {});
   }, []);
+  // Next.js may put its own icon back with a new page
+  useEffect(() => {
+    import("./presence").then(({ showIcon }) => showIcon()).catch(() => {});
+  }, [path]);
 
   // Already gone on the first render of another page
   if (current?.path !== path) return null;

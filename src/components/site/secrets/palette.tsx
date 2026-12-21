@@ -12,7 +12,9 @@ import {
 import { isOpen, journey } from "@/content/journey";
 import { products } from "@/content/work";
 import type { NoteTitle } from "@/lib/data/notes";
-import { home, person, siteUrl } from "@/site.config";
+import { home, person } from "@/site.config";
+import { copyLater, noteAsMarkdown, siteAsMarkdown } from "../copy-later";
+import { CategoryDot } from "../note-rows";
 import { toggleTheme } from "../theme-toggle";
 
 const pages = [
@@ -42,15 +44,6 @@ const matches = (value: string, search: string, keywords: string[] = []) => {
 
 const item =
   "flex min-h-10 cursor-pointer items-center justify-between gap-4 rounded-md px-3 py-2 text-[15px] leading-snug data-[selected=true]:bg-accent-soft";
-
-async function siteAsMarkdown(notes: NoteTitle[]) {
-  const response = await fetch("/llms.txt");
-  if (!response.ok) throw new Error("No summary");
-  const list = notes.map(
-    ({ slug, title }) => `- [${title}](${siteUrl}/blog/${slug})`
-  );
-  return `${(await response.text()).trim()}\n\n## All notes\n\n${list.join("\n")}\n`;
-}
 
 /** Pages, notes and actions behind one search field. */
 export function Palette({ onClose }: { onClose: () => void }) {
@@ -86,7 +79,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
       const list: NoteTitle[] = response.ok ? await response.json() : [];
       if (closed) return;
       setNotes(list);
-      const text = await siteAsMarkdown(list);
+      const text = await siteAsMarkdown();
       if (!closed) setMarkdown(text);
     })().catch(() => {}); // offline: pages and actions still work
     return () => {
@@ -113,10 +106,33 @@ export function Palette({ onClose }: { onClose: () => void }) {
     );
   };
 
+  const note = /^\/blog\/[^/]+$/.test(location.pathname);
   const actions: [string, () => void, string?][] = [
+    ...(note
+      ? ([
+          [
+            "Copy this note as Markdown",
+            () =>
+              copyLater(noteAsMarkdown(location.pathname)).then(
+                () => setAnswer("Copied. The whole note, headings and all."),
+                () => setAnswer("The browser did not allow copying.")
+              ),
+            "ai llm agent md",
+          ],
+        ] as [string, () => void, string][])
+      : []),
     ["Copy email", () => copy(person.email, "Copied — talk soon."), "contact"],
     ["Download CV", () => location.assign("/cv.pdf"), "resume pdf"],
     ["Switch theme", toggleTheme, "dark light obsidian chalk"],
+    [
+      "X-ray this page",
+      () => {
+        handedOff.current = true;
+        onClose();
+        import("./xray").then(({ toggleXray }) => toggleXray()).catch(() => {});
+      },
+      "xray blueprint grid wireframe alt+x",
+    ],
     [
       "Copy site as Markdown",
       () => copy(markdown, "Copied. Paste it into your favourite model."),
@@ -230,7 +246,8 @@ export function Palette({ onClose }: { onClose: () => void }) {
                 >
                   {note.title}
                   {note.category && (
-                    <span className="label shrink-0 text-[10px] text-muted max-md:hidden">
+                    <span className="label inline-flex shrink-0 items-center text-[10px] text-muted max-md:hidden">
+                      <CategoryDot category={note.category} />
                       {note.category}
                     </span>
                   )}

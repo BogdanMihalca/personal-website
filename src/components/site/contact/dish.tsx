@@ -1,4 +1,4 @@
-/** The ground-station dish in matte clay. Its waves pulse while someone types. */
+/** The ground-station dish in matte clay. It turns and its waves pulse while someone types. */
 export function Dish() {
   return (
     <svg
@@ -21,7 +21,7 @@ export function Dish() {
       <path d="M78 158l12-48h14l12 48z" fill="#b9c2c9" />
       <path d="M78 158l12-48h6l-6 48z" fill="#d7dde1" />
       <rect x="64" y="150" width="66" height="10" rx="5" fill="#8f9aa4" />
-      <g transform="rotate(-28 97 92)">
+      <g className="dish-head">
         <path d="M37 92a60 60 0 0 0 120 0z" fill="#e6e9ec" />
         <path
           d="M37 92a60 60 0 0 0 120 0z"

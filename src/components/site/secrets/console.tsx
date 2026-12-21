@@ -9,6 +9,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { journey } from "@/content/journey";
+import { work } from "@/content/work";
 import { home, person, station } from "@/site.config";
 import { toggleTheme } from "../theme-toggle";
 import { enterWorld } from "../world/address";
@@ -34,15 +35,20 @@ const pages: Record<string, string> = {
 };
 
 const help: [string, string][] = [
+  ["work", "products and client work"],
   ["iss", "the next ISS passes over the station"],
   ["time", "local time at the station"],
   ["weather", "the sky over the station right now"],
   ["moon", "tonight's moon"],
   ["notes", "the five newest notes, then: open 1"],
+  ["cv", "the CV as a PDF"],
+  ["coffee", "worth a try"],
   ["go <page>", Object.keys(pages).join(" · ")],
   ["world", "the city in 3D"],
   ["whoami", "who runs this station"],
   ["theme", "switch light and dark"],
+  ["sky <hour>", "the footer at 7, 13, 17 or 23 o'clock"],
+  ["xray", "this page as a blueprint"],
   ["legacy", "the old site, for ten seconds"],
   ["clear · exit", ""],
 ];
@@ -193,6 +199,21 @@ export function Console({ onClose }: { onClose: () => void }) {
           });
         }
       }
+      case "work":
+        return say(
+          ...work.map(({ name, slug, kind }) => ({
+            text: `${name}${kind === "product" ? " · live" : ""}`,
+            href: `/work/${slug}`,
+          }))
+        );
+      case "cv":
+        say({ text: "Opening the CV.", kind: "dim" });
+        window.open("/cv.pdf", "_blank", "noopener");
+        return;
+      case "about":
+      case "contact":
+      case "home":
+        return leave(pages[name]);
       case "open": {
         const note = notes.current[Number(arg) - 1];
         if (!note)
@@ -223,6 +244,18 @@ export function Console({ onClose }: { onClose: () => void }) {
       case "theme":
         toggleTheme();
         return say({ text: "Theme switched.", kind: "dim" });
+      case "sky": {
+        const hour = arg ? Number(arg.replace(":", ".")) : undefined;
+        if (hour !== undefined && !(hour >= 0 && hour < 24))
+          return say({ text: "An hour from 0 to 23.", kind: "dim" });
+        window.paintSky?.(hour);
+        return say({
+          text: `${document.documentElement.dataset.sky} over ${station}. Look at the foot of the page.`,
+        });
+      }
+      case "xray":
+        onClose();
+        return (await import("./xray")).toggleXray();
       case "legacy":
         onClose();
         return (await import("./legacy")).goLegacy();
@@ -237,7 +270,10 @@ export function Console({ onClose }: { onClose: () => void }) {
             )
           : say({ text: "Permission denied. Try sudo hire.", kind: "warn" });
       case "coffee":
-        return say({ text: "Brewing… this is a static site.", kind: "dim" });
+        return say({
+          text: "Brewing… this is a static site. The real one is on /about.",
+          kind: "dim",
+        });
       case "clear":
         return setLines([]);
       case "exit":

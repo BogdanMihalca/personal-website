@@ -88,7 +88,7 @@ export function WorkCopy({
       <div className="mb-3 flex items-center gap-4">
         <WorkArt slug={slug} />
         <div>
-          <h3 className="text-[30px] leading-[1.05] font-semibold tracking-[-0.02em] md:text-[36px]">
+          <h3 className="text-[30px] leading-[1.05] font-medium tracking-[-0.02em] md:text-[36px]">
             {title}
           </h3>
           <ul className="meta dotted mt-1.5 text-muted">

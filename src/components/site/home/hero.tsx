@@ -71,7 +71,7 @@ export async function Hero() {
           />
         ))}
       <div className="wrap grid-12 pt-6 md:pt-14">
-        <h1 className="col-span-8 text-[60px] leading-[0.9] font-extrabold tracking-[-0.03em] md:text-[136px] md:leading-[0.86]">
+        <h1 className="hero-name col-span-8 text-[60px] leading-[0.9] font-extrabold tracking-[-0.03em] md:text-[136px] md:leading-[0.86]">
           {person.firstName}
           <br />
           {person.lastName}

@@ -5,7 +5,7 @@ import { Channel } from "../channel";
 import { CopyEmail } from "../copy-email";
 import { EmailText } from "../email-text";
 
-/** One ridge into the night of Contact */
+/** One ridge into the sky of Contact, which the footer goes on with */
 const ridge =
   "M0 60C220 26 380 32 580 52S940 78 1120 56 1340 36 1440 50V101H0Z";
 
@@ -14,13 +14,13 @@ export function Contact() {
     <>
       <div className="nightfall" aria-hidden>
         <svg viewBox="0 0 1440 100" preserveAspectRatio="none">
-          <path d={ridge} fill="var(--night)" />
+          <path d={ridge} fill="var(--sky-page)" />
         </svg>
         <div className="wrap relative h-full">
           <i className="thread" />
         </div>
       </div>
-      <Channel id="contact" channel="CH-05" end className="dusk">
+      <Channel id="contact" channel="CH-05" end className="dusk sky">
         <div data-reveal>
           <h2
             id="contact-title"

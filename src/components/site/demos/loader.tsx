@@ -8,6 +8,7 @@ const live = {
   planflip: () => import("./live").then((module) => module.LivePlanFlip),
   map: () => import("./live").then((module) => module.LiveMap),
   platform: () => import("./live").then((module) => module.LivePlatform),
+  research: () => import("./live").then((module) => module.LiveResearch),
 };
 
 interface DemoLoaderProps {

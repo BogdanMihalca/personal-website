@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { minProductsShown, person } from "@/site.config";
 import { products } from "@/content/work";
-import { Dots } from "../dots";
 import { Horizon } from "../horizon";
+import { Languages } from "./languages";
 
 export function NumbersStrip({ notesWritten }: { notesWritten: number }) {
   const showProductsCount = products.length >= minProductsShown;
@@ -12,7 +12,7 @@ export function NumbersStrip({ notesWritten }: { notesWritten: number }) {
       ? ([["Products live", products.length]] as [string, ReactNode][])
       : []),
     ["Notes written", notesWritten],
-    ["Languages", <Dots key="languages" items={person.languages} />],
+    ["Languages", null],
   ];
 
   return (
@@ -33,13 +33,19 @@ export function NumbersStrip({ notesWritten }: { notesWritten: number }) {
                 key={name}
                 className={spanMobileRow ? "max-md:col-span-2" : undefined}
               >
-                <dt className="meta text-muted">{name}</dt>
-                <dd
-                  data-count={typeof value === "number" ? "" : undefined}
-                  className="mt-0.5 font-display text-2xl leading-[1.1] font-semibold tracking-[-0.015em] tabular-nums md:text-[32px]"
-                >
-                  {value}
-                </dd>
+                {name === "Languages" ? (
+                  <Languages />
+                ) : (
+                  <>
+                    <dt className="meta text-muted">{name}</dt>
+                    <dd
+                      data-count={typeof value === "number" ? "" : undefined}
+                      className="mt-0.5 font-display text-2xl leading-[1.1] font-semibold tracking-[-0.015em] tabular-nums md:text-[32px]"
+                    >
+                      {value}
+                    </dd>
+                  </>
+                )}
               </div>
             );
           })}

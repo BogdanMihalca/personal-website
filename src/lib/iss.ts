@@ -3,13 +3,7 @@ import "server-only";
 import { getPosition } from "suncalc";
 import { cache } from "react";
 import { home } from "@/site.config";
-import {
-  epochOf,
-  isSunlit,
-  parseTle,
-  trackSatellite,
-  type Tle,
-} from "./orbit";
+import { epochOf, isSunlit, parseTle, trackSatellite, type Tle } from "./orbit";
 import { prisma } from "./prisma";
 
 const ISS = 25544;
@@ -135,6 +129,8 @@ export interface IssPass {
   /** Highest point above the horizon, in degrees */
   maxElevation: number;
   altitudeKm: number;
+  /** False by day or in the Earth's shadow: it is up there, but not to be seen */
+  visible: boolean;
 }
 
 const directions = [
@@ -153,14 +149,20 @@ const STEP = 10_000;
 
 /**
  * Passes one can see from home in the next week: the station is at least 10° up
- * and in sunlight, and the sun is at least 6° below the horizon.
+ * and in sunlight, and the sun is at least 6° below the horizon. With `unseen`,
+ * the ones nobody can see count as well.
  */
-export function findPasses(tle: Tle, from: Date, limit: number): IssPass[] {
+export function findPasses(
+  tle: Tle,
+  from: Date,
+  limit: number,
+  { days = DAYS_AHEAD, unseen = false } = {}
+): IssPass[] {
   const locate = trackSatellite(tle);
   const passes: IssPass[] = [];
   let current: IssPass | null = null;
 
-  for (let time = +from; time < +from + DAYS_AHEAD * DAY;) {
+  for (let time = +from; time < +from + days * DAY;) {
     const date = new Date(time);
     const at = locate(date);
     if (!at) break;
@@ -171,12 +173,13 @@ export function findPasses(tle: Tle, from: Date, limit: number): IssPass[] {
       continue;
     }
 
+    const up = at.elevation >= 10 * radians;
     const visible =
-      at.elevation >= 10 * radians &&
+      up &&
       getPosition(date, home.lat, home.lon).altitude < -6 &&
       isSunlit(at.position, date);
 
-    if (visible) {
+    if (unseen ? up : visible) {
       const elevation = Math.round(at.elevation / radians);
       current ??= {
         start: date,
@@ -184,7 +187,9 @@ export function findPasses(tle: Tle, from: Date, limit: number): IssPass[] {
         direction: directions[Math.round(at.azimuth / (Math.PI / 4)) % 8],
         maxElevation: 0,
         altitudeKm: 0,
+        visible: false,
       };
+      current.visible ||= visible;
       current.end = date;
       if (elevation > current.maxElevation) {
         current.maxElevation = elevation;
@@ -201,15 +206,32 @@ export function findPasses(tle: Tle, from: Date, limit: number): IssPass[] {
   return passes;
 }
 
-let hourly: { key: string; passes: IssPass[] } | undefined;
+let hourly: { key: string; passes: IssPass[]; all: IssPass[] } | undefined;
 
-/** The next visible passes, worked out once an hour. Null without orbit data. */
-export async function getNextPasses(): Promise<IssPass[] | null> {
+/** Both lists, worked out once an hour. Null without orbit data. */
+async function getHourly() {
   const tle = await getOrbit();
   if (!tle) return null;
   const key = `${tle[0]} ${home.lat},${home.lon} ${Math.floor(Date.now() / (60 * MINUTE))}`;
   if (hourly?.key !== key) {
-    hourly = { key, passes: findPasses(tle, new Date(), 4) };
+    const now = new Date();
+    hourly = {
+      key,
+      passes: findPasses(tle, now, 4),
+      all: findPasses(tle, now, 12, { days: 1.5, unseen: true }),
+    };
   }
-  return hourly.passes.filter(({ end }) => +end > Date.now());
+  return hourly;
+}
+
+const ahead = ({ end }: IssPass) => +end > Date.now();
+
+/** The next passes one can see */
+export async function getNextPasses(): Promise<IssPass[] | null> {
+  return (await getHourly())?.passes.filter(ahead) ?? null;
+}
+
+/** Every time it comes over in the next day and a half, seen or not */
+export async function getOverhead(): Promise<IssPass[]> {
+  return (await getHourly())?.all.filter(ahead) ?? [];
 }

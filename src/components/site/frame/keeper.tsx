@@ -1,0 +1,63 @@
+"use client";
+
+import { useEffect, useState, type ComponentType } from "react";
+import type { Picture } from "./lightbox";
+
+type View = ComponentType<{ picture: Picture; onClose: () => void }>;
+
+/**
+ * Looks after every frame on the page, which are plain HTML: a picture that does
+ * not load takes its frame away, and a link in a caption opens the lightbox.
+ */
+export function FrameKeeper() {
+  const [open, setOpen] = useState<{ picture: Picture; View: View }>();
+
+  useEffect(() => {
+    const drop = (image: EventTarget | null) => {
+      if (!(image instanceof HTMLImageElement)) return;
+      const frame = image.closest<HTMLElement>("[data-frame]");
+      if (frame) frame.dataset.lost = "";
+    };
+    // Some may have failed before this script was here
+    document
+      .querySelectorAll<HTMLImageElement>("[data-frame] img")
+      .forEach((image) => {
+        if (image.complete && image.currentSrc && !image.naturalWidth)
+          drop(image);
+      });
+
+    const onError = (event: Event) => drop(event.target);
+    const onClick = (event: MouseEvent) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button)
+        return;
+      const link = (event.target as Element).closest<HTMLAnchorElement>(
+        "[data-lightbox]"
+      );
+      const frame = link?.closest("[data-frame]");
+      if (!link || !frame) return;
+      event.preventDefault();
+      const picture = {
+        src: link.dataset.lightbox ?? link.href,
+        alt: frame.querySelector("img")?.alt ?? "",
+        caption: frame.querySelector("[data-caption]")?.textContent ?? "",
+      };
+      import("./lightbox").then(
+        ({ Lightbox }) => setOpen({ picture, View: Lightbox }),
+        () => location.assign(link.href) // offline
+      );
+    };
+    // Errors do not bubble, so they are caught on the way down
+    addEventListener("error", onError, true);
+    addEventListener("click", onClick);
+    return () => {
+      removeEventListener("error", onError, true);
+      removeEventListener("click", onClick);
+    };
+  }, []);
+
+  return (
+    open && (
+      <open.View picture={open.picture} onClose={() => setOpen(undefined)} />
+    )
+  );
+}

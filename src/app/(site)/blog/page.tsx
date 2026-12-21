@@ -4,6 +4,7 @@ import {
   readFilter,
   type SearchParams,
 } from "@/components/site/note-index";
+import { FrameKeeper } from "@/components/site/frame/keeper";
 import { PageHeader } from "@/components/site/page-header";
 import { StationArt } from "@/components/site/spot-art";
 import { StartHere } from "@/components/site/start-here";
@@ -17,10 +18,11 @@ interface BlogPageProps {
 export async function generateMetadata({
   searchParams,
 }: BlogPageProps): Promise<Metadata> {
-  const { query, categories, tags, page } = await readFilter(searchParams);
+  const { query, categories, tags, length, page } =
+    await readFilter(searchParams);
   const metadata = fixedPageMetadata("/blog");
   // Search and filter results are not pages of their own
-  if (query || categories.length || tags.length) {
+  if (query || categories.length || tags.length || length) {
     return { ...metadata, robots: { index: false, follow: true } };
   }
   if (page > 1) {
@@ -40,6 +42,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
     filter.page === 1 &&
     !filter.query &&
     !filter.categories.length &&
+    !filter.length &&
     !filter.tags.length;
   const [count, start] = await Promise.all([
     getNoteCount(),
@@ -55,6 +58,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
         intro={`Software, AI and security — ${count} transmissions so far.`}
       />
       {start.length > 0 && <StartHere notes={start} />}
+      <FrameKeeper />
       <NoteIndex path="/blog" filter={filter} />
     </>
   );

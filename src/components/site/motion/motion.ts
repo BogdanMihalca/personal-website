@@ -9,16 +9,21 @@ const below = (element: Element) =>
  * already on screen are left alone, so nothing visible ever blinks out.
  */
 function reveal() {
-  const observer = new IntersectionObserver((entries) => {
-    entries
-      .filter((entry) => entry.isIntersecting)
-      .forEach((entry, i) => {
-        const element = entry.target as HTMLElement;
-        element.style.setProperty("--reveal-delay", `${i * 30}ms`);
-        element.dataset.reveal = "in";
-        observer.unobserve(element);
-      });
-  });
+  // Everything above the screen counts as seen. Otherwise a jump past an
+  // element (End key, a link to a heading) would leave it hidden for good.
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries
+        .filter((entry) => entry.isIntersecting)
+        .forEach((entry, i) => {
+          const element = entry.target as HTMLElement;
+          element.style.setProperty("--reveal-delay", `${i * 30}ms`);
+          element.dataset.reveal = "in";
+          observer.unobserve(element);
+        });
+    },
+    { rootMargin: "1000000px 0px 0px" }
+  );
   for (const element of document.querySelectorAll<HTMLElement>(
     "[data-reveal]"
   )) {
@@ -26,7 +31,13 @@ function reveal() {
     element.dataset.reveal = "wait";
     observer.observe(element);
   }
-  return () => observer.disconnect();
+  return () => {
+    observer.disconnect();
+    // Nobody is left to show the rest
+    document
+      .querySelectorAll<HTMLElement>('[data-reveal="wait"]')
+      .forEach((element) => (element.dataset.reveal = "in"));
+  };
 }
 
 const COUNT = 900; // milliseconds
@@ -35,14 +46,21 @@ const COUNT = 900; // milliseconds
 function countUp() {
   const frames = new Set<number>();
   const run = (element: Element) => {
-    const goal = Number(element.textContent);
+    const text = element.textContent ?? "";
+    const goal = Number(text.replace(",", ""));
     if (!Number.isInteger(goal)) return;
-    const from = goal > 1000 ? goal - 21 : 0; // a year starts near itself
+    // A year starts near itself, a distance like 1,689 at nothing
+    const from = goal > 1000 && !text.includes(",") ? goal - 21 : 0;
     const start = performance.now();
     const step = (now: number) => {
       const share = Math.min(1, (now - start) / COUNT);
       const value = from + (goal - from) * (1 - (1 - share) ** 3);
-      element.textContent = String(Math.round(value));
+      element.textContent =
+        share < 1
+          ? text.includes(",")
+            ? Math.round(value).toLocaleString("en-GB")
+            : String(Math.round(value))
+          : text;
       if (share < 1) frames.add(requestAnimationFrame(step));
     };
     step(start);
@@ -63,8 +81,26 @@ function countUp() {
   };
 }
 
+/** The name on the home page plays along with a mouse */
+function name() {
+  const element = document.querySelector<HTMLElement>(".hero-name");
+  if (!element || !matchMedia("(hover: hover) and (pointer: fine)").matches)
+    return () => {};
+  let stop: (() => void) | undefined;
+  let left = false;
+  import("./name-play")
+    .then(({ playName }) => {
+      if (!left) stop = playName(element);
+    })
+    .catch(() => {});
+  return () => {
+    left = true;
+    stop?.();
+  };
+}
+
 /** Starts every scroll effect of the page. Returns a function that stops them. */
 export function startMotion() {
-  const stops = [reveal(), countUp(), scrub(), smoothWheel()];
+  const stops = [reveal(), countUp(), scrub(), smoothWheel(), name()];
   return () => stops.forEach((stop) => stop());
 }

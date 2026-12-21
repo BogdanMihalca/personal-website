@@ -268,8 +268,10 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         scene.expand(open);
         sky.current!.style.opacity = String(open);
         frame.style.opacity = away.fades ? String(open) : "";
-        setFull(away.share === 1);
-        if (away.share > 0) return;
+                setFull(away.share === 1);
+        // Still opening, or the first frame after a pause took no time at all:
+        // only a world that is closing gives the page back
+        if (away.share > 0 || away.wanted) return;
         away.release?.();
         away.release = undefined;
         frame.style.opacity = "";

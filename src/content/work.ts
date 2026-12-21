@@ -1,7 +1,7 @@
 /**
  * Products and case studies. Facts about the products come from their own
- * repositories and live sites. Case studies have no write-up until Bogdan
- * supplies text that is cleared: never add client names, numbers or outcomes here.
+ * repositories and live sites. Case studies use only the text Bogdan supplied
+ * (20 Dec 2026): never add client names, numbers or outcomes beyond it.
  */
 export interface WorkItem {
   slug: string;
@@ -55,7 +55,7 @@ export const products: WorkItem[] = [
     problem: [
       "Most money apps open by asking for your bank login. Connections break every few weeks, your credentials sit with an aggregator, and transfers between your own EUR, USD or RON accounts still get misread as spending.",
       "Spreadsheets keep your login private, but nobody updates a spreadsheet at a shop counter. Most budget apps get abandoned within three weeks because logging feels like admin work.",
-      "So WealthDash starts from accounts you keep yourself, each in its own currency. You type \"coffee 4.50\", snap a receipt or import a CSV, and the app does the adding up.",
+      'So WealthDash starts from accounts you keep yourself, each in its own currency. You type "coffee 4.50", snap a receipt or import a CSV, and the app does the adding up.',
     ],
     built: [
       {
@@ -64,7 +64,7 @@ export const products: WorkItem[] = [
       },
       {
         title: "Quick text entry and receipt OCR",
-        text: "Type \"coffee 4.50\" in your own language or point the phone camera at a paper receipt. AI fills in the merchant, amount and category.",
+        text: 'Type "coffee 4.50" in your own language or point the phone camera at a paper receipt. AI fills in the merchant, amount and category.',
       },
       {
         title: "Weekly recaps and a Financial Copilot",
@@ -92,7 +92,8 @@ export const products: WorkItem[] = [
       },
     ],
     architecture: {
-      caption: "Web, mobile and native Swift widgets over one typed GraphQL API",
+      caption:
+        "Web, mobile and native Swift widgets over one typed GraphQL API",
       layers: [
         [
           "Web app · React",
@@ -222,17 +223,95 @@ export const caseStudies: WorkItem[] = [
     name: "Mapbox migration",
     platforms: "Web",
     summary:
-      "Client work, name withheld. The write-up is pending clearance, so for now a small demo shows the core idea.",
-    stack: [],
+      "Frontend developer on an enterprise waste management SaaS: a logistics and route optimisation platform used by municipal fleets.",
+    stack: ["Mapbox GL", "React", "TypeScript"],
+    problem: [
+      "Municipal fleets plan their waste collection routes on a map, and the platform drew that map with Google Maps.",
+      "Planners needed precise areas for industrial waste, and a way to create and edit complex collection routes without fighting the map.",
+    ],
+    built: [
+      {
+        title: "From Google Maps to Mapbox GL",
+        text: "Led the platform migration to Mapbox GL, which significantly improved rendering performance and made dynamic, data-driven visualisations possible.",
+      },
+      {
+        title: "Geospatial drawing tools",
+        text: "Integrated advanced geo-drawing controls, so areas for industrial waste management can be mapped precisely.",
+      },
+      {
+        title: "Route creation and editing",
+        text: "Built a highly interactive system for creating and editing complex waste collection routes right on the map.",
+      },
+    ],
+    outcome:
+      "A faster map after the move to Mapbox GL, visualisations driven by the fleet's own data, and route tools planners use directly on the map.",
   },
   {
     slug: "fintech-platform",
     kind: "case-study",
-    name: "Fintech platform",
+    name: "Fintech lending platform",
     platforms: "Web",
     summary:
-      "Client work, name withheld. The write-up is pending clearance, so for now a small demo shows the core idea.",
-    stack: [],
+      "Core contributor to the loan management system of a major UK fintech lender, which processes high-volume financial transactions.",
+    stack: [
+      "React",
+      "TypeScript",
+      "Micro-frontends",
+      "GraphQL",
+      "REST",
+      "Optimizely",
+    ],
+    problem: [
+      "A loan management suite built as a complex micro-frontends ecosystem, where every module has to ship without waiting on the others.",
+      "Partners send their own customers to landing pages, so those pages carry thousands of daily users, and every slow screen or confusing step costs loan applications.",
+    ],
+    built: [
+      {
+        title: "Micro-frontend modules",
+        text: "Managed and scaled critical modules of the ecosystem, enabling independent deployments and a shorter time to market for the loan management suite.",
+      },
+      {
+        title: "Partner landing pages",
+        text: "High-performance partner-facing pages for thousands of daily active users, loading in under 2 seconds and fully responsive on every screen size.",
+      },
+      {
+        title: "A/B tested funnels",
+        text: "Designed and ran A/B tests with Optimizely on the conversion funnels.",
+      },
+      {
+        title: "Lighter React",
+        text: "Refactored legacy React components and reduced bundle sizes, so the pages load faster for mobile users.",
+      },
+      {
+        title: "API schemas with the backend",
+        text: "Defined the REST and GraphQL schemas together with backend engineers, for efficient data fetching and robust error handling on financial data.",
+      },
+    ],
+    outcome:
+      "A measurable increase in successful loan applications and user retention from the tested funnels, faster pages on mobile, and modules that deploy on their own.",
+  },
+  {
+    slug: "research-platform",
+    kind: "case-study",
+    name: "Research collaboration platform",
+    platforms: "Web",
+    summary:
+      "A global collaboration hub where scientists work together to speed up research on complex global challenges.",
+    stack: ["GatsbyJS", "GraphQL", "React", "Headless CMS"],
+    problem: [
+      "Scientists working on complex global challenges needed one place to find each other and work together.",
+      "The content had to be easy to publish, quick to load, accessible to everyone and comfortable on a phone.",
+    ],
+    built: [
+      {
+        title: "Collaboration portal",
+        text: "Built the global hub where scientists meet and collaborate, to speed up research on complex global challenges.",
+      },
+      {
+        title: "Headless CMS with Gatsby",
+        text: "Architected a high-performance headless CMS setup with GatsbyJS and GraphQL, putting accessibility, usability and mobile-first responsiveness first.",
+      },
+    ],
   },
 ];
 

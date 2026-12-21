@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { MessageForm } from "../message-form";
 
 /** What a message is about, and the hint each one puts in the empty field */
@@ -21,7 +21,7 @@ const intents = [
 ] as const;
 
 /** The form on the night desk: pick a reason, and the message field follows. */
-export function DeskForm({ sentMessage }: { sentMessage: string }) {
+export function DeskForm({ sentMessage }: { sentMessage: ReactNode }) {
   const [intent, setIntent] = useState(0);
 
   return (
@@ -33,7 +33,9 @@ export function DeskForm({ sentMessage }: { sentMessage: string }) {
       sentMessage={sentMessage}
       before={
         <fieldset>
-          <legend className="label mb-3 text-muted">What it&apos;s about</legend>
+          <legend className="label mb-3 text-muted">
+            What it&apos;s about
+          </legend>
           <div className="flex flex-wrap gap-2">
             {intents.map(([name], i) => (
               <label key={name} className="intent">

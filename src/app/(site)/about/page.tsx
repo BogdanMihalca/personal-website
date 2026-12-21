@@ -2,14 +2,20 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { PageHeader, Section } from "@/components/site/page-header";
 import { Portrait } from "@/components/site/portrait";
-import { StationClock } from "@/components/site/contact/station-clock";
+import {
+  CityTile,
+  CoffeeTile,
+  RunTile,
+  SpaceTile,
+} from "@/components/site/about/away";
 import { Dots } from "@/components/site/dots";
-import { CoffeeArt, RunArt, StationArt } from "@/components/site/spot-art";
+import { CoffeeArt, StationArt } from "@/components/site/spot-art";
 import { Trajectory } from "@/components/site/trajectory";
 import { isOpen, journey } from "@/content/journey";
+import { work } from "@/content/work";
 import { daylight } from "@/lib/daylight";
 import { Breadcrumbs, fixedPageMetadata, JsonLd, personLd } from "@/lib/seo";
-import { home, person } from "@/site.config";
+import { home, person, siteUrl } from "@/site.config";
 
 export const metadata = fixedPageMetadata("/about");
 
@@ -52,20 +58,6 @@ const facts: [string, ReactNode[]][] = [
   ],
 ];
 
-/** What fills the time away from the desk: the drawings move on hover */
-const away = [
-  { title: "Specialty coffee", art: <CoffeeArt size={72} /> },
-  { title: "Hybrid training and running", art: <RunArt size={72} /> },
-  {
-    title: "Space and where tech goes next",
-    art: (
-      <span className="orbit-art">
-        <StationArt name="iss" size={72} />
-      </span>
-    ),
-  },
-];
-
 export default function AboutPage() {
   return (
     <>
@@ -77,7 +69,20 @@ export default function AboutPage() {
         intro={`I'm ${person.firstName}, a full-stack product engineer in ${home.city}. I care how products feel, not just whether they pass the tests.`}
       />
 
-      <div>
+      {/* Only on paper, where the page is a short CV */}
+      <div className="paper-cv wrap">
+        <p className="paper-name">{person.name}</p>
+        <p>
+          {person.role} · {home.city}
+        </p>
+        <p>
+          {[person.email, siteUrl, person.linkedin, person.github]
+            .map((line) => line.replace(/^https:\/\/(www\.)?|\/$/g, ""))
+            .join(" · ")}
+        </p>
+      </div>
+
+      <div className="about-intro">
         <div className="wrap grid-12 py-6 md:py-10">
           <div className="col-span-3 max-lg:mb-8 max-lg:max-w-[240px]">
             <Portrait />
@@ -109,7 +114,7 @@ export default function AboutPage() {
               </Link>
             </p>
           </div>
-          <dl className="facts col-span-3 max-lg:mt-10 lg:self-start">
+          <dl className="facts plate col-span-3 max-lg:mt-10 lg:self-start">
             {facts.map(([name, values]) => (
               <div key={name}>
                 <dt className="meta text-muted">{name}</dt>
@@ -124,7 +129,10 @@ export default function AboutPage() {
         </div>
       </div>
 
-      <section aria-labelledby="away-title" className="wrap py-8 md:py-12">
+      <section
+        aria-labelledby="away-title"
+        className="no-print wrap py-8 md:py-12"
+      >
         <h2
           id="away-title"
           className="text-[24px] leading-tight tracking-[-0.015em]"
@@ -132,30 +140,17 @@ export default function AboutPage() {
           Away from the desk
         </h2>
         <ul className="away mt-5">
-          {away.map(({ title, art }) => (
-            <li key={title} className="away-tile small-art">
-              <span aria-hidden>{art}</span>
-              <p className="mt-3 text-[17px] font-medium">{title}</p>
-            </li>
-          ))}
-          <li className="away-tile">
-            <StationClock
-              timeZone={home.timeZone}
-              label={`${home.city} now`}
-              note={false}
-              {...daylight()}
-            />
-            <p className="mt-3 text-[17px] font-medium">
-              Exploring {home.city}
-            </p>
-          </li>
+          <CoffeeTile art={<CoffeeArt size={72} />} />
+          <RunTile />
+          <SpaceTile art={<StationArt name="iss" size={72} />} />
+          <CityTile {...daylight()} />
         </ul>
       </section>
 
       <Trajectory />
 
       {/* The photos live in the 3D world; here they are as plain text */}
-      <section className="sr-only" aria-labelledby="photos-title">
+      <section className="no-print sr-only" aria-labelledby="photos-title">
         <h2 id="photos-title">Photos in the 3D world</h2>
         {journey.filter(isOpen).map(({ id, city, photos }) => (
           <section key={id} aria-label={city}>
@@ -173,6 +168,17 @@ export default function AboutPage() {
             </ul>
           </section>
         ))}
+      </section>
+
+      <section className="paper-cv wrap" aria-label="Selected work">
+        <h2>Selected work</h2>
+        <ul>
+          {work.map(({ slug, name, summary, stack }) => (
+            <li key={slug}>
+              <strong>{name}.</strong> {summary} <em>{stack.join(", ")}</em>
+            </li>
+          ))}
+        </ul>
       </section>
 
       <Section title="Timeline">

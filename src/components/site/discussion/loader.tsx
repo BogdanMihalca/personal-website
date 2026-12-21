@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import type { Engagement } from "@/lib/data/engagement";
 import { useLazyComponent } from "../use-lazy-component";
 
@@ -20,6 +20,19 @@ export function DiscussionLoader({
 }: LiveDiscussionProps & { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const Live = useLazyComponent(root, loadLive);
+
+  // Coming back from signing in, or from a link to the comments: open them
+  useEffect(() => {
+    const open = () => {
+      if (location.hash !== "#comments") return;
+      const panel = root.current?.closest("details");
+      if (panel) panel.open = true;
+      root.current?.scrollIntoView({ block: "start" });
+    };
+    open();
+    addEventListener("hashchange", open);
+    return () => removeEventListener("hashchange", open);
+  }, []);
 
   return (
     <div ref={root} id="comments" className="scroll-mt-6">

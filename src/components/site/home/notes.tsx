@@ -2,8 +2,9 @@ import Link from "next/link";
 import type { HomeNotes } from "@/lib/data/notes";
 import { Arrow } from "../arrow";
 import { Channel } from "../channel";
+import { FrameKeeper } from "../frame/keeper";
 import { NoteMeta, NoteRows } from "../note-rows";
-import { CategoryArt } from "../spot-art";
+import { CardPicture } from "../start-here";
 
 export function Notes({ lead, notes, total }: HomeNotes) {
   return (
@@ -26,15 +27,15 @@ export function Notes({ lead, notes, total }: HomeNotes) {
       {lead && (
         <article
           data-reveal
-          className="group relative mt-8 rounded-2xl border border-line bg-surface p-6 md:p-9 lg:mt-12 lg:grid lg:grid-cols-[168px_1fr] lg:items-center lg:gap-10 lg:p-12"
+          className="group relative mt-8 plate lead-card rounded-2xl p-6 md:p-9 lg:mt-12 lg:grid lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-10 lg:p-8"
         >
-          <span className="small-art max-lg:hidden">
-            <CategoryArt category={lead.category} size={168} />
-          </span>
+          <div className="max-lg:mb-6">
+            <CardPicture
+              note={lead}
+              sizes="(width < 64rem) calc(100vw - 96px), 480px"
+            />
+          </div>
           <div>
-            <span className="mb-4 block lg:hidden">
-              <CategoryArt category={lead.category} size={72} />
-            </span>
             <h3 className="text-[30px] leading-[1.06] font-medium tracking-[-0.025em] text-balance md:text-[44px]">
               <Link
                 href={`/blog/${lead.slug}`}
@@ -65,6 +66,7 @@ export function Notes({ lead, notes, total }: HomeNotes) {
           <Arrow />
         </Link>
       </p>
+      <FrameKeeper />
     </Channel>
   );
 }

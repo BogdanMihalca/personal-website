@@ -3,15 +3,15 @@ import { products } from "@/content/work";
 import { Channel, WorkCopy } from "../channel";
 import { demos } from "../demos";
 
-/** First product sits capped beneath its copy; the next sits compactly beside its text. */
+/** Each demo sits under its copy; PlanFlip has three panes, so it gets more room. */
 const layouts = [
   {
     copy: "col-span-9 lg:max-w-[600px]",
     demo: "col-span-9 lg:mt-7 lg:max-w-[680px]",
   },
   {
-    copy: "col-span-3",
-    demo: "col-span-6 lg:mt-8",
+    copy: "col-span-9 lg:max-w-[600px]",
+    demo: "col-span-9 lg:mt-7 lg:max-w-[800px]",
   },
 ];
 
@@ -26,7 +26,7 @@ export function Products() {
         >
           <h2
             id="projects-title"
-            className="text-[44px] leading-[0.98] font-bold tracking-[-0.03em] md:text-[60px] lg:text-[50px]"
+            className="text-[44px] leading-[0.98] font-semibold tracking-[-0.03em] md:text-[60px] lg:text-[50px]"
           >
             <span className="rise">Things I built and run</span>
           </h2>
@@ -35,7 +35,7 @@ export function Products() {
           </p>
         </header>
 
-        <div className="col-span-9 space-y-20 lg:space-y-32">
+        <div className="work-list col-span-9">
           {products.map((product, i) => {
             const layout = layouts[Math.min(i, layouts.length - 1)];
             return (

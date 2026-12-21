@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { imageHosts } from "@/lib/image-hosts";
 import { coordinates, person, station } from "@/site.config";
 
 const font = (file: string) =>
@@ -17,6 +18,36 @@ interface ShareCard {
   title: string;
   /** Top right, such as a date */
   value?: string;
+  /** Address of a picture to show in a frame beside the title */
+  image?: string | null;
+}
+
+const CARD_IMAGE = { width: 460, height: 306 };
+
+/**
+ * The picture as data for the card, or null: a share image without its picture
+ * is better than none. The renderer only reads PNG and JPEG.
+ */
+async function loadImage(src?: string | null): Promise<string | null> {
+  if (!src || !URL.canParse(src)) return null;
+  const { protocol, hostname } = new URL(src);
+  if (protocol !== "https:" || !imageHosts.includes(hostname)) return null;
+  const address = src.replace(
+    /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)/,
+    `$1c_fill,w_${CARD_IMAGE.width * 2},h_${CARD_IMAGE.height * 2},f_jpg,q_80/`
+  );
+  try {
+    const response = await fetch(address, {
+      signal: AbortSignal.timeout(6000),
+    });
+    const type = response.headers.get("content-type") ?? "";
+    if (!response.ok || !/^image\/(png|jpe?g)/.test(type)) return null;
+    const bytes = Buffer.from(await response.arrayBuffer());
+    if (bytes.length > 6_000_000) return null;
+    return `data:${type.split(";")[0]};base64,${bytes.toString("base64")}`;
+  } catch {
+    return null;
+  }
 }
 
 /** Removes lone surrogates and control codes, and trims by full code points. */
@@ -31,14 +62,24 @@ function cleanText(input: string, maxChars: number) {
     : safe;
 }
 
-/** The 1200×630 typographic cover used for every page and post. */
-export async function shareCard({ label, title, value }: ShareCard) {
-  const [sans, mono] = await fonts;
+/** The 1200×630 cover used for every page and post. */
+export async function shareCard({ label, title, value, image }: ShareCard) {
+  const [[sans, mono], picture] = await Promise.all([fonts, loadImage(image)]);
   const text = cleanText(title || "Notes", 140);
   const safeLabel = cleanText(label || "Note", 60);
   const safeValue = value ? cleanText(value, 40) : "";
   const length = [...text].length;
-  const size = length > 90 ? 62 : length > 45 ? 76 : 104;
+  const size = picture
+    ? length > 80
+      ? 46
+      : length > 50
+        ? 54
+        : 64
+    : length > 90
+      ? 62
+      : length > 45
+        ? 76
+        : 104;
 
   return new ImageResponse(
     <div
@@ -89,15 +130,51 @@ export async function shareCard({ label, title, value }: ShareCard) {
       <div
         style={{
           display: "flex",
-          maxWidth: 1040,
-          fontSize: size,
-          lineHeight: 1.02,
-          letterSpacing: "-0.035em",
-          overflowWrap: "break-word",
-          wordBreak: "break-word",
+          alignItems: "center",
+          justifyContent: "space-between",
         }}
       >
-        {text}
+        <div
+          style={{
+            display: "flex",
+            maxWidth: picture ? 550 : 1040,
+            fontSize: size,
+            lineHeight: picture ? 1.06 : 1.02,
+            letterSpacing: "-0.035em",
+            overflowWrap: "break-word",
+            wordBreak: "break-word",
+          }}
+        >
+          {text}
+        </div>
+        {picture && (
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              padding: 9,
+              border: "2px solid #a9bac5",
+              borderRadius: 22,
+              background: "#f7f6f2",
+              boxShadow: "0 22px 44px rgba(22, 35, 59, 0.22)",
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
+            <img src={picture} {...CARD_IMAGE} style={{ borderRadius: 13 }} />
+            <span
+              style={{
+                padding: "12px 8px 5px",
+                fontFamily: "Martian",
+                fontSize: 15,
+                letterSpacing: "0.03em",
+                textTransform: "uppercase",
+                color: "#475873",
+              }}
+            >
+              Fig. 01 · received image
+            </span>
+          </div>
+        )}
       </div>
       <div
         style={{

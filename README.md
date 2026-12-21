@@ -22,12 +22,13 @@ The home page and the notes read from the database, so they show the "Interferen
 | Path | What |
 | --- | --- |
 | `src/site.config.ts` | City, coordinates, contact details, the Tag Manager ID and the number of views a note needs before they are shown. Change the city here and nowhere else. |
-| `src/content/` | Text for the products, case studies and fixed pages |
+| `src/content/` | Text for the products, case studies and fixed pages, the /about cards and the footer's seasons |
 | `src/styles/design.css` | Design tokens and shared styles, used by the site and the dashboard |
 | `src/app/(site)/` | Every public page |
 | `src/components/site/home/scene/` | The 3D city (three.js). Loads after first paint on top of a poster. |
-| `src/components/site/secrets/` | Command palette (Cmd or Ctrl + K), Zero-G, console greeting. Each loads on first use. |
-| `src/components/terminal/` | Terminal 0 from the old site. Opens with `~` or the dot in the footer. |
+| `src/components/site/secrets/` | Command palette (Cmd or Ctrl + K), station console (`~`), live ISS card, blueprint, Zero-G, console greeting. Each loads on first use. |
+| `src/components/site/frame/`, `src/lib/picture.ts` | The frame around every picture in a note, and its sizes |
+| `src/components/site/note/` | Reading tools: chapter rail, quote and link, focus |
 | `src/scenes/` | Cities for the 3D scene: coast, blocks, landmarks |
 | `src/lib/iss.ts`, `src/lib/orbit.ts` | ISS orbit data, live position and next visible pass |
 | `src/components/site/demos/` | The four product demos |

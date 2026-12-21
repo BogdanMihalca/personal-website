@@ -2,6 +2,7 @@
 const LOOSE =
   "h1, h2, h3, .btn, .chip, .label, .meta, .text-link, ul[aria-label] li";
 const MAX = 70;
+const SECONDS = 20; // then gravity comes back by itself
 const MAX_SPEED = 2200; // pixels a second
 
 const tokens = [
@@ -182,6 +183,7 @@ function start() {
     { signal }
   );
 
+  const landing = setTimeout(() => stop?.(), SECONDS * 1000);
   let last = performance.now();
   let frame = requestAnimationFrame(function step(now) {
     if (location.pathname !== path) {
@@ -197,6 +199,7 @@ function start() {
 
   return () => {
     stop = undefined;
+    clearTimeout(landing);
     cancelAnimationFrame(frame);
     events.abort();
     restore.remove();

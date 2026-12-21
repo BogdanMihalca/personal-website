@@ -1,10 +1,13 @@
 import { products } from "@/content/work";
+import { getFeedNotes } from "@/lib/data/notes";
 import { home, person, siteUrl } from "@/site.config";
 
 /** A short bio with the key pages, for AI assistants. See https://llmstxt.org */
-export const dynamic = "force-static";
+export const revalidate = 3600;
 
-export function GET() {
+export async function GET() {
+  // The summary still helps without the notes
+  const notes = await getFeedNotes().catch(() => []);
   const content = `# ${person.name}
 
 > ${person.role} in ${home.city}. Production fintech work for clients, plus his own live products: ${products.map(({ name }) => name).join(" and ")}. Shipping since ${person.shippingSince}. Speaks English, Romanian and Spanish.
@@ -20,6 +23,12 @@ ${products.map((item) => `- [${item.name}](${siteUrl}/work/${item.slug}): ${item
 - [About](${siteUrl}/about): background, timeline and education
 - [CV](${siteUrl}/cv.pdf): PDF
 - [Contact](${siteUrl}/contact): ${person.email}
+
+## Newest notes
+
+Every note is also there as Markdown: add .md to its address.
+
+${notes.map(({ slug, title }) => `- [${title}](${siteUrl}/blog/${slug}.md)`).join("\n")}
 `;
 
   return new Response(content, {

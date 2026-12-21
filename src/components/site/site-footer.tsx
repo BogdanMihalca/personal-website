@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { Horizon } from "./horizon";
+import { CopyMarkdown } from "./copy-markdown";
+import { SoundToggle } from "./sound/toggle";
 import { CookieSettingsButton } from "./consent/settings-button";
+import { dressFor } from "@/content/seasons";
+import { Bodies } from "./sky/bodies";
 import { Skyline } from "@/scenes/skyline";
 import { coordinates, home, person, station } from "@/site.config";
 
@@ -17,9 +21,17 @@ const item =
 
 export function SiteFooter() {
   return (
-    <footer className="dusk footer-horizon relative mt-[6vw]">
+    <footer className="dusk sky footer-horizon relative mt-[6vw]">
       <Horizon shape="wide" />
-      {home.scene.pack && <Skyline city={home.scene.pack} />}
+      {home.scene.pack && (
+        <div className="sky-view">
+          <Bodies />
+          <Skyline
+            city={home.scene.pack}
+            dress={dressFor(new Date(), home.timeZone, home.scene.pack)}
+          />
+        </div>
+      )}
 
       <div className="wrap meta flex flex-col gap-x-7 gap-y-2 py-[18px] text-muted lg:flex-row lg:flex-wrap lg:items-center lg:py-[22px]">
         <span>
@@ -41,6 +53,12 @@ export function SiteFooter() {
               <a href="/blog/rss.xml" className={item}>
                 RSS
               </a>
+            </li>
+            <li>
+              <CopyMarkdown className={`${item} cursor-pointer`} />
+            </li>
+            <li className="print:hidden">
+              <SoundToggle className={`${item} cursor-pointer gap-1.5`} />
             </li>
           </ul>
         </nav>

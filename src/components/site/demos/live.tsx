@@ -7,9 +7,10 @@ import {
   useState,
   type KeyboardEvent,
 } from "react";
-import { MapDemo } from "./map";
+import { firstBins, MapDemo } from "./map";
 import { cards, PlanFlipDemo, type BotPersona } from "./planflip";
 import { PlatformDemo } from "./platform";
+import { ResearchDemo, STAGES } from "./research";
 import { useShowcase } from "./showcase";
 import {
   parseQuickExpense,
@@ -37,20 +38,17 @@ export function LiveWealthDash() {
   const [phase, setPhase] = useState<"still" | "empty" | "filling">("still");
   const counter = useRef(0);
 
-  const appendExpense = useCallback(
-    (raw: string, activeCurrency: Currency) => {
-      const parsed = parseQuickExpense(raw, rates[activeCurrency]);
-      if (!parsed) return;
-      counter.current += 1;
-      setAddedTransactions((prev) => [
-        { id: `added-${counter.current}`, ...parsed },
-        ...prev,
-      ]);
-      setDraft("");
-      setTab("overview");
-    },
-    []
-  );
+  const appendExpense = useCallback((raw: string, activeCurrency: Currency) => {
+    const parsed = parseQuickExpense(raw, rates[activeCurrency]);
+    if (!parsed) return;
+    counter.current += 1;
+    setAddedTransactions((prev) => [
+      { id: `added-${counter.current}`, ...parsed },
+      ...prev,
+    ]);
+    setDraft("");
+    setTab("overview");
+  }, []);
 
   const play = useCallback<Play>(
     (after) => {
@@ -173,8 +171,11 @@ export function LivePlanFlip() {
 }
 
 /** Draws the route while the map moves up the screen, then shortens it. */
+const MAX_BINS = 8;
+
 export function LiveMap() {
   const [optimised, setOptimised] = useState(false);
+  const [bins, setBins] = useState(firstBins);
   const [drawing, setDrawing] = useState(false);
   const stop = useRef(() => {});
   const frame = useRef<HTMLDivElement>(null);
@@ -205,10 +206,22 @@ export function LiveMap() {
     <div ref={root}>
       <div ref={frame}>
         <MapDemo
+          bins={bins}
           optimised={optimised}
           drawing={drawing}
           live={live}
           onToggle={() => setOptimised(!optimised)}
+          onPick={(corner) =>
+            setBins((now) =>
+              now.includes(corner)
+                ? now.length > 2
+                  ? now.filter((bin) => bin !== corner)
+                  : now
+                : now.length < MAX_BINS
+                  ? [...now, corner]
+                  : now
+            )
+          }
         />
       </div>
     </div>
@@ -216,6 +229,35 @@ export function LiveMap() {
 }
 
 const nothing = () => {};
+
+/** The entry travels one stage at a time; publishing again starts over */
+export function LiveResearch() {
+  const [stage, setStage] = useState(0);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const publish = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    setStage(1);
+    timers.current = STAGES.slice(1).map((_, i) =>
+      setTimeout(() => setStage(i + 2), (i + 1) * 550)
+    );
+  }, []);
+  const settle = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+  }, []);
+  const play = useCallback<Play>((after) => after(400, publish), [publish]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const { root, live } = useShowcase(play, settle);
+
+  return (
+    <div ref={root}>
+      <ResearchDemo
+        stage={stage}
+        live={live}
+        onPublish={() => (stage >= STAGES.length ? setStage(0) : publish())}
+      />
+    </div>
+  );
+}
 
 export function LivePlatform() {
   const [attempts, setAttempts] = useState(0);

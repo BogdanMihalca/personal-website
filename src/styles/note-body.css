@@ -44,7 +44,7 @@
     color: var(--ink, #fafafa);
     font-weight: 600;
   }
-  a {
+  a:not(.frame-open) {
     color: var(--accent, #6f93ff);
     text-decoration: underline;
     text-decoration-thickness: 1px;
@@ -111,13 +111,13 @@
     border: 0;
     background: none;
   }
-  img {
+  img:not(.frame img) {
     width: 100%;
     height: auto;
     border: 1px solid var(--line, #3f3f46);
     border-radius: 10px;
   }
-  figcaption {
+  figcaption:not(.frame-bar) {
     margin-top: 0.6em;
     color: var(--muted, #a1a1aa);
     font-size: 0.85em;
@@ -137,6 +137,7 @@
 /* The text of a published note: a serif made for long reading, upright only, so
    emphasis is a heavier weight. */
 .reading-text .note-body {
+  color: var(--ink);
   font-family: var(--font-newsreader), Georgia, serif;
   font-size: 19px;
   line-height: 1.62;

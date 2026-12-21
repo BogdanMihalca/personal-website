@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { person } from "@/site.config";
+
 interface Turnstile {
   render: (element: HTMLElement, options: object) => string;
   reset: (id?: string) => void;
@@ -36,13 +38,22 @@ function loadTurnstile(onReady: () => void, onBlocked: () => void) {
   script.addEventListener("error", onBlocked, { once: true });
 }
 
+/** How long sending waits for Cloudflare before it goes on without an answer */
+const PATIENCE = 8000;
+
 type Status = "idle" | "sending" | "sent" | "failed" | "limited";
 
 const messages: Partial<Record<Status, string>> = {
   sent: "Sent. I'll get back to you soon.",
-  failed: "That didn't go through. Try again, or write to the email address.",
-  limited: "That's a lot of messages. Give it ten minutes, or use email.",
+  failed: "That didn't go through. Try again, or use email:",
+  limited: "That's a lot of messages. Give it ten minutes, or use email:",
 };
+
+const EmailLink = () => (
+  <a href={`mailto:${person.email}`} className="text-link">
+    {person.email}
+  </a>
+);
 
 interface MessageFormProps {
   submitLabel: string;
@@ -51,7 +62,7 @@ interface MessageFormProps {
   /** A hint in the empty message field */
   placeholder?: string;
   /** Replaces the usual "Sent" line */
-  sentMessage?: string;
+  sentMessage?: ReactNode;
   /** Makes the field labels small mono codes, for the night desk */
   className?: string;
   /** Fields between the email and the message */
@@ -75,6 +86,7 @@ export function MessageForm({
   const openedAt = useRef(0);
   const widget = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string>(undefined);
+  const token = useRef<string>(undefined);
   const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
@@ -83,21 +95,33 @@ export function MessageForm({
     if (!sitekey) return;
 
     let left = false;
-    loadTurnstile(
-      () => {
-        if (left || !widget.current || widgetId.current) return;
-        widgetId.current = getTurnstile()?.render(widget.current, {
-          sitekey,
-          theme: document.documentElement.dataset.theme ?? "auto",
-          "error-callback": () => {
-            setBlocked(true);
-            return true;
-          },
-          callback: () => setBlocked(false),
-        });
-      },
-      () => !left && setBlocked(true)
-    );
+    // Its own error box would only confuse people, so the widget goes away
+    const giveUp = () => {
+      if (left) return;
+      if (widgetId.current) getTurnstile()?.remove(widgetId.current);
+      widgetId.current = undefined;
+      token.current = undefined;
+      setBlocked(true);
+    };
+    loadTurnstile(() => {
+      if (left || !widget.current || widgetId.current) return;
+      widgetId.current = getTurnstile()?.render(widget.current, {
+        sitekey,
+        theme: document.documentElement.dataset.theme ?? "auto",
+        // Seen only by the few who have to tick something
+        appearance: "interaction-only",
+        retry: "never",
+        "error-callback": () => {
+          // Not from inside its own callback, which still uses the widget
+          setTimeout(giveUp);
+          return true;
+        },
+        "unsupported-callback": () => setTimeout(giveUp),
+        "expired-callback": () => (token.current = undefined),
+        callback: (answer: string) => (token.current = answer),
+      });
+      if (!widgetId.current) giveUp();
+    }, giveUp);
     return () => {
       left = true;
       if (widgetId.current) getTurnstile()?.remove(widgetId.current);
@@ -111,6 +135,15 @@ export function MessageForm({
     const data = new FormData(form);
     const value = (name: string) => String(data.get(name) ?? "");
     setStatus("sending");
+
+    // The check runs quietly and may still be busy
+    for (
+      let waited = 0;
+      widgetId.current && !token.current && waited < PATIENCE;
+      waited += 200
+    ) {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
 
     try {
       const response = await fetch("/api/contact", {
@@ -127,7 +160,7 @@ export function MessageForm({
                 : value("message"),
           _hp: value("_hp"),
           _t: Math.round(performance.now() - openedAt.current),
-          turnstileToken: value("cf-turnstile-response") || undefined,
+          turnstileToken: token.current,
         }),
       });
       if (response.ok) {
@@ -141,6 +174,7 @@ export function MessageForm({
       setStatus("failed");
     } finally {
       // Tokens work once, so get a new one for the next message
+      token.current = undefined;
       if (widgetId.current) getTurnstile()?.reset(widgetId.current);
     }
   }
@@ -196,13 +230,13 @@ export function MessageForm({
         />
       </label>
       {process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && (
-        // Holds its place while Cloudflare loads, and stays off paper
-        <div className="print:hidden">
-          <div ref={widget} className={blocked ? "" : "min-h-[65px]"} />
+        // Empty unless Cloudflare needs an answer, and off paper
+        <div className="empty:hidden has-[>div:only-child:empty]:hidden print:hidden">
+          <div ref={widget} />
           {blocked && (
             <p className="text-[15px] text-muted">
-              The check that you are human could not load. If sending fails,
-              write to the email address above.
+              The spam check can&apos;t load in this browser. Email always
+              works: <EmailLink />
             </p>
           )}
         </div>
@@ -217,6 +251,12 @@ export function MessageForm({
         </button>
         <p role="status" className="text-[15px] text-body">
           {status === "sent" && sentMessage ? sentMessage : messages[status]}
+          {(status === "failed" || status === "limited") && (
+            <>
+              {" "}
+              <EmailLink />
+            </>
+          )}
         </p>
       </div>
     </form>

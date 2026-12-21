@@ -1,26 +1,19 @@
 import type { NextConfig } from "next";
+import { imageHosts } from "./src/lib/image-hosts";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   images: {
-    remotePatterns: [
-      {
-        hostname: "widgets.astronomyapi.com",
-      },
-      {
-        hostname: "via.placeholder.com",
-      },
-      {
-        hostname: "picsum.photos",
-      },
-      {
-        hostname: "res.cloudinary.com",
-      },
-    ],
+    remotePatterns: imageHosts.map((hostname) => ({ hostname })),
+    formats: ["image/avif", "image/webp"],
+    // Cloudinary addresses carry a version, so a picture never changes in place
+    minimumCacheTTL: 60 * 60 * 24 * 31,
   },
   async rewrites() {
     // Until the new CV arrives, /cv.pdf serves the current one
-    return [{ source: "/cv.pdf", destination: "/resume.pdf" }];
+    return [
+      { source: "/cv.pdf", destination: "/resume.pdf" },
+      { source: "/blog/:slug([^/.]+).md", destination: "/md/:slug" },
+    ];
   },
   async headers() {
     return [

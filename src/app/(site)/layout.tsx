@@ -3,6 +3,7 @@ import { Consent } from "@/components/site/consent";
 import { Nav } from "@/components/site/nav";
 import { MotionLoader } from "@/components/site/motion/loader";
 import { Secrets } from "@/components/site/secrets";
+import { SkyScript } from "@/components/site/sky/script";
 import { SiteFooter } from "@/components/site/site-footer";
 import { StatusBar } from "@/components/site/status-bar";
 import { ThemeScript } from "@/components/site/theme-script";
@@ -36,6 +37,7 @@ export default function SiteLayout({
     >
       <head>
         <ThemeScript />
+        <SkyScript />
       </head>
       <body className="flex min-h-dvh flex-col font-sans">
         <a

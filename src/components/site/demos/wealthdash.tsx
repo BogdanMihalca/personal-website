@@ -10,11 +10,7 @@ export interface DemoTransaction {
   id: string;
   merchant: string;
   category:
-    | "Food & Coffee"
-    | "Groceries"
-    | "Transport"
-    | "Subscriptions"
-    | "Everyday";
+    "Food & Coffee" | "Groceries" | "Transport" | "Subscriptions" | "Everyday";
   euros: number;
   aiSorted?: boolean;
 }
@@ -90,7 +86,7 @@ const themeTokens = {
   "--wdc-well": "light-dark(#f2f6f4, #0c202d)",
   "--wdc-line": "light-dark(#d9e4df, #1e3d4f)",
   "--wdc-track": "light-dark(#e2ece7, #193545)",
-  "--wdc-brand": "light-dark(#0d7a58, #128763)",
+  "--wdc-brand": "light-dark(#0d7a58, #0f7d5b)",
   "--wdc-brand-soft": "light-dark(rgba(13,122,88,0.12), rgba(52,211,153,0.16))",
   "--wdc-brand-ink": "light-dark(#0a6347, #6ee7b7)",
   "--wdc-hero-from": "light-dark(#0c7554, #0e664b)",
@@ -274,12 +270,12 @@ export function WealthDashDemo({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--wdc-line)] bg-[var(--wdc-header)] px-3.5 py-2">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-[-0.01em]">
-            <i
+            <span
               aria-hidden
-              className="inline-flex size-5 items-center justify-center rounded-md bg-[linear-gradient(135deg,var(--wdc-hero-from),var(--wdc-hero-to))] text-[10px] font-bold text-[#ffffff] shadow-xs"
+              className="inline-flex size-5 items-center justify-center rounded-md bg-[var(--wdc-hero-from)] bg-[linear-gradient(135deg,var(--wdc-hero-from),var(--wdc-hero-to))] text-[10px] font-bold text-[#ffffff] shadow-xs"
             >
               W.
-            </i>
+            </span>
             WealthDash
           </span>
 
@@ -328,9 +324,10 @@ export function WealthDashDemo({
               <button
                 key={code}
                 type="button"
+                data-sound="coin"
                 aria-pressed={code === currency}
                 onClick={onSwitchCurrency && (() => onSwitchCurrency(code))}
-                className="min-h-5 cursor-pointer rounded-md px-1.5 font-medium text-[var(--wdc-muted)] transition-colors hover:text-[var(--ink)] aria-pressed:bg-[var(--wdc-brand)] aria-pressed:font-semibold aria-pressed:text-[#ffffff]"
+                className="min-h-6 cursor-pointer rounded-md px-1.5 font-medium text-[var(--wdc-muted)] transition-colors hover:text-[var(--ink)] aria-pressed:bg-[var(--wdc-brand)] aria-pressed:font-semibold aria-pressed:text-[#ffffff]"
               >
                 {code}
               </button>
@@ -342,7 +339,7 @@ export function WealthDashDemo({
       {/* KPI row + unified quick-capture bar */}
       <div className="border-b border-[var(--wdc-line)] px-3.5 py-2.5">
         <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-xl bg-[linear-gradient(135deg,var(--wdc-hero-from),var(--wdc-hero-to))] px-3 py-2 text-[#ffffff] shadow-xs">
+          <div className="rounded-xl bg-[var(--wdc-hero-from)] bg-[linear-gradient(135deg,var(--wdc-hero-from),var(--wdc-hero-to))] px-3 py-2 text-[#ffffff] shadow-xs">
             <p className="text-[10px] font-medium text-[rgb(255_255_255/0.84)]">
               Total Balance
             </p>
@@ -410,10 +407,11 @@ export function WealthDashDemo({
                   }
                 : { defaultValue: draft, readOnly: true })}
               placeholder='Type "coffee 4.50"…'
-              className="min-w-0 grow bg-transparent text-base text-[var(--ink)] outline-none placeholder:text-[var(--wdc-muted)] md:text-xs"
+              className="h-7 min-w-0 grow rounded bg-transparent text-base text-[var(--ink)] outline-offset-2 outline-[var(--wdc-brand)] placeholder:text-[var(--wdc-muted)] focus-visible:outline-2 md:text-xs"
             />
             <button
-              type="submit"
+              // Before the live demo takes over there is nothing to submit to
+              type={onAddRawExpense ? "submit" : "button"}
               className="h-6 shrink-0 cursor-pointer rounded-md bg-[var(--wdc-brand)] px-2.5 text-[11px] font-semibold text-[#ffffff] transition-opacity hover:opacity-90"
             >
               Add
@@ -430,16 +428,17 @@ export function WealthDashDemo({
               + {preset.label}
             </button>
           ))}
-          {hasChanges && (
-            <button
-              type="button"
-              onClick={onReset}
-              aria-label="Reset demo entries"
-              className="h-7 cursor-pointer rounded-lg border border-[var(--wdc-line)] bg-[var(--wdc-well)] px-2 text-[11px] font-medium text-[var(--wdc-muted)] hover:text-[var(--ink)]"
-            >
-              ↺
-            </button>
-          )}
+          {/* Always laid out, so it never pushes a new row in on narrow screens */}
+          <button
+            type="button"
+            onClick={onReset}
+            disabled={!hasChanges}
+            aria-hidden={!hasChanges || undefined}
+            aria-label="Reset demo entries"
+            className="h-7 cursor-pointer disabled:invisible rounded-lg border border-[var(--wdc-line)] bg-[var(--wdc-well)] px-2 text-[11px] font-medium text-[var(--wdc-muted)] hover:text-[var(--ink)]"
+          >
+            ↺
+          </button>
         </form>
       </div>
 
@@ -451,238 +450,252 @@ export function WealthDashDemo({
           : ""}
       </p>
 
-      {/* Panel 1: Overview */}
-      <div
-        role="tabpanel"
-        aria-labelledby={`${baseId}-tab-overview`}
-        hidden={tab !== "overview"}
-      >
-        <div className="grid gap-2.5 p-3.5 @[500px]:grid-cols-2">
-          <div className="rounded-xl border border-[var(--wdc-line)] bg-[var(--wdc-card)] p-3">
-            <ul className="divide-y divide-[var(--wdc-line)] text-xs">
-              {accounts.map((account) => (
-                <li
-                  key={account.name}
-                  className="flex items-center justify-between gap-2 py-1.5 first:pt-0"
-                >
-                  <span className="truncate font-medium">
-                    {account.name}{" "}
-                    <span className="text-[10px] font-normal text-[var(--wdc-muted)]">
-                      {account.native}
+      {/* The panels share one cell, so switching tabs never changes the height */}
+      <div className="grid [&>[role=tabpanel]]:[grid-area:1/1]">
+        {/* Panel 1: Overview */}
+        <div
+          role="tabpanel"
+          aria-labelledby={`${baseId}-tab-overview`}
+          className={tab === "overview" ? undefined : "invisible"}
+          inert={tab !== "overview"}
+        >
+          <div className="grid gap-2.5 p-3.5 @[500px]:grid-cols-2">
+            <div className="rounded-xl border border-[var(--wdc-line)] bg-[var(--wdc-card)] p-3">
+              <ul className="divide-y divide-[var(--wdc-line)] text-xs">
+                {accounts.map((account) => (
+                  <li
+                    key={account.name}
+                    className="flex items-center justify-between gap-2 py-1.5 first:pt-0"
+                  >
+                    <span className="truncate font-medium">
+                      {account.name}{" "}
+                      <span className="text-[10px] font-normal text-[var(--wdc-muted)]">
+                        {account.native}
+                      </span>
                     </span>
-                  </span>
-                  <span className="shrink-0 font-semibold tabular-nums">
-                    <RollingNumber value={shown(format(account.euros, whole))} />
-                  </span>
-                </li>
-              ))}
-            </ul>
+                    <span className="shrink-0 font-semibold tabular-nums">
+                      <RollingNumber
+                        value={shown(format(account.euros, whole))}
+                      />
+                    </span>
+                  </li>
+                ))}
+              </ul>
 
-            <dl className="mt-2 space-y-2 border-t border-[var(--wdc-line)] pt-2.5 text-[11px]">
-              {budgetLines.map((line, i) => {
-                const extra = addedTransactions
-                  .filter((tx) => tx.category === line.category)
-                  .reduce((sum, tx) => sum + tx.euros, 0);
-                const spent = line.spentEuros + extra;
-                const pct = Math.min(
-                  100,
-                  Math.round((spent / line.limitEuros) * 100)
-                );
-                return (
-                  <div key={line.label}>
-                    <div className="flex justify-between text-[var(--wdc-muted)]">
+              <dl className="mt-2 space-y-2 border-t border-[var(--wdc-line)] pt-2.5 text-[11px]">
+                {budgetLines.map((line, i) => {
+                  const extra = addedTransactions
+                    .filter((tx) => tx.category === line.category)
+                    .reduce((sum, tx) => sum + tx.euros, 0);
+                  const spent = line.spentEuros + extra;
+                  const pct = Math.min(
+                    100,
+                    Math.round((spent / line.limitEuros) * 100)
+                  );
+                  return (
+                    <div
+                      key={line.label}
+                      className="grid grid-cols-[1fr_auto] text-[var(--wdc-muted)]"
+                    >
                       <dt className="font-medium">{line.label}</dt>
                       <dd className="tabular-nums">
-                        {format(spent, whole)} / {format(line.limitEuros, whole)}
+                        {format(spent, whole)} /{" "}
+                        {format(line.limitEuros, whole)}
+                      </dd>
+                      <dd
+                        aria-hidden
+                        className="col-span-2 mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--wdc-track)]"
+                      >
+                        <span
+                          className={`block h-full rounded-full bg-[var(--wdc-brand)] transition-[width] duration-300 motion-reduce:transition-none ${
+                            phase === "filling" ? "fill-in" : ""
+                          } ${phase === "empty" ? "invisible" : ""}`}
+                          style={{
+                            width: `${pct}%`,
+                            animationDelay: `${i * 90}ms`,
+                          }}
+                        />
                       </dd>
                     </div>
-                    <dd
-                      aria-hidden
-                      className="mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--wdc-track)]"
-                    >
-                      <span
-                        className={`block h-full rounded-full bg-[var(--wdc-brand)] transition-[width] duration-300 motion-reduce:transition-none ${
-                          phase === "filling" ? "fill-in" : ""
-                        } ${phase === "empty" ? "invisible" : ""}`}
-                        style={{
-                          width: `${pct}%`,
-                          animationDelay: `${i * 90}ms`,
-                        }}
-                      />
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-          </div>
+                  );
+                })}
+              </dl>
+            </div>
 
-          <div className="flex flex-col justify-between rounded-xl border border-[var(--wdc-line)] bg-[var(--wdc-card)] p-3 text-xs">
-            <ul className="divide-y divide-[var(--wdc-line)]">
-              {transactions.map((tx) => (
-                <li
-                  key={tx.id}
-                  className="flex items-center justify-between gap-2 py-1.5 first:pt-0"
-                >
-                  <span className="flex min-w-0 items-center gap-1.5 truncate">
-                    <span className="truncate font-medium">{tx.merchant}</span>
-                    {tx.aiSorted && (
-                      <span className="rounded bg-[var(--wdc-brand-soft)] px-1.5 py-0.2 text-[10px] font-semibold text-[var(--wdc-brand-ink)]">
-                        AI
+            <div className="flex flex-col justify-between rounded-xl border border-[var(--wdc-line)] bg-[var(--wdc-card)] p-3 text-xs">
+              <ul className="divide-y divide-[var(--wdc-line)]">
+                {transactions.map((tx) => (
+                  <li
+                    key={tx.id}
+                    className="flex items-center justify-between gap-2 py-1.5 first:pt-0"
+                  >
+                    <span className="flex min-w-0 items-center gap-1.5 truncate">
+                      <span className="truncate font-medium">
+                        {tx.merchant}
                       </span>
-                    )}
-                    <span className="truncate text-[11px] text-[var(--wdc-muted)]">
-                      {tx.category}
+                      {tx.aiSorted && (
+                        <span className="rounded bg-[var(--wdc-brand-soft)] px-1.5 py-0.2 text-[10px] font-semibold text-[var(--wdc-brand-ink)]">
+                          AI
+                        </span>
+                      )}
+                      <span className="truncate text-[11px] text-[var(--wdc-muted)]">
+                        {tx.category}
+                      </span>
                     </span>
-                  </span>
-                  <span className="shrink-0 font-medium text-[var(--wdc-muted)] tabular-nums">
-                    −{format(tx.euros, exact)}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                    <span className="shrink-0 font-medium text-[var(--wdc-muted)] tabular-nums">
+                      −{format(tx.euros, exact)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
 
-            <div className="mt-2.5 rounded-lg border border-[var(--wdc-line)] bg-[var(--wdc-well)] p-2.5 text-[11px] leading-snug">
-              <p className="flex items-center justify-between font-semibold">
-                <span className="text-[var(--wdc-brand-ink)]">
-                  AI Weekly Recap
-                </span>
-                <span className="rounded bg-[var(--wdc-card)] px-1.5 py-0.2 text-[10px] font-semibold text-roof-ink">
-                  Hike +33%
-                </span>
-              </p>
-              <p className="mt-1 text-[var(--wdc-muted)]">
-                {latestAdded
-                  ? `Sorted "${latestAdded.merchant}" into ${latestAdded.category}. Monthly surplus: ${format(netSavings, whole)}.`
-                  : `52% savings rate (${format(netSavings, whole)} surplus). Cloud Storage rose to ${format(19.99, exact)}/mo.`}
-              </p>
+              <div className="mt-2.5 rounded-lg border border-[var(--wdc-line)] bg-[var(--wdc-well)] p-2.5 text-[11px] leading-snug">
+                <p className="flex items-center justify-between font-semibold">
+                  <span className="text-[var(--wdc-brand-ink)]">
+                    AI Weekly Recap
+                  </span>
+                  <span className="rounded bg-[var(--wdc-card)] px-1.5 py-0.2 text-[10px] font-semibold text-roof-ink">
+                    Hike +33%
+                  </span>
+                </p>
+                <p className="mt-1 text-[var(--wdc-muted)]">
+                  {latestAdded
+                    ? `Sorted "${latestAdded.merchant}" into ${latestAdded.category}. Monthly surplus: ${format(netSavings, whole)}.`
+                    : `52% savings rate (${format(netSavings, whole)} surplus). Cloud Storage rose to ${format(19.99, exact)}/mo.`}
+                </p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Panel 2: Goals */}
-      <div
-        role="tabpanel"
-        aria-labelledby={`${baseId}-tab-goals`}
-        hidden={tab !== "goals"}
-      >
-        <div className="p-3.5">
-          <div className="grid gap-2.5 @[480px]:grid-cols-2">
-            <div className="rounded-xl border border-[var(--wdc-line)] bg-[var(--wdc-card)] p-3 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold">Emergency Fund</span>
-                <span className="rounded bg-[var(--wdc-brand-soft)] px-1.5 py-0.2 text-[11px] font-semibold text-[var(--wdc-brand-ink)] tabular-nums">
-                  {emergencyPct}%
-                </span>
-              </div>
-              <p className="mt-1 font-semibold tabular-nums">
-                {format(emergencySaved, whole)}{" "}
-                <span className="text-[11px] font-normal text-[var(--wdc-muted)]">
-                  / {format(12000, whole)}
-                </span>
-              </p>
-              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--wdc-track)]">
-                <span
-                  className="block h-full rounded-full bg-[var(--wdc-brand)] transition-[width] duration-300"
-                  style={{ width: `${emergencyPct}%` }}
-                />
-              </div>
-              <button
-                type="button"
-                onClick={onBoostGoal && (() => onBoostGoal("emergency", 500))}
-                className="mt-2.5 min-h-6 cursor-pointer rounded-md border border-[var(--wdc-line)] bg-[var(--wdc-well)] px-2.5 text-[11px] font-medium transition-colors hover:border-[var(--wdc-brand)]"
-              >
-                + Allocate {format(500, whole)}
-              </button>
-            </div>
-
-            <div className="rounded-xl border border-[var(--wdc-line)] bg-[var(--wdc-card)] p-3 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold">1 Month Trip</span>
-                <span className="text-[11px] font-semibold text-[var(--wdc-muted)] tabular-nums">
-                  {tripPct}%
-                </span>
-              </div>
-              <p className="mt-1 font-semibold tabular-nums">
-                {format(tripSaved, whole)}{" "}
-                <span className="text-[11px] font-normal text-[var(--wdc-muted)]">
-                  / {format(4000, whole)}
-                </span>
-              </p>
-              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--wdc-track)]">
-                <span
-                  className="block h-full rounded-full bg-[var(--sea)] transition-[width] duration-300"
-                  style={{ width: `${tripPct}%` }}
-                />
-              </div>
-              <button
-                type="button"
-                onClick={onBoostGoal && (() => onBoostGoal("trip", 250))}
-                className="mt-2.5 min-h-6 cursor-pointer rounded-md border border-[var(--wdc-line)] bg-[var(--wdc-well)] px-2.5 text-[11px] font-medium transition-colors hover:border-[var(--wdc-brand)]"
-              >
-                + Allocate {format(250, whole)}
-              </button>
-            </div>
-          </div>
-          <p className="mt-2 text-[11px] text-[var(--wdc-muted)]">
-            AI Pacing: allocate {format(1829, whole)}/mo from your net surplus to
-            hit the Mar 30 target.
-          </p>
-        </div>
-      </div>
-
-      {/* Panel 3: Investments */}
-      <div
-        role="tabpanel"
-        aria-labelledby={`${baseId}-tab-investments`}
-        hidden={tab !== "investments"}
-      >
-        <div className="p-3.5">
-          <div className="rounded-xl border border-[var(--wdc-line)] bg-[var(--wdc-card)] p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-semibold tabular-nums">
-                {format(28420, whole)}{" "}
-                <span className="text-[11px] font-semibold text-[var(--wdc-brand-ink)]">
-                  +7.6% return
-                </span>
-              </span>
-              <span className="text-[11px] text-[var(--wdc-muted)]">
-                Equities 72% · Deposits 22% · Bonds 6%
-              </span>
-            </div>
-            <div
-              aria-hidden
-              className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-[var(--wdc-track)]"
-            >
-              {allocation.map((segment) => (
-                <span
-                  key={segment.label}
-                  className="h-full"
-                  style={{
-                    width: `${segment.share}%`,
-                    backgroundColor: segment.color,
-                  }}
-                />
-              ))}
-            </div>
-            <ul className="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px]">
-              {holdings.map((holding) => (
-                <li
-                  key={holding.ticker}
-                  className="flex items-center justify-between rounded-lg border border-[var(--wdc-line)] bg-[var(--wdc-well)] px-2.5 py-1.5"
+        {/* Panel 2: Goals */}
+        <div
+          role="tabpanel"
+          aria-labelledby={`${baseId}-tab-goals`}
+          className={tab === "goals" ? undefined : "invisible"}
+          inert={tab !== "goals"}
+        >
+          <div className="p-3.5">
+            <div className="grid gap-2.5 @[480px]:grid-cols-2">
+              <div className="rounded-xl border border-[var(--wdc-line)] bg-[var(--wdc-card)] p-3 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold">Emergency Fund</span>
+                  <span className="rounded bg-[var(--wdc-brand-soft)] px-1.5 py-0.2 text-[11px] font-semibold text-[var(--wdc-brand-ink)] tabular-nums">
+                    {emergencyPct}%
+                  </span>
+                </div>
+                <p className="mt-1 font-semibold tabular-nums">
+                  {format(emergencySaved, whole)}{" "}
+                  <span className="text-[11px] font-normal text-[var(--wdc-muted)]">
+                    / {format(12000, whole)}
+                  </span>
+                </p>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--wdc-track)]">
+                  <span
+                    className="block h-full rounded-full bg-[var(--wdc-brand)] transition-[width] duration-300"
+                    style={{ width: `${emergencyPct}%` }}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={onBoostGoal && (() => onBoostGoal("emergency", 500))}
+                  className="mt-2.5 min-h-6 cursor-pointer rounded-md border border-[var(--wdc-line)] bg-[var(--wdc-well)] px-2.5 text-[11px] font-medium transition-colors hover:border-[var(--wdc-brand)]"
                 >
-                  <span className="truncate">
-                    <strong className="font-semibold">{holding.ticker}</strong>{" "}
-                    <span className="text-[var(--wdc-brand-ink)] tabular-nums">
-                      {holding.gain}
+                  + Allocate {format(500, whole)}
+                </button>
+              </div>
+
+              <div className="rounded-xl border border-[var(--wdc-line)] bg-[var(--wdc-card)] p-3 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold">1 Month Trip</span>
+                  <span className="text-[11px] font-semibold text-[var(--wdc-muted)] tabular-nums">
+                    {tripPct}%
+                  </span>
+                </div>
+                <p className="mt-1 font-semibold tabular-nums">
+                  {format(tripSaved, whole)}{" "}
+                  <span className="text-[11px] font-normal text-[var(--wdc-muted)]">
+                    / {format(4000, whole)}
+                  </span>
+                </p>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--wdc-track)]">
+                  <span
+                    className="block h-full rounded-full bg-[var(--sea)] transition-[width] duration-300"
+                    style={{ width: `${tripPct}%` }}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={onBoostGoal && (() => onBoostGoal("trip", 250))}
+                  className="mt-2.5 min-h-6 cursor-pointer rounded-md border border-[var(--wdc-line)] bg-[var(--wdc-well)] px-2.5 text-[11px] font-medium transition-colors hover:border-[var(--wdc-brand)]"
+                >
+                  + Allocate {format(250, whole)}
+                </button>
+              </div>
+            </div>
+            <p className="mt-2 text-[11px] text-[var(--wdc-muted)]">
+              AI Pacing: allocate {format(1829, whole)}/mo from your net surplus
+              to hit the Mar 30 target.
+            </p>
+          </div>
+        </div>
+
+        {/* Panel 3: Investments */}
+        <div
+          role="tabpanel"
+          aria-labelledby={`${baseId}-tab-investments`}
+          className={tab === "investments" ? undefined : "invisible"}
+          inert={tab !== "investments"}
+        >
+          <div className="p-3.5">
+            <div className="rounded-xl border border-[var(--wdc-line)] bg-[var(--wdc-card)] p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold tabular-nums">
+                  {format(28420, whole)}{" "}
+                  <span className="text-[11px] font-semibold text-[var(--wdc-brand-ink)]">
+                    +7.6% return
+                  </span>
+                </span>
+                <span className="text-[11px] text-[var(--wdc-muted)]">
+                  Equities 72% · Deposits 22% · Bonds 6%
+                </span>
+              </div>
+              <div
+                aria-hidden
+                className="mt-2 flex h-1.5 overflow-hidden rounded-full bg-[var(--wdc-track)]"
+              >
+                {allocation.map((segment) => (
+                  <span
+                    key={segment.label}
+                    className="h-full"
+                    style={{
+                      width: `${segment.share}%`,
+                      backgroundColor: segment.color,
+                    }}
+                  />
+                ))}
+              </div>
+              <ul className="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px]">
+                {holdings.map((holding) => (
+                  <li
+                    key={holding.ticker}
+                    className="flex items-center justify-between rounded-lg border border-[var(--wdc-line)] bg-[var(--wdc-well)] px-2.5 py-1.5"
+                  >
+                    <span className="truncate">
+                      <strong className="font-semibold">
+                        {holding.ticker}
+                      </strong>{" "}
+                      <span className="text-[var(--wdc-brand-ink)] tabular-nums">
+                        {holding.gain}
+                      </span>
                     </span>
-                  </span>
-                  <span className="font-semibold tabular-nums">
-                    {format(holding.euros, whole)}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                    <span className="font-semibold tabular-nums">
+                      {format(holding.euros, whole)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { getFeedNotes } from "@/lib/data/notes";
 import { pages } from "@/content/pages";
+import { shareImage } from "@/lib/seo";
 import { person, siteUrl } from "@/site.config";
 
 export const revalidate = 3600;
@@ -29,6 +30,7 @@ export async function GET() {
           ? `\n      <description>${escapeXml(note.shortDesc)}</description>`
           : ""
       }
+      <enclosure url="${escapeXml(siteUrl + shareImage(`/blog/${note.slug}`))}" type="image/png" length="0"/>
     </item>`;
   });
 

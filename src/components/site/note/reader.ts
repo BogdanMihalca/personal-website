@@ -1,0 +1,145 @@
+import { person } from "@/site.config";
+
+/** Marks the chapter one is in, and how far into it, on the rail */
+function followChapters() {
+  const links = [
+    ...document.querySelectorAll<HTMLAnchorElement>(".rail a[href^='#']"),
+  ];
+  const chapters = links.flatMap((link) => {
+    const heading = document.getElementById(
+      decodeURIComponent(link.hash.slice(1))
+    );
+    return heading ? [{ item: link.parentElement!, link, heading }] : [];
+  });
+  const body = document.querySelector(".reading-text");
+  if (!chapters.length || !body) return () => {};
+
+  let frame = 0;
+  const draw = () => {
+    frame = 0;
+    const line = innerHeight * 0.35;
+    const tops = chapters.map(
+      ({ heading }) => heading.getBoundingClientRect().top
+    );
+    const end = body.getBoundingClientRect().bottom;
+    const current = tops.findLastIndex((top) => top <= line);
+    chapters.forEach(({ item, link }, i) => {
+      const bottom = tops[i + 1] ?? end;
+      const share =
+        i < current
+          ? 1
+          : i > current
+            ? 0
+            : (line - tops[i]) / (bottom - tops[i]);
+      item.style.setProperty("--read", String(Math.min(1, share)));
+      item.dataset.state =
+        i === current ? "active" : i < current ? "passed" : "";
+      if (i === current) {
+        if (!link.hasAttribute("aria-current")) {
+          link.setAttribute("aria-current", "true");
+          // A long list scrolls along inside its own box
+          const list = link.closest<HTMLElement>(".rail")!;
+          if (list.scrollHeight > list.clientHeight)
+            list.scrollTop = item.offsetTop - list.clientHeight / 2;
+        }
+      } else link.removeAttribute("aria-current");
+    });
+  };
+  const schedule = () => {
+    frame ||= requestAnimationFrame(draw);
+  };
+  schedule();
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule);
+  return () => {
+    cancelAnimationFrame(frame);
+    removeEventListener("scroll", schedule);
+    removeEventListener("resize", schedule);
+  };
+}
+
+const LABEL = "Copy quote + link";
+
+/** A small pill by a selected sentence that copies it with its source */
+function quoteSelection() {
+  const text = document.querySelector(".reading-text");
+  if (!text) return () => {};
+  const touch = matchMedia("(pointer: coarse)").matches;
+  const pill = document.createElement("button");
+  pill.type = "button";
+  pill.className = "quote-pill";
+  pill.hidden = true;
+  pill.textContent = LABEL;
+  pill.setAttribute("aria-live", "polite");
+  // Right after the text, so Tab leads from a selection to the pill
+  text.after(pill);
+
+  let quote = "";
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const hide = () => {
+    pill.hidden = true;
+    pill.textContent = LABEL;
+  };
+  const look = () => {
+    const selection = getSelection();
+    const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
+    quote = selection?.toString().replace(/\s+/g, " ").trim() ?? "";
+    if (
+      !range ||
+      quote.length < 12 ||
+      !text.contains(range.commonAncestorContainer)
+    )
+      return document.activeElement === pill ? undefined : hide();
+    const box = range.getBoundingClientRect();
+    if (box.bottom < 60 || box.top > innerHeight) return hide();
+    pill.hidden = false;
+    pill.textContent = LABEL;
+    const half = pill.offsetWidth / 2 + 8;
+    const x = Math.min(
+      document.documentElement.clientWidth - half,
+      Math.max(half, box.left + box.width / 2)
+    );
+    // Phones show their own menu above the selection
+    const above = !touch && box.top > 150;
+    pill.style.left = `${x}px`;
+    pill.style.top = `${above ? box.top - 46 : Math.min(box.bottom + 12, innerHeight - 60)}px`;
+  };
+  const later = () => {
+    clearTimeout(timer);
+    timer = setTimeout(look, 180);
+  };
+  const copy = async () => {
+    const url = location.origin + location.pathname;
+    try {
+      await navigator.clipboard.writeText(
+        `"${quote}" — ${person.name} (${url})`
+      );
+      pill.textContent = "Copied";
+    } catch {
+      pill.textContent = "Couldn't copy";
+    }
+    clearTimeout(timer);
+    timer = setTimeout(hide, 1600);
+  };
+  const onKey = (event: KeyboardEvent) => event.key === "Escape" && hide();
+
+  // A click would first clear the selection
+  pill.addEventListener("pointerdown", (event) => event.preventDefault());
+  pill.addEventListener("click", copy);
+  document.addEventListener("selectionchange", later);
+  addEventListener("scroll", hide, { passive: true });
+  addEventListener("keydown", onKey);
+  return () => {
+    clearTimeout(timer);
+    pill.remove();
+    document.removeEventListener("selectionchange", later);
+    removeEventListener("scroll", hide);
+    removeEventListener("keydown", onKey);
+  };
+}
+
+/** Everything that helps while reading a note. Returns a function that ends it. */
+export function startReader() {
+  const stops = [followChapters(), quoteSelection()];
+  return () => stops.forEach((stop) => stop());
+}

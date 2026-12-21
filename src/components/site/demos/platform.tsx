@@ -1,8 +1,8 @@
-// Purely simulated: generic names, and no script is ever added to the page
-const remotes = [
-  { name: "Remote A", x: 30, color: "--sea" },
-  { name: "Remote B", x: 200, color: "--hill" },
-  { name: "Remote C", x: 370, color: "--roof" },
+// Simulated: generic module names and versions, nothing is deployed anywhere
+const modules = [
+  { name: "Applications", x: 22, color: "--sea", version: 12 },
+  { name: "Repayments", x: 192, color: "--hill", version: 7 },
+  { name: "Partner pages", x: 362, color: "--roof", version: 21 },
 ];
 
 const clay = (color: string, share: number) =>
@@ -13,14 +13,21 @@ function Slab(props: { x: number; y: number; width: number; color: string }) {
   const { color, y, ...box } = props;
   return (
     <>
-      <rect {...box} y={y + 6} height="44" rx="10" fill={clay(color, 62)} />
-      <rect {...box} y={y} height="44" rx="10" fill={clay(color, 26)} />
+      <rect {...box} y={y + 6} height="52" rx="10" fill={clay(color, 62)} />
+      <rect {...box} y={y} height="52" rx="10" fill={clay(color, 26)} />
     </>
   );
 }
 
+/** Which module the nth deploy ships, and the versions after it */
+export function deployState(deploys: number) {
+  const versions = modules.map(({ version }) => version);
+  for (let i = 0; i < deploys; i += 1) versions[i % modules.length] += 1;
+  return { versions, last: deploys > 0 ? (deploys - 1) % modules.length : -1 };
+}
+
 interface PlatformDemoProps {
-  /** How often the button was pressed */
+  /** How many modules have been deployed so far */
   attempts?: number;
   /** "off" keeps screen readers quiet while the demo plays by itself */
   live?: "off" | "polite";
@@ -32,101 +39,120 @@ export function PlatformDemo({
   live,
   onInject,
 }: PlatformDemoProps) {
-  const blocked = attempts > 0;
+  const { versions, last } = deployState(attempts);
+  const shipped = last >= 0 ? modules[last] : null;
+
   return (
     <figure
-      aria-label="Simulated Content Security Policy example"
+      aria-label="Simulated micro-frontend deployment"
       className="overflow-hidden rounded-xl border border-line bg-surface"
     >
       <svg
-        viewBox="0 0 520 190"
+        viewBox="0 0 520 200"
         className="block w-full font-sans"
         role="img"
-        aria-label={`One shell application loading three remote applications.${blocked ? " A script that tried to reach the shell was stopped." : ""}`}
+        aria-label={`A shell application loading three modules that deploy on their own.${shipped ? ` ${shipped.name} was just deployed while the others kept running.` : ""}`}
       >
-        <rect width="520" height="190" fill={clay("--sea", 9)} />
+        <rect width="520" height="200" fill={clay("--sea", 9)} />
         <path
-          d="M260 68V100H90V124M260 100V124M260 100H430V124"
+          d="M260 72V104H82V128M260 104V128M260 104H422V128"
           fill="none"
           stroke={clay("--ink", 30)}
           strokeWidth="5"
           strokeLinejoin="round"
         />
-        <g fontSize="15" textAnchor="middle" fill="var(--ink)">
-          <Slab x={190} y={24} width={140} color="--gold" />
-          <text x="260" y="51" fontWeight="600">
-            Shell
+        <g textAnchor="middle" fill="var(--ink)">
+          <Slab x={175} y={20} width={170} color="--gold" />
+          <text x="260" y="44" fontSize="15" fontWeight="600">
+            Loan suite shell
           </text>
-          {remotes.map(({ name, x, color }) => (
+          <text
+            x="260"
+            y="61"
+            fontSize="10"
+            className="num"
+            fill="var(--muted)"
+          >
+            loads each module at run time
+          </text>
+          {modules.map(({ name, x, color }, i) => (
             <g key={name}>
-              <Slab x={x} y={124} width={120} color={color} />
-              <text x={x + 60} y="151">
+              <Slab x={x} y={128} width={136} color={color} />
+              {i === last && (
+                <rect
+                  key={attempts}
+                  className="flash"
+                  x={x}
+                  y={128}
+                  width="136"
+                  height="52"
+                  rx="10"
+                  fill="none"
+                  stroke="var(--accent)"
+                  strokeWidth="2.5"
+                />
+              )}
+              <text x={x + 68} y="151" fontSize="14">
                 {name}
+              </text>
+              <text
+                x={x + 68}
+                y="168"
+                fontSize="10"
+                className="num"
+                fill={i === last ? "var(--accent)" : "var(--muted)"}
+              >
+                v1.{versions[i]}
+                {i === last ? " · live" : ""}
               </text>
             </g>
           ))}
         </g>
-        {blocked && (
-          <g key={attempts} fill="none" stroke="var(--alert)">
-            <rect
-              className="flash"
-              x="190"
-              y="24"
-              width="140"
-              height="44"
-              rx="8"
-              strokeWidth="2"
-            />
-            <rect
-              className="packet [transform-box:fill-box] [transform-origin:center]"
-              x="334"
-              y="40"
-              width="16"
-              height="12"
-              rx="2"
-              fill="var(--alert)"
-            />
-          </g>
-        )}
       </svg>
       <figcaption className="border-t border-line px-5 py-3">
         <div className="flex items-center justify-between gap-3">
-          <p className="label text-muted max-[22rem]:min-h-[3lh]">
-            Simulated ·{" "}
-            <span className={blocked ? "text-alert-ink" : ""}>
-              {blocked
-                ? `${attempts} blocked · CSP violation`
-                : "policy active"}
-            </span>
+          <p className="label text-muted max-md:min-h-[3lh]">
+            Simulated · {attempts} {attempts === 1 ? "deploy" : "deploys"} · 0
+            downtime
           </p>
           <button
             type="button"
             className="chip shrink-0 border-ink"
             onClick={onInject}
           >
-            Inject script
+            Deploy next module
           </button>
         </div>
         <div
           role="log"
           aria-live={live}
-          className="mt-2.5 min-h-[10em] text-sm md:min-h-[6em]"
+          className="mt-2.5 grid text-sm [&>*]:[grid-area:1/1]"
         >
-          {blocked ? (
-            <div key={attempts} className="late [animation-delay:450ms]">
-              <p className="num text-[12px] [overflow-wrap:anywhere] text-alert-ink">
-                Refused to execute inline script because it violates the
-                directive &quot;script-src &#39;self&#39;&quot;.
+          {/* The longest message, unseen, holds the height for every other */}
+          <div aria-hidden className="invisible">
+            <p className="num text-[12px]">
+              Partner pages v1.99 → v1.100 deployed on its own
+            </p>
+            <p className="mt-1.5">
+              The shell and the other modules kept running on their own
+              versions. No shared release, no waiting on another team.
+            </p>
+          </div>
+          {shipped ? (
+            <div key={attempts} className="late [animation-delay:350ms]">
+              <p className="num text-[12px] text-accent">
+                {shipped.name} v1.{versions[last] - 1} → v1.{versions[last]}{" "}
+                deployed on its own
               </p>
               <p className="mt-1.5 text-body">
-                The Content Security Policy lists where scripts may come from.
-                This one came from nowhere on the list, so the browser never ran
-                it.
+                The shell and the other modules kept running on their own
+                versions. No shared release, no waiting on another team.
               </p>
             </div>
           ) : (
             <p className="text-body">
-              Try to run a script that is not part of the app.
+              Each module ships when it is ready. Deploy one and watch the rest
+              stay put.
             </p>
           )}
         </div>

@@ -1,9 +1,20 @@
 import Link from "next/link";
-import { getNoteCategories, getNotes, type NoteFilter } from "@/lib/data/notes";
+import {
+  getNoteCategories,
+  getNotes,
+  lengths,
+  type NoteFilter,
+  type NoteLength,
+} from "@/lib/data/notes";
 import { Arrow } from "./arrow";
 import { CategoryDot, NoteRows } from "./note-rows";
 
 const TOP_CATEGORIES = 5;
+
+const lengthNames: Record<NoteLength, [name: string, minutes: string]> = {
+  short: ["Coffee read", "≤ 5 min"],
+  long: ["Deep dive", "10+ min"],
+};
 
 /** Filters have to fit in one row, so long names get a short form there. */
 const shortNames: Record<string, string> = {
@@ -22,17 +33,22 @@ export type SearchParams = Promise<
 
 const first = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value) ?? "";
+const isLength = (value: string): value is NoteLength =>
+  Object.hasOwn(lengths, value);
 const list = (value: string | string[] | undefined) =>
   first(value).split(",").filter(Boolean).slice(0, 20);
 
-/** Reads the same URL parameters as the old blog: q, categories, tags and page. */
+/** Reads the same URL parameters as the old blog: q, categories, tags and page.
+    `time` is new. */
 export async function readFilter(searchParams: SearchParams) {
   const params = await searchParams;
   const page = Number.parseInt(first(params.page), 10);
+  const time = first(params.time);
   return {
     query: first(params.q).trim().slice(0, 100),
     categories: list(params.categories),
     tags: list(params.tags),
+    length: isLength(time) ? time : undefined,
     page: Number.isSafeInteger(page) && page > 0 ? page : 1,
   };
 }
@@ -59,15 +75,21 @@ export async function NoteIndex({
   const top = categories.slice(0, TOP_CATEGORIES);
   const rest = categories.slice(TOP_CATEGORIES);
   const activeInRest = rest.find(({ slug }) => slug === activeCategory);
-  const { query, tags } = filter;
-  const filtered = !!(query || tags?.length || filter.categories?.length);
+  const { query, tags, length } = filter;
+  const filtered = !!(
+    query ||
+    tags?.length ||
+    length ||
+    filter.categories?.length
+  );
 
-  const pageHref = (page: number) => {
+  const pageHref = (page: number, time: NoteLength | null = length ?? null) => {
     const params = new URLSearchParams();
     if (query) params.set("q", query);
     if (filter.categories?.length)
       params.set("categories", filter.categories.join());
     if (tags?.length) params.set("tags", tags.join());
+    if (time) params.set("time", time);
     if (page > 1) params.set("page", String(page));
     return params.size ? `${path}?${params}` : path;
   };
@@ -129,7 +151,7 @@ export async function NoteIndex({
         <form
           action={path}
           role="search"
-          className="relative flex flex-none gap-2"
+          className="note-search relative flex flex-none gap-2"
         >
           <input
             type="search"
@@ -153,10 +175,48 @@ export async function NoteIndex({
         </form>
       </div>
 
+      <ul
+        aria-label="More ways to pick"
+        className="flex flex-wrap gap-2 pt-1 pb-5"
+      >
+        {(Object.keys(lengthNames) as NoteLength[]).map((name) => {
+          const [label, minutes] = lengthNames[name];
+          const active = name === length;
+          return (
+            <li key={name}>
+              <Link
+                // Pressed again, it lets go
+                href={pageHref(1, active ? null : name)}
+                prefetch={false}
+                rel="nofollow"
+                aria-current={active ? "true" : undefined}
+                className="chip aria-[current]:border-ink aria-[current]:font-medium"
+              >
+                {label}
+                <span className="num text-[11px] text-muted">{minutes}</span>
+              </Link>
+            </li>
+          );
+        })}
+        <li>
+          {/* The address answers with another note every time */}
+          <Link
+            href="/blog/random"
+            prefetch={false}
+            rel="nofollow"
+            className="chip"
+          >
+            Surprise me
+            <Arrow />
+          </Link>
+        </li>
+      </ul>
+
       {filtered && (
         <p className="pb-4 text-[15px] text-body">
           {result.total} {result.total === 1 ? "note" : "notes"}
           {query && <> for “{query}”</>}
+          {length && <> of {lengthNames[length][1].replace("≤", "up to")}</>}
           {tags?.length ? <> tagged {tags.join(", ")}</> : null}
           {filter.categories?.length ? (
             <> in {filter.categories.join(", ")}</>
@@ -170,7 +230,7 @@ export async function NoteIndex({
 
       <div className="border-b border-line">
         {result.notes.length > 0 ? (
-          <NoteRows notes={result.notes} heading="h2" />
+          <NoteRows notes={result.notes} heading="h2" preview />
         ) : (
           <p className="py-10 text-muted">Nothing here. Try another word.</p>
         )}

@@ -5,16 +5,19 @@ import { demos } from "../demos";
 export function CaseStudies() {
   return (
     <Channel id="case-studies" tone="cases" channel="CH-02" horizon="wide">
-      <header data-reveal className="mb-12 lg:mb-20">
+      <header data-reveal className="mb-12 lg:mb-16">
         <h2
           id="case-studies-title"
           className="max-w-[12em] text-[36px] leading-none font-semibold tracking-[-0.03em] md:text-[60px] lg:ml-auto lg:text-right lg:text-[76px]"
         >
-          <span className="rise">Production work, names withheld</span>
+          <span className="rise">Built with other teams</span>
         </h2>
+        <p className="mt-4 text-lg text-body lg:text-right">
+          Client work. The names stay private, the work doesn&apos;t.
+        </p>
       </header>
 
-      <div className="space-y-16 lg:space-y-28">
+      <div className="work-list">
         {caseStudies.map((study, i) => {
           const mirrored = i % 2 === 1;
           return (
@@ -29,7 +32,9 @@ export function CaseStudies() {
                 <WorkCopy
                   slug={study.slug}
                   meta={["Client work"]}
-                  status="Copy pending clearance"
+                  text={study.problem ? study.summary : undefined}
+                  tags={study.stack.length ? study.stack : undefined}
+                  status={study.problem ? undefined : "Copy pending clearance"}
                   title={study.name}
                   link={{
                     href: `/work/${study.slug}`,

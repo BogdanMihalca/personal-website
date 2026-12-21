@@ -153,6 +153,7 @@ const workArt: Record<string, () => ReactNode> = {
   planflip: Cards,
   "mapbox-migration": MapPin,
   "fintech-platform": Shield,
+  "research-platform": Neural,
 };
 
 /** The drawing that goes with a product or case study. */
@@ -173,35 +174,75 @@ const CLAY = { light: "#e6e9ec", mid: "#c5ccd2", dark: "#98a3ac" };
 
 /** The station's ISS: panels either side of a white module */
 function Iss() {
-  const panel = (x: number, y: number) => (
-    <g key={`${x}${y}`}>
-      <rect x={x} y={y} width="13" height="12" rx="2" fill="var(--gold)" />
+  // Long, narrow wings in pairs on one truss, which is what sets it apart
+  const wing = (x: number) => (
+    <g key={x}>
+      <rect x={x} y="8" width="6" height="19" rx="1.4" fill="var(--gold)" />
       <rect
         x={x}
-        y={y}
-        width="13"
-        height="4"
-        rx="2"
-        fill={tint("--gold", 32)}
+        y="33"
+        width="6"
+        height="19"
+        rx="1.4"
+        fill={shade("--gold", 14)}
       />
       <path
-        d={`M${x + 6.5} ${y}v12`}
-        stroke={shade("--gold", 22)}
-        strokeWidth="1.2"
+        d={`M${x} 13h6M${x} 18h6M${x} 23h6M${x} 38h6M${x} 43h6M${x} 48h6`}
+        stroke={shade("--gold", 32)}
+        strokeWidth=".9"
       />
+      <path d={`M${x + 3} 27v6`} stroke={CLAY.dark} strokeWidth="1.6" />
     </g>
   );
   return (
     <>
-      <Ground />
-      <rect x="7" y="30" width="50" height="3.4" rx="1.7" fill={CLAY.dark} />
-      {panel(8, 15)}
-      {panel(43, 15)}
-      {panel(8, 37)}
-      {panel(43, 37)}
-      <rect x="23" y="24" width="18" height="15" rx="6" fill={CLAY.light} />
-      <path d="M23 33h18v1a6 6 0 0 1-6 5h-6a6 6 0 0 1-6-5z" fill={CLAY.mid} />
-      <circle cx="29" cy="30" r="2" fill="var(--sea)" />
+      <ellipse cx="32" cy="59" rx="20" ry="3" fill="var(--ink)" opacity=".09" />
+      <g transform="translate(5.5 5) scale(.83) rotate(-24 32 30)">
+        {[1, 9.5, 48.5, 57].map(wing)}
+        <rect
+          x="1"
+          y="28.6"
+          width="62"
+          height="2.8"
+          rx="1.4"
+          fill={CLAY.dark}
+        />
+        {/* The modules in a row across the truss, and one to the side */}
+        <rect
+          x="28.5"
+          y="14"
+          width="7"
+          height="33"
+          rx="3.5"
+          fill={CLAY.light}
+        />
+        <path
+          d="M32 14a3.5 3.5 0 0 1 3.5 3.5v26A3.5 3.5 0 0 1 32 47z"
+          fill={CLAY.mid}
+        />
+        <path
+          d="M28.5 23.5h7M28.5 36.5h7"
+          stroke={CLAY.dark}
+          strokeWidth="1.1"
+        />
+        <rect
+          x="21.5"
+          y="37.5"
+          width="21"
+          height="5.4"
+          rx="2.7"
+          fill={CLAY.light}
+        />
+        <circle cx="25" cy="40.2" r="1.2" fill="var(--sea)" />
+        <rect
+          x="22"
+          y="21"
+          width="6"
+          height="5"
+          rx="1"
+          fill={tint("--roof", 30)}
+        />
+      </g>
     </>
   );
 }

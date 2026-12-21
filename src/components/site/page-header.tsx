@@ -12,6 +12,8 @@ interface PageHeaderProps {
   intro?: ReactNode;
   /** Long titles, such as a note's, use the smaller size */
   small?: boolean;
+  /** Leaves room for a picture that reaches up into the band */
+  overlap?: boolean;
   children?: ReactNode;
 }
 
@@ -22,10 +24,15 @@ export function PageHeader({
   title,
   intro,
   small,
+  overlap,
   children,
 }: PageHeaderProps) {
   return (
-    <div className="page-band" data-band={tone}>
+    <div
+      className="page-band"
+      data-band={tone}
+      data-overlap={overlap || undefined}
+    >
       <div className="wrap grid-12 relative items-end pt-9 pb-[calc(var(--hills)+20px)] md:pt-16 md:pb-[calc(var(--hills)+28px)]">
         {art && (
           <div className="small-art col-span-3 max-lg:mb-5 lg:self-start">

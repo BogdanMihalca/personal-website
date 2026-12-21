@@ -8,10 +8,7 @@ import {
   editComment,
   toggleCommentLike,
 } from "@/lib/db-actions/comment-actions";
-import {
-  incrementShareCount,
-  togglePostLike,
-} from "@/lib/db-actions/post-actions";
+import { togglePostLike } from "@/lib/db-actions/post-actions";
 import { signOutHere } from "@/lib/db-actions/session-actions";
 import { signInPath } from "@/lib/utils";
 import { Comment } from "./comment";
@@ -23,12 +20,7 @@ const Count = ({ value }: { value: number }) =>
     <span className="num text-[12px] text-muted">{value}</span>
   ) : null;
 
-export function LiveDiscussion({
-  postId,
-  title,
-  path,
-  initial,
-}: LiveDiscussionProps) {
+export function LiveDiscussion({ postId, path, initial }: LiveDiscussionProps) {
   const [data, setData] = useState<Engagement>(initial);
   // undefined while we don't know yet, null when signed out
   const [reader, setReader] = useState<Reader | null>();
@@ -71,27 +63,6 @@ export function LiveDiscussion({
     } finally {
       setBusy(false);
     }
-  }
-
-  async function share() {
-    const url = window.location.origin + path;
-    setMessage("");
-    try {
-      if (navigator.share) {
-        await navigator.share({ title, url });
-      } else {
-        await navigator.clipboard.writeText(url);
-        setMessage("Link copied.");
-      }
-    } catch (error) {
-      // Closing the share sheet is not a problem worth a message
-      if ((error as Error).name !== "AbortError") {
-        setMessage("Couldn't share it from this browser.");
-      }
-      return;
-    }
-    const counted = await incrementShareCount(postId).catch(() => null);
-    if (counted) setData((now) => ({ ...now, shares: counted.count }));
   }
 
   const submit =
@@ -230,16 +201,13 @@ export function LiveDiscussion({
           {reader?.likes.note ? "Liked" : "Like"}
           <Count value={data.likes} />
         </button>
-        <button type="button" className="chip" onClick={share}>
-          Share
-          <Count value={data.shares} />
-        </button>
+
         <p role="status" className="text-[15px] text-body">
           {message}
         </p>
       </div>
 
-      <h2 className="mt-10 mb-4 flex items-baseline gap-2 text-[22px] leading-tight font-semibold tracking-[-0.02em]">
+      <h2 className="mt-8 mb-4 flex items-baseline gap-2 text-[22px] leading-tight font-semibold tracking-[-0.02em]">
         Comments
         {total > 0 && (
           <span className="num text-[13px] font-normal text-muted">

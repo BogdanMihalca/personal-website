@@ -3,6 +3,7 @@ import { DemoLoader } from "./loader";
 import { MapDemo } from "./map";
 import { PlanFlipDemo } from "./planflip";
 import { PlatformDemo } from "./platform";
+import { ResearchDemo } from "./research";
 import { WealthDashDemo } from "./wealthdash";
 
 /**
@@ -28,6 +29,11 @@ export const demos: Record<string, ReactNode> = {
   "fintech-platform": (
     <DemoLoader name="platform">
       <PlatformDemo />
+    </DemoLoader>
+  ),
+  "research-platform": (
+    <DemoLoader name="research">
+      <ResearchDemo />
     </DemoLoader>
   ),
 };

@@ -68,6 +68,9 @@ export function trackSatellite(tle: Tle) {
       altitudeKm: ground.height,
       elevation: look.elevation,
       azimuth: look.azimuth,
+      /** Straight from home, through the Earth if need be */
+      rangeKm: look.rangeSat,
+      speedKmh: Math.sqrt(dot(velocity, velocity)) * 3600,
       lap,
     };
   };

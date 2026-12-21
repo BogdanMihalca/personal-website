@@ -1,16 +1,18 @@
 import { distanceKm } from "@/lib/distance";
+import { miniatures } from "@/scenes/skyline";
 import { home } from "@/site.config";
 import { Arrow } from "./arrow";
 
 const WIDTH = 1000;
+const EDGE = 86; // room for the city at each end
 const GROUND = 150;
 
 /** The way from the earlier cities to the current one, as orbit arcs. */
 export function Trajectory() {
   const stops = [...home.previousCities, home];
   if (stops.length < 2) return null;
-  const step = (WIDTH - 40) / (stops.length - 1);
-  const x = (i: number) => 20 + i * step;
+  const step = (WIDTH - 2 * EDGE) / (stops.length - 1);
+  const x = (i: number) => EDGE + i * step;
   const arc = (i: number) =>
     `M${x(i)} ${GROUND}Q${x(i) + step / 2} ${GROUND - Math.min(290, step * 0.4)} ${x(i + 1)} ${GROUND}`;
   // The whole route in one path, for the plane that flies it on scroll
@@ -25,7 +27,7 @@ export function Trajectory() {
 
   return (
     <figure className="wrap py-6 md:py-10">
-      <div className="arc-card">
+      <div className="arc-card plate">
         {/* One of the quiet ways into the full-screen city */}
         <a
           href={home.scene.pack ? `/#world/${home.scene.pack}` : undefined}
@@ -35,6 +37,14 @@ export function Trajectory() {
           className="arc-link block"
         >
           <svg viewBox={`0 0 ${WIDTH} 165`} className="w-full" aria-hidden>
+            {stops.map(({ city }, i) => (
+              <path
+                key={city}
+                d={miniatures[city.toLowerCase()]}
+                transform={`translate(${x(i)} ${GROUND})`}
+                fill="color-mix(in oklab, var(--sea) 38%, var(--tone-about))"
+              />
+            ))}
             {stops.slice(1).map(({ city }, i) => (
               <path
                 key={city}
@@ -74,8 +84,8 @@ export function Trajectory() {
             />
           </svg>
         </a>
-        <figcaption className="meta mt-2 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 text-muted">
-          <span>
+        <figcaption className="meta mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-1 text-muted">
+          <span className="text-[16px]">
             {stops.map(({ city }, i) => (
               <span key={city}>
                 {i > 0 && (
@@ -88,8 +98,14 @@ export function Trajectory() {
               </span>
             ))}
           </span>
-          <span className="label">
-            {Math.round(total).toLocaleString("en-GB")} km in a straight line
+          <span className="text-right">
+            <span className="block font-display text-[32px] leading-none font-semibold tracking-[-0.02em] text-ink tabular-nums md:text-[40px]">
+              <span data-count>
+                {Math.round(total).toLocaleString("en-GB")}
+              </span>{" "}
+              km
+            </span>
+            <span className="label">in a straight line</span>
           </span>
         </figcaption>
       </div>

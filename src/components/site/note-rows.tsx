@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { Note } from "@/lib/data/notes";
 import { formatDate } from "@/lib/format-date";
 import { Arrow } from "./arrow";
+import { small } from "@/lib/picture";
+import { RowPreview } from "./frame/row-preview";
 import { CategoryArt, categoryColor } from "./spot-art";
 
 export function CategoryDot({ category }: { category: string }) {
@@ -49,16 +51,28 @@ interface NoteRowsProps {
   heading: "h2" | "h3";
   /** A drawing of the category appears while one points at a row */
   art?: boolean;
+  /** The note's picture does instead, in one frame that follows the pointer */
+  preview?: boolean;
 }
 
 /** Date, category, title and read time, one note per row. */
-export function NoteRows({ notes, heading: Heading, art }: NoteRowsProps) {
-  return (
+export function NoteRows({
+  notes,
+  heading: Heading,
+  art,
+  preview,
+}: NoteRowsProps) {
+  const rows = (
     <ul>
       {notes.map((note) => (
         <li
           key={note.slug}
           data-reveal
+          data-preview={
+            preview && note.image ? small(note.image, 384) : undefined
+          }
+          data-minutes={(preview && note.readingTime) || undefined}
+          data-color={preview ? categoryColor(note.category ?? "") : undefined}
           className="note-row group grid-12 relative items-baseline border-t border-line py-3.5 md:py-4"
         >
           <p className="label text-muted max-lg:inline lg:col-span-2">
@@ -67,12 +81,12 @@ export function NoteRows({ notes, heading: Heading, art }: NoteRowsProps) {
             </time>
           </p>
           {note.category && (
-            <p className="meta text-muted max-lg:ml-4 max-lg:inline lg:col-span-3 lg:pr-2">
+            <p className="meta text-muted max-lg:ml-4 max-lg:inline lg:col-span-2 lg:pr-2">
               <CategoryGlyph category={note.category} />
               {note.category}
             </p>
           )}
-          <Heading className="text-lg leading-snug font-medium tracking-[-0.01em] transition-transform duration-200 max-lg:mt-1 motion-safe:group-hover:translate-x-1.5 md:text-xl lg:col-span-6 lg:col-start-6">
+          <Heading className="text-lg leading-snug font-medium tracking-[-0.01em] transition-transform duration-200 max-lg:mt-1 motion-safe:group-hover:translate-x-1.5 md:text-xl lg:col-span-6 lg:col-start-5">
             <Link
               href={`/blog/${note.slug}`}
               prefetch={false}
@@ -90,12 +104,19 @@ export function NoteRows({ notes, heading: Heading, art }: NoteRowsProps) {
             </span>
           )}
           {note.readingTime ? (
-            <p className="meta text-right text-muted tabular-nums max-lg:hidden">
+            <p className="meta col-start-12 text-right text-muted tabular-nums max-lg:hidden">
               {note.readingTime} min
             </p>
           ) : null}
         </li>
       ))}
     </ul>
+  );
+  if (!preview) return rows;
+  return (
+    <div className="relative">
+      {rows}
+      <RowPreview />
+    </div>
   );
 }

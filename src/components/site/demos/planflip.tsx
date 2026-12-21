@@ -72,37 +72,28 @@ export const sprintTickets: SprintTicket[] = [
     chat: [
       {
         initials: "AD",
-        text: "Frontend UI only?",
+        text: "Only the screens?",
       },
       {
         initials: "MD",
-        text: "Refresh race bit us last sprint. 13 SP.",
+        text: "Retries bit us last sprint. 13.",
       },
     ],
     botNotes: {
       pragmatic: {
-        match:
-          "Consensus on 5 SP. Split Marcus's 13♠ refresh retries into PF-4915.",
-        high:
-          "You and Marcus flagged high auth scope. Split retries before locking.",
-        low:
-          "Wide spread vs Marcus's 13♠. Settle whether retries belong here first.",
+        match: "Agreed on 5. Move Marcus's retry work to its own ticket.",
+        high: "You and Marcus both see hidden work. Split it first.",
+        low: "Far from Marcus's 13. Ask what he knows about retries.",
       },
       torvalds: {
-        match:
-          "Marcus's 13♠ isn't paranoia. Carve auth state out and ship UI at 5 SP.",
-        high:
-          "Two high cards mean this ticket does two jobs. Split token rotation.",
-        low:
-          "Calling OAuth and refresh 1 to 3 SP ships Friday bugs. Clarify scope.",
+        match: "The 13 is not paranoia. Carve that part out, ship 5.",
+        high: "Two high cards: this ticket does two jobs. Split it.",
+        low: "A low card here is how Friday bugs ship. Check scope.",
       },
       advocate: {
-        match:
-          "Ask Marcus which refresh race broke Sprint 40 before writing 5 SP.",
-        high:
-          "Half the table sees hidden blast radius. Timebox a spike or split.",
-        low:
-          "QA and Dev both budget error states that your low card skips.",
+        match: "Ask Marcus what broke last sprint, then write 5.",
+        high: "Half the table is worried. Look into it for a day first.",
+        low: "QA and Dev count error states. Your card skips them.",
       },
     },
   },
@@ -152,28 +143,28 @@ export const sprintTickets: SprintTicket[] = [
     chat: [
       {
         initials: "EQ",
-        text: "Callback URI and test tenant ready.",
+        text: "Test account is ready.",
       },
       {
         initials: "AI",
-        text: "MCP scan: 2 routes and PKCE. 5 SP.",
+        text: "I read the code: 2 routes. 5.",
       },
     ],
     botNotes: {
       pragmatic: {
-        match: "Strong consensus on 5 SP across QA, Dev and Claude MCP.",
-        high: "Table sits at 5♠. PKCE helpers already exist in auth/oauth.",
-        low: "Close to 5♠. Two extra points cover consent-screen QA.",
+        match: "QA, Dev and Claude all say 5. Take it.",
+        high: "The table sits at 5. The hard part already exists.",
+        low: "Close. The extra points cover testing the login screen.",
       },
       torvalds: {
-        match: "Clean 5 SP consensus. Push to Jira and deal the next ticket.",
-        high: "Don't pad standard OAuth PKCE to 8 or 13 SP. 5 SP covers it.",
-        low: "1 or 2 SP skips revoked-token callback tests. Lock 5 SP.",
+        match: "A clean 5. Send it to Jira, deal the next one.",
+        high: "This is a standard login. Don't pad it, 5 is enough.",
+        low: "That skips the tests for expired logins. Make it 5.",
       },
       advocate: {
-        match: "Aligned at 5 SP. Check Workspace domain-restriction errors.",
-        high: "Sole high outlier: name the blocker or converge on 5 SP.",
-        low: "Confirm staging callback secrets are provisioned first.",
+        match: "All at 5. Check what a blocked company account sees.",
+        high: "You are the only high card. Name the blocker, or join 5.",
+        low: "Make sure the test environment is ready first.",
       },
     },
   },
@@ -223,28 +214,28 @@ export const sprintTickets: SprintTicket[] = [
     chat: [
       {
         initials: "KD",
-        text: "CSS grid and mobile drawer. 3 SP.",
+        text: "A grid and a phone menu. 3.",
       },
       {
         initials: "EQ",
-        text: "Safari viewport check and done.",
+        text: "Plus one Safari check. Done.",
       },
     ],
     botNotes: {
       pragmatic: {
-        match: "Unanimous 3 SP sweep. Ready for 1-click Jira sync.",
-        high: "Everyone else voted 3♠; zero backend changes touched.",
-        low: "Near the 3♠ sweep; extra point covers mobile Safari QA.",
+        match: "Everyone says 3. One click and it is in Jira.",
+        high: "Everyone else says 3. Nothing changes on the server.",
+        low: "Nearly 3. The extra point covers phones.",
       },
       torvalds: {
-        match: "Unanimous 3 SP. Sync it and keep moving.",
-        high: "It's a CSS grid ticket, not a rewrite. 3 SP.",
-        low: "3 SP includes responsive QA; don't shave it to 1.",
+        match: "Everyone says 3. Sync it and keep moving.",
+        high: "It is a grid, not a rewrite. 3.",
+        low: "3 includes testing on phones. Don't shave it.",
       },
       advocate: {
-        match: "Unanimous 3 SP. Check tablet landscape overflow first.",
-        high: "Confirm no WebSocket state changes are bundled here.",
-        low: "Make sure keyboard card-focus order is tested too.",
+        match: "Everyone says 3. Look at a tablet once first.",
+        high: "Is something else hiding in this ticket? Ask.",
+        low: "Remember to test it with a keyboard too.",
       },
     },
   },
@@ -271,12 +262,12 @@ function synthesize(ticket: SprintTicket, picked: number, persona: BotPersona) {
 
 // Theme-adaptive tokens: warm forest-ivory in Light Mode, deep pine-obsidian in Dark Mode
 const themeTokens = {
-  "--pfc-canvas": "light-dark(#f3f7f5, #0b1612)",
-  "--pfc-rail": "light-dark(#eaf1ed, #0f1e18)",
-  "--pfc-card": "light-dark(#ffffff, #13261f)",
+  "--pfc-canvas": "light-dark(#f3f7f5, #0d1d1a)",
+  "--pfc-rail": "light-dark(#eaf1ed, #10241f)",
+  "--pfc-card": "light-dark(#ffffff, #152b25)",
   "--pfc-active": "light-dark(#e3f2eb, #163327)",
   "--pfc-bot": "light-dark(#e8f4ee, #122c22)",
-  "--pfc-line": "light-dark(#d2e0d9, #1f3a2f)",
+  "--pfc-line": "light-dark(#d2e0d9, #24423a)",
   "--pfc-brand": "light-dark(#157555, #1b8562)",
   "--pfc-brand-on": "#ffffff",
   "--pfc-brand-ink": "light-dark(#136b4e, #6ee7b7)",
@@ -332,7 +323,7 @@ function VoteCard({
 }) {
   return (
     <span
-      className={`inline-flex h-6 min-w-[20px] items-center justify-center rounded border px-1 text-[10px] leading-none font-bold tabular-nums shadow-xs ${
+      className={`inline-flex h-7 min-w-6 items-center justify-center rounded border px-1 text-[12px] leading-none font-bold tabular-nums shadow-xs ${
         revealed
           ? outlier
             ? "border-[#e59a54] bg-[#fff4e6] text-[#8f4408]"
@@ -347,7 +338,7 @@ function VoteCard({
           style={{ animationDelay: `${delay}ms` }}
         >
           {points}
-          <span aria-hidden className="text-[8px]">
+          <span aria-hidden className="text-[11px]">
             ♠
           </span>
         </span>
@@ -392,16 +383,16 @@ export function PlanFlipDemo({
       style={themeTokens}
       className="@container overflow-hidden rounded-2xl border border-[var(--pfc-line)] bg-[var(--pfc-canvas)] text-[var(--pfc-ink)] shadow-[0_8px_28px_-12px_rgba(16,40,32,0.16)]"
     >
-      <div className="grid @[550px]:grid-cols-[124px_minmax(0,1fr)_164px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] @[660px]:grid-cols-[152px_minmax(0,1fr)_214px]">
         {/* Left pane: Ticket Lineup */}
-        <div className="border-b border-[var(--pfc-line)] bg-[var(--pfc-rail)] p-2.5 @[550px]:border-r @[550px]:border-b-0">
-          <p className="num text-[9px] tracking-[0.08em] text-[var(--pfc-muted)] uppercase">
+        <div className="border-b border-[var(--pfc-line)] bg-[var(--pfc-rail)] p-3 @[660px]:border-r @[660px]:border-b-0">
+          <p className="num text-[11px] tracking-[0.08em] text-[var(--pfc-muted)] uppercase">
             <span aria-hidden>♠ </span>Lineup
           </p>
           <div
             role="group"
             aria-label="Jira ticket lineup"
-            className="mt-2 flex gap-1.5 overflow-x-auto @[550px]:flex-col"
+            className="mt-2 flex gap-1.5 overflow-x-auto @[660px]:flex-col"
           >
             {sprintTickets.map((item, idx) => {
               const active = idx === ticketIndex;
@@ -412,14 +403,14 @@ export function PlanFlipDemo({
                   type="button"
                   aria-pressed={active}
                   onClick={onSelectTicket && (() => onSelectTicket(idx))}
-                  className="min-w-[106px] shrink-0 cursor-pointer rounded-xl border border-[var(--pfc-line)] bg-[var(--pfc-card)] px-2 py-1.5 text-left transition-colors hover:border-[var(--pfc-brand)] aria-pressed:border-[var(--pfc-brand)] aria-pressed:bg-[var(--pfc-active)] @[550px]:min-w-0"
+                  className="min-w-[128px] shrink-0 cursor-pointer rounded-xl border border-[var(--pfc-line)] bg-[var(--pfc-card)] px-2.5 py-2 text-left transition-colors hover:border-[var(--pfc-brand)] aria-pressed:border-[var(--pfc-brand)] aria-pressed:bg-[var(--pfc-active)] @[660px]:min-w-0"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="num inline-flex items-center gap-1 text-[9px] font-semibold text-[var(--pfc-brand-ink)]">
+                    <span className="num inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--pfc-brand-ink)]">
                       {item.key}
                     </span>
                     {doneSp !== undefined ? (
-                      <span className="rounded bg-[var(--pfc-brand)] px-1 text-[9px] font-semibold text-[var(--pfc-brand-on)] tabular-nums">
+                      <span className="rounded bg-[var(--pfc-brand)] px-1 text-[11px] font-semibold text-[var(--pfc-brand-on)] tabular-nums">
                         ✓{doneSp}
                       </span>
                     ) : (
@@ -431,7 +422,7 @@ export function PlanFlipDemo({
                       )
                     )}
                   </div>
-                  <p className="mt-0.5 truncate text-[11px] font-medium">
+                  <p className="mt-0.5 truncate text-[13px] font-medium">
                     {item.title}
                   </p>
                 </button>
@@ -443,7 +434,7 @@ export function PlanFlipDemo({
         {/* Center pane: Status bar + Round/Oval Felt Poker Table + Card Hand */}
         <div className="flex flex-col justify-between px-3 py-2.5">
           {/* Top bar holds connection pill + Jira sync action so the felt center stays uncluttered */}
-          <div className="flex flex-wrap items-center justify-between gap-1.5 text-[10px]">
+          <div className="flex min-h-6 flex-wrap items-center justify-between gap-1.5 text-[12px]">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--pfc-line)] bg-[var(--pfc-card)] px-2 py-0.5 font-medium text-[var(--pfc-muted)]">
               <i
                 aria-hidden
@@ -460,7 +451,7 @@ export function PlanFlipDemo({
                     onClick={
                       onSelectTicket && (() => onSelectTicket(nextTicketIndex))
                     }
-                    className="cursor-pointer rounded-full bg-[var(--pfc-brand)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--pfc-brand-on)]"
+                    className="min-h-7 cursor-pointer rounded-full bg-[var(--pfc-brand)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--pfc-brand-on)]"
                   >
                     ✓ Jira · Next →
                   </button>
@@ -470,7 +461,7 @@ export function PlanFlipDemo({
                     onClick={
                       onSyncJira && (() => onSyncJira(ticket.key, recommended))
                     }
-                    className="cursor-pointer rounded-full bg-[var(--pfc-brand)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--pfc-brand-on)] transition-opacity hover:opacity-90"
+                    className="min-h-7 cursor-pointer rounded-full bg-[var(--pfc-brand)] px-2.5 py-0.5 text-[12px] font-semibold text-[var(--pfc-brand-on)] transition-opacity hover:opacity-90"
                   >
                     Sync {recommended} SP to Jira
                   </button>
@@ -479,25 +470,26 @@ export function PlanFlipDemo({
                   type="button"
                   onClick={onReset}
                   aria-label="Flip again"
-                  className="cursor-pointer rounded-full border border-[var(--pfc-line)] bg-[var(--pfc-card)] px-1.5 py-0.5 text-[10px] text-[var(--pfc-muted)] hover:border-[var(--pfc-brand)] hover:text-[var(--pfc-ink)]"
+                  className="min-h-6 min-w-6 cursor-pointer rounded-full border border-[var(--pfc-line)] bg-[var(--pfc-card)] px-1.5 py-0.5 text-[12px] text-[var(--pfc-muted)] hover:border-[var(--pfc-brand)] hover:text-[var(--pfc-ink)]"
                 >
                   ↺
                 </button>
               </div>
             ) : (
-              <span className="num rounded-full border border-[var(--pfc-line)] bg-[var(--pfc-card)] px-2 py-0.5 text-[9px] font-semibold text-[var(--pfc-brand-ink)]">
+              <span className="num rounded-full border border-[var(--pfc-line)] bg-[var(--pfc-card)] px-2 py-0.5 text-[11px] font-semibold text-[var(--pfc-brand-ink)]">
                 {ticket.key}
               </span>
             )}
           </div>
 
           {/* Round / Stadium Poker Table with 5 players cleanly seated on the outer rim */}
-          <div className="relative mx-auto my-8 h-[116px] w-[78%] max-w-[248px]">
+          <div className="relative mx-auto my-11 h-[148px] w-[78%] max-w-[330px]">
             <div
               className="absolute inset-0 rounded-full border-[3px] border-[var(--pfc-rim)]"
               style={{
                 boxShadow:
                   "var(--pfc-felt-shadow), inset 0 0 18px rgba(0,0,0,0.24)",
+                backgroundColor: "#206247",
                 backgroundImage:
                   "radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px), radial-gradient(ellipse at center, #2f8563 0%, #206247 74%, #174b36 100%)",
                 backgroundSize: "8px 8px, 100% 100%",
@@ -509,13 +501,11 @@ export function PlanFlipDemo({
               />
 
               <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-                <p className="text-[8px] font-semibold tracking-[0.16em] text-[#d2f4e4] uppercase">
+                <p className="text-[11px] font-semibold tracking-[0.16em] text-[#d2f4e4] uppercase">
                   ♠ PlanFlip ♠
                 </p>
-                <p className="mt-0.5 text-[11.5px] font-semibold text-[#ffffff]">
-                  {revealed
-                    ? `Consensus · ${recommended} SP`
-                    : "Voting in Progress..."}
+                <p className="mt-0.5 text-[15px] font-semibold text-[#ffffff]">
+                  {revealed ? `Consensus · ${recommended} SP` : "Voting…"}
                 </p>
               </div>
             </div>
@@ -530,14 +520,14 @@ export function PlanFlipDemo({
                   className={`absolute z-10 flex flex-col items-center ${seatPosition[seat.seat]}`}
                 >
                   {topSeat && (
-                    <span className="mb-0.5 rounded-md border border-[var(--pfc-line)] bg-[var(--pfc-card)] px-1.5 py-0.2 text-[9px] leading-tight font-medium whitespace-nowrap shadow-2xs">
+                    <span className="mb-0.5 rounded-md border border-[var(--pfc-line)] bg-[var(--pfc-card)] px-1.5 py-0.2 text-[11px] leading-tight font-medium whitespace-nowrap shadow-2xs">
                       {seat.label}
                     </span>
                   )}
                   <div className="flex items-center gap-0.5">
                     <span
                       aria-hidden
-                      className={`inline-flex size-[22px] items-center justify-center rounded-full border border-[rgb(255_255_255/0.45)] text-[8.5px] font-bold shadow-xs ${seat.tone}`}
+                      className={`inline-flex size-7 items-center justify-center rounded-full border border-[rgb(255_255_255/0.45)] text-[11px] font-bold shadow-xs ${seat.tone}`}
                     >
                       {seat.initials}
                     </span>
@@ -551,7 +541,7 @@ export function PlanFlipDemo({
                     />
                   </div>
                   {!topSeat && (
-                    <span className="mt-0.5 rounded-md border border-[var(--pfc-line)] bg-[var(--pfc-card)] px-1.5 py-0.2 text-[9px] leading-tight font-medium whitespace-nowrap shadow-2xs">
+                    <span className="mt-0.5 rounded-md border border-[var(--pfc-line)] bg-[var(--pfc-card)] px-1.5 py-0.2 text-[11px] leading-tight font-medium whitespace-nowrap shadow-2xs">
                       {seat.label}
                     </span>
                   )}
@@ -564,7 +554,7 @@ export function PlanFlipDemo({
               <div className="flex items-center gap-0.5">
                 <span
                   aria-hidden
-                  className="inline-flex size-[22px] items-center justify-center rounded-full border border-[#86efac] bg-[#165941] text-[8.5px] font-bold text-[#ffffff] shadow-xs"
+                  className="inline-flex size-7 items-center justify-center rounded-full border border-[#86efac] bg-[#165941] text-[11px] font-bold text-[#ffffff] shadow-xs"
                 >
                   Y
                 </span>
@@ -577,7 +567,7 @@ export function PlanFlipDemo({
                   picked={picked}
                 />
               </div>
-              <span className="mt-0.5 rounded-md border border-[var(--pfc-brand)] bg-[var(--pfc-card)] px-1.5 py-0.2 text-[9px] leading-tight font-semibold whitespace-nowrap text-[var(--pfc-brand-ink)] shadow-2xs">
+              <span className="mt-0.5 rounded-md border border-[var(--pfc-brand)] bg-[var(--pfc-card)] px-1.5 py-0.2 text-[11px] leading-tight font-semibold whitespace-nowrap text-[var(--pfc-brand-ink)] shadow-2xs">
                 You
               </span>
             </div>
@@ -595,6 +585,7 @@ export function PlanFlipDemo({
               <button
                 key={card}
                 type="button"
+                data-sound="card"
                 tabIndex={i === focused ? 0 : -1}
                 aria-pressed={card === picked}
                 onClick={onPick && (() => onPick(card))}
@@ -604,7 +595,7 @@ export function PlanFlipDemo({
                     animationDelay: `${i * 55}ms`,
                   } as CSSProperties
                 }
-                className={`${dealing ? "deal-in" : ""} flex h-8 w-7 cursor-pointer items-center justify-center rounded-lg border border-[var(--pfc-line)] bg-[var(--pfc-card)] text-xs font-bold tabular-nums shadow-2xs transition-transform duration-150 hover:-translate-y-0.5 hover:border-[var(--pfc-brand)] aria-pressed:-translate-y-1 aria-pressed:border-[var(--pfc-brand)] aria-pressed:bg-[var(--pfc-brand)] aria-pressed:text-[var(--pfc-brand-on)] motion-reduce:transition-none`}
+                className={`${dealing ? "deal-in" : ""} flex h-11 w-9 cursor-pointer items-center justify-center rounded-lg border border-[var(--pfc-line)] bg-[var(--pfc-card)] text-[15px] font-bold tabular-nums shadow-2xs transition-transform duration-150 hover:-translate-y-0.5 hover:border-[var(--pfc-brand)] aria-pressed:-translate-y-1 aria-pressed:border-[var(--pfc-brand)] aria-pressed:bg-[var(--pfc-brand)] aria-pressed:text-[var(--pfc-brand-on)] motion-reduce:transition-none`}
               >
                 {card}
               </button>
@@ -613,10 +604,10 @@ export function PlanFlipDemo({
         </div>
 
         {/* Right pane: Room Chat + EstimatorBot */}
-        <div className="flex flex-col justify-between border-t border-[var(--pfc-line)] bg-[var(--pfc-rail)] p-2.5 @[550px]:border-t-0 @[550px]:border-l">
+        <div className="flex flex-col justify-between border-t border-[var(--pfc-line)] bg-[var(--pfc-rail)] p-3 @[660px]:border-t-0 @[660px]:border-l">
           <div>
             <div className="flex items-center justify-between gap-1">
-              <p className="num text-[9px] tracking-[0.08em] text-[var(--pfc-muted)] uppercase">
+              <p className="num text-[11px] tracking-[0.08em] text-[var(--pfc-muted)] uppercase">
                 <span aria-hidden>♠ </span>Room Chat
               </p>
               <i
@@ -627,7 +618,7 @@ export function PlanFlipDemo({
 
             <ul
               aria-label="Room chat"
-              className="mt-2 space-y-1.5 text-[11px] leading-snug"
+              className="mt-2 space-y-1.5 text-[13px] leading-snug"
             >
               {ticket.chat.map((msg) => (
                 <li
@@ -636,11 +627,11 @@ export function PlanFlipDemo({
                 >
                   <span
                     aria-hidden
-                    className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-full border border-[var(--pfc-line)] bg-[var(--pfc-card)] text-[8px] font-bold text-[var(--pfc-muted)]"
+                    className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-[var(--pfc-line)] bg-[var(--pfc-card)] text-[11px] font-bold text-[var(--pfc-muted)]"
                   >
                     {msg.initials}
                   </span>
-                  <p className="rounded-lg border border-[var(--pfc-line)] bg-[var(--pfc-card)] px-2 py-1 text-[10.5px]">
+                  <p className="rounded-lg border border-[var(--pfc-line)] bg-[var(--pfc-card)] px-2 py-1 text-[13px]">
                     {msg.text}
                   </p>
                 </li>
@@ -650,7 +641,7 @@ export function PlanFlipDemo({
 
           <div className="mt-2 rounded-xl border border-[var(--pfc-line)] bg-[var(--pfc-bot)] p-2">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] font-semibold text-[var(--pfc-brand-ink)]">
+              <span className="text-[12px] font-semibold text-[var(--pfc-brand-ink)]">
                 ♦ EstimatorBot
               </span>
               <button
@@ -659,7 +650,7 @@ export function PlanFlipDemo({
                   onSelectPersona &&
                   (() => onSelectPersona(nextPersona[persona]))
                 }
-                className="cursor-pointer rounded-md border border-[var(--pfc-line)] bg-[var(--pfc-card)] px-1.5 py-0.2 text-[9px] font-medium text-[var(--pfc-muted)] hover:border-[var(--pfc-brand)] hover:text-[var(--pfc-ink)]"
+                className="min-h-7 cursor-pointer rounded-md border border-[var(--pfc-line)] bg-[var(--pfc-card)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--pfc-muted)] hover:border-[var(--pfc-brand)] hover:text-[var(--pfc-ink)]"
               >
                 {personaTitle[persona]} ↻
               </button>
@@ -667,7 +658,7 @@ export function PlanFlipDemo({
             <p
               role="status"
               aria-live={live}
-              className="mt-1 min-h-[3.1em] text-[10.5px] leading-snug"
+              className="mt-1 min-h-[4lh] text-[13px] leading-snug"
             >
               {revealed ? (
                 <span

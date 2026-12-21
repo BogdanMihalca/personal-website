@@ -32,6 +32,12 @@ FONTS = {
         "bricolagegrotesque/BricolageGrotesque%5Bopsz%2Cwdth%2Cwght%5D.ttf",
         {"opsz": 48, "wdth": 92, "wght": (500, 700)},
     ),
+    # The name on the home page, whose letters change under the pointer
+    "NamePlay": (
+        "bricolagegrotesque/BricolageGrotesque%5Bopsz%2Cwdth%2Cwght%5D.ttf",
+        {"opsz": 48},
+        "Bogdan Mihalca",
+    ),
     "Figtree": ("figtree/Figtree%5Bwght%5D.ttf", {"wght": (400, 700)}),
     "MartianMono": (
         "martianmono/MartianMono%5Bwdth%2Cwght%5D.ttf",
@@ -43,18 +49,19 @@ FONTS = {
     ),
 }
 
-for name, (path, axes) in FONTS.items():
+for name, (path, axes, *only) in FONTS.items():
+    letters = sorted(map(ord, set(only[0]))) if only else LETTERS
     with urllib.request.urlopen(SOURCE + path) as response:
         font = TTFont(io.BytesIO(response.read()))
     options = subset.Options()
     options.layout_features = FEATURES
     options.hinting = False
     subsetter = subset.Subsetter(options)
-    subsetter.populate(unicodes=LETTERS)
+    subsetter.populate(unicodes=letters)
     subsetter.subset(font)
     font = instancer.instantiateVariableFont(font, axes)
     font.flavor = "woff2"
     target = OUT / f"{name}.woff2"
     font.save(target)
-    missing = [chr(c) for c in LETTERS if c not in font.getBestCmap()]
+    missing = [chr(c) for c in letters if c not in font.getBestCmap()]
     print(f"{target.name}  {target.stat().st_size / 1024:.1f} KB  missing: {missing}")

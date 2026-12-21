@@ -3,6 +3,8 @@ import "server-only";
 import { cache } from "react";
 import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
+import { opening } from "@/lib/content-renderer";
+import { isPicture } from "@/lib/picture";
 import { prisma } from "@/lib/prisma";
 import { leadNote } from "@/site.config";
 
@@ -12,6 +14,8 @@ export interface Note {
   category: string | null;
   date: Date;
   readingTime: number | null;
+  /** The picture that comes with the note, if there is one */
+  image: string | null;
 }
 
 const NOTES_PER_PAGE = 20;
@@ -22,6 +26,7 @@ const noteFields = {
   publishedAt: true,
   createdAt: true,
   readingTime: true,
+  mainImage: true,
   category: { select: { name: true } },
 } satisfies Prisma.PostSelect;
 
@@ -38,10 +43,37 @@ const toNote = (post: NoteRow): Note => ({
   category: post.category?.name ?? null,
   date: post.publishedAt ?? post.createdAt,
   readingTime: post.readingTime,
+  image: isPicture(post.mainImage) ? post.mainImage.trim() : null,
 });
 
+const withStandfirst = {
+  ...noteFields,
+  shortDesc: true,
+  seo: { select: { metaDesc: true } },
+} satisfies Prisma.PostSelect;
+
+export type StartNote = Note & { standfirst: string | null };
+
+/**
+ * A note with a line or two about it: the one written for it, else the one for
+ * search engines, else the start of its first paragraph.
+ */
+async function introduce(
+  post: Prisma.PostGetPayload<{ select: typeof withStandfirst }>
+): Promise<StartNote> {
+  let standfirst = post.shortDesc?.trim() || post.seo?.metaDesc?.trim() || null;
+  if (!standfirst) {
+    const row = await prisma.post.findUnique({
+      where: { slug: post.slug },
+      select: { content: true },
+    });
+    standfirst = opening(row?.content);
+  }
+  return { ...toNote(post), standfirst };
+}
+
 export interface HomeNotes {
-  lead: (Note & { standfirst: string | null }) | null;
+  lead: StartNote | null;
   notes: Note[];
   total: number;
 }
@@ -53,7 +85,7 @@ const ROWS_ON_HOME = 4;
  * with the featured flag. Without that lead, the newest featured post leads.
  */
 export async function getHomeNotes(): Promise<HomeNotes> {
-  const select = { ...noteFields, shortDesc: true } satisfies Prisma.PostSelect;
+  const select = withStandfirst;
   const [chosen, featured, total] = await Promise.all([
     prisma.post.findUnique({
       where: { slug: leadNote, published: true },
@@ -69,7 +101,7 @@ export async function getHomeNotes(): Promise<HomeNotes> {
   ]);
   const lead = chosen ?? featured.at(0);
   return {
-    lead: lead ? { ...toNote(lead), standfirst: lead.shortDesc } : null,
+    lead: lead ? await introduce(lead) : null,
     notes: featured
       .filter(({ slug }) => slug !== lead?.slug)
       .slice(0, ROWS_ON_HOME)
@@ -82,14 +114,12 @@ export async function getHomeNotes(): Promise<HomeNotes> {
 export const getNoteCount = () =>
   prisma.post.count({ where: { published: true } });
 
-export type StartNote = Note & { standfirst: string | null };
-
 /**
  * Up to three notes to start with, picked by hand: the lead note from the site
  * config first, then the newest with the featured flag.
  */
 export async function getStartHere(): Promise<StartNote[]> {
-  const select = { ...noteFields, shortDesc: true } satisfies Prisma.PostSelect;
+  const select = withStandfirst;
   const [chosen, featured] = await Promise.all([
     prisma.post.findUnique({
       where: { slug: leadNote, published: true },
@@ -102,16 +132,21 @@ export async function getStartHere(): Promise<StartNote[]> {
       select,
     }),
   ]);
-  return [chosen, ...featured]
-    .filter(
-      (post, i, all) =>
-        post && all.findIndex((p) => p?.slug === post.slug) === i
-    )
-    .slice(0, 3)
-    .map((post) => ({ ...toNote(post!), standfirst: post!.shortDesc }));
+  const rest = featured.filter(({ slug }) => slug !== chosen?.slug);
+  return Promise.all(
+    [...(chosen ? [chosen] : []), ...rest].slice(0, 3).map(introduce)
+  );
 }
 
+/** Reading times to pick from, in minutes; both ends count */
+export const lengths = {
+  short: { gte: 1, lte: 5 },
+  long: { gte: 10 },
+};
+export type NoteLength = keyof typeof lengths;
+
 export interface NoteFilter {
+  length?: NoteLength;
   query?: string;
   categories?: string[];
   tags?: string[];
@@ -123,6 +158,7 @@ export async function getNotes({
   query,
   categories,
   tags,
+  length,
   page = 1,
 }: NoteFilter) {
   const where: Prisma.PostWhereInput = {
@@ -134,6 +170,7 @@ export async function getNotes({
       ],
     }),
     ...(categories?.length && { category: { slug: { in: categories } } }),
+    ...(length && { readingTime: lengths[length] }),
     ...(tags?.length && { tags: { some: { tag: { slug: { in: tags } } } } }),
   };
 
@@ -148,6 +185,19 @@ export async function getNotes({
     select: noteFields,
   });
   return { notes: posts.map(toNote), total, pageCount, page: current };
+}
+
+/** The address of any published note */
+export async function getAnyNote() {
+  const where = { published: true };
+  const count = await prisma.post.count({ where });
+  const note = await prisma.post.findFirst({
+    where,
+    orderBy: { id: "asc" },
+    skip: Math.floor(Math.random() * count),
+    select: { slug: true },
+  });
+  return note?.slug;
 }
 
 /** Categories that have published posts, the fullest first. */
@@ -176,6 +226,7 @@ export const getNote = cache(async (slug: string) =>
       shortDesc: true,
       content: true,
       readingTime: true,
+      mainImage: true,
       publishedAt: true,
       createdAt: true,
       updatedAt: true,
@@ -230,6 +281,39 @@ export async function getNextNote(slug: string, date: Date) {
   return next && toNote(next);
 }
 
+/** Two more on the same subject: shared tags first, then the same category. */
+export async function getRelatedNotes(
+  note: {
+    slug: string;
+    category: { slug: string } | null;
+    tags: { tag: { slug: string } }[];
+  },
+  except?: string
+): Promise<Note[]> {
+  const tags = note.tags.map(({ tag }) => tag.slug);
+  const base = {
+    published: true,
+    slug: { notIn: [note.slug, ...(except ? [except] : [])] },
+  } satisfies Prisma.PostWhereInput;
+  const find = (where: Prisma.PostWhereInput) =>
+    prisma.post.findMany({
+      where: { ...base, ...where },
+      orderBy: newestFirst,
+      take: 2,
+      select: noteFields,
+    });
+  const [byTag, byCategory] = await Promise.all([
+    tags.length
+      ? find({ tags: { some: { tag: { slug: { in: tags } } } } })
+      : [],
+    note.category ? find({ category: { slug: note.category.slug } }) : [],
+  ]);
+  const seen = new Set(byTag.map(({ slug }) => slug));
+  return [...byTag, ...byCategory.filter(({ slug }) => !seen.has(slug))]
+    .slice(0, 2)
+    .map(toNote);
+}
+
 /** Posts for the feed, newest first. */
 export const getFeedNotes = () =>
   prisma.post.findMany({
@@ -248,9 +332,12 @@ export function refreshNotes(...slugs: (string | undefined)[]) {
   revalidatePath("/sitemap.xml");
   revalidatePath("/blog/rss.xml");
   revalidatePath("/blog/notes.json");
+  revalidatePath("/llms.txt");
   // Every note, because each one links to the next
   revalidatePath("/(site)/blog/[slug]", "page");
   for (const slug of new Set(slugs)) {
-    if (slug) revalidatePath(`/og/blog/${slug}`);
+    if (!slug) continue;
+    revalidatePath(`/og/blog/${slug}`);
+    revalidatePath(`/md/${slug}`);
   }
 }

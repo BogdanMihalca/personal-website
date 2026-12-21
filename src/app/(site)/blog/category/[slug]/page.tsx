@@ -21,14 +21,14 @@ export async function generateMetadata({
 }: CategoryPageProps): Promise<Metadata> {
   const category = await getCategory((await params).slug);
   if (!category) return {};
-  const { query, tags, page } = await readFilter(searchParams);
+  const { query, tags, length, page } = await readFilter(searchParams);
   const path = `/blog/category/${category.slug}`;
   const metadata = pageMetadata({
     path,
     title: `${category.name} notes`,
     description: category.description || `Notes about ${category.name}.`,
   });
-  if (query || tags.length) {
+  if (query || tags.length || length) {
     return { ...metadata, robots: { index: false, follow: true } };
   }
   if (page > 1) {
@@ -48,7 +48,7 @@ export default async function CategoryPage({
   if (!category) notFound();
 
   const path = `/blog/category/${category.slug}`;
-  const { query, tags, page } = await readFilter(searchParams);
+  const { query, tags, length, page } = await readFilter(searchParams);
 
   return (
     <>
@@ -73,7 +73,7 @@ export default async function CategoryPage({
       <NoteIndex
         path={path}
         activeCategory={category.slug}
-        filter={{ query, tags, page }}
+        filter={{ query, tags, page, length }}
       />
     </>
   );

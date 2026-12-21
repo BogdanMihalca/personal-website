@@ -1,7 +1,10 @@
 import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { Figure } from "@/components/site/frame";
+import { CopyCode } from "@/components/site/note/copy-code";
+import { isPicture } from "@/lib/picture";
 import "@/styles/note-body.css";
 
-interface ContentNode {
+export interface ContentNode {
   type?: string;
   content?: ContentNode[];
   attrs?: Record<string, unknown>;
@@ -10,7 +13,7 @@ interface ContentNode {
 }
 
 // Only allow web, mail and same-site links; anything else (javascript:, data:) is dropped.
-function safeHref(href: unknown): string {
+export function safeHref(href: unknown): string {
   if (typeof href !== "string") return "#";
   const url = href.trim();
   return /^(https?:|mailto:|tel:|#|\/(?![/\\]))/i.test(url) ? url : "#";
@@ -40,19 +43,132 @@ const headingLevels = (node: ContentNode): number[] => [
   ...(node.content ?? []).flatMap(headingLevels),
 ];
 
-/** Renders a post written in the dashboard editor. Styles: note-body.css. */
-export function ContentRenderer({ content }: { content: unknown }) {
-  const doc = parseContent(content);
-  if (!doc) return null;
+const plainText = (node: ContentNode): string =>
+  node.text ?? (node.content ?? []).map(plainText).join("");
 
-  // The page title is the only h1, so the top level inside a post becomes h2.
-  const shift = 2 - Math.min(2, ...headingLevels(doc));
-  return <div className="note-body">{renderNode(doc, shift)}</div>;
+const comparable = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
+const slugify = (text: string) =>
+  comparable(text).replace(/ /g, "-").slice(0, 60) || "section";
+
+export interface Section {
+  id: string;
+  text: string;
 }
 
-function renderNode(node: ContentNode, shift: number): ReactNode {
+/** The same title, also when one of the two goes on for longer */
+function repeats(heading: string, title: string) {
+  const [short, long] = [comparable(heading), comparable(title)].sort(
+    (a, b) => a.length - b.length
+  );
+  return short === long || (short.length > 12 && long.startsWith(`${short} `));
+}
+
+/**
+ * The post ready to render: without a first heading that repeats the title,
+ * and with an id on every heading. The top-level headings make the contents.
+ */
+export function prepare(content: unknown, title?: string) {
+  const doc = parseContent(content);
+  if (!doc) return null;
+  const [first, ...rest] = doc.content ?? [];
+  const body =
+    title && first?.type === "heading" && repeats(plainText(first), title)
+      ? { ...doc, content: rest }
+      : doc;
+
+  const levels = headingLevels(body);
+  const top = Math.min(...levels);
+  const ids = new Map<ContentNode, string>();
+  const sections: Section[] = [];
+  const used = new Set<string>();
+  const walk = (node: ContentNode) => {
+    if (node.type === "heading") {
+      const text = plainText(node);
+      let id = slugify(text);
+      for (let n = 2; used.has(id); n++) id = `${slugify(text)}-${n}`;
+      used.add(id);
+      ids.set(node, id);
+      if ((Number(node.attrs?.level) || 2) === top) sections.push({ id, text });
+    }
+    node.content?.forEach(walk);
+  };
+  walk(body);
+  // The page title is the only h1, so the top level inside a post becomes h2.
+  return { body, ids, sections, shift: 2 - Math.min(2, ...levels) };
+}
+
+/** The start of the first paragraph, cut at a word */
+export function opening(content: unknown, length = 180): string | null {
+  const text = (parseContent(content)?.content ?? [])
+    .filter(({ type }) => type === "paragraph")
+    .map((node) => plainText(node).trim())
+    .find(Boolean);
+  if (!text || text.length <= length) return text ?? null;
+  return `${text.slice(0, text.lastIndexOf(" ", length))}…`;
+}
+
+/** The top-level headings of a post, for its contents */
+export const noteSections = (content: unknown, title?: string) =>
+  prepare(content, title)?.sections ?? [];
+
+interface Figures {
+  /** What the pictures measure, by address; see picture-size.ts */
+  sizes?: Map<string, { width: number; height: number }>;
+  /** Pictures that came before the text, such as the one in the header */
+  before?: number;
+  category?: string | null;
+}
+
+interface Context {
+  shift: number;
+  ids: Map<ContentNode, string>;
+  numbers: Map<ContentNode, number>;
+  figures: Figures;
+}
+
+const picturesIn = (node: ContentNode): ContentNode[] => [
+  ...(node.type === "image" && isPicture(node.attrs?.src) ? [node] : []),
+  ...(node.content ?? []).flatMap(picturesIn),
+];
+
+/** Renders a post written in the dashboard editor. Styles: note-body.css. */
+export function ContentRenderer({
+  content,
+  title,
+  figures = {},
+}: {
+  content: unknown;
+  /** A first heading that only repeats this is left out */
+  title?: string;
+  figures?: Figures;
+}) {
+  const ready = prepare(content, title);
+  if (!ready) return null;
+  return (
+    <div className="note-body">
+      {renderNode(ready.body, {
+        shift: ready.shift,
+        ids: ready.ids,
+        numbers: new Map(
+          picturesIn(ready.body).map((node, i) => [
+            node,
+            (figures.before ?? 0) + i + 1,
+          ])
+        ),
+        figures,
+      })}
+    </div>
+  );
+}
+
+function renderNode(node: ContentNode, context: Context): ReactNode {
   const children = node.content?.map((child, i) => (
-    <Fragment key={i}>{renderNode(child, shift)}</Fragment>
+    <Fragment key={i}>{renderNode(child, context)}</Fragment>
   ));
   const align = node.attrs?.textAlign;
   const style: CSSProperties | undefined =
@@ -66,9 +182,16 @@ function renderNode(node: ContentNode, shift: number): ReactNode {
     case "paragraph":
       return <p style={style}>{children}</p>;
     case "heading": {
-      const level = Math.min(6, (Number(node.attrs?.level) || 2) + shift);
+      const level = Math.min(
+        6,
+        (Number(node.attrs?.level) || 2) + context.shift
+      );
       const Heading = `h${level}` as "h2" | "h3" | "h4" | "h5" | "h6";
-      return <Heading style={style}>{children}</Heading>;
+      return (
+        <Heading id={context.ids.get(node)} style={style}>
+          {children}
+        </Heading>
+      );
     }
     case "bulletList":
     case "bullet_list":
@@ -99,16 +222,19 @@ function renderNode(node: ContentNode, shift: number): ReactNode {
       return <blockquote>{children}</blockquote>;
     case "codeBlock":
       return (
-        <pre
-          tabIndex={0}
-          data-language={
-            typeof node.attrs?.language === "string"
-              ? node.attrs.language
-              : undefined
-          }
-        >
-          <code>{children}</code>
-        </pre>
+        <div className="code-block">
+          <pre
+            tabIndex={0}
+            data-language={
+              typeof node.attrs?.language === "string"
+                ? node.attrs.language
+                : undefined
+            }
+          >
+            <code>{children}</code>
+          </pre>
+          <CopyCode />
+        </div>
       );
     case "horizontalRule":
       return <hr />;
@@ -116,18 +242,26 @@ function renderNode(node: ContentNode, shift: number): ReactNode {
       return <br />;
     case "image": {
       const { src, alt, caption } = node.attrs ?? {};
-      if (typeof src !== "string" || !src) return null;
+      if (!isPicture(src)) return null;
+      const { sizes, category } = context.figures;
+      const size = sizes?.get(src);
+      // Upright pictures stand beside the text, wide ones reach out of it
+      const upright = !!size && size.width < size.height * 1.1;
       return (
-        <figure>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={src}
-            alt={String(alt ?? "")}
-            loading="lazy"
-            decoding="async"
-          />
-          {caption ? <figcaption>{String(caption)}</figcaption> : null}
-        </figure>
+        <Figure
+          src={src}
+          alt={String(alt ?? "")}
+          category={category}
+          number={context.numbers.get(node) ?? 1}
+          facts={[caption ? String(caption) : category]}
+          ratio={size ? `${size.width} / ${size.height}` : "3 / 2"}
+          sizes={
+            upright
+              ? "(width < 45rem) 100vw, 320px"
+              : "(width < 64rem) 100vw, 880px"
+          }
+          className={upright ? "fig-side" : "fig-wide"}
+        />
       );
     }
     case "text":

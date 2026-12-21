@@ -46,6 +46,7 @@ async function findCard(path: string[]) {
         label: note.category?.name ?? "Note",
         title: note.title,
         value: formatDate(note.publishedAt ?? note.createdAt),
+        image: note.mainImage,
       }
     );
   }

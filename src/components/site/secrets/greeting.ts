@@ -14,7 +14,8 @@ Hello, Bună, Hola.
 
 You found the ground station (${station}). It runs on Next.js, React,
 three.js and Postgres, and the ISS above is in its real position.
-Press Cmd or Ctrl + K to look around, or ~ for something older.
+Press Cmd or Ctrl + K to look around, or ~ for the station console.
+Every note is also there as Markdown: add .md to its address.
 
 ${person.email}
 `,

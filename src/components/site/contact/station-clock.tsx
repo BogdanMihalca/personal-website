@@ -125,7 +125,7 @@ export function StationClock({
             ) : (
               <path
                 d={`M${x + 3} ${y - 7}a7 7 0 1 0 4 12.5 5.6 5.6 0 0 1-4-12.5z`}
-                fill="#eae7de"
+                                fill="var(--ink)"
               />
             ))}
         </svg>

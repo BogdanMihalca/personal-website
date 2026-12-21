@@ -40,7 +40,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
   const path = `/work/${item.slug}`;
   const meta = isProduct
     ? [item.platforms, "Indie product"]
-    : ["Client work, name withheld"];
+    : ["Client work, name kept private"];
 
   return (
     <article>
@@ -130,17 +130,11 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
           <ul className="grid gap-x-6 gap-y-6 md:grid-cols-2">
             {item.built.map((entry) =>
               typeof entry === "string" ? (
-                <li
-                  key={entry}
-                  className="border-t border-line pt-3 text-body"
-                >
+                <li key={entry} className="border-t border-line pt-3 text-body">
                   {entry}
                 </li>
               ) : (
-                <li
-                  key={entry.title}
-                  className="border-t border-line pt-4"
-                >
+                <li key={entry.title} className="border-t border-line pt-4">
                   <h3 className="text-lg font-semibold tracking-[-0.01em]">
                     {entry.title}
                   </h3>

@@ -59,9 +59,7 @@
 /* The dark values appear twice because CSS cannot share one block between
    a media query and an attribute. Keep both in step. */
 :root[data-theme="dark"],
-/* /contact is night from the top: its header joins in */
-.dusk,
-body:has(.comms) > header {
+.dusk {
   color-scheme: dark;
   --page: #071521;
   --surface: #0d2031;
@@ -131,8 +129,7 @@ body:has(.comms) > header {
 }
 
 /* The closing part of every page is sea-night in both themes */
-.dusk,
-body:has(.comms) > header {
+.dusk {
   background-color: var(--page);
   color: var(--ink);
 }

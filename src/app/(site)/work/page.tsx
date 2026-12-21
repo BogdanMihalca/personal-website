@@ -13,8 +13,10 @@ export default function WorkPage() {
         title="Work"
         intro="Products I built and run myself, then client work with the names taken out. Each one has the reasoning, not just the screenshots."
       />
-      <Products />
-      <CaseStudies />
+      <div className="work-page">
+        <Products />
+        <CaseStudies />
+      </div>
     </>
   );
 }
