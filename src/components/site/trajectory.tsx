@@ -37,7 +37,11 @@ export function Trajectory() {
           }
           className="arc-link block"
         >
-          <svg viewBox={`0 0 ${WIDTH} 165`} className="w-full" aria-hidden>
+          <svg
+            viewBox={`0 0 ${WIDTH} 165`}
+            className="w-full overflow-visible"
+            aria-hidden
+          >
             {stops.map(({ city }, i) => (
               <path
                 key={city}

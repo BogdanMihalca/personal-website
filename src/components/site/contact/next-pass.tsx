@@ -12,7 +12,7 @@ export function NextPass({ book }: { book: PassBook }) {
     <p className="label mt-4 text-muted">
       Next ISS pass {passTime(pass)} ·{" "}
       <span className="whitespace-nowrap text-ink">
-        <Countdown />
+        <Countdown book={book} />
       </span>
     </p>
   );

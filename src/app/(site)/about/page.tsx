@@ -15,6 +15,7 @@ import { Trajectory } from "@/components/site/trajectory";
 import { isOpen, journey } from "@/content/journey";
 import { work } from "@/content/work";
 import { daylight } from "@/lib/daylight";
+import { getPassBook } from "@/lib/iss";
 import { Breadcrumbs, fixedPageMetadata, JsonLd, personLd } from "@/lib/seo";
 import { home, person, siteUrl } from "@/site.config";
 
@@ -59,7 +60,8 @@ const facts: [string, ReactNode[]][] = [
   ],
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const book = await getPassBook();
   return (
     <>
       <Breadcrumbs trail={[["About", "/about"]]} />
@@ -145,7 +147,7 @@ export default function AboutPage() {
           <ul className="away mt-5">
             <CoffeeTile art={<CoffeeArt size={72} />} />
             <RunTile />
-            <SpaceTile art={<StationArt name="iss" size={72} />} />
+            <SpaceTile art={<StationArt name="iss" size={72} />} book={book} />
             <CityTile {...daylight()} />
           </ul>
         </section>

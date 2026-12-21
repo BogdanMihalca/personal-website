@@ -72,7 +72,9 @@ export function SoundToggle({ className }: { className?: string }) {
           <path d="M11 6l4 4M15 6l-4 4" />
         )}
       </svg>
-      Sounds <span aria-hidden>{on ? "on" : "off"}</span>
+      <span>
+        Sounds <span aria-hidden>{on ? "on" : "off"}</span>
+      </span>
     </button>
   );
 }

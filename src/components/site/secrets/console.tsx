@@ -77,6 +77,7 @@ export function Console({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const log = useRef<HTMLDivElement>(null);
+  const handedOff = useRef(false);
   const router = useRouter();
   const [lines, setLines] = useState<Line[]>(welcome);
   const [typed, setTyped] = useState<string[]>([]);
@@ -91,7 +92,9 @@ export function Console({ onClose }: { onClose: () => void }) {
     input.current?.focus();
     return () => {
       element?.close();
-      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      if (!handedOff.current && opener?.isConnected) {
+        opener.focus({ preventScroll: true });
+      }
     };
   }, []);
 
@@ -102,6 +105,7 @@ export function Console({ onClose }: { onClose: () => void }) {
   const say = (...more: Line[]) => setLines((now) => [...now, ...more]);
 
   const leave = (path: string) => {
+    handedOff.current = true;
     onClose();
     router.push(path);
   };
@@ -230,6 +234,7 @@ export function Console({ onClose }: { onClose: () => void }) {
         const city = journey.find(({ id }) => id === (arg || home.scene.pack));
         if (!city)
           return say({ text: "No such city on the route.", kind: "dim" });
+        handedOff.current = true;
         onClose();
         if (location.pathname === "/") return enterWorld(city.id);
         return router.push(worldHref(city.id));
@@ -247,9 +252,11 @@ export function Console({ onClose }: { onClose: () => void }) {
         });
       }
       case "xray":
+        handedOff.current = true;
         onClose();
         return (await import("./xray")).toggleXray();
       case "legacy":
+        handedOff.current = true;
         onClose();
         return (await import("./legacy")).goLegacy();
       case "sudo":

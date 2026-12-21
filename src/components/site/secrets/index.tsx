@@ -99,6 +99,7 @@ export function Secrets() {
       removeEventListener("click", onClick, true);
       removeEventListener("keydown", onKey);
       setCurrent(undefined); // another page closes it for good
+      window.dispatchEvent(new Event("station:navigate"));
     };
   }, [path]);
 

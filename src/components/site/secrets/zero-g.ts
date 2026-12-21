@@ -175,6 +175,7 @@ function start() {
     },
     { capture: true, signal }
   );
+  addEventListener("station:navigate", () => stop?.(), { signal });
   addEventListener(
     "keydown",
     (event) => {
@@ -204,8 +205,10 @@ function start() {
     events.abort();
     restore.remove();
     let timer = 0;
+    const finishEvents = new AbortController();
     const finish = () => {
       clearTimeout(timer);
+      finishEvents.abort();
       if (flushFinish === finish) flushFinish = undefined;
       for (const { original, visibility } of bodies) {
         if (visibility) original.style.visibility = visibility;
@@ -226,6 +229,9 @@ function start() {
       return;
     }
     flushFinish = finish;
+    addEventListener("station:navigate", finish, {
+      signal: finishEvents.signal,
+    });
     // Everything glides home, wherever the page has been scrolled to
     for (const body of bodies) {
       const home = body.original.getBoundingClientRect();

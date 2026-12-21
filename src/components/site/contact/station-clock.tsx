@@ -94,16 +94,16 @@ export function StationClock({
 
   return (
     <div>
-      <div className="flex items-end justify-between gap-4">
-        <div>
+      <div className="flex items-end justify-between gap-3 md:gap-4">
+        <div className="min-w-0">
           <p className="label text-muted">{label}</p>
-          <p className="num mt-1 text-[28px] leading-none whitespace-nowrap text-ink">
+          <p className="num mt-1 text-[23px] leading-none whitespace-nowrap text-ink md:text-[28px]">
             {time}
           </p>
         </div>
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="w-[150px] min-w-0 overflow-visible md:w-[180px]"
+          className="w-[116px] min-w-0 shrink overflow-visible md:w-[180px]"
           role="img"
           aria-label={
             hour === null ? "Sun and moon" : day ? "The sun is up" : "Night"

@@ -75,10 +75,14 @@ function repeats(heading: string, title: string) {
 export function prepare(content: unknown, title?: string) {
   const doc = parseContent(content);
   if (!doc) return null;
-  const [first, ...rest] = doc.content ?? [];
+  const nodes = doc.content ?? [];
+  const firstIndex = nodes.findIndex(
+    (node) => node.type !== "paragraph" || plainText(node).trim().length > 0
+  );
+  const first = firstIndex >= 0 ? nodes[firstIndex] : undefined;
   const body =
     title && first?.type === "heading" && repeats(plainText(first), title)
-      ? { ...doc, content: rest }
+      ? { ...doc, content: nodes.slice(firstIndex + 1) }
       : doc;
 
   const levels = headingLevels(body);
@@ -109,7 +113,8 @@ export function opening(content: unknown, length = 180): string | null {
     .map((node) => plainText(node).trim())
     .find(Boolean);
   if (!text || text.length <= length) return text ?? null;
-  return `${text.slice(0, text.lastIndexOf(" ", length))}…`;
+  const cut = text.lastIndexOf(" ", length);
+  return `${text.slice(0, cut > 0 ? cut : length)}…`;
 }
 
 /** The top-level headings of a post, for its contents */
@@ -257,8 +262,8 @@ function renderNode(node: ContentNode, context: Context): ReactNode {
           ratio={size ? `${size.width} / ${size.height}` : "3 / 2"}
           sizes={
             upright
-              ? "(width < 45rem) 100vw, 320px"
-              : "(width < 64rem) 100vw, 880px"
+              ? "(max-width: 719px) 100vw, 320px"
+              : "(max-width: 1023px) 100vw, 880px"
           }
           className={upright ? "fig-side" : "fig-wide"}
         />

@@ -5,6 +5,7 @@ import { NextPass } from "@/components/site/contact/next-pass";
 import { Scene } from "@/components/site/contact/scene";
 import { StationClock } from "@/components/site/contact/station-clock";
 import { CopyEmail } from "@/components/site/copy-email";
+import { EmailText } from "@/components/site/email-text";
 import { StationArt } from "@/components/site/spot-art";
 import { daylight } from "@/lib/daylight";
 import { getPassBook } from "@/lib/iss";
@@ -111,7 +112,7 @@ export default async function ContactPage() {
               href={`mailto:${person.email}`}
               className="desk-email mt-2 block font-display leading-[1.1] font-semibold tracking-[-0.025em] decoration-2 underline-offset-8 hover:underline"
             >
-              {person.email}
+              <EmailText />
             </a>
             <div className="mt-5">
               <CopyEmail email={person.email} />

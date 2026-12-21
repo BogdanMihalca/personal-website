@@ -14,7 +14,11 @@ function reveal() {
   const observer = new IntersectionObserver(
     (entries) => {
       entries
-        .filter((entry) => entry.isIntersecting)
+        .filter(
+          (entry) =>
+            entry.isIntersecting ||
+            entry.boundingClientRect.top <= window.innerHeight
+        )
         .forEach((entry, i) => {
           const element = entry.target as HTMLElement;
           element.style.setProperty("--reveal-delay", `${i * 30}ms`);
@@ -22,7 +26,7 @@ function reveal() {
           observer.unobserve(element);
         });
     },
-    { rootMargin: "1000000px 0px 0px" }
+    { rootMargin: "100000px 0px 0px 0px" }
   );
   for (const element of document.querySelectorAll<HTMLElement>(
     "[data-reveal]"
@@ -47,7 +51,7 @@ function countUp() {
   const frames = new Set<number>();
   const run = (element: Element) => {
     const text = element.textContent ?? "";
-    const goal = Number(text.replace(",", ""));
+    const goal = Number(text.replaceAll(",", ""));
     if (!Number.isInteger(goal)) return;
     // A year starts near itself, a distance like 1,689 at nothing
     const from = goal > 1000 && !text.includes(",") ? goal - 21 : 0;

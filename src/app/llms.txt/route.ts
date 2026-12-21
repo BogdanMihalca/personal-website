@@ -5,6 +5,9 @@ import { home, person, siteUrl } from "@/site.config";
 /** A short bio with the key pages, for AI assistants. See https://llmstxt.org */
 export const revalidate = 3600;
 
+const escapeLinkText = (text: string) =>
+  text.replace(/[\r\n]+/g, " ").replace(/\]/g, "\\]").trim();
+
 export async function GET() {
   // The summary still helps without the notes
   const notes = await getFeedNotes().catch(() => []);
@@ -14,7 +17,7 @@ export async function GET() {
 
 ## Products
 
-${products.map((item) => `- [${item.name}](${siteUrl}/work/${item.slug}): ${item.summary} Live at ${item.url}`).join("\n")}
+${products.map((item) => `- [${escapeLinkText(item.name)}](${siteUrl}/work/${item.slug}): ${item.summary} Live at ${item.url}`).join("\n")}
 
 ## Pages
 
@@ -28,7 +31,7 @@ ${products.map((item) => `- [${item.name}](${siteUrl}/work/${item.slug}): ${item
 
 Every note is also there as Markdown: add .md to its address.
 
-${notes.map(({ slug, title }) => `- [${title}](${siteUrl}/blog/${slug}.md)`).join("\n")}
+${notes.map(({ slug, title }) => `- [${escapeLinkText(title)}](${siteUrl}/blog/${slug}.md)`).join("\n")}
 `;
 
   return new Response(content, {

@@ -444,9 +444,11 @@ export function WealthDashDemo({
 
       <p role="status" aria-live={live} aria-atomic="true" className="sr-only">
         {live === "polite"
-          ? latestAdded
-            ? `Sorted ${latestAdded.merchant} into ${latestAdded.category}. Balance ${format(netWorth, whole)}.`
-            : `Showing ${tab} in ${currency}. Balance ${format(netWorth, whole)}.`
+          ? `${tab[0].toUpperCase()}${tab.slice(1)} in ${currency}. Balance ${format(netWorth, whole)}.${
+              latestAdded
+                ? ` Latest: ${latestAdded.merchant} (${latestAdded.category}).`
+                : ""
+            }`
           : ""}
       </p>
 

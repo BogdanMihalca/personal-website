@@ -26,18 +26,56 @@ const TURNSTILE_SRC =
 
 /** Loads Cloudflare Turnstile once. Only pages with a form ever call this. */
 function loadTurnstile(onReady: () => void, onBlocked: () => void) {
-  if (getTurnstile()) return onReady();
+  if (getTurnstile()) {
+    onReady();
+    return () => {};
+  }
   let script = document.querySelector<HTMLScriptElement>(
     `script[src="${TURNSTILE_SRC}"]`
   );
+  // A previous visit may have left a failed script tag that will never fire again
+  if (script?.dataset.failed) {
+    script.remove();
+    script = null;
+  }
   if (!script) {
     script = document.createElement("script");
     script.src = TURNSTILE_SRC;
     script.async = true;
     document.head.append(script);
   }
-  script.addEventListener("load", onReady, { once: true });
-  script.addEventListener("error", onBlocked, { once: true });
+  let settled = false;
+  const cleanup = () => {
+    clearTimeout(timeout);
+    script?.removeEventListener("load", handleLoad);
+    script?.removeEventListener("error", handleError);
+  };
+  const handleLoad = () => {
+    if (settled) return;
+    settled = true;
+    cleanup();
+    if (getTurnstile()) onReady();
+    else {
+      if (script) script.dataset.failed = "1";
+      onBlocked();
+    }
+  };
+  const handleError = () => {
+    if (settled) return;
+    settled = true;
+    if (script) script.dataset.failed = "1";
+    cleanup();
+    onBlocked();
+  };
+  const timeout = setTimeout(() => {
+    if (settled) return;
+    settled = true;
+    cleanup();
+    onBlocked();
+  }, PATIENCE);
+  script.addEventListener("load", handleLoad, { once: true });
+  script.addEventListener("error", handleError, { once: true });
+  return cleanup;
 }
 
 /** In development Cloudflare's key that always passes, so no domain is needed */
@@ -149,10 +187,16 @@ export function MessageForm({
   const token = useRef<string>(undefined);
   /** The spam check cannot run here, so the button writes an email instead */
   const [byEmail, setByEmail] = useState(false);
+  const byEmailRef = useRef(false);
+
+  const fallbackToEmail = () => {
+    byEmailRef.current = true;
+    setByEmail(true);
+  };
 
   const setStatus = (next: FormStatus) => {
     setOwnStatus(next);
-    onStatus?.(byEmail ? "email" : next);
+    onStatus?.(byEmailRef.current ? "email" : next);
   };
   useEffect(() => {
     if (byEmail) onStatus?.("email");
@@ -164,15 +208,16 @@ export function MessageForm({
 
     let left = false;
     let retried = false;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     // Its own error box would only confuse people, so the widget goes away
     const giveUp = () => {
       if (left) return;
       if (widgetId.current) getTurnstile()?.remove(widgetId.current);
       widgetId.current = undefined;
       token.current = undefined;
-      if (retried || !getTurnstile()) return setByEmail(true);
+      if (retried || !getTurnstile()) return fallbackToEmail();
       retried = true; // most hiccups are gone a moment later
-      setTimeout(render, 800);
+      retryTimer = setTimeout(render, 800);
     };
     const render = () => {
       if (left || !widget.current || widgetId.current) return;
@@ -193,9 +238,11 @@ export function MessageForm({
       });
       if (!widgetId.current) giveUp();
     };
-    loadTurnstile(render, giveUp);
+    const stopLoading = loadTurnstile(render, giveUp);
     return () => {
       left = true;
+      clearTimeout(retryTimer);
+      stopLoading();
       if (widgetId.current) getTurnstile()?.remove(widgetId.current);
       widgetId.current = undefined;
     };
@@ -236,10 +283,14 @@ export function MessageForm({
     // The check runs quietly and may still be busy
     for (
       let waited = 0;
-      widgetId.current && !token.current && waited < PATIENCE;
+      SITE_KEY && !byEmailRef.current && !token.current && waited < PATIENCE;
       waited += 200
     ) {
       await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    if (byEmailRef.current) {
+      setOwnStatus("idle");
+      return;
     }
 
     try {
@@ -265,7 +316,7 @@ export function MessageForm({
       }
       if (response.status === 403) {
         setOwnStatus("idle");
-        return setByEmail(true);
+        return fallbackToEmail();
       }
       // "Invalid email": the field that failed gets the line
       const failed = /^Invalid (name|email|message)$/.exec(
@@ -295,7 +346,8 @@ export function MessageForm({
     onInput: ({ currentTarget }: FormEvent<Field>) => {
       const problem = problemWith(currentTarget);
       currentTarget.setCustomValidity(currentTarget.value ? problem : "");
-      if (errors[name] && !problem) setErrors({ ...errors, [name]: undefined });
+      if (errors[name] && !problem)
+        setErrors((all) => ({ ...all, [name]: undefined }));
       if (status !== "idle" && status !== "sending") setStatus("idle");
     },
     // An empty field one only passed through is no mistake yet

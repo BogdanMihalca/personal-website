@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -60,6 +61,11 @@ export function Desk({ children }: { children: ReactNode }) {
 
   useEffect(() => () => clearTimeout(quiet.current), []);
 
+  const updateStatus = useCallback((next: FormStatus) => {
+    setStatus(next);
+    if (next === "sent") setBars(0); // the fields are empty again
+  }, []);
+
   return (
     <SignalContext
       value={{
@@ -67,10 +73,7 @@ export function Desk({ children }: { children: ReactNode }) {
         setTopic,
         bars,
         status,
-        setStatus: (next) => {
-          setStatus(next);
-          if (next === "sent") setBars(0); // the fields are empty again
-        },
+        setStatus: updateStatus,
       }}
     >
       <section
@@ -109,16 +112,17 @@ const news: Partial<Record<FormStatus, string>> = {
 /** The state of the station in words, with the bars of a phone */
 export function Readout() {
   const { topic, bars, status } = useSignal();
+  const activeBars = status === "email" ? 0 : bars;
   return (
     <p className="readout label">
       <MiniDish />
       <span className="bars" aria-hidden>
         {[1, 2, 3, 4].map((bar) => (
-          <i key={bar} data-on={bar <= bars || undefined} />
+          <i key={bar} data-on={bar <= activeBars || undefined} />
         ))}
       </span>
       <span>Freq · {topics[topic].frequency}</span>
-      <span>{news[status] ?? `Signal ${strength[bars]}`}</span>
+      <span>{news[status] ?? `Signal ${strength[activeBars]}`}</span>
     </p>
   );
 }

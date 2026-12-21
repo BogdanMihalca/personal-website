@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { away } from "@/content/away";
+import type { PassBook } from "@/lib/iss-passes";
 import { home, person } from "@/site.config";
 import { Countdown } from "../countdown";
 import { passTime, useNextPass } from "../use-pass";
@@ -124,16 +125,23 @@ export function RunTile() {
 
 const round = (value: number) => Math.round(value).toLocaleString("en-GB");
 
-export function SpaceTile({ art }: { art: ReactNode }) {
+export function SpaceTile({
+  art,
+  book,
+}: {
+  art: ReactNode;
+  book?: PassBook;
+}) {
   const [live, setLive] = useState("Listening for the station…");
   const [asked, setAsked] = useState(false);
-  const { pass } = useNextPass();
+  const { pass } = useNextPass(book);
   const root = useRef<HTMLSpanElement>(null);
 
   // Works out the orbit only while the card is on screen
   useEffect(() => {
     let timer: ReturnType<typeof setInterval> | undefined;
     let left = false;
+    let visible = false;
     let locate: Awaited<
       ReturnType<(typeof import("@/lib/iss-live"))["watchIss"]>
     >;
@@ -145,21 +153,23 @@ export function SpaceTile({ art }: { art: ReactNode }) {
         );
     };
     const observer = new IntersectionObserver(async ([{ isIntersecting }]) => {
+      visible = isIntersecting;
       clearInterval(timer);
       timer = undefined;
       if (!isIntersecting) return;
       try {
         locate ??= await (await import("@/lib/iss-live")).watchIss();
-        if (left || timer) return;
+        if (left || !visible || timer) return;
         update();
         timer = setInterval(update, 1000);
       } catch {
-        setLive("Orbit data is resting. Back soon.");
+        if (!left) setLive("Orbit data is resting. Back soon.");
       }
     });
     if (root.current) observer.observe(root.current);
     return () => {
       left = true;
+      visible = false;
       observer.disconnect();
       clearInterval(timer);
     };
@@ -177,7 +187,7 @@ export function SpaceTile({ art }: { art: ReactNode }) {
               Next pass {passTime(pass)}, look {pass.direction}, up to{" "}
               {pass.peak}°.{" "}
               <span className="num text-[13px] whitespace-nowrap text-ink">
-                <Countdown />
+                <Countdown book={book} />
               </span>
             </>
           ) : (

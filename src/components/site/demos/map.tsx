@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { RollingNumber } from "./rolling-number";
 
 // Illustration only: a made-up town, made-up bins, not a real route
@@ -217,6 +218,7 @@ export function MapDemo({
   onToggle,
   onPick,
 }: MapDemoProps) {
+  const maskId = useId();
   const entered = trip(bins);
   const bestOrder = shortestOrder(bins);
   const best = trip(bestOrder);
@@ -235,7 +237,7 @@ export function MapDemo({
       >
         <defs>
           {drawing && (
-            <mask id="map-draw" maskUnits="userSpaceOnUse">
+            <mask id={maskId} maskUnits="userSpaceOnUse">
               <path
                 d={entered.d}
                 pathLength={1}
@@ -270,7 +272,7 @@ export function MapDemo({
           strokeLinecap="round"
           strokeDasharray={optimised ? "1" : undefined}
           className={optimised ? "map-route-in" : undefined}
-          mask={drawing && !optimised ? "url(#map-draw)" : undefined}
+          mask={drawing && !optimised ? `url(#${maskId})` : undefined}
         />
         {/* The depot the truck leaves from and comes back to */}
         <g transform={`translate(${depotX} ${depotY})`}>

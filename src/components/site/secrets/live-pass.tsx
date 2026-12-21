@@ -48,7 +48,7 @@ export function LivePass({ onClose }: { onClose: () => void }) {
   }, []);
 
   const at = locate?.at(new Date(now));
-  const over = overhead.find(([start, end]) => now > start && now < end);
+  const over = overhead.find(([start, end]) => now >= start && now < end);
   const up = !!at && at.elevation > 0;
 
   const facts = [
@@ -66,6 +66,7 @@ export function LivePass({ onClose }: { onClose: () => void }) {
     <dialog
       ref={dialog}
       aria-label="ISS, live"
+      data-lenis-prevent
       className="live-pass"
       onCancel={(event) => {
         event.preventDefault();

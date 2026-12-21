@@ -26,24 +26,30 @@ export function useShowcase(
     const timers: ReturnType<typeof setTimeout>[] = [];
     const stop = new AbortController();
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let started = false;
+    let takenOver = false;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting) return;
+        if (!entry.isIntersecting || takenOver) return;
         observer.disconnect();
-        play((delay, step) => timers.push(setTimeout(step, delay)));
+        started = true;
+        play((delay, step) => {
+          if (!takenOver) timers.push(setTimeout(step, delay));
+        });
       },
       { threshold: VISIBLE }
     );
     if (!still) observer.observe(element);
 
     const takeOver = () => {
+      takenOver = true;
       stop.abort();
       observer.disconnect();
       setInUse(true);
-      if (timers.length === 0) return;
       timers.forEach(clearTimeout);
-      settle();
+      timers.length = 0;
+      if (started) settle();
     };
     for (const type of ["touchstart", "pointerdown", "click", "keydown"]) {
       element.addEventListener(type, takeOver, {

@@ -70,7 +70,8 @@ export function useNextPass(initial?: PassBook): NextPass {
   return {
     pass,
     known: !!current?.passes,
-    left: pass && time ? Math.max(0, (pass.start - time) / 1000) : null,
+    left:
+      pass && time ? Math.max(0, Math.ceil((pass.start - time) / 1000)) : null,
   };
 }
 

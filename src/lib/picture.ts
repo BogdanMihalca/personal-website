@@ -16,6 +16,9 @@ function canResize(src: string) {
 export const isPicture = (src: unknown): src is string =>
   typeof src === "string" && /^(https?:\/\/|\/(?![/\\]))/i.test(src.trim());
 
+/** Minimum width kept in srcSet so card thumbnails never pick the 32px preview. */
+const MIN_SRCSET_WIDTH = 256;
+
 /** The size attributes of a picture, and one tiny copy to show while it loads. */
 export function picture(src: string, sizes: string, width = 1536) {
   if (!canResize(src)) return { src };
@@ -26,7 +29,19 @@ export function picture(src: string, sizes: string, width = 1536) {
     height: width,
     sizes,
   });
-  return { src: props.src, srcSet: props.srcSet, sizes, tiny: small(src, 32) };
+  const srcSet = props.srcSet
+    ?.split(", ")
+    .filter((entry) => {
+      const match = /\s(\d+)w$/.exec(entry);
+      return !match || Number(match[1]) >= MIN_SRCSET_WIDTH;
+    })
+    .join(", ");
+  return {
+    src: props.src,
+    srcSet: srcSet || props.srcSet,
+    sizes,
+    tiny: small(src, 32),
+  };
 }
 
 /** One resized copy. The width has to be one that next/image offers. */

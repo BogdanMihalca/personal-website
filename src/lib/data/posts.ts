@@ -88,7 +88,10 @@ async function updatePostStatus(postId: number, status: PostStatus) {
             data: {
                 status,
                 published: status === "PUBLISHED",
-                publishedAt: status === "PUBLISHED" ? new Date() : post.publishedAt,
+                publishedAt:
+                    status === "PUBLISHED"
+                        ? (post.publishedAt ?? new Date())
+                        : post.publishedAt,
             },
         });
 

@@ -35,10 +35,10 @@ let title = "";
 /** Another tab is open: say so, and take the title back on return */
 function onVisibility() {
   if (document.hidden) {
-    title = document.title;
+    if (document.title !== LOST) title = document.title;
     document.title = LOST;
   } else {
-    if (document.title === LOST) document.title = title;
+    if (title && document.title === LOST) document.title = title;
     showIcon();
     window.paintSky?.();
   }

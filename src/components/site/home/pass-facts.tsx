@@ -21,7 +21,7 @@ export function PassFacts({ book }: { book: PassBook }) {
       <p className="mt-1 text-sm text-muted lg:hidden">
         <b className="font-medium text-ink">{passTime(pass)}</b> ·{" "}
         <span className="num text-xs leading-none text-ink">
-          <Countdown />
+          <Countdown book={book} />
         </span>{" "}
         · {minutes} · look {pass.direction}
       </p>
@@ -31,7 +31,7 @@ export function PassFacts({ book }: { book: PassBook }) {
             {passTime(pass)}
           </p>
           <p className="num text-[15px] text-ink">
-            <Countdown />
+            <Countdown book={book} />
           </p>
         </div>
         <p className="text-sm text-muted">

@@ -329,6 +329,8 @@ export const refreshNote = (slug: string) => revalidatePath(`/blog/${slug}`);
 /** Call after any change to a post, so cached pages do not wait for the hour. */
 export function refreshNotes(...slugs: (string | undefined)[]) {
   revalidatePath("/");
+  revalidatePath("/blog");
+  revalidatePath("/(site)/blog/category/[slug]", "page");
   revalidatePath("/sitemap.xml");
   revalidatePath("/blog/rss.xml");
   revalidatePath("/blog/notes.json");

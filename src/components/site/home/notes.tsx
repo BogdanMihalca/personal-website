@@ -32,7 +32,7 @@ export function Notes({ lead, notes, total }: HomeNotes) {
           <div className="max-lg:mb-6">
             <CardPicture
               note={lead}
-              sizes="(width < 64rem) calc(100vw - 96px), 480px"
+              sizes="(max-width: 1023px) calc(100vw - 96px), 480px"
             />
           </div>
           <div>

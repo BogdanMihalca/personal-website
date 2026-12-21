@@ -139,6 +139,7 @@
   --breakpoint-*: initial;
   --breakpoint-md: 45rem; /* 720px: phone to tablet type and padding */
   --breakpoint-lg: 64rem; /* 1024px: the 12-column channel grid */
+  --breakpoint-xl: 80rem; /* 1280px: wide single-row bars and side rails */
 }
 
 @theme inline {

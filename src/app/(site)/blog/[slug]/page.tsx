@@ -201,7 +201,7 @@ export default async function NotePage({ params }: NotePageProps) {
             number={1}
             facts={[note.category?.name, formatDate(date), minutes]}
             ratio="16 / 9"
-            sizes="(width < 64rem) 100vw, 1000px"
+            sizes="(max-width: 1023px) 100vw, 1000px"
             eager
             className="note-figure col-span-10 col-start-3"
           />
@@ -370,7 +370,7 @@ export default async function NotePage({ params }: NotePageProps) {
                   <li key={other.slug} className="start-card plate group">
                     <CardPicture
                       note={other}
-                      sizes="(width < 45rem) 100vw, 420px"
+                      sizes="(max-width: 719px) 100vw, 420px"
                       bare
                     />
                     <h3 className="mt-2 mb-3 text-[19px] leading-snug tracking-[-0.012em]">

@@ -1,9 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export function CopyEmail({ email }: { email: string }) {
   const [label, setLabel] = useState("Copy email");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   async function copy() {
     try {
@@ -12,7 +15,8 @@ export function CopyEmail({ email }: { email: string }) {
     } catch {
       setLabel("Copy failed");
     }
-    setTimeout(() => setLabel("Copy email"), 2500);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setLabel("Copy email"), 2500);
   }
 
   return (

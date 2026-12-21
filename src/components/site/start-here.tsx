@@ -19,7 +19,7 @@ export function StartHere({ notes }: { notes: StartNote[] }) {
           <li key={note.slug} className="start-card plate group">
             <CardPicture
               note={note}
-              sizes="(width < 45rem) 320px, (width < 82rem) 33vw, 400px"
+              sizes="(max-width: 719px) 320px, (max-width: 1311px) 33vw, 400px"
               bare
             />
             <p className="meta mt-3 text-muted">{note.category}</p>

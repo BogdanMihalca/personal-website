@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { incrementShareCount } from "@/lib/db-actions/post-actions";
 
 /** The phone's share sheet where there is one, otherwise the link is copied */
@@ -14,6 +14,9 @@ export function ShareLink({
   path: string;
 }) {
   const [label, setLabel] = useState("Share");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   async function share() {
     const url = window.location.origin + path;
@@ -23,11 +26,16 @@ export function ShareLink({
       } else {
         await navigator.clipboard.writeText(url);
         setLabel("Link copied");
-        setTimeout(() => setLabel("Share"), 2500);
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => setLabel("Share"), 2500);
       }
     } catch (error) {
       // Closing the share sheet is not a problem worth a message
-      if ((error as Error).name !== "AbortError") setLabel("Couldn't share");
+      if ((error as Error).name !== "AbortError") {
+        setLabel("Couldn't share");
+        clearTimeout(timer.current);
+        timer.current = setTimeout(() => setLabel("Share"), 2500);
+      }
       return;
     }
     incrementShareCount(postId).catch(() => {});

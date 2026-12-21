@@ -19,7 +19,7 @@ const parts: [selector: string, name: string][] = [
   [".arc-card", "Trajectory"],
   [".spine", "Timeline"],
   [".desk-form", "DeskForm"],
-  [".station", "Station"],
+  [".station-sheet", "Station"],
   [".note-figure", "Figure"],
   [".rail", "ChapterRail"],
   [".summary", "TransmissionSummary"],
@@ -36,7 +36,6 @@ export function toggleXray() {
   if (stop) return stop();
 
   const root = document.documentElement;
-  const path = location.pathname;
   const layer = document.createElement("div");
   layer.className = "xray";
   // The same classes as every section, so these are the real columns
@@ -74,6 +73,9 @@ export function toggleXray() {
   const resized = new ResizeObserver(draw);
   resized.observe(document.body);
   const events = new AbortController();
+  addEventListener("station:navigate", () => stop?.(), {
+    signal: events.signal,
+  });
   addEventListener(
     "keydown",
     (event) => {
@@ -83,13 +85,9 @@ export function toggleXray() {
     { signal: events.signal }
   );
   end.addEventListener("click", () => stop?.());
-  const left = setInterval(() => {
-    if (location.pathname !== path) stop?.();
-  }, 300);
 
   stop = () => {
     stop = undefined;
-    clearInterval(left);
     events.abort();
     resized.disconnect();
     layer.remove();

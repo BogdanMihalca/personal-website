@@ -18,15 +18,22 @@ export function FrameKeeper() {
       const frame = image.closest<HTMLElement>("[data-frame]");
       if (frame) frame.dataset.lost = "";
     };
-    // Some may have failed before this script was here
+    const reveal = (image: EventTarget | null) => {
+      if (!(image instanceof HTMLImageElement) || !image.naturalWidth) return;
+      const view = image.closest<HTMLElement>(".frame-view");
+      if (view) view.dataset.loaded = "";
+    };
+    // Some may have finished or failed before this script was here
     document
       .querySelectorAll<HTMLImageElement>("[data-frame] img")
       .forEach((image) => {
-        if (image.complete && image.currentSrc && !image.naturalWidth)
-          drop(image);
+        if (!image.complete) return;
+        if (image.naturalWidth) reveal(image);
+        else if (image.currentSrc) drop(image);
       });
 
     const onError = (event: Event) => drop(event.target);
+    const onLoad = (event: Event) => reveal(event.target);
     const onClick = (event: MouseEvent) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.button)
         return;
@@ -46,11 +53,13 @@ export function FrameKeeper() {
         () => location.assign(link.href) // offline
       );
     };
-    // Errors do not bubble, so they are caught on the way down
+    // Load and error do not bubble, so they are caught on the way down
     addEventListener("error", onError, true);
+    addEventListener("load", onLoad, true);
     addEventListener("click", onClick);
     return () => {
       removeEventListener("error", onError, true);
+      removeEventListener("load", onLoad, true);
       removeEventListener("click", onClick);
     };
   }, []);

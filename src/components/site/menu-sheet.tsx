@@ -9,6 +9,7 @@ export function MenuSheet({ children }: { children: ReactNode }) {
     <div
       id="menu"
       popover="auto"
+      data-lenis-prevent
       className="menu-sheet"
       onClick={(event) => {
         if ((event.target as Element).closest("a")) {

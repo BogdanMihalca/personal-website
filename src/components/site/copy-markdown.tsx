@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { copyLater, noteAsMarkdown, siteAsMarkdown } from "./copy-later";
 
 /** Copies a note as Markdown, or without a path the whole site in brief. */
@@ -12,6 +12,9 @@ export function CopyMarkdown({
   className?: string;
 }) {
   const [label, setLabel] = useState("Copy as Markdown");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   async function copy() {
     try {
@@ -20,7 +23,8 @@ export function CopyMarkdown({
     } catch {
       setLabel("Couldn't copy");
     }
-    setTimeout(() => setLabel("Copy as Markdown"), 2500);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setLabel("Copy as Markdown"), 2500);
   }
 
   return (

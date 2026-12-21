@@ -25,13 +25,14 @@ function followChapters() {
     const current = tops.findLastIndex((top) => top <= line);
     chapters.forEach(({ item, link }, i) => {
       const bottom = tops[i + 1] ?? end;
+      const span = Math.max(1, bottom - tops[i]);
       const share =
         i < current
           ? 1
           : i > current
             ? 0
-            : (line - tops[i]) / (bottom - tops[i]);
-      item.style.setProperty("--read", String(Math.min(1, share)));
+            : Math.max(0, Math.min(1, (line - tops[i]) / span));
+      item.style.setProperty("--read", String(share));
       item.dataset.state =
         i === current ? "active" : i < current ? "passed" : "";
       if (i === current) {

@@ -2,12 +2,15 @@ import "./legacy.css";
 
 const SECONDS = 10;
 let timer: ReturnType<typeof setTimeout> | undefined;
+let events: AbortController | undefined;
 
 function revertLegacy() {
   if (timer !== undefined) {
     clearTimeout(timer);
     timer = undefined;
   }
+  events?.abort();
+  events = undefined;
   delete document.documentElement.dataset.legacy;
   document
     .querySelectorAll(".legacy-badge")
@@ -24,5 +27,15 @@ export function goLegacy() {
   badge.textContent = `MBC_v1.0 · back to the present in ${SECONDS} s`;
   document.body.append(badge);
   root.dataset.legacy = "";
+  events = new AbortController();
+  addEventListener("station:navigate", revertLegacy, { signal: events.signal });
+  addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key === "Escape" && !document.querySelector("dialog[open]"))
+        revertLegacy();
+    },
+    { signal: events.signal }
+  );
   timer = setTimeout(revertLegacy, SECONDS * 1000);
 }

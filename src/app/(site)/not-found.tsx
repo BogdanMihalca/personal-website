@@ -46,13 +46,15 @@ export default function NotFound() {
         <Link href="/blog" prefetch={false} className="btn">
           Read the notes
         </Link>
-        <a
-          href={worldHref(home.scene.pack ?? "")}
-          className="text-link ml-2 text-[15px]"
-        >
-          Or wander {home.city} in 3D
-          <Arrow />
-        </a>
+        {home.scene.pack && (
+          <a
+            href={worldHref(home.scene.pack)}
+            className="text-link ml-2 text-[15px]"
+          >
+            Or wander {home.city} in 3D
+            <Arrow />
+          </a>
+        )}
       </div>
     </PageHeader>
   );
