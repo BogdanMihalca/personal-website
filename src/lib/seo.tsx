@@ -82,6 +82,10 @@ export const personLd = {
   ...personRef,
   jobTitle: person.role,
   email: `mailto:${person.email}`,
+  ...(person.portrait && { image: siteUrl + person.portrait.src }),
+  // Both degrees, as the timeline on the about page lists them
+  alumniOf: { "@type": "CollegeOrUniversity", name: "University of Oradea" },
+  knowsLanguage: person.languages.map((code) => code.toLowerCase()),
   address: {
     "@type": "PostalAddress",
     addressLocality: home.city,
