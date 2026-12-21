@@ -1,4 +1,4 @@
-import { person, station } from "@/site.config";
+import { person } from "@/site.config";
 
 const art = String.raw`
         .            *                 .
@@ -16,13 +16,13 @@ const bold = "font-family:monospace;font-weight:bold";
 // Runs once, when the module loads
 console.log(
   `%c${art}%c
-Hello, Bună, Hola. You opened the console, so you are one of us.
+Hello, Bună, Hola.
 
-This is ${station}: a ground station that happens to be a portfolio.
-Next.js, React, three.js and Postgres. The ISS overhead is where it
-really is, right now.
+I'm ${person.firstName}. I build web things in Barcelona, and this site is
+one of them: Next.js, React, three.js and a Postgres database. The ISS
+up there is the real one, by the way. It moves when it does.
 
-%cThings that are not in the menu:%c
+%cSince you're poking around, a few things not in the menu:%c
   ~  or type gs        the station console (it knows sudo)
   Cmd / Ctrl + K       look around
   Alt + X              x-ray: what each part of the page is made of
