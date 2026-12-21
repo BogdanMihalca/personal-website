@@ -26,7 +26,7 @@ export const oradea: CityConfig = {
     target: [-4.6, 2.9, -4],
   },
   pins: [
-    photoPin("oradea", "unirii", "Piața Unirii", "Old Town", [-5.6, 0.7, 4.9]),
+    photoPin("oradea", "unirii", "Piața Unirii", "Old Town", [-5.2, 0.7, 6.4]),
     photoPin(
       "oradea",
       "river",
@@ -46,7 +46,7 @@ export const oradea: CityConfig = {
       "classroom",
       "The classroom",
       "Str. Roman Ciorogariu",
-      [-2.3, 1.5, -8.9]
+      [-4, 1.5, -8.9]
     ),
     {
       ...photoPin(
@@ -63,7 +63,7 @@ export const oradea: CityConfig = {
       "cafe-republicii",
       "An espresso on Republicii",
       "Calea Republicii",
-      [-0.35, 0.9, -5.35],
+      [1.05, 0.9, -5.35],
       "Espresso",
       "Outside, with the whole street walking by"
     ),
@@ -83,7 +83,7 @@ export const oradea: CityConfig = {
       },
       title: "A clock for the moon",
       neighborhood: "Piața Unirii",
-      position: [0.9, 2, 8.1],
+      position: [-0.2, 1.7, 9.5],
       // From the square, or one would only see the side of the tower
       cameraOffset: [-7.5, 2.4, 1.4],
       summary:
@@ -121,7 +121,7 @@ export const oradea: CityConfig = {
       },
       title: "Under stained glass",
       neighborhood: "Piața Unirii",
-      position: [0.9, 1.9, 3.3],
+      position: [0.9, 1.9, 6.3],
       summary:
         "The Black Eagle Palace was built from 1907 to 1909. The glass passage runs through it from street to street.",
     },
@@ -211,7 +211,7 @@ export const oradea: CityConfig = {
   ],
   soundscape: [
     { stem: "river", at: [-1, 0.4], level: 1 },
-    { stem: "bells", at: [-2, 7], level: 0.6 },
-    { stem: "cafe", at: [0, -6.4], level: 0.6 },
+    { stem: "bells", at: [-3, 8], level: 0.6 },
+    { stem: "cafe", at: [1.2, -6.4], level: 0.6 },
   ],
 };

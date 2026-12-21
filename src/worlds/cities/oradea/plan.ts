@@ -20,21 +20,29 @@ export const along = (from: number, to: number, away: number, steps = 40) =>
     return [x, river(x) + away];
   });
 
-// The map is the one of the real city, pressed together: north is up. From west
-// to east the bridges are Decebal, Sfântul Ladislau, Intelectualilor and Dacia.
-export const UNIRII: Spot = [-4.7, 4.5];
-/** At the north-west corner of the square, by the river */
-export const CITY_HALL: Spot = [-8, 1.75];
-/** On its east side */
-export const EAGLE: Spot = [0.1, 4.05];
-export const EAGLE_TURN = -1.02;
-/** And on the corner south of the palace, with the tower towards the square */
-export const MOON_CHURCH: Spot = [-1.1, 8.3];
-export const MOON_TURN = 0.28;
-export const SYNAGOGUE: Spot = [3.05, 3.75];
-/** Across the river, looking down the bridge */
-export const THEATRE: Spot = [-4.7, -5.9];
-export const COLLEGE: Spot = [-3.7, -9.4];
+// The map is the one of the real city, pressed together: north is up. The old
+// town follows one grid, and here that grid lies along the axes. The tram runs
+// past the north end of the square, with City Hall and Saint Ladislaus on the
+// river side of it. From west to east the bridges are Decebal, Sfântul
+// Ladislau, Intelectualilor and Dacia.
+export const UNIRII: Spot = [-4.85, 6.1];
+export const SQUARE_SIZE: Spot = [4.2, 4.9];
+/** North-west of the square, by the river */
+export const CITY_HALL: Spot = [-8.65, 1.75];
+/** Between the tram and the river, right by the bridge */
+export const LADISLAUS: Spot = [-6.05, 1.85];
+/** On the west side of the square: the bishop's palace, then his cathedral */
+export const BISHOP: Spot = [-8.35, 5.15];
+export const NICHOLAS: Spot = [-8, 7.85];
+/** On its east side, one wing along the square and one along the street south */
+export const EAGLE: Spot = [-0.1, 6.45];
+/** And at the south-east corner, with the tower towards the square */
+export const MOON_CHURCH: Spot = [-1.75, 9.5];
+export const MOON_SCALE = 0.95;
+export const SYNAGOGUE: Spot = [2.65, 3.75];
+/** Across the river, east of the bridge, looking south over its own square */
+export const THEATRE: Spot = [-3.2, -6];
+export const COLLEGE: Spot = [-5.4, -9.4];
 export const STATION: Spot = [0.2, -13.5];
 export const CITADEL: Spot = [11.3, 6.3];
 /** The hills begin in the north-east. The west is the flat Crișana plain. */
@@ -44,7 +52,7 @@ export const PAVILION: Spot = [14.2, -10.6];
 export const BRIDGE = {
   decebal: -21,
   ladislau: -4.5,
-  walkers: 3.3,
+  walkers: 4.2,
   dacia: 7.3,
 };
 
@@ -52,17 +60,17 @@ export const BRIDGE = {
 export const TRAM: Spot[] = [
   [-21, -1.6],
   [-21, 0.9],
-  [-20.2, 3.2],
-  [-17.5, 4.1],
-  [-13, 3.9],
-  [-10, 3.7],
-  [-8.4, 4.4],
-  [-7.6, 6],
-  [-5.6, 6.9],
-  [-3, 6.85],
-  [-0.4, 6.75],
-  [1.6, 6.3],
-  [3.4, 5.4],
+  [-20.2, 3],
+  [-17.5, 3.8],
+  [-13.5, 3.5],
+  [-10.5, 3.1],
+  [-7.5, 3.02],
+  [-4.5, 3.02],
+  [-1.6, 3.12],
+  [0.2, 3.5],
+  [1.4, 4.45],
+  [2.6, 5.15],
+  [3.9, 5.3],
   [5.4, 5.05],
   [6.8, 4.5],
   [7.3, 3.3],
@@ -80,11 +88,11 @@ export const TRAM: Spot[] = [
 ];
 /** The corso, for people on foot */
 export const REPUBLICII: Spot[] = [
-  [-3, -4.4],
-  [-1.6, -5.8],
-  [0, -7.4],
-  [1.6, -9],
-  [3, -10.5],
+  [-1.4, -4.4],
+  [-0.2, -5.8],
+  [1.3, -7.4],
+  [2.7, -8.8],
+  [3.9, -10.2],
 ];
 export const NORTH_ROAD = along(WEST, EAST, -2.9, 24);
 export const SOUTH_ROAD: Spot[] = [
@@ -101,7 +109,7 @@ export const SOUTH_ROAD: Spot[] = [
 export const LADISLAU_ROAD: Spot[] = [
   [-4.5, -3.9],
   [-4.5, -1],
-  [-4.5, 2.7],
+  [-4.5, 2.95],
 ];
 /** Up the hill in hairpins, to the terrace */
 export const ZIGZAG: Spot[] = [

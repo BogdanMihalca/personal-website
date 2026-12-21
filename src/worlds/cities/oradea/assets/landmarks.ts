@@ -60,14 +60,14 @@ const roof = (
 });
 
 /**
- * The Black Eagle Palace. Two wings with curved gables, and between them the
+ * The Black Eagle Palace. Wings with curved gables, and between them the
  * passage under a roof of stained glass. The glass has a lamp above 5.
  */
 export function blackEagle() {
   const PINK = "#e9b9a4";
   const parts: Part[] = [];
-  const wing = (x: number, width: number, color: string) => {
-    parts.push(
+  const wing = (x: number, width: number, color: string, to = parts) => {
+    to.push(
       { geometry: box(width, 1.05, 1.5, 0.06), color, at: [x, 0, 0] },
       {
         geometry: box(width + 0.06, 0.05, 1.56, 0.015),
@@ -95,7 +95,7 @@ export function blackEagle() {
     const gables = Math.max(1, Math.round(width / 0.7));
     for (let i = 0; i < gables; i += 1) {
       const gx = x + ((i + 0.5) / gables - 0.5) * width;
-      parts.push(
+      to.push(
         {
           geometry: new CylinderGeometry(0.27, 0.27, 0.12, 20).rotateX(
             Math.PI / 2
@@ -124,6 +124,14 @@ export function blackEagle() {
   };
   wing(-1.12, 1.5, PINK);
   wing(1.02, 1.3, "#efd3a8");
+  // The third wing stands along the square, and looks west over it
+  const west: Part[] = [];
+  wing(0, 1.9, PINK, west);
+  parts.push({
+    geometry: paint(west),
+    at: [-1.12, 0, -1.7],
+    turn: [0, -Math.PI / 2, 0],
+  });
   // The passage: an arch, and over it the glass
   parts.push(
     { geometry: box(0.76, 0.95, 1.3, 0.04), color: CREAM, at: [0, 0, 0] },
@@ -180,12 +188,16 @@ export function blackEagle() {
     }))
   );
   // Round corner towers
-  for (const x of [-1.84, 1.64]) {
+  for (const [x, z] of [
+    [-1.84, 0.62],
+    [1.64, 0.62],
+    [-1.74, -2.52],
+  ]) {
     parts.push(
       {
         geometry: new CylinderGeometry(0.21, 0.21, 1.3, 16),
         color: x < 0 ? PINK : "#efd3a8",
-        at: [x, 0.65, 0.62],
+        at: [x, 0.65, z],
         lamp: 0.25,
       },
       {
@@ -197,7 +209,7 @@ export function blackEagle() {
           [0.001, 0.56],
         ]),
         color: SLATE,
-        at: [x, 1.3, 0.62],
+        at: [x, 1.3, z],
       }
     );
   }
@@ -243,8 +255,9 @@ export function cityHall() {
       lamp: 0.8,
     });
   }
-  const at = 0.85;
-  const back = -0.28;
+  // West of the middle, on the river side
+  const at = -0.55;
+  const back = -0.42;
   parts.push(
     {
       geometry: box(0.5, 2.7, 0.5, 0.05),
@@ -298,7 +311,7 @@ export function cityHall() {
   return paint(parts);
 }
 /** The middle of the clock, seen from the foot of City Hall */
-export const CLOCK: Triple = [0.85, 2.33, -0.01];
+export const CLOCK: Triple = [-0.55, 2.33, -0.15];
 
 /** One hand of the clock, pointing up */
 export const clockHand = (length: number, width: number) =>
@@ -529,6 +542,216 @@ export function moonBall() {
   ball.setAttribute("color", new Float32BufferAttribute(color, 3));
   ball.setAttribute("lamp", new Float32BufferAttribute(lamp, 1));
   return paint([{ geometry: ball }]);
+}
+
+/**
+ * A baroque church along x with one tower at its west end, whose helmet of
+ * copper stands in tiers.
+ */
+function baroque({
+  wall,
+  roof: tiles,
+  helmet,
+  long,
+  tall,
+}: {
+  wall: string;
+  roof: string;
+  helmet: string;
+  long: number;
+  tall: number;
+}) {
+  const TRIM = "#fffaf0";
+  const WIDE = 0.68;
+  const west = -long / 2;
+  const tower = west + 0.24;
+  const parts: Part[] = [
+    {
+      geometry: box(long - 0.3, 0.74, WIDE, 0.03),
+      color: wall,
+      at: [0.1, 0, 0],
+      lamp: 0.22,
+    },
+    {
+      geometry: box(long - 0.26, 0.05, WIDE + 0.06, 0.015),
+      color: TRIM,
+      at: [0.1, 0.71, 0],
+      lamp: 0.35,
+    },
+    roof(long - 0.32, WIDE + 0.02, 0.36, tiles, [0.1, 0.75, 0]),
+    // The apse, towards the east
+    {
+      geometry: new CylinderGeometry(0.29, 0.29, 0.66, 16),
+      color: wall,
+      at: [long / 2 - 0.08, 0.33, 0],
+      lamp: 0.22,
+    },
+    {
+      geometry: new ConeGeometry(0.33, 0.28, 16),
+      color: tiles,
+      at: [long / 2 - 0.08, 0.8, 0],
+    },
+    // The tower
+    {
+      geometry: box(0.46, tall, 0.46, 0.03),
+      color: wall,
+      at: [tower, 0, 0],
+      lamp: 0.35,
+    },
+    ...[0.76, tall - 0.04].map((y): Part => ({
+      geometry: box(0.52, 0.05, 0.52, 0.015),
+      color: TRIM,
+      at: [tower, y, 0],
+      lamp: 0.5,
+    })),
+    {
+      geometry: turned(
+        [
+          [0.27, 0],
+          [0.26, 0.05],
+          [0.17, 0.16],
+          [0.13, 0.2],
+          [0.13, 0.36],
+          [0.19, 0.39],
+          [0.17, 0.46],
+          [0.08, 0.54],
+          [0.075, 0.66],
+          [0.11, 0.69],
+          [0.04, 0.8],
+          [0.02, 0.9],
+          [0.001, 1.08],
+        ],
+        12
+      ),
+      color: helmet,
+      at: [tower, tall, 0],
+      lamp: 0.12,
+    },
+  ];
+  // Arched windows on both long sides, and those of the bells
+  const count = Math.round((long - 0.75) / 0.27);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < count; i += 1) {
+      const x = tower + 0.42 + i * 0.27;
+      parts.push(
+        {
+          geometry: new BoxGeometry(0.1, 0.24, 0.02),
+          color: WINDOW,
+          at: [x, 0.38, (side * WIDE) / 2],
+          lamp: 1.7,
+        },
+        {
+          geometry: new CylinderGeometry(0.05, 0.05, 0.02, 12).rotateX(
+            Math.PI / 2
+          ),
+          color: WINDOW,
+          at: [x, 0.5, (side * WIDE) / 2],
+          lamp: 1.7,
+        }
+      );
+    }
+  }
+  for (const i of [0, 1, 2, 3]) {
+    const angle = (i * Math.PI) / 2;
+    parts.push({
+      geometry: new BoxGeometry(0.13, 0.3, 0.02),
+      color: WINDOW,
+      at: [
+        tower + Math.sin(angle) * 0.235,
+        tall - 0.3,
+        Math.cos(angle) * 0.235,
+      ],
+      turn: [0, angle, 0],
+      lamp: 1.6,
+    });
+  }
+  return paint(parts);
+}
+
+/** Pale yellow under green copper, between the tram and the river */
+export const saintLadislaus = () =>
+  baroque({
+    wall: "#f1e6ae",
+    roof: "#7fa980",
+    helmet: "#4f8a68",
+    long: 1.95,
+    tall: 1.5,
+  });
+
+export const saintNicholas = () =>
+  baroque({
+    wall: "#f2e2bd",
+    roof: "#9a5540",
+    helmet: "#3f5f57",
+    long: 2.3,
+    tall: 1.42,
+  });
+
+/**
+ * The palace of the Greek Catholic bishop: brick with pale trim, stepped gables
+ * over the square, and a round corner tower under a spire.
+ */
+export function bishopsPalace() {
+  const BRICK = "#c0714f";
+  const TRIM = "#f3ddb6";
+  const TILES = "#7d4a3a";
+  const parts: Part[] = [
+    { geometry: box(1.9, 0.86, 1.5, 0.04), color: BRICK, lamp: 0.22 },
+    ...[0.42, 0.82].map((y): Part => ({
+      geometry: box(1.94, 0.05, 1.54, 0.015),
+      color: TRIM,
+      at: [0, y, 0],
+      lamp: 0.4,
+    })),
+    roof(1.86, 1.46, 0.42, TILES, [0, 0.86, 0]),
+    {
+      geometry: new CylinderGeometry(0.2, 0.2, 1.2, 14),
+      color: BRICK,
+      at: [0.92, 0.6, 0.72],
+      lamp: 0.3,
+    },
+    {
+      geometry: new CylinderGeometry(0.23, 0.23, 0.06, 14),
+      color: TRIM,
+      at: [0.92, 1.2, 0.72],
+      lamp: 0.5,
+    },
+    {
+      geometry: new ConeGeometry(0.24, 0.8, 14),
+      color: TILES,
+      at: [0.92, 1.62, 0.72],
+    },
+  ];
+  /** One front with its windows and a stepped gable, turned by `angle` */
+  const front = (angle: number, width: number, out: number) => {
+    const face: Part[] = [
+      ...windows(
+        [0, 0.24, out],
+        Math.round(width / 0.24),
+        2,
+        [width - 0.6, 0.38],
+        [0.1, 0.2]
+      ),
+      ...[0.62, 0.42, 0.22].map((step, i): Part => ({
+        geometry: new BoxGeometry(step, 0.16, 0.08),
+        color: i % 2 ? TRIM : BRICK,
+        at: [0, 0.93 + i * 0.15, out - 0.03],
+        lamp: 0.3,
+      })),
+      {
+        geometry: new CylinderGeometry(0.06, 0.06, 0.02, 12).rotateX(
+          Math.PI / 2
+        ),
+        color: WINDOW,
+        at: [0, 1.06, out + 0.012],
+        lamp: 2,
+      },
+    ];
+    parts.push({ geometry: paint(face), turn: [0, angle, 0] });
+  };
+  front(0, 1.9, 0.76);
+  front(Math.PI / 2, 1.5, 0.96);
+  return paint(parts);
 }
 
 /** The State Theatre, with its columns, pediment and stage tower */

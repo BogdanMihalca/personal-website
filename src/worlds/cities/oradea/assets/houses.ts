@@ -7,20 +7,24 @@ import { houseRows, pointsOn } from "../../../engine/rows";
 import { treeShapes } from "../../../engine/trees";
 import type { World } from "../../../engine/world";
 import {
+  BISHOP,
   BRIDGE,
   CITADEL,
   CITY_HALL,
   COLLEGE,
   EAGLE,
   EAST,
+  LADISLAUS,
   LADISLAU_ROAD,
   MOON_CHURCH,
+  NICHOLAS,
   NORTH_ROAD,
   RAILWAY,
   REPUBLICII,
   river,
   RIVER_WIDTH,
   SOUTH_ROAD,
+  SQUARE_SIZE,
   STATION,
   SYNAGOGUE,
   THEATRE,
@@ -41,10 +45,13 @@ const ROADS = [
   { points: pointsOn(ZIGZAG), room: 0.3 },
 ];
 const PLACES: [Spot, across: number, deep: number][] = [
-  [UNIRII, 3, 2.2],
-  [EAGLE, 1.95, 2.3],
+  [UNIRII, 2.45, 2.85],
+  [[EAGLE[0], EAGLE[1] - 0.45], 2.6, 2.6],
   [CITY_HALL, 1.85, 1.1],
-  [[MOON_CHURCH[0] + 0.3, MOON_CHURCH[1]], 2.4, 1.3],
+  [LADISLAUS, 1.35, 0.85],
+  [BISHOP, 1.35, 1.2],
+  [NICHOLAS, 1.6, 0.9],
+  [[MOON_CHURCH[0] + 0.4, MOON_CHURCH[1]], 1.9, 0.95],
   [SYNAGOGUE, 1.3, 1.3],
   [THEATRE, 1.5, 1.8],
   [COLLEGE, 2.1, 1.75],
@@ -118,7 +125,7 @@ export function townhouses(world: World) {
     house,
     (x, z) => yards.push(matrix([x, 0, z], 0.8 + random() * 0.3, random() * 7))
   );
-  const shape = gabled(0.62, 0.05);
+  const shape = gabled(0.62, 0.05, 0);
   // Windows as wide apart as on every other house
   const { along } = shape.attributes;
   for (let i = 0; i < along.count; i += 1) along.setX(i, along.getX(i) * 0.62);
@@ -162,16 +169,16 @@ export function unirii({ add, kit, scatter, scene }: World) {
     "omr-piata-unirii",
     paint([
       {
-        geometry: slab(rectangle(5.4, 3.7, 0.3), 0.03, { bevel: 0.01 }),
+        geometry: slab(rectangle(...SQUARE_SIZE, 0.2), 0.03, { bevel: 0.01 }),
         color: "#e9dfcb",
       },
-      ...[-2.1, -1.2, 1.5, 2.3].map((at) => ({
-        geometry: slab(rectangle(0.12, 3.3, 0.03), 0.035, { bevel: 0.005 }),
+      ...[-1.5, -0.5, 0.5, 1.5].map((at) => ({
+        geometry: slab(rectangle(0.1, 4.6, 0.03), 0.035, { bevel: 0.005 }),
         color: "#cdbfa5",
         at: [at, 0, 0] as [number, number, number],
       })),
-      ...[-1.2, 0, 1.2].map((at) => ({
-        geometry: slab(rectangle(5, 0.12, 0.03), 0.035, { bevel: 0.005 }),
+      ...[-1.8, -0.6, 0.6, 1.8].map((at) => ({
+        geometry: slab(rectangle(3.9, 0.1, 0.03), 0.034, { bevel: 0.005 }),
         color: "#d5c8af",
         at: [0, 0, at] as [number, number, number],
       })),
@@ -180,9 +187,9 @@ export function unirii({ add, kit, scatter, scene }: World) {
     [x, -0.012, z]
   );
   const trees: Matrix4[] = [];
-  for (const row of [-1.35, 1.35]) {
-    for (const at of [-2.2, -1.6, 1.7, 2.3]) {
-      trees.push(matrix([x + at, 0.02, z + row], 0.85, at * 9));
+  for (const side of [-1.85, 1.85]) {
+    for (const at of [-1.9, -1.2, -0.5, 1.2, 1.9]) {
+      trees.push(matrix([x + side, 0.02, z + at], 0.8, at * 9));
     }
   }
   scatter(

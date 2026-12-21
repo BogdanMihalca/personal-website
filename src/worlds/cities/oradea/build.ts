@@ -44,7 +44,7 @@ import {
   CITY_HALL,
   COLLEGE,
   MOON_CHURCH,
-  MOON_TURN,
+  MOON_SCALE,
   RAILWAY,
   river,
   TRAM,
@@ -90,8 +90,8 @@ function square({ crowd, kit, path, some }: World) {
         Array.from({ length: 10 }, (_, i) => {
           const angle = (i / 10) * Math.PI * 2;
           return [
-            x - 0.6 + Math.cos(angle) * wide,
-            z + Math.sin(angle) * wide * 0.6,
+            x + Math.cos(angle) * wide * 0.85,
+            z + Math.sin(angle) * wide * 1.05,
           ];
         }),
         0.03,
@@ -153,24 +153,21 @@ function stainedGlass({ kit, mesh, egg, fx }: World) {
 
 /** From the foot of the Moon Church into the city */
 function onChurch([x, y, z]: Triple) {
-  const SCALE = 1.12;
   return new Vector3(x, y, z)
-    .multiplyScalar(SCALE)
-    .applyAxisAngle(new Vector3(0, 1, 0), MOON_TURN)
+    .multiplyScalar(MOON_SCALE)
     .add(new Vector3(MOON_CHURCH[0], -0.03, MOON_CHURCH[1]));
 }
-/** Where its front looks: along -x, before the church is turned */
-const CHURCH_FRONT = MOON_TURN - Math.PI / 2;
+/** Where its front looks: along -x */
+const CHURCH_FRONT = -Math.PI / 2;
 
 /** The moon in the church tower shows the same side as the one in the sky */
 function moon({ add, kit, egg, each, fx }: World) {
-  const SCALE = 1.12;
   const ball = add(
     "omr-moon-sphere",
     moonBall(),
     kit.materials.landmark,
     onChurch(MOON).toArray(),
-    { scale: SCALE }
+    { scale: MOON_SCALE }
   );
   // At full moon the golden half faces the front. A growing moon is lit on the right.
   let spin = 0;
@@ -180,7 +177,7 @@ function moon({ add, kit, egg, each, fx }: World) {
   egg("moon-church", () => {
     fx.during(5, (share) => {
       spin = MathUtils.smootherstep(share, 0, 1) * Math.PI * 6;
-      ball.scale.setScalar(SCALE * (1 + Math.sin(share * Math.PI) * 0.4));
+      ball.scale.setScalar(MOON_SCALE * (1 + Math.sin(share * Math.PI) * 0.4));
     });
     fx.ring({ at: ball.position.clone(), color: "#ffd98a", radius: 1.3 });
     const { name, lit } = describeMoon();
@@ -198,7 +195,7 @@ function clock({ kit, root, egg, each, fx }: World) {
   );
   const faces = [
     { name: "city-hall", at, turn: 0, size: 1 },
-    { name: "church", at: onChurch(DIAL), turn: CHURCH_FRONT, size: 0.82 },
+    { name: "church", at: onChurch(DIAL), turn: CHURCH_FRONT, size: 0.7 },
   ].map(({ name, at: middle, turn, size }) => {
     const face = new Group();
     face.name = `omr-clock-${name}`;
