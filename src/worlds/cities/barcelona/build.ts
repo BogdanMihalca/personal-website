@@ -1,6 +1,8 @@
 import { Group, MathUtils, Vector3 } from "three";
 import type { World } from "../../engine/world";
 import { craneJib, craneLoad, craneMast, hoistedBox } from "./assets/landmarks";
+import { castellers } from "./castellers";
+import { dragon } from "./dragon";
 import { coffeeRoute } from "./coffee-route";
 import { fireworks } from "./fireworks";
 import { GLORIES, SAGRADA } from "./plan";
@@ -22,6 +24,8 @@ export async function build(world: World) {
   torreGlories(world);
   sagradaCrane(world);
   fountain(world);
+  castellers(world);
+  dragon(world);
   harbour(world);
   promenade(world, fireworks(world));
   coffee(world);

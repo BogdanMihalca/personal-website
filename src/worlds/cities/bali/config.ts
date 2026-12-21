@@ -172,6 +172,7 @@ export const bali: CityConfig = {
       title: "An orchestra of voices",
       neighborhood: "Uluwatu",
       position: [16, 1.2, 2.6],
+      cameraOffset: [-1.6, 2.8, 5],
       summary:
         "In the 1930s the dancer Wayan Limbak and the painter Walter Spies made it known far beyond Bali. Its roots are in an older trance ritual.",
     },
@@ -199,7 +200,7 @@ export const bali: CityConfig = {
       hint: "Mirrors in the hills",
       meshName: "dps-rice-terraces",
       note: "Gold on every ledge, from the bottom of the valley to the top.",
-      sound: "chime",
+      sound: "harp",
     },
     {
       id: "tanah-lot-tide",
@@ -251,6 +252,21 @@ export const bali: CityConfig = {
       sound: "chime",
     },
     {
+      id: "kecak-circle",
+      label: "Kecak",
+      hint: "A choir on the cliff that waits for the sunset",
+      meshName: "dps-kecak",
+      note: "Cak-cak-cak! No instruments, only voices, around a fire. In white: Hanuman, the monkey general of the Ramayana.",
+      requiresNight: "dusk",
+    },
+    {
+      id: "nyepi",
+      label: "Nyepi",
+      hint: "The loudest night comes before the quietest day",
+      meshName: "dps-ogoh-ogoh",
+      note: "Noise first, then silence.",
+    },
+    {
       id: "bali-postcard",
       label: "Bali postcard",
       hint: "Take a picture home",
@@ -259,7 +275,13 @@ export const bali: CityConfig = {
       sound: "chime",
     },
   ],
+  instrument: "gamelan",
   clues: [
+    {
+      place: "Ogoh-ogoh",
+      clue: "I am a monster, and I am carried around once a year.",
+      story: "On the evening before Nyepi, the day of silence.",
+    },
     {
       place: "Mount Agung",
       clue: "I am the highest point of the island, and I like to wear a ring of clouds.",

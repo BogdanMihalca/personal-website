@@ -132,3 +132,5 @@ export const LOOP: Spot[] = (
     [-2.55, 0],
   ] as Spot[]
 ).map(([x, z]) => [MARKET[0] + x, MARKET[1] + z]);
+/** The Giant Swing, east of the palace */
+export const SWING: Spot = [-5.1, -8.1];

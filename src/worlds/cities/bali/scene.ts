@@ -102,6 +102,7 @@ export const bali: CityScene = {
     },
     {
       id: "dps-uluwatu",
+      sound: "bowl",
       kind: "uluwatu",
       at: ULUWATU,
       name: "Uluwatu",

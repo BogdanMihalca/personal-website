@@ -9,6 +9,8 @@ import {
 } from "../../engine/drift";
 import { car, fan, longtail, person, tuktuk } from "../../engine/shapes";
 import type { World } from "../../engine/world";
+import { giantSwing } from "./swing";
+import { lizard } from "./lizard";
 import { barge, krathong, pier, skyCar } from "./assets/landmarks";
 import {
   downtown,
@@ -54,6 +56,8 @@ export async function build(world: World) {
   await world.breathe();
   pixels(world);
   dawn(world);
+  giantSwing(world);
+  lizard(world);
   skybar(world);
   coffee(world);
 }
@@ -382,6 +386,7 @@ function krathongs(world: World) {
     const { x } = at;
     const off = MathUtils.clamp(at.z - river(x), -1.15, 1.15);
     const light = { x, off, speed: 0.5, phase: Math.random() * 7 };
+    world.play("harp");
     lights.spawn(light, voyage(light));
     fx.ring({
       at: new Vector3(x, -0.1, river(x) + off),

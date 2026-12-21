@@ -190,14 +190,14 @@ export const oradea: CityConfig = {
       meshName: "omr-black-eagle",
       note: "Amber, emerald and ruby. The passage opened in 1909, and its glass still has the best evening light in town.",
       requiresNight: true,
-      sound: "chime",
+      sound: "glass",
     },
     {
       id: "moon-church",
       label: "Moon mechanism",
       hint: "One tower keeps an eye on the sky",
       meshName: "omr-moon-church",
-      sound: "chime",
+      sound: "harp",
     },
     {
       id: "oradea-tram",
@@ -222,7 +222,7 @@ export const oradea: CityConfig = {
       meshName: "omr-ciuperca-terrace",
       note: "The lamps lead all the way up. From the terrace one sees the whole town turn gold.",
       requiresNight: "dusk",
-      sound: "chime",
+      sound: "harp",
     },
     {
       id: "code-camp",
@@ -230,7 +230,7 @@ export const oradea: CityConfig = {
       hint: "Orange blocks in front of an old school",
       meshName: "omr-eminescu-college",
       note: "This is where kids wrote their first programs. When green flag clicked: say “Hello!”",
-      sound: "chime",
+      sound: "typing",
     },
     {
       id: "republicii-coffee",
@@ -257,6 +257,21 @@ export const oradea: CityConfig = {
       sound: "bell",
     },
     {
+      id: "thermal-lily",
+      label: "Warm water",
+      hint: "Steam by the river, even in July",
+      meshName: "omr-springs",
+      note: "The city sits on hot water. The baths are named after a water lily that grew in the warm springs near here. This one just opened.",
+    },
+    {
+      id: "omr-kayak",
+      label: "Down the river",
+      hint: "Somebody left a seat free on the water",
+      meshName: "omr-kayaks",
+      note: "Hold on. The name of the river means “the quick Criș”.",
+      sound: "paddle",
+    },
+    {
       id: "oradea-postcard",
       label: "Origin postcard",
       hint: "Take a picture home",
@@ -265,7 +280,14 @@ export const oradea: CityConfig = {
       sound: "chime",
     },
   ],
+  instrument: "bells",
   clues: [
+    {
+      place: "Thermal baths",
+      clue: "I am warm all year, and nobody lights a fire for me.",
+      story:
+        "The city sits on hot water. It fills the pools and heats homes, too.",
+    },
     {
       place: "Moon Church",
       clue: "My tower keeps an eye on the moon.",

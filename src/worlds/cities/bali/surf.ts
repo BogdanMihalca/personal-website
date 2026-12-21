@@ -280,6 +280,7 @@ export function surf(world: World) {
       x > -30 && x < 7.4 && z - coast(x) > 0.15 && z - coast(x) < FAR,
     poke(at) {
       stir();
+      world.play("splash");
       fx.ring({ at: at.setY(0.02), radius: 0.9, count: 2, life: 1.6 });
       fx.burst({
         at,

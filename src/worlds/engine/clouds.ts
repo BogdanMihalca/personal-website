@@ -99,6 +99,7 @@ export function cloudPlay(world: World, { clouds, renew, now }: Atmosphere) {
       },
       poke() {
         pokes += 1;
+        world.play(pokes % 2 ? "swoosh" : "bubbles");
         if (pokes % 2 === 0) return shower.spawn(i, SHOWER);
         vapour.spawn({ at: cloud.position.clone(), size: cloud.scale.x }, 2.6);
         renew(i);

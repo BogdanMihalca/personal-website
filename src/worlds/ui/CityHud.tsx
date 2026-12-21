@@ -320,7 +320,13 @@ function Panel(props: PanelProps) {
   }, [notice, onNotice]);
 
   const now = useClock(city.timezone);
+  const { travel } = props;
+  const leaving = !!travel && !travel.landed;
+  useEffect(() => {
+    if (leaving) ring("jet");
+  }, [leaving, ring]);
   const takePostcard = () => {
+    ring("shutter");
     const egg = city.easterEggs.find(({ meshName }) => meshName === "postcard");
     const isNew = !!egg && find(city.id, egg.id);
     if (egg && isNew) {
@@ -540,6 +546,7 @@ function Panel(props: PanelProps) {
           pin={pin}
           city={city.name}
           count={`${at + 1} / ${shown.length}`}
+          onSound={ring}
           onStep={(by) =>
             open(shown[(at + by + shown.length) % shown.length].id)
           }
@@ -746,20 +753,25 @@ function SoundButton({
 }) {
   const on = useSyncExternalStore(onSound, soundIsOn, () => false);
   const audio = useRef<ReturnType<typeof createAudio> | null>(null);
-  const { ear, find, sing } = controls;
+  const { ear, find, sing, hear } = controls;
+  const { soundscape, instrument = "bells" } = city;
   useEffect(() => {
     if (!on) return;
-    const playing = createAudio(city.soundscape ?? [], ear, { find, sing });
+    const playing = createAudio(soundscape ?? [], ear, { find, sing });
     audio.current = playing;
+    hear({
+      play: playing.play,
+      note: (landmark) => playing.note(instrument, landmark),
+    });
     return () => {
+      hear(null);
       audio.current = null;
       playing.stop();
     };
-  }, [on, city, ear, find, sing]);
+  }, [on, soundscape, instrument, ear, find, sing, hear]);
   useEffect(() => {
     if (!notice) return;
-    const { sound, egg } = notice;
-    if (sound || egg) audio.current?.play(sound ?? "chime");
+    if (notice.sound) audio.current?.play(notice.sound);
   }, [notice]);
   useEffect(() => {
     if (ding) audio.current?.play(ding.sound);

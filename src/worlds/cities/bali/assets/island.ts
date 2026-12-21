@@ -14,6 +14,7 @@ import {
   HILL_LANE,
   JATILUWIH,
   LANE,
+  OGOH,
   SHACK,
   TERRACES,
   WARUNG,
@@ -30,6 +31,7 @@ export function villas(world: World) {
     [SHACK, 1.5],
     [BAR, 1.4],
     [CLIFF.at, 5],
+    [OGOH, 1.7],
   ];
   const homes: { at: Spot; turn: number }[] = [];
   for (let tries = 0; tries < 2600 && homes.length < 34; tries += 1) {

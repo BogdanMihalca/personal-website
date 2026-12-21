@@ -32,7 +32,7 @@ import {
   type Daytime,
   type Light,
 } from "@/worlds/core/timeOfDay";
-import type { LiveWeather } from "@/worlds/core/types";
+import type { LiveWeather, SoundEffect } from "@/worlds/core/types";
 import {
   getWeather,
   skyFor,
@@ -120,6 +120,13 @@ export interface WorldControls {
   /** Where an object is, and notes that rise from a spot: for the sound */
   find: Stage["find"];
   sing: Stage["sing"];
+  /** While the sound is on: what the scene plays, and which landmark the mouse is over */
+  hear(
+    listener: {
+      play: (sound: SoundEffect) => void;
+      note: (landmark: number) => void;
+    } | null
+  ): void;
   /** Runs after every frame */
   follow(listener: ((frame: WorldFrame) => void) | null): void;
 }
@@ -289,7 +296,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         eggs.forEach(({ id, label, note = "" }) => {
           // Only the first time: rain is no surprise twice
           if (config && find(config.id, id)) {
-            tell({ egg: id, title: label, text: note }, true);
+            tell({ egg: id, title: label, text: note, sound: "chime" }, true);
           }
         });
         redraw();
@@ -571,12 +578,15 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
           .sort((a, b) => a.off - b.off);
         return { station: false, name: best?.name ?? null };
       };
+      let noted: ((landmark: number) => void) | null = null;
       const show = (name: string | null) => {
         if (name === shown) return;
         shown = name;
         setActiveLandmark(name);
         scene.choose(name);
-        const landmark = anchors.targets.find((item) => item.name === name);
+        const index = anchors.targets.findIndex((item) => item.name === name);
+        const landmark = anchors.targets[index];
+        if (landmark) noted?.(index);
         if (landmark) {
           const [title, quip] = landmarkLabel.current!.children;
           title.textContent = landmark.name;
@@ -740,6 +750,10 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         ear: scene.ear,
         find: scene.find,
         sing: scene.sing,
+        hear(listener) {
+          scene.hear(listener && listener.play);
+          noted = listener && listener.note;
+        },
         follow: (listener) => (follower.current = listener),
       });
       void askWeather();

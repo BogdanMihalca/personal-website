@@ -218,7 +218,7 @@ export const bangkok: CityConfig = {
       meshName: "bkk-mahanakhon",
       note: "Loading the last pixels, floor by floor, up to the glass floor at 314 metres.",
       requiresNight: true,
-      sound: "chime",
+      sound: "glass",
     },
     {
       id: "longtail-wake",
@@ -263,6 +263,20 @@ export const bangkok: CityConfig = {
       sound: "steam",
     },
     {
+      id: "giant-swing",
+      label: "Giant Swing",
+      hint: "Red, tall, and closed since 1935",
+      meshName: "bkk-giant-swing",
+      note: "Caught it! Teams swung up here to grab a purse of coins with their teeth. It was stopped in 1935, after people had been hurt and killed.",
+    },
+    {
+      id: "lumphini-lizard",
+      label: "The other swimmer",
+      hint: "It is not a log, and it lives in the park",
+      meshName: "bkk-lizard",
+      note: "A water monitor. In 2016 the park counted about 400 of them. They have right of way.",
+    },
+    {
       id: "bkk-postcard",
       label: "Bangkok postcard",
       hint: "Take a picture home",
@@ -271,7 +285,13 @@ export const bangkok: CityConfig = {
       sound: "chime",
     },
   ],
+  instrument: "khim",
   clues: [
+    {
+      place: "Giant Swing",
+      clue: "Nobody has been on me since 1935.",
+      story: "Teams used to swing for a purse of coins.",
+    },
     {
       place: "Wat Pho",
       clue: "Somebody 46 metres long is lying down inside me.",

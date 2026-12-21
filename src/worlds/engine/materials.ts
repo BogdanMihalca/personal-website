@@ -61,6 +61,9 @@ export function createMaterials(
   const { palette, beach, terraces = 0 } = pack;
   /** Shared by every shader: 0 by day, 1 at night, and the scene's clock */
   const night = { value: 0 };
+  /** How much of it the lamps show, and what puts them out for a while */
+  const lit = { value: 0 };
+  const hush = { value: 0 };
   const clock = { value: 0 };
   /** Set by the weather: how wet the ground is, and the wind over the city */
   const wet = { value: 0 };
@@ -81,7 +84,7 @@ export function createMaterials(
     material.customProgramCacheKey = () => key;
     material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
       Object.assign(shader.uniforms, {
-        uNight: night,
+        uNight: lit,
         uTime: clock,
         uPage: backdrop,
         uWet: wet,
@@ -506,6 +509,8 @@ export function createMaterials(
     palette,
     accentColor,
     night,
+    lit,
+    hush,
     clock,
     backdrop,
     frame,

@@ -25,6 +25,7 @@ import {
   TANAH_LOT,
   TERRACES,
 } from "./plan";
+import { kecak, monkeys, ogohOgoh } from "./rituals";
 import { surf } from "./surf";
 
 /** What only Bali has, and what its easter eggs do. */
@@ -45,6 +46,10 @@ export async function build(world: World) {
   food(world);
   bonfire(world);
   mist(world);
+  await world.breathe();
+  kecak(world);
+  ogohOgoh(world);
+  monkeys(world);
 }
 
 /** The cliff of Uluwatu, and the swell that breaks at its foot all day */
@@ -339,8 +344,8 @@ function bonfire(world: World) {
   let next = 0;
   let big = 0;
   each((_, real) => {
-    bulbs.visible = kit.night.value > 0.25;
-    if (kit.night.value < 0.4 || real < next) return;
+    bulbs.visible = kit.lit.value > 0.25;
+    if (kit.lit.value < 0.4 || real < next) return;
     next = real + 0.14;
     fx.burst({
       at: new Vector3(x, y + 0.08, z),

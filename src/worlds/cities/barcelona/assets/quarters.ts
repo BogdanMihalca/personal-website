@@ -10,7 +10,15 @@ import {
 import { street } from "../../../engine/ground";
 import { treeShapes } from "../../../engine/trees";
 import type { World } from "../../../engine/world";
-import { diagonal, DIAGONAL, LAIETANA, PARK, PORT, RAMBLA } from "../plan";
+import {
+  CASTELL,
+  diagonal,
+  DIAGONAL,
+  LAIETANA,
+  PARK,
+  PORT,
+  RAMBLA,
+} from "../plan";
 
 const offLine = (line: Spot[], x: number, z: number) =>
   Math.min(
@@ -82,6 +90,7 @@ export function oldTown(world: World) {
       if (shore(px, pz) > -0.62 || land(px, pz) > 0.18) continue;
       if (offLine(RAMBLA, px, pz) < 0.42 || offLine(LAIETANA, px, pz) < 0.32)
         continue;
+      if (Math.hypot(px - CASTELL[0], pz - CASTELL[1]) < 1.05) continue;
       if (inPark(px, pz, 0.3) || Math.hypot(px + 14.2, pz + 4) < 1.1) continue;
       // East of the harbour Barceloneta begins, and has rows of its own
       if (px > PORT.x[1] - 0.3 && pz > -1.35) continue;

@@ -1,4 +1,5 @@
-import type { SoundEffect, SoundSpot, SoundStem } from "./types";
+import { createEffectSounds } from "./soundEffects";
+import type { Instrument, SoundSpot, SoundStem } from "./types";
 
 /**
  * The sound of a city: a few soft loops, louder the closer the camera is to
@@ -66,6 +67,10 @@ export function createAudio(
   limit.ratio.value = 12;
   master.connect(limit).connect(audio.destination);
 
+  // The city itself, apart from the effects: it can be hushed
+  const city = audio.createGain();
+  city.connect(master);
+
   const long = audio.createBuffer(1, audio.sampleRate * 4, audio.sampleRate);
   const data = long.getChannelData(0);
   for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
@@ -123,8 +128,14 @@ export function createAudio(
     wave.start(at);
     wave.stop(at + length);
   }
-  function hiss(pitch: number, to: number, loud: number, length: number) {
-    const at = audio.currentTime + 0.02;
+  function hiss(
+    pitch: number,
+    to: number,
+    loud: number,
+    length: number,
+    delay = 0
+  ) {
+    const at = audio.currentTime + 0.02 + delay;
     const source = audio.createBufferSource();
     source.buffer = long;
     const filter = audio.createBiquadFilter();
@@ -136,7 +147,7 @@ export function createAudio(
     gain.gain.exponentialRampToValueAtTime(loud, at + length * 0.25);
     gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
     source.connect(filter).connect(gain).connect(master);
-    source.start(at);
+    source.start(at, Math.random() * 1.2);
     source.stop(at + length);
   }
   const bell = (pitch: number, into: AudioNode, delay = 0) =>
@@ -432,7 +443,7 @@ export function createAudio(
     const gain = audio.createGain();
     gain.gain.value = 0;
     const pan = audio.createStereoPanner();
-    gain.connect(pan).connect(master);
+    gain.connect(pan).connect(city);
     const channel = {
       at,
       level: level * (tuned[stem] ?? 1),
@@ -450,12 +461,12 @@ export function createAudio(
   });
   const rain = audio.createGain();
   rain.gain.value = 0;
-  rain.connect(master);
+  rain.connect(city);
   noise("highpass", 2400, 0.3, rain);
   noise("bandpass", 900, 0.5, rain);
   const wind = audio.createGain();
   wind.gain.value = 0;
-  wind.connect(master);
+  wind.connect(city);
   noise("bandpass", 260, 1.2, breathing(0.07, 0.4, wind));
 
   function mix() {
@@ -486,23 +497,61 @@ export function createAudio(
   mix();
   timers.push(setInterval(mix, 250));
 
-  const effects: Record<SoundEffect, () => void> = {
-    bell: () => bell(523, master),
-    chime: () =>
-      [784, 988, 1318].forEach((pitch, i) =>
-        tone(pitch, 0.06, 0.9, master, { delay: i * 0.14, type: "triangle" })
-      ),
-    horn: () => {
-      tone(98, 0.16, 1.9, master, { type: "sawtooth" });
-      tone(147, 0.09, 1.9, master, { type: "triangle" });
+  /** The buzz of a throat or a reed, and the mouth that shapes it */
+  function voice(
+    pitch: number,
+    open: number,
+    loud: number,
+    length: number,
+    { delay = 0, to = pitch } = {}
+  ) {
+    const mouth = audio.createBiquadFilter();
+    mouth.type = "bandpass";
+    mouth.frequency.value = open;
+    mouth.Q.value = 2.2;
+    mouth.connect(master);
+    tone(pitch, loud, length, mouth, { delay, to, type: "sawtooth" });
+  }
+  const effect = createEffectSounds({
+    tone: (pitch, loud, length, options) =>
+      tone(pitch, loud, length, master, options),
+    hiss,
+    bell: (pitch, delay) => bell(pitch, master, delay),
+    pluck: (pitch, loud, delay) => pluck(pitch, loud, master, delay),
+    bronze: (pitch, delay, loud) => bronze(pitch, master, delay, loud),
+    voice,
+    duck(seconds) {
+      const now = audio.currentTime;
+      city.gain.cancelScheduledValues(now);
+      city.gain.setTargetAtTime(0.03, now, 0.25);
+      city.gain.setTargetAtTime(1, now + seconds, 0.8);
     },
-    splash: () => hiss(2600, 420, 0.3, 0.9),
-    steam: () => hiss(5200, 3400, 0.1, 1.2),
-    spark: () => {
-      hiss(6200, 2400, 0.16, 0.28);
-      tone(1760, 0.03, 0.3, master, { type: "triangle", to: 2350 });
+  });
+
+  /** One soft note for each landmark, up and down the scale of the city */
+  const notes: Record<
+    Instrument,
+    { scale: number[]; hit: (p: number) => void }
+  > = {
+    bells: {
+      scale: [523, 587, 659, 784, 880, 1047, 1175],
+      hit: (pitch) => {
+        tone(pitch, 0.03, 1.1, master);
+        tone(pitch * 2.76, 0.008, 0.5, master);
+      },
     },
-    swoosh: () => hiss(500, 1700, 0.24, 1.1),
+    guitar: {
+      scale: [220, 233, 277, 294, 330, 349, 415, 440],
+      hit: (pitch) => pluck(pitch, 0.13, master),
+    },
+    khim: {
+      scale: [392, 440, 523, 587, 659, 784, 880],
+      hit: (pitch) => pluck(pitch, 0.1, master, 0, { wear: 0.992, soft: 0.9 }),
+    },
+    gamelan: {
+      scale: [554, 593, 645, 757, 818, 1108],
+      hit: (pitch) => bronze(pitch, master, 0, 0.028),
+    },
   };
 
   const onHide = () =>
@@ -511,7 +560,11 @@ export function createAudio(
   void audio.resume();
 
   return {
-    play: (name: SoundEffect) => effects[name](),
+    play: effect,
+    note(instrument: Instrument, step: number) {
+      const { scale, hit } = notes[instrument];
+      hit(scale[step % scale.length]);
+    },
     stop() {
       document.removeEventListener("visibilitychange", onHide);
       timers.forEach(clearInterval);

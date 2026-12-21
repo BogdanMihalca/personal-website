@@ -24,6 +24,7 @@ import {
   river,
   RIVER_WIDTH,
   SOUTH_ROAD,
+  SPRINGS,
   SQUARE_SIZE,
   STATION,
   SYNAGOGUE,
@@ -57,6 +58,7 @@ const PLACES: [Spot, across: number, deep: number][] = [
   [COLLEGE, 2.1, 1.75],
   [STATION, 2, 0.9],
   [CITADEL, 3.2, 3.1],
+  [[SPRINGS[0], SPRINGS[1] + 0.5], 2.5, 1.8],
 ];
 const isOpen = (x: number, z: number) =>
   PLACES.every(

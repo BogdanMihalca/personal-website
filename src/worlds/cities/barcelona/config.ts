@@ -201,6 +201,7 @@ export const barcelona: CityConfig = {
       title: "A tower made of people",
       neighborhood: "Barri Gòtic",
       position: [-9.5, 1.1, -1.5],
+      cameraOffset: [1.6, 3, 5.6],
       summary:
         "Castells have been on UNESCO’s list of living heritage since 2010. The tallest reach ten levels.",
     },
@@ -295,6 +296,20 @@ export const barcelona: CityConfig = {
       sound: "swoosh",
     },
     {
+      id: "castell",
+      label: "Castell",
+      hint: "Everybody is a stair",
+      meshName: "bcn-castellers",
+      note: "Four by four, then two, then one, and then a child who raises a hand. “Força, equilibri, valor i seny”: strength, balance, courage and common sense.",
+    },
+    {
+      id: "park-guell-dragon",
+      label: "The dragon",
+      hint: "Broken tiles at the foot of the hills",
+      meshName: "bcn-dragon",
+      note: "Its skin is trencadís, a mosaic of broken tiles. It has been spouting water at the gate of Park Güell for more than a hundred years.",
+    },
+    {
       id: "bcn-postcard",
       label: "Postcard",
       hint: "Take a picture home",
@@ -303,7 +318,18 @@ export const barcelona: CityConfig = {
       sound: "chime",
     },
   ],
+  instrument: "guitar",
   clues: [
+    {
+      place: "The dragon of Park Güell",
+      clue: "I guard some stairs, and I am made of broken tiles.",
+      story: "The mosaic is called trencadís.",
+    },
+    {
+      place: "Castellers",
+      clue: "I am a tower without a single brick.",
+      story: "Castells are built of people, and the highest have ten levels.",
+    },
     {
       place: "Barcelona Cathedral",
       clue: "Thirteen white geese live in my cloister.",

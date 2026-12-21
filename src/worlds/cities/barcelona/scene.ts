@@ -31,6 +31,7 @@ import {
   FORUM,
   GAS,
   GLORIES,
+  GUELL,
   HOTEL_W,
   JAUME,
   MARKET,
@@ -77,6 +78,7 @@ export const barcelona: CityScene = {
       Math.abs(z - diagonal(x)) < 1.95 ||
       near(x, z, SAGRADA, 1.75) ||
       near(x, z, GLORIES, 1.25) ||
+      near(x, z, GUELL, 2.2) ||
       near(x, z, CAMP_NOU, 2.35) ||
       near(x, z, PALAU, 1.5) ||
       near(x, z, [-16, -0.7], 4.7) || // Montjuïc
@@ -152,6 +154,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-hotel-w",
+      sound: "swoosh",
       kind: "sail",
       at: HOTEL_W,
       scale: 0.76,
@@ -163,6 +166,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-montjuic",
+      sound: "gong",
       kind: "fortress",
       at: [-16, -0.7],
       name: "Montjuïc",
@@ -173,6 +177,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-columbus",
+      sound: "horn",
       kind: "column",
       at: COLOM,
       scale: 0.86,
@@ -184,6 +189,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-maremagnum",
+      sound: "splash",
       kind: "maremagnum",
       at: [MOLL[0], MOLL[1] + 0.75],
       name: "Maremagnum",
@@ -195,6 +201,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-aquarium",
+      sound: "bubbles",
       kind: "aquarium",
       at: [MOLL[0] + 0.05, MOLL[1] - 0.5],
       name: "L’Aquàrium",
@@ -222,6 +229,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-el-prat",
+      sound: "jet",
       kind: "airport",
       at: [-28.6, 0.2],
       name: "El Prat Airport",
@@ -263,6 +271,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-peix-dor",
+      sound: "bubbles",
       kind: "fish",
       at: PEIX,
       scale: 0.72,
@@ -275,6 +284,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-mercat-barceloneta",
+      sound: "coins",
       kind: "marketHall",
       at: MARKET,
       turn: Math.PI / 4,
@@ -287,6 +297,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-gas-natural",
+      sound: "hum",
       kind: "gasTower",
       at: GAS,
       turn: 0.3,
@@ -298,6 +309,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-estel-ferit",
+      sound: "glass",
       kind: "woundedStar",
       at: ESTEL,
       scale: 0.95,
@@ -310,6 +322,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-camp-nou",
+      sound: "roar",
       kind: "stadium",
       at: CAMP_NOU,
       name: "Spotify Camp Nou",
@@ -320,6 +333,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-palau-blaugrana",
+      sound: "ball",
       kind: "palau",
       at: PALAU,
       name: "Palau Blaugrana",
@@ -331,6 +345,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-forum",
+      sound: "hum",
       kind: "pergola",
       at: FORUM,
       name: "Parc del Fòrum",
@@ -341,6 +356,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-bunkers",
+      sound: "strum",
       kind: "bunkers",
       at: BUNKERS,
       scale: 0.8,
@@ -362,6 +378,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-cathedral",
+      sound: "geese",
       kind: "cathedral",
       at: [-7.9, -3],
       turn: 0.2,
@@ -374,6 +391,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-park-house",
+      sound: "paddle",
       kind: "parkHouse",
       at: [PARK.at[0], PARK.at[1] - 0.05],
       name: "Parc de la Ciutadella",
@@ -384,6 +402,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-arc-de-triomf",
+      sound: "applause",
       kind: "arch",
       at: [0.2, -3.95],
       turn: 0.15,
@@ -396,6 +415,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-twin-towers",
+      sound: "glass",
       kind: "olympicTowers",
       at: TOWERS,
       turn: 0.1,
@@ -409,6 +429,7 @@ export const barcelona: CityScene = {
     { id: "bcn-pylon-2", kind: "pylon", at: JAUME, scale: 1.2 },
     {
       id: "bcn-tibidabo",
+      sound: "waltz",
       kind: "temple",
       at: [-6.8, -14],
       name: "Tibidabo",
@@ -419,6 +440,7 @@ export const barcelona: CityScene = {
     },
     {
       id: "bcn-collserola-tower",
+      sound: "spark",
       kind: "mast",
       at: [-10, -13.6],
       name: "Torre de Collserola",

@@ -133,3 +133,5 @@ export const RAILWAY: Spot[] = [
   [15, -16.8],
   [21, -20],
 ];
+/** The thermal baths, upstream on the north bank */
+export const SPRINGS: Spot = [11.1, -4];

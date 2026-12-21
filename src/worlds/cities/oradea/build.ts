@@ -37,6 +37,7 @@ import {
   toyDuck,
   tramCar,
 } from "./assets/landmarks";
+import { springs } from "./springs";
 import { describeMoon, moonPhase } from "./moon";
 import {
   BRIDGE,
@@ -69,6 +70,7 @@ export async function build(world: World) {
   railway(world);
   fortress(world);
   lookout(world);
+  springs(world);
   await world.breathe();
   code(world);
   onTheRiver(world);
@@ -470,7 +472,7 @@ function lookout(world: World) {
     undefined,
     false
   ) as InstancedMesh;
-  // A secret beyond the ten: half behind a bush, where nobody looks
+  // A secret beyond the twelve: half behind a bush, where nobody looks
   const [bx, bz] = [15.95, -9.15];
   add(
     "omr-toadstool",
@@ -611,10 +613,20 @@ function onTheRiver(world: World) {
     size: 1.25,
     bob: [0.012, 2],
   });
+  // The decks lie low: a kayak dips out of sight until it is past them
+  const decks = [BRIDGE.decebal, BRIDGE.ladislau, BRIDGE.dacia];
+  const below = new CatmullRomCurve3(
+    Array.from({ length: 260 }, (_, i) => {
+      const x = -36 + (i / 259) * 64;
+      const off = Math.min(...decks.map((deck) => Math.abs(deck - x)));
+      const dip = 1 - MathUtils.smoothstep(off, 0.75, 1.15);
+      return new Vector3(x, -0.13 - dip * 0.42, river(x));
+    })
+  );
   const kayaks = crowd({
     name: "omr-kayaks",
     layers: [[kayak(), kit.materials.life]],
-    path: water,
+    path: below,
     count: 6,
     speed: 0.34,
     spread: 0.7,
@@ -629,6 +641,26 @@ function onTheRiver(world: World) {
     reach: 0.8,
     label: (into) => ducks.locate(into).setY(0.6),
     hover: ducks.locate,
+  });
+  target({
+    name: "Kayak",
+    quip: "One seat is free.",
+    mesh: "omr-kayaks",
+    reach: 0.8,
+    label: (into) => kayaks.locate(into).setY(0.7),
+    hover: kayaks.locate,
+  });
+  world.vehicle("omr-kayaks", {
+    ...kayaks,
+    locate: (into) => kayaks.locate(into).setY(-0.13),
+    name: "Kayak on the Crișul Repede",
+    behind: 1.35,
+    up: 0.5,
+    ahead: 1.2,
+  });
+  egg("omr-kayak", ({ at }) => {
+    kayaks.dash(6, 9);
+    fx.ring({ at: at.setY(-0.1), radius: 0.8, count: 3 });
   });
   const launch = paperBoats(world);
   egg("river-ducks", ({ at }) => {
@@ -677,6 +709,7 @@ function paperBoats(world: World) {
     const off = MathUtils.clamp(at.z - river(x), -0.6, 0.6);
     // The Crișul Repede flows west, to Hungary
     const boat = { x, off, speed: -0.85, phase: Math.random() * 7 };
+    world.play("splash");
     boats.spawn(boat, voyage(boat), { kind: Math.random() < 0.2 ? 1 : 0 });
     fx.ring({
       at: new Vector3(x, -0.1, river(x) + off),

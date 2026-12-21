@@ -94,3 +94,7 @@ export const LAIETANA: Spot[] = [
 ];
 /** Between the old town and the Vila Olímpica */
 export const PARK = { at: [0.6, -2.1] as Spot, size: [1.6, 1.25] as Spot };
+/** Where the castellers meet, between the cathedral and La Rambla */
+export const CASTELL: Spot = [-8.5, -1.75];
+/** Park Güell, at the foot of the hills */
+export const GUELL: Spot = [0.6, -11];

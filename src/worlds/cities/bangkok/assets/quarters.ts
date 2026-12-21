@@ -23,6 +23,7 @@ import {
   SOUTH_RAMP,
   SOUTH_ROAD,
   STATE_TOWER,
+  SWING,
   TAKSIN,
   trackOff,
   TUKTUK_ROAD,
@@ -49,6 +50,7 @@ const PLACES: [Spot, across: number, deep: number][] = [
   [[RAMA[0], RAMA[1] + 5.4], 1.5, 2.2],
   [[RAMA[0], RAMA[1]], 0.8, 2.4],
   [PARK, 3.1, 1.7],
+  [[SWING[0], SWING[1] + 0.5], 1.9, 1.7],
 ];
 const isOpen = (x: number, z: number) =>
   PLACES.every(

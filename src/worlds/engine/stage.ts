@@ -406,9 +406,13 @@ export async function createStage(
         board(vehicle);
         if (leaving) return null;
       }
-      if (egg) return run(egg.id, at);
+      if (egg) {
+        const found = run(egg.id, at);
+        // Its own voice, unless the easter egg brings one along
+        return found && { ...found, sound: found.sound ?? target.sound };
+      }
       const says = answer(target.mesh, at);
-      if (says) return { title: target.name, ...says };
+      if (says) return { title: target.name, sound: target.sound, ...says };
       if (!target.fact) return null;
       fx.ring({
         at: at.setY(world.ground(at.x, at.z) + 0.06),
@@ -417,8 +421,15 @@ export async function createStage(
         strength: 0.5,
       });
       hopUp(name);
-      return { title: target.name, text: target.fact, sound: "chime" };
+      return {
+        title: target.name,
+        text: target.fact,
+        sound: target.sound ?? "chime",
+      };
     },
+    /** Hears what the scene has to say while something goes on */
+    hear: (listener: ((sound: SoundEffect) => void) | null) =>
+      void (world.now.hear = listener),
     /** Confetti over a landmark, or over the whole city */
     cheer(name: string | null) {
       const target = targets.find((item) => item.name === name);
@@ -532,6 +543,7 @@ export async function createStage(
 
       atmosphere.update(flying, seconds, calm, light.sky().haze);
       if (light.update(seconds)) renderer.shadowMap.needsUpdate = true;
+      kit.lit.value = night.value * (1 - kit.hush.value);
       kit.sun.value.copy(light.sun.position).normalize();
       clock.value = flying;
       // Far away the city melts into whatever sky is behind it

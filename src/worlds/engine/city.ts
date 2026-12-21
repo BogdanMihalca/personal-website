@@ -328,12 +328,21 @@ export async function buildCity(world: World) {
     mesh.rotation.y = turn;
     monuments.push({ name, mesh, base, size });
     if (!name) continue;
-    const { quip, fact, label = 3, hover = 1, reach = 1.2, egg } = landmark;
+    const {
+      quip,
+      fact,
+      sound,
+      label = 3,
+      hover = 1,
+      reach = 1.2,
+      egg,
+    } = landmark;
     const ground = Math.max(0, land(...at));
     world.target({
       name,
       quip,
       fact,
+      sound,
       mesh: id,
       egg,
       reach,

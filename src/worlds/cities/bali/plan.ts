@@ -98,3 +98,12 @@ export const CREST = 2.05;
 /** The waves do not come in as straight lines */
 export const bend = (x: number) =>
   Math.sin(x * 0.35) * 0.6 + Math.sin(x * 0.13 + 1) * 0.9;
+/** The stage of the kecak, on the cliff behind the temple */
+export const KECAK: Spot = [14.5, 3.1];
+export const MONKEYS: Spot[] = [
+  [12.9, 4.3],
+  [10.3, 2.2],
+  [13.1, 1.6],
+];
+/** The monster waits for its one night a year */
+export const OGOH: Spot = [0.7, -1.7];

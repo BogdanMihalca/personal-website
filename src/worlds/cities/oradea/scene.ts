@@ -143,6 +143,7 @@ export const oradea: CityScene = {
     },
     {
       id: "omr-saint-ladislaus",
+      sound: "bell",
       kind: "saintLadislaus",
       at: LADISLAUS,
       name: "Saint Ladislaus Church",
@@ -153,6 +154,7 @@ export const oradea: CityScene = {
     },
     {
       id: "omr-bishops-palace",
+      sound: "bell",
       kind: "bishopsPalace",
       at: BISHOP,
       name: "Greek Catholic Bishop’s Palace",
@@ -163,6 +165,7 @@ export const oradea: CityScene = {
     },
     {
       id: "omr-saint-nicholas",
+      sound: "organ",
       kind: "saintNicholas",
       at: NICHOLAS,
       name: "Saint Nicholas Cathedral",
@@ -173,6 +176,7 @@ export const oradea: CityScene = {
     },
     {
       id: "omr-theatre",
+      sound: "orchestra",
       kind: "theatre",
       at: THEATRE,
       turn: -0.2,
@@ -218,6 +222,7 @@ export const oradea: CityScene = {
     },
     {
       id: "omr-sinagoga-sion",
+      sound: "harp",
       kind: "synagogue",
       at: SYNAGOGUE,
       name: "Sinagoga Neologă Sion",
@@ -228,6 +233,7 @@ export const oradea: CityScene = {
     },
     {
       id: "omr-gara-centrala",
+      sound: "train",
       kind: "railwayStation",
       at: STATION,
       name: "Gara Centrală",

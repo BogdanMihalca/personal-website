@@ -105,6 +105,7 @@ export function fireworks(world: World) {
       turn: Math.random() * 7,
     };
     const colors = palettes[(shots += 1) % palettes.length];
+    world.play("rocket");
     sky.spawn(rocket, 2.9, { colors });
     glints.spawn(rocket, 2.9, { colors });
     fx.ring({ at: new Vector3(x, -0.06, rocket.z), radius: 0.8, count: 1 });

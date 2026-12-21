@@ -111,6 +111,7 @@ export interface CityConfig {
   defaultCamera: { position: Vec3; target: Vec3 };
   pins: WorldPin[];
   easterEggs: EasterEggDef[];
+  instrument?: Instrument;
   /** What "Find it" draws its rounds from */
   clues?: Clue[];
   /** What one hears, and where in the city it comes from */
@@ -138,7 +139,44 @@ export type SoundStem =
   | "gamelan"
   | "frogs";
 export type SoundEffect =
-  "bell" | "chime" | "horn" | "splash" | "steam" | "spark" | "swoosh";
+  | "bell"
+  | "chime"
+  | "horn"
+  | "splash"
+  | "steam"
+  | "spark"
+  | "swoosh"
+  | "right"
+  | "wrong"
+  | "win"
+  | "shutter"
+  | "rocket"
+  | "jet"
+  | "geese"
+  | "organ"
+  | "roar"
+  | "train"
+  | "bubbles"
+  | "typing"
+  | "orchestra"
+  | "waltz"
+  | "ball"
+  | "hum"
+  | "harp"
+  | "strum"
+  | "glass"
+  | "coins"
+  | "gong"
+  | "bowl"
+  | "gralla"
+  | "applause"
+  | "chant"
+  | "drums"
+  | "nyepi"
+  | "monkey"
+  | "paddle";
+/** What the landmarks of a city play when the mouse runs over them */
+export type Instrument = "bells" | "guitar" | "khim" | "gamelan";
 export interface SoundSpot {
   stem: SoundStem;
   at: [x: number, z: number];
@@ -191,6 +229,8 @@ export interface Landmark {
   quip?: string;
   /** Something true about it, for a click. An easter egg answers instead. */
   fact?: string;
+  /** Its voice, heard on a click */
+  sound?: SoundEffect;
   /** Heights above the ground of the label and of the point one hovers */
   label?: number;
   hover?: number;
@@ -219,6 +259,7 @@ export interface MoverInfo {
   name: string;
   quip: string;
   fact?: string;
+  sound?: SoundEffect;
 }
 
 /** The 3D side of a city. `home.scene.pack` in site.config.ts picks the one of the hero. */

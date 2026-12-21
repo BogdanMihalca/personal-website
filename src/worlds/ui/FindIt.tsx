@@ -7,7 +7,7 @@ import {
   scoresOnServer,
   scoresSoFar,
 } from "../core/hunts";
-import type { Clue } from "../core/types";
+import type { Clue, SoundEffect } from "../core/types";
 import { Icon } from "./icons";
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
   name: string;
   clues: Clue[];
   controls: Pick<WorldControls, "hunt" | "cheer" | "pointOut" | "visit">;
-  onSound: (sound: "chime" | "bell") => void;
+  onSound: (sound: SoundEffect) => void;
   onAgain: () => void;
   onClose: () => void;
 }
@@ -55,11 +55,14 @@ export function FindIt({
   useEffect(() => {
     hunt((place) => {
       if (state !== "look" || !clue) return;
-      if (place !== clue.place) return setWrong(place);
+      if (place !== clue.place) {
+        onSound("wrong");
+        return setWrong(place);
+      }
       setState("found");
       if (wrong === null) setScore(score + 1);
       cheer(place);
-      onSound("chime");
+      onSound("right");
     });
     return () => hunt(null);
   }, [hunt, cheer, onSound, clue, state, wrong, score]);
@@ -74,7 +77,7 @@ export function FindIt({
     if (at === clues.length - 1) {
       keepScore(city, score);
       if (score === clues.length) cheer(null);
-      onSound("bell");
+      onSound(score === clues.length ? "win" : "applause");
     }
     setWrong(null);
     setState("look");

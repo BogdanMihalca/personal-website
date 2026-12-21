@@ -124,6 +124,8 @@ export interface Target {
   quip?: string;
   /** What a click tells, when there is no easter egg */
   fact?: string;
+  /** Heard on a click */
+  sound?: SoundEffect;
   /** The object in the scene it stands for: easter eggs find it by this */
   mesh: string;
   /** The easter egg behind it, when several objects share one */
@@ -169,7 +171,10 @@ export function createWorld({
   const patches: Patch[] = [];
   const pools: { alive: () => number }[] = [];
   const filters: ((filter: string) => void)[] = [];
-  const now: { float: Float | null } = { float: null };
+  const now: {
+    float: Float | null;
+    hear: ((sound: SoundEffect) => void) | null;
+  } = { float: null, hear: null };
   /** Seconds that do not stand still with reduced motion */
   let real = 0;
 
@@ -383,6 +388,8 @@ export function createWorld({
     target: (target: Target) => void targets.push(target),
     /** What the easter egg with this id does */
     egg: (id: string, run: EggRun) => void runs.set(id, run),
+    /** Heard at once, if the sound is on */
+    play: (sound: SoundEffect) => now.hear?.(sound),
     /** Lets words hang over something */
     float(seconds: number, at: Float["at"], text: Float["text"]) {
       now.float = { seconds, at, text, start: real };

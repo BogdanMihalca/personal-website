@@ -1,7 +1,12 @@
 import { getImageProps } from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { onSolve, solve, solvedOnServer, solvedSoFar } from "../core/quizzes";
-import type { PinCategory, PinQuiz, WorldPin } from "../core/types";
+import type {
+  PinCategory,
+  PinQuiz,
+  SoundEffect,
+  WorldPin,
+} from "../core/types";
 import { Icon } from "./icons";
 
 const categories: Record<PinCategory, string> = {
@@ -40,6 +45,7 @@ interface Props {
   city: string;
   count: string;
   onStep: (by: number) => void;
+  onSound: (sound: SoundEffect) => void;
   onClose: () => void;
 }
 
@@ -50,6 +56,7 @@ export function PinDetailCard({
   city,
   count,
   onStep,
+  onSound,
   onClose,
 }: Props) {
   const close = useRef<HTMLButtonElement>(null);
@@ -94,7 +101,7 @@ export function PinDetailCard({
           {title}
         </h3>
         {quiz ? (
-          <Quiz id={id} quiz={quiz} summary={summary} />
+          <Quiz id={id} quiz={quiz} summary={summary} onSound={onSound} />
         ) : (
           <p className="mt-1.5 text-[16px] leading-snug text-body">{summary}</p>
         )}
@@ -161,10 +168,12 @@ function Quiz({
   id,
   quiz: { question, options, correctIndex, explanation },
   summary,
+  onSound,
 }: {
   id: string;
   quiz: PinQuiz;
   summary: string;
+  onSound: Props["onSound"];
 }) {
   const solved = useSyncExternalStore(
     onSolve,
@@ -199,6 +208,7 @@ function Quiz({
             onClick={() => {
               if (done) return;
               setPicked(i);
+              onSound(i === correctIndex ? "right" : "wrong");
               if (i === correctIndex) solve(id);
             }}
           >

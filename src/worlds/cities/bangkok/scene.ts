@@ -105,6 +105,7 @@ export const bangkok: CityScene = {
     },
     {
       id: "bkk-grand-palace",
+      sound: "gong",
       kind: "grandPalace",
       at: PALACE,
       scale: 1.05,
@@ -116,6 +117,7 @@ export const bangkok: CityScene = {
     },
     {
       id: "bkk-wat-pho",
+      sound: "bowl",
       kind: "watPho",
       at: WAT_PHO,
       name: "Wat Pho",
@@ -137,6 +139,7 @@ export const bangkok: CityScene = {
     },
     {
       id: "bkk-iconsiam",
+      sound: "coins",
       kind: "iconsiam",
       at: ICONSIAM,
       name: "ICONSIAM",
