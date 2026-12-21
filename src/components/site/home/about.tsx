@@ -5,7 +5,7 @@ import { home, person } from "@/site.config";
 import { Arrow } from "../arrow";
 import { Channel } from "../channel";
 import { Dots } from "../dots";
-import { InteractivePortrait } from "../interactive-portrait";
+import { InteractivePortrait } from "../portrait";
 
 const statement =
   "I'm a full-stack engineer who cares how products feel, not just whether they pass the tests.";
