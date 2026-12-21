@@ -1,12 +1,7 @@
-import {
-  CatmullRomCurve3,
-  Color,
-  SphereGeometry,
-  Vector3,
-  type Matrix4,
-} from "three";
+import { Color, SphereGeometry, Vector3, type Matrix4 } from "three";
 import type { Spot } from "../../../core/types";
 import { gabled, matrix, paint, rectangle, slab } from "../../../engine/clay";
+import { houseRows, pointsOn } from "../../../engine/rows";
 import { treeShapes } from "../../../engine/trees";
 import type { World } from "../../../engine/world";
 import {
@@ -28,19 +23,14 @@ import {
 } from "../plan";
 import { umbrella } from "./landmarks";
 
-const line = (spots: Spot[]) =>
-  new CatmullRomCurve3(
-    spots.map(([x, z]) => new Vector3(x, 0, z))
-  ).getSpacedPoints(120);
-
 /** Terraces of townhouses around their yards, wherever there is room */
 export function townhouses(world: World) {
   const { land, shore, scatter, random, kit, scene } = world;
   const roads = [
-    { points: line(TRAM), room: 0.72 },
-    { points: line(REPUBLICII), room: 0.78 },
-    { points: line(NORTH_ROAD), room: 0.68 },
-    { points: line(WEST_ROAD), room: 0.68 },
+    { points: pointsOn(TRAM), room: 0.72 },
+    { points: pointsOn(REPUBLICII), room: 0.78 },
+    { points: pointsOn(NORTH_ROAD), room: 0.68 },
+    { points: pointsOn(WEST_ROAD), room: 0.68 },
   ];
   const places: [Spot, across: number, deep: number][] = [
     [UNIRII, 3.1, 2.1],
@@ -67,14 +57,10 @@ export function townhouses(world: World) {
       points.every((point) => Math.hypot(point.x - x, point.z - z) > room)
     );
 
-  const WIDE = 2.55;
-  const DEEP = 2.2;
-  const LANE = 0.42;
   const houses: Matrix4[] = [];
   const roofs: Color[] = [];
   const yards: Matrix4[] = [];
   const house = (x: number, z: number, width: number, turn: number) => {
-    if (!isFree(x, z)) return;
     houses.push(
       matrix(
         [x, Math.max(0, land(x, z)), z],
@@ -91,39 +77,23 @@ export function townhouses(world: World) {
       )
     );
   };
-  for (let x = PLINTH.x[0] + 0.9; x < PLINTH.x[1]; x += WIDE + LANE) {
-    for (const bank of [-1, 1]) {
-      // The rows follow the river
-      for (let row = 0; row < 5; row += 1) {
-        const middle = x + WIDE / 2;
-        const from = river(middle) * 0.8 + bank * 1.62;
-        const z = from + bank * (row * (DEEP + LANE) + DEEP / 2);
-        for (const side of [-1, 1]) {
-          let at = x;
-          while (at < x + WIDE - 0.3) {
-            const width = Math.min(0.46 + random() * 0.26, x + WIDE - at);
-            house(at + width / 2, z + (side * (DEEP - 0.58)) / 2, width, 0);
-            at += width;
-          }
-        }
-        for (const side of [-1, 1]) {
-          for (const off of [-0.27, 0.27]) {
-            house(
-              x + WIDE / 2 + (side * (WIDE - 0.56)) / 2,
-              z + off,
-              0.54,
-              Math.PI / 2
-            );
-          }
-        }
-        if (isFree(middle, z)) {
-          yards.push(
-            matrix([middle, 0, z], 0.8 + random() * 0.3, random() * 7)
-          );
-        }
-      }
-    }
-  }
+  houseRows(
+    {
+      x: [PLINTH.x[0] + 0.9, PLINTH.x[1]],
+      river,
+      bank: 1.62,
+      count: 5,
+      wide: 2.55,
+      deep: 2.2,
+      lane: 0.42,
+      house: [0.46, 0.72],
+      depth: 0.58,
+      isFree,
+      random,
+    },
+    house,
+    (x, z) => yards.push(matrix([x, 0, z], 0.8 + random() * 0.3, random() * 7))
+  );
   const shape = gabled(0.62, 0.05);
   // Windows as wide apart as on every other house
   const { along } = shape.attributes;
@@ -202,7 +172,7 @@ export function unirii({ add, kit, scatter, scene }: World) {
 
 /** Calea Republicii: umbrellas along both sides, lights across it at night */
 export function republicii({ scatter, random, kit }: World) {
-  const points = line(REPUBLICII);
+  const points = pointsOn(REPUBLICII);
   const tables: Matrix4[] = [];
   const bulbs: Matrix4[] = [];
   points.forEach((point, i) => {

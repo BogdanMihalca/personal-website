@@ -243,31 +243,6 @@ export const scooter = () =>
     },
   ]);
 
-/** A rail car: a tram on the street, or the skytrain on its viaduct */
-export const railCar = (body: string, stripe: string, length: number) =>
-  paint([
-    {
-      geometry: slab(rectangle(0.26, length, 0.08), 0.2, { bevel: 0.05 }),
-      color: body,
-      at: [0, 0.03, 0],
-    },
-    {
-      geometry: slab(rectangle(0.27, length - 0.06, 0.08), 0.06, {
-        bevel: 0.02,
-      }),
-      color: "#fff1d0",
-      at: [0, 0.13, 0],
-      lamp: 1.4,
-    },
-    {
-      geometry: slab(rectangle(0.27, length + 0.01, 0.08), 0.03, {
-        bevel: 0.01,
-      }),
-      color: stripe,
-      at: [0, 0.06, 0],
-    },
-  ]);
-
 /** A long, narrow boat with its engine on a pole at the back */
 export const longtail = () =>
   paint([

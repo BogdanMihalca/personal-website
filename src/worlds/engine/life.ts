@@ -15,10 +15,8 @@ import {
   boat,
   car,
   fan,
-  longtail,
   monkey,
   person,
-  railCar,
   scooter,
   surfer,
   tuktuk,
@@ -131,37 +129,9 @@ export async function createLife(world: World) {
                 "#e9e2d3",
               ],
       });
-      if (traffic === "tuktuks") movers.tuktuk ??= locate;
       if (traffic === "scooters") movers.scooter ??= locate;
     }
   }
-
-  // ---- trams in the street and trains on their viaduct
-  for (const { spots, height, train } of pack.rails ?? []) {
-    const path = new CatmullRomCurve3(
-      spots.map(
-        ([x, z]) => new Vector3(x, Math.max(0, land(x, z)) + height + 0.01, z)
-      )
-    );
-    const sky = train === "skytrain";
-    movers[sky ? "train" : "tram"] ??= crowd({
-      name: "rail",
-      layers: [
-        [
-          sky
-            ? railCar("#f3f1ec", "#2c9a4a", 1.5)
-            : railCar("#f2c230", "#c65d3b", 0.9),
-          materials.landmark,
-        ],
-      ],
-      path,
-      count: sky ? 2 : 2,
-      speed: sky ? 1.1 : 0.45,
-      returns: !sky,
-    });
-  }
-
-  await breathe();
 
   // ---- boats and their wakes
   const boatShape = boat();
@@ -202,28 +172,6 @@ export async function createLife(world: World) {
 
   await breathe();
 
-  // Up and down the river
-  if (pack.river && pack.riverBoats) {
-    const path = new CatmullRomCurve3(
-      pack.river.spots.map(([x, z]) => new Vector3(x, -0.13, z))
-    );
-    for (const [lane, speed] of [
-      [0.25, 0.42],
-      [-0.25, -0.36],
-    ]) {
-      movers.longtail ??= crowd({
-        name: "river-boats",
-        layers: [
-          [longtail(), materials.life],
-          [wake, materials.wake],
-        ],
-        path,
-        count: pack.riverBoats,
-        speed,
-        lane,
-      });
-    }
-  }
   // Out past the breakers
   if (pack.surf) {
     const [from, to] = pack.surf;

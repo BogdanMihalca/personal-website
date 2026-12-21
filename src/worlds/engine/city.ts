@@ -2,7 +2,6 @@ import {
   CatmullRomCurve3,
   Color,
   ConeGeometry,
-  CylinderGeometry,
   InstancedMesh,
   type BufferGeometry,
   type Material,
@@ -18,7 +17,7 @@ import {
   rectangle,
   slab,
 } from "./clay";
-import { buildGround, hasBeach, street } from "./ground";
+import { buildGround, hasBeach } from "./ground";
 import { landmarkShapes } from "./landmarks";
 import { treeShapes, trunk } from "./trees";
 import type { World } from "./world";
@@ -214,7 +213,7 @@ export async function buildCity(world: World) {
   }
   grove(
     pine,
-    Math.round(560 * share),
+    pack.hills.length ? Math.round(560 * share) : 0,
     () => {
       const { at, size } = pick(pack.hills);
       const angle = random() * Math.PI * 2;
@@ -319,44 +318,6 @@ export async function buildCity(world: World) {
       label: (into) => into.set(at[0], ground + label, at[1]),
       hover: (into) => into.set(at[0], ground + hover, at[1]),
     });
-  }
-
-  // Viaducts for trains above the streets: a deck on round piers
-  for (const { spots, height } of pack.rails ?? []) {
-    if (height <= 0) continue;
-    const top = (x: number, z: number) => Math.max(0, land(x, z)) + height;
-    const deck = add(
-      city,
-      street(spots, land, 0.42, { height: top }),
-      materials.stone
-    );
-    deck.castShadow = true;
-    const below = add(
-      city,
-      street(spots, land, 0.42, { height: (x, z) => top(x, z) - 0.09 }),
-      materials.stone
-    );
-    below.geometry.index!.array.reverse(); // seen from below
-    const pier = new CylinderGeometry(0.07, 0.09, 1, 8).translate(0, 0.5, 0);
-    const piers: Matrix4[] = [];
-    for (let i = 0; i < spots.length - 1; i += 1) {
-      const [ax, az] = spots[i];
-      const [bx, bz] = spots[i + 1];
-      const steps = Math.ceil(Math.hypot(bx - ax, bz - az) / 1.3);
-      for (let k = 0; k < steps; k += 1) {
-        const x = ax + ((bx - ax) * k) / steps;
-        const z = az + ((bz - az) * k) / steps;
-        const ground = Math.max(-0.4, land(x, z));
-        piers.push(matrix([x, ground, z], [1, top(x, z) - ground, 1]));
-      }
-    }
-    instances(
-      "viaduct-piers",
-      pier,
-      materials.block,
-      piers,
-      piers.map(() => new Color(palette.stone))
-    );
   }
 
   return monuments;

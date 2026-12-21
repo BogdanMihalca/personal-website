@@ -159,16 +159,7 @@ export interface Landmark {
   hover?: number;
 }
 
-export type Mover =
-  | "runner"
-  | "cabin"
-  | "tram"
-  | "train"
-  | "tuktuk"
-  | "longtail"
-  | "scooter"
-  | "surfer"
-  | "monkey";
+export type Mover = "runner" | "cabin" | "scooter" | "surfer" | "monkey";
 
 export type Traffic = "cars" | "tuktuks" | "scooters";
 
@@ -205,14 +196,10 @@ export interface CityScene {
   sea?: boolean;
   /** A river through the city, as a line of spots from west to east */
   river?: { spots: Spot[]; width: number };
-  /** Boats on the river, going up and down */
-  riverBoats?: number;
   /** Hills cut into steps this high, like rice terraces */
   terraces?: number;
   /** Where people walk and run, when it is not along a beach */
   walk?: Spot[];
-  /** Rails with their trains. Above 0, a viaduct carries them. */
-  rails?: { spots: Spot[]; height: number; train: "tram" | "skytrain" }[];
   /** Surfers wait for waves between these two x */
   surf?: [from: number, to: number];
   /** A monkey plays here */

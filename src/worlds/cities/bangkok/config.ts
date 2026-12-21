@@ -1,4 +1,4 @@
-import { photoPin } from "../../core/pins";
+import { coffeePin, photoPin } from "../../core/pins";
 import type { CityConfig } from "../../core/types";
 
 export const bangkok: CityConfig = {
@@ -26,47 +26,161 @@ export const bangkok: CityConfig = {
     target: [-4.6, 2.9, -4],
   },
   pins: [
-    photoPin("bangkok", "wat-arun", "Wat Arun", "Thonburi", [-12, 4.4, -3.6]),
-    photoPin("bangkok", "river", "Chao Phraya", "Riverside", [5, 0.9, 4]),
-    photoPin("bangkok", "market", "Night market", "Old town", [2.4, 1.4, -0.6]),
-    photoPin("bangkok", "palace", "Grand Palace", "Phra Nakhon", [-3, 3, 6]),
+    photoPin("bangkok", "wat-arun", "Wat Arun", "Thonburi", [-8.2, 3.2, 4.6]),
+    photoPin("bangkok", "river", "Chao Phraya", "Riverside", [3.8, 0.8, 4.4]),
+    photoPin("bangkok", "market", "Night market", "Old town", [-1, 1, -1.2]),
+    photoPin(
+      "bangkok",
+      "palace",
+      "Grand Palace",
+      "Phra Nakhon",
+      [-5.6, 1.9, -3]
+    ),
+    {
+      ...photoPin(
+        "bangkok",
+        "skybar",
+        "The city from above",
+        "Bang Rak",
+        [6.2, 6, -0.5]
+      ),
+      cameraOffset: [4, 5, 9],
+    },
+    coffeePin(
+      "bkk-coffee",
+      "iced-coffee",
+      "An iced coffee by the market",
+      "Old town",
+      [-3.95, 1.2, 0.35],
+      "Oliang",
+      "Black, sweet and over crushed ice"
+    ),
+    coffeePin(
+      "bkk-coffee",
+      "iced-tea",
+      "An iced Thai tea",
+      "Phra Nakhon",
+      [-12.3, 1.2, -4.7],
+      "Cha yen",
+      "Orange, with condensed milk"
+    ),
+    {
+      id: "porcelain",
+      category: "trivia",
+      title: "A temple of broken plates",
+      neighborhood: "Thonburi",
+      position: [-10.6, 1.9, 5],
+      summary:
+        "The towers of Wat Arun are covered with pieces of Chinese porcelain. Much of it came as ballast on trading ships.",
+    },
+    {
+      id: "pixels",
+      category: "trivia",
+      title: "The missing pixels",
+      neighborhood: "Silom",
+      position: [10.9, 5.6, -3.7],
+      summary:
+        "Mahanakhon is 314 metres tall and was finished in 2016. The gaps that wind around it are terraces and balconies.",
+    },
+    {
+      id: "rama",
+      category: "trivia",
+      title: "One leg to stand on",
+      neighborhood: "Rama VIII",
+      position: [1.4, 3.1, 5],
+      summary:
+        "The Rama VIII bridge opened in 2002. A single pylon on the Thonburi side carries the whole span, so the river stays free of piers.",
+    },
   ],
   easterEggs: [
     {
-      id: "skytrain",
-      label: "Next stop",
-      hint: "Something runs above the street",
-      meshName: "bkk-train",
-    },
-    {
-      id: "tuk-tuk",
-      label: "Three wheels",
-      hint: "Find the loudest taxi",
-      meshName: "bkk-tuktuk",
-    },
-    {
-      id: "longtail-boat",
-      label: "Full throttle",
-      hint: "Look on the river",
-      meshName: "bkk-longtail",
-    },
-    {
-      id: "temple-of-dawn",
-      label: "Sunrise",
-      hint: "The tallest point by the water",
-      meshName: "bkk-dawn",
+      id: "bts-express",
+      label: "BTS Skytrain",
+      hint: "The fastest thing above the street",
+      meshName: "bkk-bts",
+      note: "Doors closing. This one is an express, and it is still on time.",
+      sound: "chime",
     },
     {
       id: "night-market",
-      label: "Street food",
-      hint: "Follow the lanterns",
-      meshName: "bkk-market",
+      label: "Night market",
+      hint: "Tents that glow from below",
+      meshName: "bkk-night-market",
+      note: "Every wok is on. Mango sticky rice first, everything else after.",
+      requiresNight: true,
+      sound: "steam",
+    },
+    {
+      id: "tuk-tuk-dash",
+      label: "Tuk-tuk drift",
+      hint: "Three wheels around the market",
+      meshName: "bkk-tuktuk",
+      note: "Pink light under the floor, and no brakes that anybody has seen.",
+      sound: "swoosh",
+    },
+    {
+      id: "mahanakhon-pulse",
+      label: "SkyWalk",
+      hint: "Pixels are missing up there",
+      meshName: "bkk-mahanakhon",
+      note: "Loading the last pixels, floor by floor, up to the glass floor at 314 metres.",
+      requiresNight: true,
+      sound: "chime",
+    },
+    {
+      id: "longtail-wake",
+      label: "Chao Phraya boat",
+      hint: "Loud, long and colourful",
+      meshName: "bkk-longtail",
+      note: "Full throttle under the Rama VIII bridge. The engine once drove a truck.",
+      sound: "splash",
+    },
+    {
+      id: "wat-arun-gold",
+      label: "Temple of Dawn",
+      hint: "Come when the sun is low",
+      meshName: "bkk-wat-arun",
+      note: "Named after Aruna, the god of dawn. Its porcelain turns to gold at the other end of the day.",
+      requiresNight: "dusk",
+      sound: "bell",
+    },
+    {
+      id: "skybar-toast",
+      label: "Rooftop view",
+      hint: "A golden dome, far up",
+      meshName: "bkk-state-tower",
+      note: "To the view! There is a photo pin on the roof for it.",
+      sound: "chime",
+    },
+    {
+      id: "monsoon-toggle",
+      label: "Tropical downpour",
+      hint: "Make it rain",
+      meshName: "weather-rain",
+      note: "Ten minutes of everything the sky has. Then the streets shine in neon.",
+      requiresWeather: ["rain", "storm"],
+      sound: "splash",
+    },
+    {
+      id: "bkk-coffee",
+      label: "Iced Thai brew",
+      hint: "An orange umbrella with cold drinks",
+      meshName: "bkk-coffee-cart",
+      note: "Crushed ice up to the rim. The coffee pins say what to order.",
+      sound: "steam",
     },
     {
       id: "bkk-postcard",
-      label: "Postcard",
+      label: "Bangkok postcard",
       hint: "Take a picture home",
       meshName: "postcard",
+      note: "Bangkok as it is this minute, stamped with a temple spire.",
+      sound: "chime",
     },
+  ],
+  soundscape: [
+    { stem: "boats", at: [-3, 1.8], level: 0.9 },
+    { stem: "market", at: [-1.8, -1.5], level: 1 },
+    { stem: "river", at: [6, 3.5], level: 0.5 },
   ],
 };

@@ -1,129 +1,153 @@
-import { bangkokShapes } from "./shapes";
-import type { CityScene, Spot } from "../../core/types";
+import type { CityScene } from "../../core/types";
+import {
+  cart,
+  grandPalace,
+  mahanakhon,
+  ramaBridge,
+  stateTower,
+  station,
+  watArun,
+} from "./assets/landmarks";
+import { build } from "./build";
+import {
+  along,
+  BRIDGE_ROAD,
+  BRIDGE_X,
+  LOOP,
+  MAHANAKHON,
+  PALACE,
+  PLINTH,
+  RIVER_WIDTH,
+  SKYTRAIN,
+  SOUTH_ROAD,
+  STATE_TOWER,
+  STATION,
+  TUKTUK_ROAD,
+  WAT_ARUN,
+} from "./plan";
 
-/** The Chao Phraya, in a wide bend */
-const river = (x: number) => 1.2 + Math.sin(x * 0.09 + 0.6) * 3.2;
-const along = (from: number, to: number, away: number) =>
-  Array.from({ length: 25 }, (_, i): Spot => {
-    const x = from + (i / 24) * (to - from);
-    return [x, river(x) + away];
-  });
-const near = (x: number, z: number, [cx, cz]: Spot, radius: number) =>
-  Math.hypot(x - cx, z - cz) < radius;
-
-const SKYTRAIN = Array.from({ length: 15 }, (_, i): Spot => {
-  const x = -40 + i * 5;
-  return [x, -8.2 + Math.sin(x * 0.12) * 0.8];
-});
-const DAWN: Spot = [-12, -3.6];
-const PALACE: Spot = [-3, 6];
-const TOWERS: Spot = [12, -2.4];
-const MARKET: Spot = [2.4, -0.6];
-
-/** Bangkok along the river, with the skytrain behind the temples. */
+/** Bangkok on both banks: old town on the left, glass on the right. */
 export const bangkok: CityScene = {
-  coast: () => 11,
+  coast: () => 60,
   sea: false,
+  plinth: PLINTH,
   beach: [0, 0],
-  river: { spots: along(-44, 34, 0), width: 2.7 },
-  riverBoats: 3,
-  walk: along(-30, 26, 2.2),
+  river: { spots: along(PLINTH.x[0], PLINTH.x[1], 0), width: RIVER_WIDTH },
+  walk: along(-24.4, 15.4, RIVER_WIDTH / 2 + 0.5),
   palette: {
-    ground: "#e2dccb",
-    walls: ["#efe6d6", "#e3d9c6", "#f1dfc8", "#dcdcd4"],
-    roofs: ["#c65d3b", "#3f8a5a", "#b9b3a8", "#d9a441", "#8a8f96"],
+    ground: "#ddd5c2",
+    walls: [
+      "#f1e6d2",
+      "#e9cfa6",
+      "#bcd6cf",
+      "#efc3b4",
+      "#e6dfd2",
+      "#cbd5dd",
+      "#f0d98f",
+    ],
+    roofs: ["#b5694a", "#8f9aa0", "#6f8f86", "#a8a294", "#7c8790", "#c0835a"],
     courtyard: "#7fa067",
     hill: "#6f9f5c",
     tree: "#4b7f3c",
-    sand: "#e4d6b6",
-    shore: "#9bb7a0",
-    deep: "#6b7f62",
-    stone: "#d8d2c4",
-    street: "#c7c1b4",
+    sand: "#d8cbae",
+    shore: "#8fae94",
+    deep: "#5f7f6a",
+    stone: "#d4cfc4",
+    street: "#bfb9ad",
+    neon: 0.95,
+    glow: 0.95,
   },
-  grid: {
-    chamfered: false,
-    step: 1.1,
-    x: [-28, 22],
-    z: [-12, 8.5],
-    isOpen: (x, z) =>
-      SKYTRAIN.some(
-        ([sx, sz]) => Math.abs(x - sx) < 2.6 && Math.abs(z - sz) < 0.7
-      ) ||
-      Math.abs(z + 4.6) < 0.6 ||
-      near(x, z, DAWN, 2.2) ||
-      near(x, z, PALACE, 2.4) ||
-      near(x, z, TOWERS, 1.6) ||
-      near(x, z, MARKET, 1.3),
-  },
+  // Shophouses and towers stand in assets/quarters.ts
+  grid: { chamfered: false, step: 4, x: [0, 0], z: [0, 0], isOpen: () => true },
   streets: [
-    { spots: SKYTRAIN, width: 0.6 },
-    {
-      spots: Array.from({ length: 14 }, (_, i): Spot => [-34 + i * 5, -4.6]),
-      width: 0.55,
-      traffic: "tuktuks",
-    },
+    { spots: SKYTRAIN, width: 0.72 },
+    { spots: TUKTUK_ROAD, width: 0.56, traffic: "tuktuks" },
+    { spots: SOUTH_ROAD, width: 0.56, traffic: "tuktuks" },
+    { spots: BRIDGE_ROAD.slice(2), width: 0.62 },
+    { spots: [...LOOP, LOOP[0]], width: 0.36, traffic: null },
   ],
-  rails: [{ spots: SKYTRAIN, height: 1.15, train: "skytrain" }],
-  hills: Array.from({ length: 9 }, (_, i) => ({
-    at: [-34 + i * 7.6, -15] as Spot,
-    size: [6.6, 0.6 + (i % 3) * 0.25, 3.6] as [number, number, number],
-  })),
-  shapes: bangkokShapes,
+  hills: [],
+  shapes: {
+    watArun,
+    grandPalace,
+    ramaBridge,
+    mahanakhon,
+    stateTower,
+    station,
+    cart,
+  },
+  build,
   landmarks: [
     {
-      id: "bkk-dawn",
-      kind: "dawn",
-      at: DAWN,
-      name: "Temple of Dawn",
-      quip: "Best at sunset, despite the name.",
-      label: 4.2,
-      hover: 1.8,
+      id: "bkk-wat-arun",
+      kind: "watArun",
+      at: WAT_ARUN,
+      name: "Wat Arun",
+      quip: "The Temple of Dawn. Best at sunset, despite the name.",
+      reach: 1.8,
+      label: 4.5,
+      hover: 1.6,
     },
     {
-      id: "bkk-palace",
-      kind: "palace",
+      id: "bkk-grand-palace",
+      kind: "grandPalace",
       at: PALACE,
+      scale: 1.05,
       name: "Grand Palace",
       quip: "Gold roofs, all the way up.",
-      label: 3.4,
-      hover: 1.2,
+      label: 2.6,
+      hover: 0.7,
+    },
+    { id: "bkk-rama-viii", kind: "ramaBridge", at: [BRIDGE_X, 0] },
+    {
+      id: "bkk-mahanakhon",
+      kind: "mahanakhon",
+      at: MAHANAKHON,
+      name: "King Power Mahanakhon",
+      quip: "A few pixels are still loading.",
+      reach: 1.7,
+      label: 7.8,
+      hover: 4,
     },
     {
-      id: "bkk-towers",
-      kind: "towers",
-      at: TOWERS,
-      scale: 1.15,
-      name: "Glass towers",
-      quip: "Rooftop views, sky-high prices.",
-      label: 5,
-      hover: 2.4,
+      id: "bkk-state-tower",
+      kind: "stateTower",
+      at: STATE_TOWER,
+      name: "State Tower",
+      quip: "The bar is under the golden dome.",
+      reach: 1.6,
+      label: 5.7,
+      hover: 3.4,
     },
     {
-      id: "bkk-market",
-      kind: "market",
-      at: MARKET,
-      name: "Night market",
-      quip: "Mango sticky rice o'clock.",
-      label: 1.1,
-      hover: 0.3,
+      id: "bkk-station",
+      kind: "station",
+      at: STATION,
+      turn: Math.PI / 2 - 0.16,
+    },
+    {
+      id: "bkk-coffee-cart",
+      kind: "cart",
+      at: [-3.95, 0.35],
+      turn: 0.3,
+      name: "Iced coffee",
+      quip: "Sweet, orange and very cold.",
+      egg: "bkk-coffee",
+      reach: 0.8,
+      label: 1.3,
+      hover: 0.4,
+    },
+    {
+      id: "bkk-coffee-cart-2",
+      kind: "cart",
+      at: [-12.3, -4.7],
+      turn: -0.3,
+      name: "Iced tea",
+      quip: "The bag is the cup.",
+      egg: "bkk-coffee",
+      reach: 0.8,
+      label: 1.3,
+      hover: 0.4,
     },
   ],
-  movers: {
-    train: {
-      id: "bkk-train",
-      name: "Skytrain",
-      quip: "Above the traffic, and on time.",
-    },
-    tuktuk: {
-      id: "bkk-tuktuk",
-      name: "Tuk-tuk",
-      quip: "Fixed price? Let's talk.",
-    },
-    longtail: {
-      id: "bkk-longtail",
-      name: "Longtail boat",
-      quip: "Loud engine, long tail.",
-    },
-  },
 };
