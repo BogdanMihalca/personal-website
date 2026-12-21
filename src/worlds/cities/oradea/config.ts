@@ -121,42 +121,18 @@ export const oradea: CityConfig = {
       "oradea",
       "tram-line",
       "Pink sky after the rain",
-      "Along the tram line",
-      [7, 0.8, -5.6],
+      "Rogerius",
+      [-19.9, 0.8, -7.6],
       { summary: "Wet asphalt and the last light on the blocks." }
     ),
     photoPin(
       "oradea",
       "frost",
       "Frost in the square",
-      "Among the blocks",
-      [5.4, 0.8, 8.4],
+      "Rogerius",
+      [-15.8, 1.1, -6.6],
       { summary: "Every branch is white, down to the last twig." }
     ),
-    photoPin(
-      "oradea",
-      "fortress",
-      "Oradea Citadel",
-      "Cetate",
-      [12.2, 1.6, 7.2]
-    ),
-    photoPin(
-      "oradea",
-      "classroom",
-      "The classroom",
-      "Str. Roman Ciorogariu",
-      [-4, 1.5, -8.9]
-    ),
-    {
-      ...photoPin(
-        "oradea",
-        "ciuperca",
-        "The view from Ciuperca",
-        "Dealul Ciuperca",
-        [13.4, 1.3, -10.1]
-      ),
-      cameraOffset: [-4.5, 4.5, 9],
-    },
     coffeePin(
       "republicii-coffee",
       "cafe-republicii",
