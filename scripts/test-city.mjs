@@ -46,8 +46,8 @@ async function checkScene(url) {
       elements.map((element) => element.textContent).filter(Boolean)
     );
     check(
-      labels.length === 2 && /^ISS/.test(labels[0]) && /LC-01/.test(labels[1]),
-      `only the ISS and the pad have labels: ${labels.join(", ")}`
+      labels.length === 1 && /^ISS/.test(labels[0]),
+      `only the ISS has a label: ${labels.join(", ")}`
     );
     if (process.env.SCREENSHOT) {
       await page.screenshot({ path: process.env.SCREENSHOT });

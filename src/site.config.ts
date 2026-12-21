@@ -11,7 +11,7 @@ export const home = {
     /** Landmark pack; posters live in public/hero/<pack>-*. Null: no landmarks. */
     pack: "barcelona" as string | null,
     summary:
-      "An architectural model of Barcelona seen from the sea: the Eixample grid with its terracotta roofs, Sagrada Família, Torre Glòries, Montjuïc, the Collserola hills with Tibidabo, Hotel W and the beach, Port Vell with the Columbus column, the cargo port and the airport. A red cable car crosses the harbour, people walk along the sea, planes and a helicopter circle above, a rocket leaves pad LC-01 and the ISS crosses the sky. The light follows the time of day in the city.",
+      "An architectural model of Barcelona seen from the sea: the Eixample grid with its terracotta roofs, Sagrada Família, Torre Glòries, Montjuïc, the Collserola hills with Tibidabo, Hotel W and the beach, Port Vell with the Columbus column, the cargo port and the airport. A red cable car crosses the harbour, people walk along the sea, a plane takes off over the sea, birds circle above and the ISS crosses the sky. The light and the weather are those of the city right now.",
   },
 };
 

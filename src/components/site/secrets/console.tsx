@@ -13,7 +13,7 @@ import { work } from "@/content/work";
 import { currentBook } from "../use-pass";
 import { home, person, station } from "@/site.config";
 import { toggleTheme } from "../theme-toggle";
-import { enterWorld } from "../world/address";
+import { enterWorld, worldHref } from "@/worlds/core/address";
 
 interface Line {
   text: string;
@@ -232,7 +232,7 @@ export function Console({ onClose }: { onClose: () => void }) {
           return say({ text: "No such city on the route.", kind: "dim" });
         onClose();
         if (location.pathname === "/") return enterWorld(city.id);
-        return router.push(`/#world/${city.id}`);
+        return router.push(worldHref(city.id));
       }
       case "theme":
         toggleTheme();

@@ -1,12 +1,6 @@
 {
   "desktop": [
     {
-      "text": "LC-01",
-      "x": 415,
-      "y": 368,
-      "below": true
-    },
-    {
       "text": "ISS",
       "x": 512,
       "y": 93,
@@ -14,12 +8,6 @@
     }
   ],
   "phone": [
-    {
-      "text": "LC-01",
-      "x": 107,
-      "y": 262,
-      "below": true
-    },
     {
       "text": "ISS",
       "x": 111,

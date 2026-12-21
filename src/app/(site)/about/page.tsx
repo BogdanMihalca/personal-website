@@ -166,11 +166,11 @@ export default function AboutPage() {
             <ul>
               {photos.map((photo) => (
                 <li key={photo.id}>
-                  {photo.place}
-                  {photo.when && `, ${photo.when}`}:{" "}
+                  {photo.title}
+                  {photo.dateTaken && `, ${photo.dateTaken}`}:{" "}
                   {photo.placeholder
                     ? "placeholder, photo and story to follow"
-                    : photo.caption}
+                    : photo.summary}
                 </li>
               ))}
             </ul>

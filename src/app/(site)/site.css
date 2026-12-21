@@ -2,6 +2,7 @@
 @import "../../styles/design.css";
 @source "./";
 @source "../../components/site";
+@source "../../worlds/ui";
 
 /* A trace of paper grain over the whole site, so nothing is a flat vector fill */
 body::after {
@@ -1437,6 +1438,38 @@ html[data-world-open] {
   overflow: hidden;
   scrollbar-gutter: stable;
 }
+/* The controls are frosted glass: light by day, dark at night, whatever the theme
+   of the page. The city says which (data-glass). */
+[data-world] {
+  --glass: rgb(255 255 255 / 0.84);
+  --glass-solid: #fdfcf9;
+  &[data-glass="light"] {
+    color-scheme: light;
+    --surface: #ffffff;
+    --page: #f7f6f2;
+    --line: rgb(22 35 59 / 0.14);
+    --ink: #16233b;
+    --body: #2b3a54;
+    --muted: #475873;
+    --accent: #2456e6;
+    --accent-soft: rgb(36 86 230 / 0.1);
+    --gold-ink: #8a5a00;
+  }
+  &[data-glass="dark"] {
+    color-scheme: dark;
+    --glass: rgb(9 24 38 / 0.8);
+    --glass-solid: #0d2031;
+    --surface: #0d2031;
+    --page: #071521;
+    --line: rgb(234 231 222 / 0.18);
+    --ink: #f1eee6;
+    --body: #d3d7da;
+    --muted: #a9b9ca;
+    --accent: #8fabff;
+    --accent-soft: rgb(143 171 255 / 0.18);
+    --gold-ink: #eec06a;
+  }
+}
 .hud {
   position: absolute;
   inset: 0;
@@ -1448,26 +1481,125 @@ html[data-world-open] {
   :is(button, a, input, .hud-card) {
     pointer-events: auto;
   }
+  button {
+    cursor: pointer;
+  }
+  :is(button, a):focus-visible {
+    outline: none;
+    border-radius: 10px;
+    box-shadow:
+      0 0 0 2px var(--glass-solid),
+      0 0 0 4px var(--accent);
+  }
 }
 .hud-card {
-  position: absolute;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: var(--surface);
+  background: var(--glass);
+  color: var(--ink);
+  backdrop-filter: blur(14px) saturate(1.3);
   box-shadow: 0 6px 24px rgb(7 21 33 / 0.14);
+  transition:
+    background-color 400ms,
+    color 400ms,
+    border-color 400ms;
 }
 .hud-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   height: 44px;
   padding-inline: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--glass);
+  color: var(--ink);
   font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
+  backdrop-filter: blur(14px) saturate(1.3);
+  &:hover {
+    border-color: var(--muted);
+  }
   &[aria-pressed="true"] {
     border-color: var(--accent);
-    box-shadow: inset 0 0 0 1px var(--accent);
+    color: var(--accent);
+  }
+  &.hud-icon {
+    width: 44px;
+    padding: 0;
+  }
+  &.hud-solid {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--glass-solid);
+  }
+}
+.hud-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hud-tab {
+  flex: 1 0 auto;
+  min-height: 34px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  color: var(--body);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  &:hover {
+    color: var(--ink);
+    background: var(--accent-soft);
+  }
+  &[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--glass-solid);
+  }
+  @media (pointer: coarse) {
+    min-height: 40px;
+  }
+}
+.hud-tag {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  &[data-current] {
+    background: var(--accent);
+    color: var(--glass-solid);
+  }
+}
+.hud-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  &::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2f9e63;
+  }
+  &[data-preview] {
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: var(--ink);
+    color: var(--glass-solid);
+    &::before {
+      display: none;
+    }
   }
 }
 .hud-place {
+  position: absolute;
   top: calc(var(--gap) + 52px);
   left: var(--gap);
   padding: 12px 16px;
@@ -1477,83 +1609,167 @@ html[data-world-open] {
   }
 }
 @media (height < 480px) {
-  .hud-place > p:last-child {
+  .hud-tagline {
     display: none;
   }
 }
-.hud-tools {
+.hud-side {
   position: absolute;
   top: var(--gap);
   right: var(--gap);
+  left: var(--gap);
   z-index: 3;
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+  @variant md {
+    left: auto;
+  }
+}
+.hud-tools {
   display: flex;
   gap: 8px;
 }
-.hud-finds {
-  top: 52px;
-  right: 0;
-  width: 264px;
-  padding: 12px 16px;
-  font-size: 15px;
-  > li {
-    display: flex;
-    gap: 10px;
-    padding-block: 4px;
-    line-height: 1.35;
+.hud-chip.hud-view {
+  @variant md {
+    display: none;
   }
 }
+/* On a phone the pins, the sun and the weather wait behind "View" */
+.hud-controls {
+  display: none;
+  gap: 8px;
+  justify-items: stretch;
+  width: min(360px, 100%);
+  &[data-open] {
+    display: grid;
+  }
+  @variant md {
+    display: grid;
+    width: 360px;
+  }
+}
+.hud-finds {
+  position: absolute;
+  top: 52px;
+  right: 0;
+  z-index: 2;
+  width: 284px;
+  max-height: calc(100dvh - 180px);
+  overflow-y: auto;
+  padding: 12px 16px;
+  background: var(--glass-solid);
+  font-size: 15px;
+  li {
+    display: grid;
+    grid-template-columns: 14px 1fr;
+    gap: 8px;
+    padding-block: 4px;
+    line-height: 1.35;
+    color: var(--muted);
+    &[data-found] {
+      color: var(--ink);
+      > span:first-child {
+        color: var(--gold-ink);
+      }
+    }
+  }
+  small {
+    font-size: 10px;
+  }
+  @media (width < 45rem) {
+    right: -108px;
+  }
+}
+/* A coloured dot from afar; photos open into thumbnails close up or on hover */
 .hud-pin {
   position: absolute;
-  top: -58px;
-  left: -23px;
-  width: 46px;
-  height: 46px;
-  padding: 3px;
-  border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 4px 14px rgb(7 21 33 / 0.3);
-  cursor: pointer;
-  > img {
-    width: 100%;
-    height: 100%;
-    border-radius: 9px;
-    object-fit: cover;
+  top: -14px;
+  left: -14px;
+  width: 28px;
+  height: 28px;
+  visibility: hidden;
+  --pin: #2456e6;
+  &[data-category="coffee"] {
+    --pin: #8a4b2a;
+  }
+  &[data-category="food"] {
+    --pin: #b4472c;
+  }
+  &[data-category="trivia"] {
+    --pin: #6b4fa8;
+  }
+  &[data-category="spot"] {
+    --pin: #1f6f63;
   }
   &::after {
     content: "";
     position: absolute;
-    top: 100%;
-    left: 50%;
-    width: 2px;
-    height: 12px;
-    margin-left: -1px;
-    background: #fff;
-  }
-  &[aria-pressed="true"] {
-    background: var(--accent);
+    inset: -8px;
   }
 }
-.hud-sun {
-  right: var(--gap);
-  bottom: calc(var(--gap) + 84px);
-  left: var(--gap);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 6px 6px 6px 16px;
-  @variant md {
-    top: calc(var(--gap) + 56px);
-    bottom: auto;
-    left: auto;
-    width: 340px;
+.pin-mark {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border: 2px solid #fff;
+  border-radius: 14px;
+  background: var(--pin);
+  color: #fff;
+  box-shadow: 0 3px 10px rgb(7 21 33 / 0.35);
+  translate: -50% 0;
+  transition:
+    width 200ms var(--ease-out),
+    height 200ms var(--ease-out);
+  > svg {
+    width: 15px;
+    height: 15px;
   }
+  > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+}
+[data-near="true"] .hud-pin,
+.hud-pin:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  .pin-mark:has(img) {
+    width: 56px;
+    height: 56px;
+    > img {
+      opacity: 1;
+    }
+  }
+}
+.hud-pin:is(:hover, :focus-visible) {
+  z-index: 3;
+}
+.hud-pin[aria-pressed="true"] .pin-mark {
+  border-color: var(--accent);
+}
+.hud-sun {
+  display: grid;
+  gap: 2px;
+  padding: 4px;
   input {
     width: 100%;
     min-width: 0;
-    height: 32px;
+    height: 34px;
     appearance: none;
     background: none;
     cursor: grab;
+    &:focus-visible {
+      outline-offset: 0;
+    }
     &::-webkit-slider-runnable-track {
       height: 6px;
       border-radius: 3px;
@@ -1592,97 +1808,278 @@ html[data-world-open] {
     #16304a 86%
   );
 }
-.hud-route {
-  right: var(--gap);
-  bottom: var(--gap);
-  left: var(--gap);
-  padding: 14px 4px 10px;
-  @variant md {
-    right: auto;
-    left: 50%;
-    width: min(680px, calc(100vw - 48px));
-    padding: 18px 22px 14px;
-    translate: -50%;
-  }
-  ol {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-  }
-  li {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    font-size: 14px;
-    line-height: 1.3;
-    text-align: center;
-    @variant md {
-      font-size: 16px;
-    }
-    &:not(:last-child)::before {
-      content: "";
-      position: absolute;
-      top: 5px;
-      left: calc(50% + 11px);
-      width: calc(100% - 22px);
-      height: 1.5px;
-      background: repeating-linear-gradient(
-        90deg,
-        var(--muted) 0 4px,
-        transparent 4px 10px
-      );
-    }
-  }
-  i {
-    width: 11px;
-    height: 11px;
-    margin-bottom: 5px;
-    border: 1.5px solid var(--accent);
-    border-radius: 50%;
-  }
-  [data-visited] i {
-    background: var(--accent-soft);
-  }
-  [data-here] i {
-    background: var(--accent);
-    box-shadow: 0 0 0 4px var(--accent-soft);
-  }
-  a {
-    display: inline-block;
-    min-width: 44px;
-  }
-  a::after {
-    content: "";
-    position: absolute;
-    inset: -8px 0;
-  }
-  small {
-    color: var(--muted);
-    font-size: 12px;
-    white-space: nowrap;
-  }
-}
 .hud-photo {
+  position: absolute;
   right: 0;
   bottom: 0;
   left: 0;
   z-index: 4;
   overflow: hidden;
   border-radius: 18px 18px 0 0;
-  background: var(--surface);
+  background: var(--glass-solid);
   img {
     width: 100%;
     height: auto;
-    max-height: 44dvh;
+    max-height: 40dvh;
+    aspect-ratio: 4 / 3;
     object-fit: cover;
   }
   @variant md {
-    top: 50%;
     right: var(--gap);
-    bottom: auto;
+    bottom: var(--gap);
     left: auto;
-    width: 400px;
+    width: 380px;
     border-radius: 18px;
-    translate: 0 -50%;
+    img {
+      max-height: 30dvh;
+    }
+  }
+}
+.hud-toast {
+  position: absolute;
+  bottom: calc(var(--gap) + 66px);
+  left: 50%;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 2 * var(--gap)));
+  padding: 12px 6px 12px 16px;
+  background: var(--glass-solid);
+  translate: -50% 0;
+  > .pill-part {
+    margin-block: -6px;
+  }
+}
+/* The stub of the boarding pass at the foot of the screen */
+.hud-pill {
+  position: absolute;
+  bottom: max(var(--gap), env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  gap: 2px;
+  max-width: calc(100vw - 2 * var(--gap));
+  padding: 4px;
+  border-radius: 16px;
+  translate: -50% 0;
+}
+.pill-part {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  color: var(--ink);
+  font-size: 14px;
+  &:hover:not(:disabled) {
+    background: var(--accent-soft);
+  }
+  &:disabled {
+    opacity: 0.4;
+  }
+}
+.pill-stub {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  > * + *::before {
+    content: "·";
+    margin-inline: 8px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  b {
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  @media (width < 24rem) {
+    > :nth-child(2) {
+      display: none;
+    }
+  }
+}
+
+/* ---- The flight log: every city a boarding pass */
+.passport {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: grid;
+  place-items: end center;
+  background: rgb(7 21 33 / 0.28);
+  pointer-events: auto;
+  @variant md {
+    place-items: center;
+    padding: 24px;
+  }
+}
+.passport-panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 88dvh;
+  overflow: hidden;
+  border-radius: 20px 20px 0 0;
+  background: color-mix(in srgb, var(--glass-solid) 92%, transparent);
+  box-shadow: 0 24px 70px rgb(7 21 33 / 0.35);
+  @variant md {
+    width: min(860px, 100%);
+    border-radius: 20px;
+  }
+}
+.passport-head {
+  padding: 18px 18px 14px;
+  @variant md {
+    padding: 22px 24px 16px;
+  }
+  .hud-tabs {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+}
+.passport-search {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding-inline: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  &:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  input {
+    width: 100%;
+    min-width: 0;
+    background: none;
+    color: var(--ink);
+    font-size: 16px;
+    outline: none;
+    &::placeholder {
+      color: var(--muted);
+    }
+  }
+}
+.passport-list {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 18px 22px;
+  @variant md {
+    padding: 4px 24px 24px;
+  }
+}
+.ticket {
+  --notch: 8px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 72% 28%;
+  width: 100%;
+  text-align: left;
+  /* The card is painted behind, so the notches at the perforation are real holes */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--ink) 9%, var(--glass-solid));
+    mask:
+      radial-gradient(circle var(--notch) at 72% 0, transparent 98%, #000) top /
+        100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at 72% 100%, transparent 98%, #000)
+        bottom / 100% 51% no-repeat;
+    transition: background-color 150ms;
+  }
+  &:hover:not(:disabled)::before {
+    background: color-mix(in srgb, var(--ink) 15%, var(--glass-solid));
+  }
+  &[aria-current]::before {
+    background: color-mix(in srgb, var(--accent) 16%, var(--glass-solid));
+  }
+  &[aria-current]::after {
+    content: "";
+    position: absolute;
+    inset: 14px auto 14px 0;
+    width: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  > span {
+    position: relative;
+  }
+}
+.ticket-main {
+  display: block;
+  min-width: 0;
+  padding: 14px 14px 14px 18px;
+}
+.ticket-code {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+.ticket-stub {
+  display: grid;
+  gap: 6px;
+  place-content: center;
+  justify-items: center;
+  margin-block: 12px;
+  border-left: 2px dashed color-mix(in srgb, var(--ink) 24%, transparent);
+  color: var(--muted);
+  > svg {
+    width: 48px;
+    height: 48px;
+  }
+  &[data-done] {
+    color: var(--accent);
+    > svg {
+      fill: var(--accent-soft);
+    }
+  }
+}
+.ticket-mark {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  padding: 2px 6px;
+  border: 1.5px solid currentColor;
+  border-radius: 5px;
+  background: var(--glass-solid);
+  font-size: 10px;
+  font-weight: 700;
+  translate: -50% 0;
+  rotate: -12deg;
+}
+.postcard {
+  width: min(860px, calc(100vw - 24px));
+  padding-bottom: 16px;
+}
+.postcard-picture {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  max-height: calc(100dvh - 120px);
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fbf9f3;
+  color: #16233b;
+  box-shadow: 0 24px 70px rgb(7 21 33 / 0.4);
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 }
 /* The labels stay sharp above the lens, and the controls above the labels */
@@ -1690,8 +2087,8 @@ html[data-world-open] {
   > :is(span, button, div[aria-hidden]:not(.world-sky), [role="group"]) {
   z-index: 1;
 }
-.hud-card,
-.hud-pin {
+.hud-place,
+.hud-pill {
   z-index: 2;
 }
 /* Like a photographed miniature: soft above and below the middle */
@@ -1763,8 +2160,15 @@ html[data-world-open] {
   .hud-photo {
     animation: card-in var(--dur-med) var(--ease-out) backwards;
   }
-  .hud-finds {
+  :is(.hud-finds, .flight) {
     animation: late 160ms ease-out backwards;
+  }
+  .hud-toast {
+    animation: card-in 280ms var(--ease-out) backwards;
+  }
+  .passport-panel,
+  .postcard {
+    animation: card-in 300ms var(--ease-out) backwards;
   }
   .way:hover .way-plane {
     animation: fly-there 1.4s var(--ease-out);
@@ -1785,93 +2189,40 @@ html[data-world-open] {
   }
 }
 
-/* ---- The flight from one city to the next */
+/* ---- The flight from one city to the next: a strip that is in nobody's way */
 .flight {
   position: absolute;
-  inset: 0;
-  z-index: 5;
-  overflow: hidden;
-  cursor: pointer;
-  pointer-events: auto;
-  > i {
-    position: absolute;
-    top: calc(-20% + var(--i) * 15%);
-    left: 0;
-    width: 90vmax;
-    height: 52vmax;
-    border-radius: 50%;
-    background: radial-gradient(
-      closest-side,
-      color-mix(in srgb, var(--surface) 96%, white),
-      color-mix(in srgb, var(--surface) 80%, transparent) 62%,
-      transparent
-    );
-    translate: calc(110vw + var(--i) * 6vw) 0;
-    animation: cloud-in 900ms calc(var(--i) * 30ms) var(--ease-out) forwards;
-  }
-  svg {
-    position: absolute;
-    top: 14%;
-    left: 50%;
-    width: min(640px, 86vw);
-    translate: -50% 0;
-    overflow: visible;
-    opacity: 0;
-    animation: appear 300ms 500ms forwards;
-  }
-  &[data-leaving] {
-    pointer-events: none;
-    > i {
-      animation: cloud-out 700ms var(--ease-out) forwards;
-    }
-    :is(svg, .flight-text) {
-      opacity: 0;
-      transition: opacity 250ms;
-    }
-  }
-  &[data-quick] > i {
-    animation-duration: 1ms;
-    animation-delay: 0ms;
-  }
-}
-.flight-arc {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.6;
-  stroke-dasharray: 4 6;
-}
-.flight-plane {
-  fill: var(--accent);
-  offset-path: path("M20 105Q200-30 380 105");
-  offset-distance: 0%;
-  animation: fly-there 2s 400ms var(--ease-out) forwards;
-}
-.flight-text {
-  position: absolute;
-  top: 50%;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 78px);
   left: 50%;
-  translate: -50% -50%;
-  text-align: center;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  font-size: 15px;
   white-space: nowrap;
-  opacity: 0;
-  animation: appear 300ms 600ms forwards;
+  pointer-events: none;
+  translate: -50% 0;
 }
-@keyframes cloud-in {
-  to {
-    translate: calc(-25vw + var(--i) * 7vw) 0;
+.flight-line {
+  position: relative;
+  width: 84px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--line);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform-origin: left;
+    animation: fly-line 560ms var(--ease-out) backwards;
   }
 }
-@keyframes cloud-out {
+@keyframes fly-line {
   from {
-    translate: calc(-25vw + var(--i) * 7vw) 0;
-  }
-  to {
-    translate: calc(-160vw + var(--i) * 4vw) 0;
-  }
-}
-@keyframes appear {
-  to {
-    opacity: 1;
+    transform: scaleX(0);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

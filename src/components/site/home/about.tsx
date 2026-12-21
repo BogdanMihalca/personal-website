@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { worldHref } from "@/worlds/core/address";
 import { home, person } from "@/site.config";
 import { Arrow } from "../arrow";
 import { Channel } from "../channel";
@@ -86,7 +87,7 @@ function WayHere() {
   const className =
     "way inline-flex items-end gap-2.5 text-[16px] leading-none text-body";
   return home.scene.pack ? (
-    <a href={`#world/${home.scene.pack}`} className={className}>
+    <a href={worldHref(home.scene.pack)} className={className}>
       {way}
     </a>
   ) : (

@@ -53,6 +53,8 @@ export function Secrets() {
       }
       const command = event.metaKey || event.ctrlKey;
       if (command && event.key.toLowerCase() === "k") {
+        // In the full-screen city this opens its flight log instead
+        if (document.querySelector("[data-world] .hud")) return;
         event.preventDefault();
         open("palette");
       } else if (

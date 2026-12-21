@@ -1,3 +1,4 @@
+import { worldHref } from "@/worlds/core/address";
 import Link from "next/link";
 import { Horizon } from "./horizon";
 import { CopyMarkdown } from "./copy-markdown";
@@ -74,7 +75,7 @@ export function SiteFooter() {
           {home.scene.pack ? (
             // The quietest of the ways into the full-screen city
             <a
-              href={`/#world/${home.scene.pack}`}
+              href={worldHref(home.scene.pack)}
               className="underline-offset-4 hover:underline"
             >
               {station} · enter

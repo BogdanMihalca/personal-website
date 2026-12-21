@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState, type ComponentType } from "react";
-import { worldCity } from "../../world/address";
-import { followWorldLinks } from "../../world/link-listener";
+import { worldCity } from "@/worlds/core/address";
+import { followWorldLinks } from "@/worlds/core/link-listener";
 
 /** Not in every browser, so not in TypeScript's types */
 interface DeviceHints {
@@ -47,7 +47,7 @@ export function SceneLoader({ pack }: { pack: string | null }) {
     pack: string | null;
   }> | null>(null);
 
-    useEffect(() => {
+  useEffect(() => {
     // Reduced motion and light devices keep the poster in the hero, but a
     // visitor who asks for the world gets it, as long as WebGL works
     if (!hasWebGL())
@@ -68,7 +68,7 @@ export function SceneLoader({ pack }: { pack: string | null }) {
         .then((module) => setLive(() => module.LiveScene))
         .catch(() => {}); // offline
     };
-        // Safari has no requestIdleCallback
+    // Safari has no requestIdleCallback
     const idle = () =>
       "requestIdleCallback" in window
         ? requestIdleCallback(load, { timeout: 1500 })

@@ -12,6 +12,7 @@ import {
 import { isOpen, journey } from "@/content/journey";
 import { products } from "@/content/work";
 import type { NoteTitle } from "@/lib/data/notes";
+import { enterWorld, worldHref } from "@/worlds/core/address";
 import { home, person } from "@/site.config";
 import { copyLater, noteAsMarkdown, siteAsMarkdown } from "../copy-later";
 import { CategoryDot } from "../note-rows";
@@ -30,7 +31,7 @@ const world = journey
   .filter(isOpen)
   .map(({ id, city }): [string, string] => [
     id === home.scene.pack ? "Explore 3D world" : `Fly to ${city}`,
-    `#world/${id}`,
+    worldHref(id),
   ]);
 
 const LATEST = 5;
@@ -91,9 +92,9 @@ export function Palette({ onClose }: { onClose: () => void }) {
     handedOff.current = true;
     onClose();
     // The scene on the home page listens for its links
-    const link = document.querySelector<HTMLElement>(`a[href="${path}"]`);
-    if (path.startsWith("#") && link) link.click();
-    else router.push(path.startsWith("#") ? `/${path}` : path);
+    const city = path.startsWith("/?") && new URLSearchParams(path.slice(2));
+    if (city && location.pathname === "/") enterWorld(city.get("city")!);
+    else router.push(path);
   };
   const copy = (text: string | undefined, done: string) => {
     if (!text) {

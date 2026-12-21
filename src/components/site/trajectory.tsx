@@ -1,5 +1,6 @@
 import { distanceKm } from "@/lib/distance";
 import { miniatures } from "@/scenes/skyline";
+import { worldHref } from "@/worlds/core/address";
 import { home } from "@/site.config";
 import { Arrow } from "./arrow";
 
@@ -30,7 +31,7 @@ export function Trajectory() {
       <div className="arc-card plate">
         {/* One of the quiet ways into the full-screen city */}
         <a
-          href={home.scene.pack ? `/#world/${home.scene.pack}` : undefined}
+          href={home.scene.pack ? worldHref(home.scene.pack) : undefined}
           aria-label={
             home.scene.pack ? `Explore ${home.city} in 3D` : undefined
           }

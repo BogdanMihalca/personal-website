@@ -32,13 +32,12 @@ const page = (dark, phone, { width, height, scale }) => `<!doctype html>
 <canvas style="width:${width}px;height:${height}px"></canvas>
 <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","@/":"/src/"}}</script>
 <script type="module">
-  import { loadPack } from "@/scenes/index";
-  import { createStage, POSTER_TIME } from "@/components/site/home/scene/stage";
+  import { findCity, loadScene } from "@/worlds/core/registry";
+  import { createStage, POSTER_TIME } from "@/worlds/engine/stage";
   const stage = await createStage(document.querySelector("canvas"), {
-    pack: await loadPack("${PACK}"), dark: ${dark}, phone: ${phone}, still: true,
+    pack: await loadScene("${PACK}"), city: findCity("${PACK}"), dark: ${dark}, phone: ${phone}, still: true,
   });
   stage.resize(${width}, ${height}, ${scale});
-  stage.launch(POSTER_TIME - 2.6); // a rocket a third of the way up
   stage.render(POSTER_TIME);
   window.anchors = stage.anchors();
 </script>`;
@@ -61,8 +60,7 @@ const server = createServer(async (request, response) => {
       return;
     }
     const isSource = pathname.startsWith("/src/");
-    const isFolder = isSource && pathname.endsWith("/scenes");
-    const file = `${pathname}${isFolder ? "/index" : ""}${isSource ? ".ts" : ""}`;
+    const file = `${pathname}${isSource ? ".ts" : ""}`;
     const code = await readFile(join(root, file), "utf8");
     response.setHeader("content-type", "text/javascript");
     response.end(isSource ? stripTypeScriptTypes(code) : code);
@@ -120,14 +118,14 @@ try {
       }
 
       // Label anchors, as offsets from the horizontal centre of the hero
-      const { station, pad } = await tab.evaluate(() => window.anchors);
+      const { station } = await tab.evaluate(() => window.anchors);
       const label = (text, { x, y }, below) => ({
         text,
         x: Math.round(x - options.width / 2),
         y: Math.round(y),
         below,
       });
-      labels[size] = [label("LC-01", pad, true), label("ISS", station, false)];
+      labels[size] = [label("ISS", station, false)];
       await tab.close();
     }
   }

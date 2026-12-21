@@ -1,7 +1,6 @@
 import Link from "next/link";
 import labels from "@/components/site/home/poster-labels.json";
-import { loadPack } from "@/scenes";
-import { named } from "@/scenes/types";
+import { loadScene } from "@/worlds/core/registry";
 import { home, person } from "@/site.config";
 import { Arrow } from "../arrow";
 import { PassCard } from "./pass-card";
@@ -54,7 +53,10 @@ function OrbitOnly() {
 }
 
 export async function Hero() {
-  const landmarks = named(await loadPack(pack));
+  const { landmarks: all, movers = {} } = await loadScene(pack);
+  const landmarks = [...all, ...Object.values(movers)].filter(
+    (item) => !!item.name
+  );
 
   return (
     <div data-tone="hero" className="overflow-hidden">
@@ -139,8 +141,8 @@ export async function Hero() {
         <p>{home.scene.summary}</p>
         {landmarks.length > 0 && (
           <ul aria-label="In the scene">
-            {landmarks.map(({ name, quip }) => (
-              <li key={name}>
+            {landmarks.map(({ id, name, quip }) => (
+              <li key={id}>
                 {name}
                 {quip && `: ${quip}`}
               </li>

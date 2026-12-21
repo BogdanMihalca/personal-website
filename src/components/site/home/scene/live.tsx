@@ -8,25 +8,51 @@ import {
   useSyncExternalStore,
   type ComponentType,
 } from "react";
-import { openStop } from "@/content/journey";
+import { openCity } from "@/content/journey";
 import { watchIss } from "@/lib/iss-live";
-import { loadPack } from "@/scenes";
-import { named } from "@/scenes/types";
 import { home } from "@/site.config";
-import { leaveWorld, onWorldChange, worldCity } from "../../world/address";
-import { find } from "../../world/finds";
-import type { HudProps } from "../../world/hud";
-import { takeOver } from "../../world/take-over";
-import { lightFor, still, type Daytime, type Light } from "./light";
-import { followPointer } from "./pointer";
-import { createStage, POSTER_TIME, type Anchor, type Stage } from "./stage";
+import {
+  leaveWorld,
+  onWorldChange,
+  worldCity,
+  worldHref,
+} from "@/worlds/core/address";
+import {
+  countFound,
+  find,
+  foundOnServer,
+  foundSoFar,
+  onFind,
+} from "@/worlds/core/finds";
+import { findCity, loadScene } from "@/worlds/core/registry";
+import { takeOver } from "@/worlds/core/take-over";
+import {
+  lightFor,
+  still,
+  type Daytime,
+  type Light,
+} from "@/worlds/core/timeOfDay";
+import type { LiveWeather } from "@/worlds/core/types";
+import {
+  getWeather,
+  skyFor,
+  type WeatherChoice,
+} from "@/worlds/core/weatherService";
+import { followPointer } from "@/worlds/engine/pointer";
+import {
+  createStage,
+  POSTER_TIME,
+  type Anchor,
+  type Discovery,
+  type Stage,
+} from "@/worlds/engine/stage";
+import type { CityHudProps } from "@/worlds/ui/CityHud";
 import { useScreen } from "./use-screen";
 
-const FIRST_LAUNCH = 3; // seconds after the scene appears
-const NEXT_LAUNCH = 40;
 const MINUTE = 60_000;
-
 const OPENING = 1.1; // seconds from the page to full screen
+/** How long the old city takes to fall away before the next one is built */
+const LEAVING = 340; // ms
 
 export type Choice = "live" | Exclude<Daytime, "dawn">;
 const choices: Choice[] = ["live", "day", "golden", "night"];
@@ -69,13 +95,17 @@ function lightOf(choice: Choice | number, place: Place): Light {
 export interface WorldControls {
   canvas: HTMLCanvasElement;
   light(choice: Choice | number): void;
-  /** Flies to a photo pin, or back to the whole city */
-  visit(index: number | null): void;
+  weather(choice: WeatherChoice): void;
+  /** Flies to a pin, or back to the whole city */
+  visit(pin: string | null): void;
+  /** The city as it stands now, for the postcard */
+  snapshot(): HTMLCanvasElement;
+  ear: Stage["ear"];
   /** Runs after every frame */
   follow(listener: ((frame: WorldFrame) => void) | null): void;
 }
 
-/** A flight from one city to the next, while the clouds pass */
+/** A flight from one city to the next */
 export interface Travel {
   from: string;
   to: string;
@@ -84,10 +114,13 @@ export interface Travel {
 }
 export interface WorldFrame {
   pins: Anchor[];
+  zoom: number;
   night: number;
 }
+/** A discovery with a number, so the same one can show twice */
+export type Notice = Discovery & { key: number; isNew: boolean };
 
-const loadHud = () => import("../../world/hud").then(({ Hud }) => Hud);
+const loadHud = () => import("@/worlds/ui/CityHud").then((ui) => ui.CityHud);
 const easeInOut = (t: number) =>
   t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
 
@@ -132,11 +165,10 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stationLabel = useRef<HTMLSpanElement>(null);
-  const padLabel = useRef<HTMLButtonElement>(null);
   const landmarkLabel = useRef<HTMLDivElement>(null);
   const landmarkButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const selectLandmark = useRef<(name: string | null) => void>(() => {});
-  const launch = useRef(() => {});
+  const clickLandmark = useRef<(name: string) => void>(() => {});
   const relight = useRef<(choice: Choice | number) => void>(() => {});
   const setWorld = useRef<(open: boolean, atOnce: boolean) => void>(() => {});
   /** The full screen outlives the scene of one city, so it lives here */
@@ -152,23 +184,24 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
   const depart = useRef(() => {});
   const sky = useRef<HTMLDivElement>(null);
   const [controls, setControls] = useState<WorldControls>();
-  const [Hud, setHud] = useState<ComponentType<HudProps>>();
+  const [Hud, setHud] = useState<ComponentType<CityHudProps>>();
   /** True once the view fills the screen */
   const [full, setFull] = useState(false);
   const address = useSyncExternalStore(onWorldChange, worldCity, () => null);
   /** The city the address asks for, if it can be visited */
-  const wanted = openStop(address)?.id ?? null;
+  const wanted = openCity(address)?.id ?? null;
   const inWorld = !!wanted;
   /** The city that is built. Away from home only in full screen. */
   const [built, setBuilt] = useState(() => wanted ?? pack);
   const [travel, setTravel] = useState<Travel | null>(null);
-  const city = openStop(built);
+  const city = openCity(built);
   const [choice, setChoice] = useState<Choice>("live");
-  const [launches, setLaunches] = useState(0);
   const [live, setLive] = useState(false);
   const [spots, setSpots] = useState<{ name: string; quip?: string }[]>([]);
-  const [finds, setFinds] = useState<HudProps["finds"]>([]);
   const [activeLandmark, setActiveLandmark] = useState<string | null>(null);
+  const [weather, setWeather] = useState<LiveWeather | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const found = useSyncExternalStore(onFind, foundSoFar, foundOnServer);
 
   useEffect(() => {
     const frame = root.current!;
@@ -178,24 +211,34 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
     let stage: Stage | undefined;
     let ticking = 0;
     let trackTimer: ReturnType<typeof setInterval> | undefined;
-    let lightTimer: ReturnType<typeof setInterval> | undefined;
+    let slowTimer: ReturnType<typeof setInterval> | undefined;
 
     async function start() {
-      const model = await loadPack(built);
+      const config = findCity(built);
+      const [model, generic] = await Promise.all([
+        loadScene(built),
+        config ??
+          import("@/worlds/cities/generic").then((city) => city.genericCity),
+      ]);
       // Building the city takes a moment, so a theme switch shows first
       await nextPaint();
       if (signal.aborted) return;
-      setFinds(model.finds ?? []);
-      setSpots(named(model).map(({ name, quip }) => ({ name, quip })));
       stage = await createStage(surface, {
         pack: model,
+        city: generic,
         dark,
         phone,
         signal,
-        pins: openStop(built)?.photos,
       });
       const scene = stage;
-      const here = openStop(built) ?? home;
+      scene.setCalm(reducedMotion);
+      const here: Place = config
+        ? {
+            lat: config.coordinates.lat,
+            lon: config.coordinates.lng,
+            timeZone: config.timezone,
+          }
+        : home;
       const away = world.current;
       const arriving = away.swapping;
       away.swapping = false;
@@ -209,17 +252,44 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       fit();
       let light: Choice | number = "live";
       scene.setLight(lightOf(light, here), true);
-      await scene.prepare();
-      if (signal.aborted) return;
+
+      // ---- weather: the real one, until somebody asks for another
+      let report: LiveWeather | null = null;
+      let weatherChoice: WeatherChoice = "live";
+      const applyWeather = (instant = false) => {
+        const eggs = scene.setWeather(skyFor(weatherChoice, report), instant);
+        eggs.forEach(({ id, label, note = "" }) => {
+          // Only the first time: rain is no surprise twice
+          if (config && find(config.id, id)) {
+            tell({ egg: id, title: label, text: note }, true);
+          }
+        });
+        redraw();
+      };
+      const askWeather = async () => {
+        if (!config || document.hidden) return;
+        const next = await getWeather(config);
+        if (signal.aborted || (next === report && next)) return;
+        report = next;
+        setWeather(next);
+        applyWeather();
+      };
 
       // ---- time: stops with the loop, so nothing jumps when it resumes
       let time = POSTER_TIME;
-      let nextLaunch = time + FIRST_LAUNCH;
       let lastFrame = 0;
       let visible = false;
       let passed = 1; // how far one scrolls until the hero is gone
       let shown: string | null = null;
       let linked = false;
+      let notices = 0;
+
+      scene.setWeather(skyFor("live", null), true);
+      await scene.prepare();
+      if (signal.aborted) return;
+      setSpots(
+        scene.anchors().targets.map(({ name, quip }) => ({ name, quip }))
+      );
 
       let anchors = scene.anchors();
       const passCard = document.querySelector("[data-pass-card]");
@@ -231,22 +301,23 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
           flying: reducedMotion ? POSTER_TIME : time,
         });
         anchors = scene.anchors();
-        // Above the station, or below it when it flies close to the top
-        const above = phone ? -50 : -66;
-        const fits = anchors.station.y + above > 4;
-        place(
-          stationLabel.current,
-          anchors.station,
-          fits ? above : -above - 14
-        );
-        place(padLabel.current, anchors.pad, 14);
-        anchors.landmarks.forEach((item, index) => {
+        if (anchors.station) {
+          // Above the station, or below it when it flies close to the top
+          const above = phone ? -50 : -66;
+          const fits = anchors.station.y + above > 4;
+          place(
+            stationLabel.current,
+            anchors.station,
+            fits ? above : -above - 14
+          );
+        } else if (stationLabel.current) hide(stationLabel.current);
+        anchors.targets.forEach((item, index) => {
           const button = landmarkButtons.current[index];
           if (button) {
             button.style.transform = `translate(calc(${item.hover.x.toFixed(1)}px - 50%), calc(${item.hover.y.toFixed(1)}px - 50%))`;
           }
         });
-        const landmark = anchors.landmarks.find(({ name }) => name === shown);
+        const landmark = anchors.targets.find(({ name }) => name === shown);
         if (landmark) placeInside(landmarkLabel.current, landmark.label, frame);
         else if (landmarkLabel.current) hide(landmarkLabel.current);
         if (away.share > 0) {
@@ -254,8 +325,11 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
           const style = sky.current!.style;
           style.setProperty("--haze", haze);
           style.setProperty("--zenith", zenith);
-          style.setProperty("--night-share", String(scene.night()));
-          follower.current?.({ pins: anchors.pins, night: scene.night() });
+          follower.current?.({
+            pins: anchors.pins,
+            zoom: anchors.zoom,
+            night: scene.night(),
+          });
         }
       }
 
@@ -268,7 +342,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         scene.expand(open);
         sky.current!.style.opacity = String(open);
         frame.style.opacity = away.fades ? String(open) : "";
-                setFull(away.share === 1);
+        setFull(away.share === 1);
         // Still opening, or the first frame after a pause took no time at all:
         // only a world that is closing gives the page back
         if (away.share > 0 || away.wanted) return;
@@ -283,6 +357,11 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         if (open === away.wanted) return;
         away.wanted = open;
         show(null);
+        // The full screen has its own controls, and both start from the real sky
+        setChoice("live");
+        relight.current("live");
+        weatherChoice = "live";
+        applyWeather();
         if (!open) scene.visit(null);
         // Away from home, there is no hero to shrink back into
         if (!open && built !== pack) away.fades = true;
@@ -305,7 +384,12 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       };
       depart.current = () => {
         show(null);
-        scene.depart();
+        if (!reducedMotion) scene.depart();
+        surface.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: LEAVING,
+          easing: "ease-in",
+          fill: "forwards",
+        });
         resume();
       };
       // The next city of a flight takes over where the last one left
@@ -319,7 +403,13 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         scene.expand(easeInOut(away.share));
         sky.current!.style.opacity = String(easeInOut(away.share));
         fit();
-        if (arriving && !reducedMotion) scene.arrive();
+        if (arriving) {
+          if (!reducedMotion) scene.arrive();
+          surface.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: 380,
+            easing: "ease-out",
+          });
+        }
       }
 
       function tick(now: number) {
@@ -332,100 +422,110 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         if (!reducedMotion) {
           stepWorld(seconds);
           scene.pullBack(away.wanted ? 0 : scrollY / passed);
-          if (time > nextLaunch) fire();
         }
         draw(reducedMotion ? undefined : seconds);
-        if (reducedMotion && !scene.isFlying()) pause();
+        if (reducedMotion && !scene.isBusy()) pause();
       }
       function pause() {
         cancelAnimationFrame(ticking);
         ticking = 0;
       }
-      /** Runs only on screen; without motion, only while a rocket flies. */
+      /** Runs only on screen; without motion, only while something happens. */
       function resume() {
         const runs =
           (visible || away.release) &&
           !document.hidden &&
-          (!reducedMotion || scene.isFlying());
+          (!reducedMotion || scene.isBusy());
         if (!runs) return pause();
         if (ticking) return;
         lastFrame = performance.now();
         ticking = requestAnimationFrame(tick);
       }
       /** For changes that happen while the loop stands still. */
-      const redraw = () => {
+      function redraw() {
         if (!ticking) draw();
-      };
-
-      function fire() {
-        nextLaunch = time + NEXT_LAUNCH;
-        if (scene.launch(time)) setLaunches((count) => count + 1);
       }
-      launch.current = () => {
-        find("rocket");
-        fire();
+
+      // ---- easter eggs
+      function tell(discovery: Discovery, isNew: boolean) {
+        setNotice({ ...discovery, isNew, key: (notices += 1) });
+      }
+      function discover(discovery: Discovery | null) {
+        if (!discovery) return;
+        const isNew =
+          !!discovery.egg && !!config && find(config.id, discovery.egg);
+        tell(discovery, isNew);
+        // On the page there is no card, so the label says it
+        if (!away.release && shown) {
+          landmarkLabel.current!.children[1].textContent = discovery.text;
+        }
+        dispatchEvent(new CustomEvent("worldegg", { detail: discovery.egg }));
         resume();
-      };
+      }
+
       relight.current = (next) => {
         light = next;
-        if (next === "night") find("night");
         scene.setLight(lightOf(light, here), reducedMotion);
         redraw();
       };
-      lightTimer = setInterval(() => {
+      slowTimer = setInterval(() => {
         if (light === "live") relight.current(light);
+        void askWeather();
       }, 5 * MINUTE);
 
       // ---- the real station
-      watchIss()
-        .then((locate) => {
-          if (signal.aborted) return;
-          const update = () => {
-            if (!stationLabel.current) return;
-            const at = locate(new Date());
-            if (!at) {
-              stationLabel.current.textContent = "ISS";
-              return;
-            }
-            scene.trackStation(at.lap);
-            stationLabel.current.textContent = phone
-              ? "ISS · live"
-              : `ISS · ${Math.round(at.altitudeKm)} km · live`;
-            redraw();
-          };
-          update();
-          trackTimer = setInterval(() => {
-            if (visible && !document.hidden) update();
-          }, 1000);
-        })
-        .catch(() => {}); // no data: the station rests where the poster has it
+      if (anchors.station) {
+        watchIss()
+          .then((locate) => {
+            if (signal.aborted) return;
+            const update = () => {
+              if (!stationLabel.current) return;
+              const at = locate(new Date());
+              if (!at) {
+                stationLabel.current.textContent = "ISS";
+                return;
+              }
+              scene.trackStation(at.lap);
+              stationLabel.current.textContent = phone
+                ? "ISS · live"
+                : `ISS · ${Math.round(at.altitudeKm)} km · live`;
+              redraw();
+            };
+            update();
+            trackTimer = setInterval(() => {
+              if (visible && !document.hidden) update();
+            }, 1000);
+          })
+          .catch(() => {}); // no data: the station rests where the poster has it
+      }
 
-      // ---- pointer: drag to look around, hover or tap a landmark
-      const nearest = (event: PointerEvent, reach: number) => {
+      // ---- pointer: drag to look around, hover to read, click to find
+      const nearest = (event: PointerEvent, atLeast: number) => {
         const box = surface.getBoundingClientRect();
         const distance = ({ x, y }: Anchor) =>
           Math.hypot(
             x - (event.clientX - box.left),
             y - (event.clientY - box.top)
           );
-        const none = { pad: false, station: false, craft: -1, name: null };
-        if (distance(anchors.pad) < 30) return { ...none, pad: true };
-        if (distance(anchors.station) < 44) return { ...none, station: true };
-        const craft = anchors.aircraft.findIndex((at) => distance(at) < 30);
-        if (craft >= 0) return { ...none, craft };
-        const [best] = anchors.landmarks
-          .map(({ name, hover }) => ({ name, away: distance(hover) }))
-          .filter(({ away }) => away < reach)
-          .sort((a, b) => a.away - b.away);
-        return { ...none, name: best?.name ?? null };
+        if (anchors.station && distance(anchors.station) < 44) {
+          return { station: true, name: null };
+        }
+        // Whatever is hit closest to its middle, for its size
+        const [best] = anchors.targets
+          .map(({ name, hover, reach }) => ({
+            name,
+            off: distance(hover) / Math.min(150, Math.max(atLeast, reach)),
+          }))
+          .filter(({ off }) => off < 1)
+          .sort((a, b) => a.off - b.off);
+        return { station: false, name: best?.name ?? null };
       };
       const show = (name: string | null) => {
         if (name === shown) return;
         shown = name;
-        if (name) find(name);
         setActiveLandmark(name);
         scene.choose(name);
-        const landmark = anchors.landmarks.find((item) => item.name === name);
+        const landmark = anchors.targets.find((item) => item.name === name);
         if (landmark) {
           const [title, quip] = landmarkLabel.current!.children;
           title.textContent = landmark.name;
@@ -434,11 +534,14 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         redraw();
       };
       selectLandmark.current = show;
+      clickLandmark.current = (name) => {
+        show(name);
+        discover(scene.trigger(name));
+      };
       /** The beam from the station to the city, and the card about the next pass */
       const link = (on: boolean) => {
         if (on === linked) return;
         linked = on;
-        if (on) find("station");
         scene.linkStation(on);
         passCard?.toggleAttribute("data-linked", on);
         redraw();
@@ -451,29 +554,29 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         isWorld: () => !!away.release,
         onMove: redraw,
         onPoint(event) {
-          const over = event && nearest(event, 60);
+          const over = event && nearest(event, 26);
           show(over?.name ?? null);
           link(!!over?.station);
           surface.style.cursor =
-            over && (over.pad || over.craft >= 0 || over.name) ? "pointer" : "";
+            over && (over.station || over.name) ? "pointer" : "";
         },
         onTap(event) {
-          const { pad, craft, station, name } = nearest(event, 70);
-          if (pad) launch.current();
-          else if (craft >= 0) {
-            find("trick");
-            scene.trick(craft, time);
-          } else if (event.pointerType !== "mouse") {
-            show(name === shown ? null : name);
-            link(station && !linked);
-          }
+          const { station, name } = nearest(event, 34);
+          if (event.pointerType !== "mouse") link(station && !linked);
+          if (station) discover(scene.contact());
+          else if (name) clickLandmark.current(name);
+          else show(null);
         },
       });
       // The same with the keyboard
       frame.addEventListener(
         "keydown",
         ({ key, target }) => {
-          if (!away.release || (target as Element).matches("input")) return;
+          if (
+            !away.release ||
+            (target as Element).closest("input, [data-passport]")
+          )
+            return;
           const { yaw, pitch } = scene.goal;
           if (key === "ArrowLeft") scene.look(yaw - 0.12, pitch);
           else if (key === "ArrowRight") scene.look(yaw + 0.12, pitch);
@@ -481,6 +584,8 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
           else if (key === "ArrowDown") scene.look(yaw, pitch - 0.08);
           else if (key === "+" || key === "=") scene.zoom(1.2);
           else if (key === "-") scene.zoom(1 / 1.2);
+          else return;
+          redraw();
         },
         { signal }
       );
@@ -523,11 +628,63 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       setControls({
         canvas: surface,
         light: (next) => relight.current(next),
-        visit: (index) => scene.visit(index),
+        weather: (next) => {
+          weatherChoice = next;
+          applyWeather(reducedMotion);
+        },
+        visit: (pin) => {
+          scene.visit(pin);
+          redraw();
+        },
+        snapshot: () => scene.snapshot(time),
+        ear: scene.ear,
         follow: (listener) => (follower.current = listener),
       });
+      void askWeather();
       if (arriving) {
         setTravel((trip) => trip && { ...trip, landed: true });
+      }
+
+      if (process.env.NODE_ENV === "development") {
+        // How the checks read and play the scene
+        Object.assign(window, {
+          __game: {
+            describe: () => "A model city. Click things, scrub time, fly.",
+            observe: () => ({
+              city: built,
+              full: away.share === 1,
+              found: foundSoFar(),
+              ...scene.inspect(),
+              targets: Object.fromEntries(
+                scene
+                  .anchors()
+                  .targets.map(({ name, egg, hover }) => [
+                    name,
+                    { egg, x: hover.x, y: hover.y, onScreen: hover.onScreen },
+                  ])
+              ),
+            }),
+            act: ({ use }: { use?: string }) =>
+              use === "iss"
+                ? discover(scene.contact())
+                : use && clickLandmark.current(use),
+            setState: (state: {
+              hour?: number;
+              weather?: WeatherChoice;
+              pin?: string | null;
+            }) => {
+              if (state.hour !== undefined) {
+                light = state.hour;
+                scene.setLight(lightOf(light, here), true);
+              }
+              if (state.weather) {
+                weatherChoice = state.weather;
+                applyWeather(true);
+              }
+              if (state.pin !== undefined) scene.visit(state.pin);
+            },
+          },
+        });
       }
     }
 
@@ -539,8 +696,13 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
     return () => {
       stop.abort();
       clearInterval(trackTimer);
-      clearInterval(lightTimer);
-      stage?.dispose();
+      clearInterval(slowTimer);
+      const left = stage?.dispose();
+      if (process.env.NODE_ENV === "development" && left) {
+        // What the last city left on the graphics card: should be nothing
+        const log = ((window as { __left?: unknown[] }).__left ??= []);
+        log.push({ city: built, ...left });
+      }
     };
   }, [built, pack, dark, phone, reducedMotion]);
 
@@ -553,22 +715,29 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         .then((component) => setHud(() => component))
         .catch(() => {}); // offline: the view still turns, Back leaves it
     }
-    setWorld.current(inWorld, first.current);
+    setWorld.current(inWorld, first.current || reducedMotion);
     first.current = false;
-  }, [controls, inWorld]);
+  }, [controls, inWorld, reducedMotion]);
 
   // A different city in the address while in full screen: fly there
   useEffect(() => {
     if (!full || !wanted || wanted === built || travel) return;
     setTravel({ from: built!, to: wanted, landed: false });
+    setNotice(null);
     depart.current();
   }, [full, wanted, built, travel]);
-  /** The clouds cover the screen: the next city can be built behind them */
-  const cover = () => {
-    if (!travel || travel.to === built) return;
-    world.current.swapping = true;
-    setBuilt(travel.to);
-  };
+  useEffect(() => {
+    if (!travel || travel.landed || travel.to === built) return;
+    const timer = setTimeout(
+      () => {
+        world.current.swapping = true;
+        setWeather(null);
+        setBuilt(travel.to);
+      },
+      reducedMotion ? 0 : LEAVING
+    );
+    return () => clearTimeout(timer);
+  }, [travel, built, reducedMotion]);
 
   return (
     <div
@@ -576,7 +745,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       data-scene={live ? "live" : undefined}
       data-lenis-prevent={inWorld || undefined}
       role={inWorld ? "dialog" : undefined}
-      aria-label={inWorld ? `${city?.city ?? ""}, full screen` : undefined}
+      aria-label={inWorld ? `${city?.name ?? ""}, full screen` : undefined}
       tabIndex={inWorld ? -1 : undefined}
       onKeyDown={(event) => {
         if (event.key === "Escape" && inWorld) leaveWorld();
@@ -593,7 +762,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       <span
         ref={stationLabel}
         aria-hidden
-        className={`${pill} pointer-events-none`}
+        className={`${pill} pointer-events-none opacity-0`}
       >
         ISS
       </span>
@@ -624,9 +793,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
               onBlur={() => {
                 if (activeLandmark === name) selectLandmark.current(null);
               }}
-              onClick={() =>
-                selectLandmark.current(activeLandmark === name ? null : name)
-              }
+              onClick={() => clickLandmark.current(name)}
               onKeyDown={(event) => {
                 if (event.key !== "Escape" || activeLandmark !== name) return;
                 event.stopPropagation();
@@ -637,14 +804,6 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
           ))}
         </div>
       )}
-      <button
-        ref={padLabel}
-        type="button"
-        onClick={() => launch.current()}
-        className={`${pill} min-h-6 cursor-pointer after:absolute after:-inset-x-2 after:-inset-y-2.5`}
-      >
-        {phone ? "LC-01 · tap" : "LC-01 · tap to launch"}
-      </button>
       <div className="scene-bar wrap pointer-events-none absolute inset-x-0 bottom-[calc(var(--hills)+10px)] flex items-center justify-between gap-3">
         <div
           role="group"
@@ -666,33 +825,37 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
             </button>
           ))}
         </div>
-        <p
-          className={`label ml-auto rounded-full bg-page px-2 text-[10px] text-muted ${city ? "max-md:sr-only" : ""}`}
-        >
-          Launches: <span className="tabular-nums">{launches}</span>
-        </p>
         {city && (
-          <a
-            href={`#world/${city.id}`}
-            aria-label="Explore world"
-            onPointerEnter={loadHud}
-            onFocus={loadHud}
-            className="explore pointer-events-auto"
-          >
-            Explore<span className="max-md:hidden">&nbsp;world</span>
-            <svg viewBox="0 0 12 12" aria-hidden>
-              <path d="M3 9l6-6M4 3h5v5" />
-            </svg>
-          </a>
+          <>
+            <p className="label ml-auto rounded-full bg-page px-2 text-[10px] text-muted max-md:sr-only">
+              Secrets:{" "}
+              <span className="tabular-nums">
+                {countFound(found, city)}/{city.easterEggs.length}
+              </span>
+            </p>
+            <a
+              href={worldHref(city.id)}
+              aria-label="Explore world"
+              onPointerEnter={loadHud}
+              onFocus={loadHud}
+              className="explore pointer-events-auto"
+            >
+              Explore<span className="max-md:hidden">&nbsp;world</span>
+              <svg viewBox="0 0 12 12" aria-hidden>
+                <path d="M3 9l6-6M4 3h5v5" />
+              </svg>
+            </a>
+          </>
         )}
       </div>
       {full && city && controls && Hud && (
         <Hud
-          stop={city}
-          finds={finds}
+          city={city}
           controls={controls}
+          weather={weather}
           travel={travel}
-          onCover={cover}
+          notice={notice}
+          onNotice={setNotice}
           onLanded={() => setTravel(null)}
         />
       )}
@@ -713,7 +876,7 @@ function place(
 /** The same, above the point and never cut off at the sides or bottom controls. */
 function placeInside(
   label: HTMLElement | null,
-  { x, y, onScreen }: Anchor,
+  { x, y, onScreen, scale }: Anchor,
   frame: HTMLElement
 ) {
   if (!label) return;
@@ -724,7 +887,7 @@ function placeInside(
   );
   const maxTop = Math.max(8, frame.clientHeight - label.offsetHeight - 48);
   const top = Math.min(maxTop, Math.max(8, y - label.offsetHeight - 6));
-  place(label, { x: inside, y: top, onScreen }, 0);
+  place(label, { x: inside, y: top, onScreen, scale }, 0);
 }
 
 function hide(label: HTMLElement) {

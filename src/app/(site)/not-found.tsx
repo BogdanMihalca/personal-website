@@ -4,6 +4,7 @@ import { Arrow } from "@/components/site/arrow";
 import { IssPosition } from "@/components/site/iss-position";
 import { PageHeader } from "@/components/site/page-header";
 import { StationArt } from "@/components/site/spot-art";
+import { worldHref } from "@/worlds/core/address";
 import { home } from "@/site.config";
 
 export const metadata: Metadata = {
@@ -46,7 +47,7 @@ export default function NotFound() {
           Read the notes
         </Link>
         <a
-          href={`/#world/${home.scene.pack}`}
+          href={worldHref(home.scene.pack ?? "")}
           className="text-link ml-2 text-[15px]"
         >
           Or wander {home.city} in 3D
