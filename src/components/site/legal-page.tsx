@@ -11,12 +11,19 @@ interface LegalPageProps {
   children: ReactNode;
 }
 
+const models = {
+  "/legal/tos": "terms",
+  "/legal/privacy": "lock",
+  "/legal/cookies": "cookie",
+  "/legal/data-deletion": "bin",
+} as const;
+
 export function LegalPage({ path, updated, children }: LegalPageProps) {
   const { title } = pages[path];
   return (
     <>
       <Breadcrumbs trail={[[title, path]]} />
-      <PageHeader small title={title}>
+      <PageHeader small title={title} model={models[path]}>
         <p className="meta mt-5 text-muted">Last updated: {updated}</p>
       </PageHeader>
       <div className="wrap grid-12 py-9 md:py-14">

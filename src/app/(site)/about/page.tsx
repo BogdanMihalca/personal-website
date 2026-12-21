@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PageHeader, Section } from "@/components/site/page-header";
-import { InteractivePortrait } from "@/components/site/interactive-portrait";
+import { InteractivePortrait } from "@/components/site/portrait";
 import {
   CityTile,
   CoffeeTile,
@@ -69,6 +69,7 @@ export default async function AboutPage() {
       <PageHeader
         tone="about"
         title="About"
+        model="globe"
         intro={`I'm ${person.firstName}, a full-stack product engineer in ${home.city}. I care how products feel, not just whether they pass the tests.`}
       />
 

@@ -11,6 +11,7 @@ export default function WorkPage() {
       <Breadcrumbs trail={[["Work", "/work"]]} />
       <PageHeader
         title="Work"
+        model="rocket"
         intro="Products I built and run myself, then client work with the names taken out. Each one has the reasoning, not just the screenshots."
       />
       <div className="work-page">

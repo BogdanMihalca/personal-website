@@ -8,6 +8,7 @@ export default function ErrorPage() {
   return (
     <PageHeader
       title="Interference"
+      model="plug"
       intro="Something on my side broke, and this page didn't load. Try again in a minute."
     >
       <div className="mt-8 flex flex-wrap gap-3">

@@ -35,7 +35,6 @@ body::after {
   /* clean paper / night slate */
   --tone-about: light-dark(#f3e9d4, #191e2b);
   /* gold tint / warm slate */
-  --tone-paper: light-dark(#f6f5f0, #0b1622);
   --night: #071521;
   --chapter: clamp(88px, 13vh, 150px);
 }
@@ -217,6 +216,48 @@ body:has(.tint-archive) .footer-horizon {
     height: var(--hills);
     fill: var(--page);
     pointer-events: none;
+  }
+}
+
+/* A small 3D model stands on that ridge, on the right */
+.clay-model {
+  position: absolute;
+  right: 0;
+  bottom: calc(var(--hills) * 0.34);
+  z-index: 1;
+  width: 132px;
+  aspect-ratio: 1;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 500ms var(--ease-out);
+
+  @variant lg {
+    width: 288px;
+  }
+
+  &[data-ready] {
+    opacity: 1;
+  }
+
+  /* What flies away fades out at the edges */
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    mask:
+      linear-gradient(transparent, #000 9%) intersect,
+      linear-gradient(90deg, transparent, #000 5% 95%, transparent);
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+/* Room for it under the text, where there is none beside it */
+.page-band[data-model] > .wrap {
+  @variant max-lg {
+    padding-bottom: calc(var(--hills) + 104px);
   }
 }
 
@@ -2102,13 +2143,6 @@ html:has(dialog:modal) {
     }
   }
 
-  .run-line {
-    stroke-dasharray: 1;
-  }
-
-  .small-art:hover .run-line {
-    animation: draw-route 1400ms var(--ease-out);
-  }
 }
 
 @keyframes steam {

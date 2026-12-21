@@ -6,7 +6,6 @@ import {
 } from "@/components/site/note-index";
 import { FrameKeeper } from "@/components/site/frame/keeper";
 import { PageHeader } from "@/components/site/page-header";
-import { StationArt } from "@/components/site/spot-art";
 import { StartHere } from "@/components/site/start-here";
 import { getNoteCount, getStartHere } from "@/lib/data/notes";
 import { Breadcrumbs, fixedPageMetadata } from "@/lib/seo";
@@ -54,8 +53,8 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
       <PageHeader
         tone="notes"
         title="Notes"
-        art={<StationArt name="dish" size={120} className="max-lg:size-18" />}
-        intro={`Software, AI and security — ${count} transmissions so far.`}
+        model="mast"
+        intro={`Software, AI and security - ${count} transmissions so far.`}
       />
       {start.length > 0 && <StartHere notes={start} />}
       <FrameKeeper />

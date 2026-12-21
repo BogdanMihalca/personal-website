@@ -1,14 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { isDark, onTheme } from "../theme";
 import type { LostDishHandle } from "./lost-dish-scene";
-
-const isDarkTheme = () => {
-  const explicit = document.documentElement.dataset.theme;
-  if (explicit === "dark") return true;
-  if (explicit === "light") return false;
-  return matchMedia("(prefers-color-scheme: dark)").matches;
-};
 
 /** Fallback clay dish SVG shown during SSR, while WebGL loads, and in print. */
 function FallbackDish() {
@@ -23,10 +17,7 @@ function FallbackDish() {
         fill="light-dark(#7f9b72, #274c45)"
       />
       <ellipse cx="110" cy="154" rx="34" ry="5" fill="rgb(7 21 33 / 0.16)" />
-      <path
-        d="M94 154l10-38h12l10 38z"
-        fill="light-dark(#c3ccd2, #8f98a0)"
-      />
+      <path d="M94 154l10-38h12l10 38z" fill="light-dark(#c3ccd2, #8f98a0)" />
       <rect
         x="82"
         y="148"
@@ -112,7 +103,7 @@ export function LostDish() {
         if (cancelled || !container) return;
         try {
           handleRef.current = mountLostDish(container, {
-            dark: isDarkTheme(),
+            dark: isDark(),
             reducedMotion: matchMedia("(prefers-reduced-motion: reduce)")
               .matches,
             onReady: () => setLive(true),
@@ -125,20 +116,12 @@ export function LostDish() {
       .catch(() => {});
 
     // Keep lighting & clay palette in sync with live light/dark theme changes
-    const syncTheme = () => handleRef.current?.setTheme(isDarkTheme());
-    const media = matchMedia("(prefers-color-scheme: dark)");
-    media.addEventListener("change", syncTheme);
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    });
+    const stopTheme = onTheme(() => handleRef.current?.setTheme(isDark()));
 
     return () => {
       cancelled = true;
       clearTimeout(timerRef.current);
-      media.removeEventListener("change", syncTheme);
-      observer.disconnect();
+      stopTheme();
       handleRef.current?.dispose();
       handleRef.current = null;
     };

@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import { ClayModel } from "./clay";
+import type { ModelName } from "./clay/models";
 
 /** The tint a page opens on; the same chapters as the home page */
-export type BandTone = "sky" | "about" | "notes";
+type BandTone = "sky" | "about" | "notes";
 
 interface PageHeaderProps {
   /** The page's tint, sky by default */
@@ -10,6 +12,8 @@ interface PageHeaderProps {
   eyebrow?: ReactNode;
   /** A drawing in the left margin */
   art?: ReactNode;
+  /** A small 3D model that stands on the ridge, on the right */
+  model?: ModelName;
   title: string;
   intro?: ReactNode;
   /** Long titles, such as a note's, use the smaller size */
@@ -24,6 +28,7 @@ export function PageHeader({
   tone = "sky",
   eyebrow,
   art,
+  model,
   title,
   intro,
   small,
@@ -35,6 +40,7 @@ export function PageHeader({
       className="page-band"
       data-band={tone}
       data-overlap={overlap || undefined}
+      data-model={model}
     >
       <div className="wrap grid-12 relative items-end pt-9 pb-[calc(var(--hills)+20px)] md:pt-16 md:pb-[calc(var(--hills)+28px)]">
         {art && (
@@ -46,7 +52,7 @@ export function PageHeader({
           className={
             eyebrow
               ? "col-span-9 col-start-4"
-              : art
+              : art || model
                 ? "col-span-9"
                 : "col-span-10"
           }
@@ -68,6 +74,7 @@ export function PageHeader({
           )}
           {children}
         </div>
+        {model && <ClayModel name={model} />}
       </div>
       {/* One ridge in the colour of the page below */}
       <svg

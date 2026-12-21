@@ -30,6 +30,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
   return (
     <PageHeader
       title="Sign in"
+      model="lock"
       intro={
         next
           ? "To like and comment. You go straight back to what you were reading."
