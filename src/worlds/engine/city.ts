@@ -3,6 +3,7 @@ import {
   Color,
   ConeGeometry,
   InstancedMesh,
+  MathUtils,
   type BufferGeometry,
   type Material,
   type Matrix4,
@@ -139,6 +140,23 @@ export async function buildCity(world: World) {
   const { round, pine, palm } = treeShapes(palette.tree);
 
   const share = phone ? 0.5 : 1;
+  /** Nobody plants a tree on a road or between the rails */
+  const onRoad = (x: number, z: number) =>
+    pack.streets.some(({ spots: line, width }) =>
+      line.some(([ax, az], i) => {
+        const [bx, bz] = line[i + 1] ?? [ax, az];
+        const [dx, dz] = [bx - ax, bz - az];
+        const share = MathUtils.clamp(
+          ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1),
+          0,
+          1
+        );
+        return (
+          Math.hypot(ax + dx * share - x, az + dz * share - z) <
+          width / 2 + 0.08
+        );
+      })
+    );
   const grove = (
     shape: BufferGeometry,
     count: number,
@@ -148,7 +166,8 @@ export async function buildCity(world: World) {
     const trees: Matrix4[] = [];
     for (let i = 0; i < count; i += 1) {
       const at = where();
-      if (!at || shore(...at) > -0.7 || out(...at) > 1.05) continue;
+      if (!at || shore(...at) > -0.7 || out(...at) > 1.05 || onRoad(...at))
+        continue;
       trees.push(
         matrix(
           [at[0], Math.max(0, land(...at)) - 0.02, at[1]],

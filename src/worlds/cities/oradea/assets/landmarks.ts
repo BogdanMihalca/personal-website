@@ -314,9 +314,21 @@ export const clockHand = (length: number, width: number) =>
     },
   ]);
 
-/** The Moon Church. The moon itself hangs in the tower, see moonBall. */
+/**
+ * The Moon Church, with its tower at the west end. From the ground up its front
+ * has the door, the niche of the moon, the clock, the windows of the bells and a
+ * green onion dome. The moon itself is moonBall, at MOON.
+ */
 export function moonChurch() {
   const WALL = "#f3dfae";
+  const TRIM = "#fff8ea";
+  const TOWER = -0.72;
+  /** The front of the tower looks along -x */
+  const FACE = TOWER - 0.32;
+  const onFront = (y: number, out = 0): Pick<Part, "at" | "turn"> => ({
+    at: [FACE - out, y, 0],
+    turn: [0, -Math.PI / 2, 0],
+  });
   const parts: Part[] = [
     {
       geometry: gabled(0.55, 0.04),
@@ -350,7 +362,7 @@ export function moonChurch() {
       },
       {
         geometry: new BoxGeometry(0.035, 0.92, 0.03),
-        color: "#fff8ea",
+        color: TRIM,
         at: [x - 0.15, 0.46, 0.51],
         lamp: 0.4,
       }
@@ -358,66 +370,152 @@ export function moonChurch() {
   }
   parts.push(
     {
-      geometry: box(0.64, 1.75, 0.64, 0.04),
+      geometry: box(0.64, 1.72, 0.64, 0.04),
       color: WALL,
-      at: [-0.72, 0, 0],
+      at: [TOWER, 0, 0],
       lamp: 0.4,
     },
     ...[-1, 1].flatMap((x) =>
       [-1, 1].map((z): Part => ({
-        geometry: box(0.07, 1.75, 0.07, 0.015),
-        color: "#fff8ea",
-        at: [-0.72 + x * 0.3, 0, z * 0.3],
+        geometry: box(0.07, 2.3, 0.07, 0.015),
+        color: TRIM,
+        at: [TOWER + x * 0.3, 0, z * 0.3],
         lamp: 0.4,
       }))
     ),
+    // The door, under an arch
     {
-      geometry: box(0.76, 0.07, 0.76, 0.02),
-      color: "#fff8ea",
-      at: [-0.72, 1.72, 0],
-      lamp: 0.6,
-    },
-    {
-      geometry: new BoxGeometry(0.16, 0.34, 0.02),
+      geometry: new BoxGeometry(0.2, 0.34, 0.03),
       color: "#6b4a30",
-      at: [-0.72, 0.19, 0.33],
+      ...onFront(0.19, 0.01),
       lamp: 1.4,
     },
-    // A dark, round niche behind the moon
-    ...[0, 1].map((i): Part => ({
-      geometry: new CylinderGeometry(0.23, 0.23, 0.02, 28).rotateX(Math.PI / 2),
-      color: "#22304a",
-      at: i ? [-1.05, 1.32, 0] : [-0.72, 1.32, 0.33],
-      turn: [0, i * -1.5708, 0],
-      lamp: 0.3,
-    })),
+    {
+      geometry: new CylinderGeometry(0.1, 0.1, 0.03, 18).rotateX(Math.PI / 2),
+      color: "#6b4a30",
+      ...onFront(0.36, 0.01),
+      lamp: 1.4,
+    },
+    {
+      geometry: new TorusGeometry(0.13, 0.022, 6, 18, Math.PI),
+      color: TRIM,
+      ...onFront(0.36, 0.02),
+    },
+    {
+      geometry: box(0.7, 0.045, 0.7, 0.015),
+      color: TRIM,
+      at: [TOWER, 0.62, 0],
+      lamp: 0.5,
+    },
+    // The niche: a dark disc deep in a round frame, and in it hangs the moon
+    {
+      geometry: new CylinderGeometry(0.21, 0.21, 0.02, 30).rotateX(Math.PI / 2),
+      color: "#18223a",
+      ...onFront(MOON[1], 0.005),
+    },
+    {
+      geometry: new CylinderGeometry(0.215, 0.215, 0.11, 30, 1, true).rotateX(
+        Math.PI / 2
+      ),
+      color: TRIM,
+      ...onFront(MOON[1], 0.055),
+      lamp: 0.4,
+    },
+    {
+      geometry: new TorusGeometry(0.222, 0.024, 8, 30),
+      color: TRIM,
+      ...onFront(MOON[1], 0.11),
+      lamp: 0.5,
+    },
+    // Right above it the clock
+    {
+      geometry: new CylinderGeometry(0.16, 0.16, 0.03, 28).rotateX(Math.PI / 2),
+      color: "#fbf7ea",
+      ...onFront(DIAL[1], 0.02),
+      lamp: 1.9,
+    },
+    {
+      geometry: new TorusGeometry(0.165, 0.016, 6, 28),
+      color: "#b98a2e",
+      ...onFront(DIAL[1], 0.035),
+    },
+    {
+      geometry: box(0.76, 0.06, 0.76, 0.02),
+      color: TRIM,
+      at: [TOWER, 1.7, 0],
+      lamp: 0.6,
+    },
+    // The bells, behind tall arched windows on all four sides
+    {
+      geometry: box(0.58, 0.58, 0.58, 0.04),
+      color: WALL,
+      at: [TOWER, 1.75, 0],
+      lamp: 0.4,
+    },
+    ...[0, 1, 2, 3].flatMap((i): Part[] => {
+      const turn: Triple = [0, (i * Math.PI) / 2, 0];
+      const x = Math.sin(turn[1]) * 0.29;
+      const z = Math.cos(turn[1]) * 0.29;
+      return [
+        {
+          geometry: new BoxGeometry(0.17, 0.32, 0.02),
+          color: WINDOW,
+          at: [TOWER + x, 1.97, z],
+          turn,
+          lamp: 1.6,
+        },
+        {
+          geometry: new CylinderGeometry(0.085, 0.085, 0.02, 16).rotateX(
+            Math.PI / 2
+          ),
+          color: WINDOW,
+          at: [TOWER + x, 2.13, z],
+          turn,
+          lamp: 1.6,
+        },
+      ];
+    }),
+    {
+      geometry: box(0.72, 0.06, 0.72, 0.02),
+      color: TRIM,
+      at: [TOWER, 2.31, 0],
+      lamp: 0.6,
+    },
     {
       geometry: turned(
         [
           [0.3, 0],
-          [0.3, 0.3],
-          [0.36, 0.33],
-          [0.33, 0.48],
-          [0.17, 0.66],
-          [0.12, 0.72],
-          [0.13, 0.86],
-          [0.05, 1],
-          [0.001, 1.42],
+          [0.36, 0.08],
+          [0.35, 0.2],
+          [0.2, 0.36],
+          [0.12, 0.42],
+          [0.13, 0.54],
+          [0.05, 0.66],
+          [0.001, 0.86],
         ],
         8
       ),
       color: "#5f8478",
-      at: [-0.72, 1.78, 0],
+      at: [TOWER, 2.36, 0],
       lamp: 0.2,
+    },
+    { geometry: rod(0.012, 0.24), color: "#c79a35", at: [TOWER, 3.28, 0] },
+    {
+      geometry: new BoxGeometry(0.024, 0.024, 0.13),
+      color: "#c79a35",
+      at: [TOWER, 3.31, 0],
     }
   );
   return paint(parts);
 }
-export const MOON: Triple = [-0.72, 1.32, 0.39];
+/** Seen from the foot of the church: half in its niche, half out */
+export const MOON: Triple = [-1.1, 0.95, 0];
+/** The middle of its clock */
+export const DIAL: Triple = [-1.08, 1.39, 0];
 
 /** Half black, half gold: the lit half faces +z */
 export function moonBall() {
-  const ball = new SphereGeometry(0.18, 32, 20).toNonIndexed();
+  const ball = new SphereGeometry(0.17, 32, 20).toNonIndexed();
   const { position } = ball.attributes;
   const color: number[] = [];
   const lamp: number[] = [];
@@ -593,7 +691,7 @@ export function citadel() {
   return paint(parts);
 }
 
-/** Podul Sfântul Ladislau: stone, wide enough for the tram */
+/** Podul Sfântul Ladislau: stone, with a road and wide pavements */
 export function stoneBridge() {
   const parts: Part[] = [
     {
@@ -636,7 +734,7 @@ export function stoneBridge() {
   return paint(parts);
 }
 
-/** Podul Intelectualilor: a slim white arch for people on foot */
+/** Podul Intelectualilor: a slim arch of green iron, for people on foot */
 export function footBridge() {
   const parts: Part[] = [];
   const rise = (z: number) => 0.24 * (1 - (z / 1.5) ** 2);
@@ -644,17 +742,17 @@ export function footBridge() {
     const z = -1.4 + i * 0.2;
     const tilt = Math.atan2(rise(z - 0.1) - rise(z + 0.1), 0.2);
     parts.push({
-      geometry: box(0.5, 0.05, 0.22, 0.01),
+      geometry: box(0.42, 0.05, 0.22, 0.01),
       color: "#c9a374",
       at: [0, rise(z) - 0.02, z],
       turn: [tilt, 0, 0],
     });
-    for (const x of [-0.24, 0.24]) {
+    for (const x of [-0.2, 0.2]) {
       const arch = 0.24 + 0.62 * (1 - (z / 1.45) ** 2);
       parts.push(
         {
           geometry: rod(0.008, Math.max(0.05, arch - rise(z))),
-          color: "#f6f3ec",
+          color: "#4f8a6b",
           at: [x, (arch + rise(z)) / 2, z],
         },
         {
@@ -668,44 +766,176 @@ export function footBridge() {
       const next = 0.24 + 0.62 * (1 - ((z + 0.2) / 1.45) ** 2);
       parts.push({
         geometry: rod(0.028, Math.hypot(0.2, next - arch) + 0.02),
-        color: "#f6f3ec",
+        color: "#4f8a6b",
         at: [x, (arch + next) / 2, z + 0.1],
         turn: [Math.PI / 2 - Math.atan2(next - arch, 0.2), 0, 0],
-        lamp: 0.7,
+        lamp: 0.25,
       });
     }
   }
   return paint(parts);
 }
 
-/** The road bridge upstream: green steel trusses */
-export function steelBridge() {
-  const GREEN = "#4f7d6c";
+/** Decebal and Dacia: wide, flat and with room for the tram in the middle */
+export function roadBridge() {
   const parts: Part[] = [
     {
-      geometry: box(0.92, 0.1, 2.9, 0.02),
-      color: "#9a9d9c",
+      geometry: box(1.9, 0.1, 2.9, 0.02),
+      color: "#b9b7b0",
       at: [0, -0.09, 0],
     },
+    ...[-0.5, 0.5].map((z): Part => ({
+      geometry: box(1.7, 0.4, 0.16, 0.03),
+      color: "#a29f97",
+      at: [0, -0.5, z],
+    })),
   ];
-  for (const x of [-0.47, 0.47]) {
+  for (const x of [-0.93, 0.93]) {
     parts.push({
-      geometry: box(0.05, 0.05, 2.1, 0.01),
-      color: GREEN,
-      at: [x, 0.42, 0],
+      geometry: box(0.03, 0.03, 2.9, 0.008),
+      color: "#5f7f8c",
+      at: [x, 0.12, 0],
     });
-    for (let i = 0; i < 6; i += 1) {
-      const z = -1.05 + i * 0.42;
+    for (let i = 0; i < 9; i += 1)
       parts.push({
-        geometry: rod(0.018, 0.59),
-        color: GREEN,
-        at: [x, 0.22, z],
-        turn: [i % 2 ? 0.76 : -0.76, 0, 0],
+        geometry: rod(0.01, 0.13),
+        color: "#5f7f8c",
+        at: [x, 0.07, -1.4 + i * 0.35],
       });
-    }
+    for (const z of [-1.1, 0, 1.1])
+      parts.push(
+        { geometry: rod(0.012, 0.5), color: "#2a3340", at: [x, 0.25, z] },
+        {
+          geometry: new SphereGeometry(0.035, 8, 6),
+          color: "#ffe9bd",
+          at: [x * 0.96, 0.51, z],
+          lamp: 3,
+        }
+      );
   }
   return paint(parts);
 }
+
+/** The Sion synagogue: a cube of brick bands under a great dome */
+export function synagogue() {
+  const WALL = "#e2b98e";
+  const BAND = "#b4644a";
+  const parts: Part[] = [
+    { geometry: box(1.35, 1.1, 1.35, 0.05), color: WALL, lamp: 0.25 },
+    ...[0.24, 0.52, 0.8].map((y): Part => ({
+      geometry: box(1.37, 0.045, 1.37, 0.01),
+      color: BAND,
+      at: [0, y, 0],
+    })),
+    {
+      geometry: box(1.45, 0.07, 1.45, 0.02),
+      color: CREAM,
+      at: [0, 1.08, 0],
+      lamp: 0.4,
+    },
+    // The drum with its ring of windows, and the dome
+    {
+      geometry: new CylinderGeometry(0.44, 0.46, 0.42, 24),
+      color: WALL,
+      at: [0, 1.34, 0],
+      lamp: 0.3,
+    },
+    {
+      geometry: turned(
+        [
+          [0.5, 0],
+          [0.51, 0.06],
+          [0.47, 0.24],
+          [0.34, 0.44],
+          [0.14, 0.58],
+          [0.06, 0.62],
+          [0.05, 0.74],
+          [0.001, 0.86],
+        ],
+        24
+      ),
+      color: SLATE,
+      at: [0, 1.54, 0],
+    },
+  ];
+  for (let i = 0; i < 12; i += 1) {
+    const angle = (i / 12) * Math.PI * 2;
+    parts.push({
+      geometry: new BoxGeometry(0.1, 0.24, 0.02),
+      color: WINDOW,
+      at: [Math.sin(angle) * 0.455, 1.36, Math.cos(angle) * 0.455],
+      turn: [0, angle, 0],
+      lamp: 1.9,
+    });
+  }
+  for (const side of [0, 1, 2, 3]) {
+    const angle = (side * Math.PI) / 2;
+    const put = (x: number, y: number, out: number): Triple => [
+      Math.cos(angle) * x + Math.sin(angle) * out,
+      y,
+      -Math.sin(angle) * x + Math.cos(angle) * out,
+    ];
+    const turn: Triple = [0, angle, 0];
+    for (const x of [-0.36, 0, 0.36]) {
+      const tall = x ? 0.4 : 0.52;
+      parts.push(
+        {
+          geometry: new BoxGeometry(0.15, tall, 0.02),
+          color: WINDOW,
+          at: put(x, 0.18 + tall / 2, 0.69),
+          turn,
+          lamp: 1.7,
+        },
+        {
+          geometry: new CylinderGeometry(0.075, 0.075, 0.02, 16).rotateX(
+            Math.PI / 2
+          ),
+          color: WINDOW,
+          at: put(x, 0.18 + tall, 0.69),
+          turn,
+          lamp: 1.7,
+        }
+      );
+    }
+    // Little domes on the corners
+    parts.push(
+      {
+        geometry: new CylinderGeometry(0.11, 0.11, 0.24, 12),
+        color: WALL,
+        at: put(0.6, 1.26, 0.6),
+      },
+      {
+        geometry: turned([
+          [0.13, 0],
+          [0.12, 0.1],
+          [0.03, 0.2],
+          [0.001, 0.3],
+        ]),
+        color: SLATE,
+        at: put(0.6, 1.37, 0.6),
+      }
+    );
+  }
+  return paint(parts);
+}
+
+/** Gara Centrală: a long, low front with a taller hall in the middle */
+export const railwayStation = () =>
+  paint([
+    { geometry: box(3, 0.44, 0.6, 0.04), color: "#efe0bf", lamp: 0.3 },
+    roof(3, 0.6, 0.18, "#a8553b", [0, 0.43, 0]),
+    { geometry: box(0.9, 0.72, 0.72, 0.04), color: "#f7eed8", lamp: 0.35 },
+    roof(0.92, 0.74, 0.24, "#a8553b", [0, 0.71, 0]),
+    ...windows([-0.98, 0.24, 0.31], 6, 1, [0.9, 0], [0.09, 0.18]),
+    ...windows([0.98, 0.24, 0.31], 6, 1, [0.9, 0], [0.09, 0.18]),
+    ...windows([0, 0.26, 0.37], 3, 1, [0.5, 0], [0.13, 0.3]),
+    {
+      geometry: new CylinderGeometry(0.1, 0.1, 0.02, 18).rotateX(Math.PI / 2),
+      color: "#fbf7ea",
+      at: [0, 0.6, 0.37],
+      lamp: 2,
+    },
+  ]);
 
 /** A curved band with a flat top, open towards the back: `span` in radians */
 const arc = (inner: number, outer: number, height: number, span: number) =>
@@ -853,9 +1083,13 @@ export const toadstool = () =>
     }),
   ]);
 
-/** The campus, where kids learned to code: a block from Scratch on the lawn */
-export function campus() {
-  const WALL = "#efd9a9";
+/**
+ * The Mihai Eminescu college: an old school palace with two wings around its
+ * court. On the lawn lies a block from Scratch, for the first programs.
+ */
+export function college() {
+  const WALL = "#ecd3a0";
+  const TRIM = "#fbf4e4";
   const parts: Part[] = [
     {
       geometry: slab(rectangle(3.3, 2.3, 0.2), 0.045, { bevel: 0.02 }),
@@ -871,10 +1105,26 @@ export function campus() {
       at: [0, 0, -0.38],
       lamp: 0.3,
     },
+    // A pediment over the middle, between white pilasters
     {
-      geometry: new ConeGeometry(0.46, 0.5, 4).rotateY(Math.PI / 4),
-      color: SLATE,
-      at: [0, 1.4, -0.38],
+      geometry: gabled(0.95, 0.03),
+      color: TRIM,
+      at: [0, 1.12, -0.38],
+      size: [0.76, 0.18, 0.56],
+      turn: [0, Math.PI / 2, 0],
+      lamp: 0.4,
+    },
+    ...[-0.24, -0.08, 0.08, 0.24].map((x): Part => ({
+      geometry: box(0.035, 1.08, 0.03, 0.008),
+      color: TRIM,
+      at: [x, 0.03, 0],
+      lamp: 0.4,
+    })),
+    {
+      geometry: box(2.76, 0.05, 0.68, 0.012),
+      color: TRIM,
+      at: [0, 0.77, -0.4],
+      lamp: 0.4,
     },
     ...windows([0, 0.72, 0], 2, 1, [0.2, 0], [0.09, 0.22]),
     {
@@ -920,7 +1170,7 @@ export function campus() {
   return paint(parts);
 }
 
-/** The signs that fly out of the campus: < / > and a pixel */
+/** The signs that fly out of the school: < / > and a pixel */
 export function codeSigns(): BufferGeometry[] {
   const bar = (x: number, y: number, turn: number, color: string): Part => ({
     geometry: new BoxGeometry(0.22, 0.05, 0.05),
@@ -942,6 +1192,22 @@ export function codeSigns(): BufferGeometry[] {
     ]),
   ];
 }
+
+/** A carriage of a train, seen from far away */
+export const carriage = (color: string) =>
+  paint([
+    {
+      geometry: slab(rectangle(0.24, 1.05, 0.05), 0.24, { bevel: 0.03 }),
+      color,
+      at: [0, 0.05, 0],
+    },
+    {
+      geometry: slab(rectangle(0.245, 0.95, 0.04), 0.07, { bevel: 0.01 }),
+      color: "#3c4d5c",
+      at: [0, 0.16, 0],
+      lamp: 1.8,
+    },
+  ]);
 
 /** One car of the red and white tram. The first one has the pantograph. */
 export const tramCar = () =>

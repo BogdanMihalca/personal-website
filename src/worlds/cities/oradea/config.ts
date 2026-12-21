@@ -26,21 +26,27 @@ export const oradea: CityConfig = {
     target: [-4.6, 2.9, -4],
   },
   pins: [
-    photoPin("oradea", "unirii", "Piața Unirii", "Old Town", [-4.6, 0.8, 5.9]),
-    photoPin("oradea", "river", "Crișul Repede", "Riverside", [7, 0.7, 1.6]),
+    photoPin("oradea", "unirii", "Piața Unirii", "Old Town", [-5.6, 0.7, 4.9]),
+    photoPin(
+      "oradea",
+      "river",
+      "Crișul Repede",
+      "Riverside",
+      [-12.4, 0.5, 0.2]
+    ),
     photoPin(
       "oradea",
       "fortress",
       "Oradea Citadel",
       "Cetate",
-      [11.6, 1.6, 6.6]
+      [12.2, 1.6, 7.2]
     ),
     photoPin(
       "oradea",
       "classroom",
       "The classroom",
-      "University quarter",
-      [9.9, 1.5, -4.1]
+      "Str. Roman Ciorogariu",
+      [-2.3, 1.5, -8.9]
     ),
     {
       ...photoPin(
@@ -48,16 +54,16 @@ export const oradea: CityConfig = {
         "ciuperca",
         "The view from Ciuperca",
         "Dealul Ciuperca",
-        [-11.9, 1.3, -11.4]
+        [13.4, 1.3, -10.1]
       ),
-      cameraOffset: [3.5, 4, 9],
+      cameraOffset: [-4.5, 4.5, 9],
     },
     coffeePin(
       "republicii-coffee",
       "cafe-republicii",
       "An espresso on Republicii",
       "Calea Republicii",
-      [-9.6, 0.9, -4.3],
+      [-0.35, 0.9, -5.35],
       "Espresso",
       "Outside, with the whole street walking by"
     ),
@@ -77,7 +83,9 @@ export const oradea: CityConfig = {
       },
       title: "A clock for the moon",
       neighborhood: "Piața Unirii",
-      position: [1.6, 2.1, 5.3],
+      position: [0.9, 2, 8.1],
+      // From the square, or one would only see the side of the tower
+      cameraOffset: [-7.5, 2.4, 1.4],
       summary:
         "The church was built between 1784 and 1790. A ball in its tower, half black and half gold, turns with the phases of the moon.",
     },
@@ -97,7 +105,7 @@ export const oradea: CityConfig = {
       },
       title: "Why a star?",
       neighborhood: "Cetate",
-      position: [8.7, 1.1, 5],
+      position: [9.4, 1.1, 5.8],
       summary:
         "The five bastions went up between 1569 and 1618. From each of them the guards could see along the walls of the next, so nobody found a blind corner.",
     },
@@ -113,7 +121,7 @@ export const oradea: CityConfig = {
       },
       title: "Under stained glass",
       neighborhood: "Piața Unirii",
-      position: [-10.5, 1.9, 6],
+      position: [0.9, 1.9, 3.3],
       summary:
         "The Black Eagle Palace was built from 1907 to 1909. The glass passage runs through it from street to street.",
     },
@@ -139,7 +147,7 @@ export const oradea: CityConfig = {
       id: "oradea-tram",
       label: "Tram #1",
       hint: "Red, white and in a hurry",
-      meshName: "omr-tram",
+      meshName: "omr-tram-1",
       note: "Ding ding, and full speed across Piața Unirii. Mind the sparks.",
       sound: "bell",
     },
@@ -154,17 +162,17 @@ export const oradea: CityConfig = {
     {
       id: "ciuperca-sunset",
       label: "Ciuperca lookout",
-      hint: "Climb to the mushroom when the sun is low",
+      hint: "Climb the hill in the north-east when the sun is low",
       meshName: "omr-ciuperca-terrace",
-      note: "The lamps lead all the way up. From the mushroom one sees the whole town turn gold.",
+      note: "The lamps lead all the way up. From the terrace one sees the whole town turn gold.",
       requiresNight: "dusk",
       sound: "chime",
     },
     {
       id: "code-camp",
       label: "First lines of code",
-      hint: "Orange blocks on a lawn",
-      meshName: "omr-campus",
+      hint: "Orange blocks in front of an old school",
+      meshName: "omr-eminescu-college",
       note: "This is where kids wrote their first programs. When green flag clicked: say “Hello!”",
       sound: "chime",
     },
@@ -179,8 +187,8 @@ export const oradea: CityConfig = {
     {
       id: "river-ducks",
       label: "Crișul Repede",
-      hint: "Something swims under the white bridge",
-      meshName: "omr-podul-intelectualilor",
+      hint: "Something swims under the green footbridge",
+      meshName: "omr-bridge-intelectualilor",
       note: "The name means “the quick Criș”. The ducks took it personally.",
       sound: "splash",
     },
@@ -203,7 +211,7 @@ export const oradea: CityConfig = {
   ],
   soundscape: [
     { stem: "river", at: [-1, 0.4], level: 1 },
-    { stem: "bells", at: [-3, 5], level: 0.6 },
-    { stem: "cafe", at: [-8.4, -5], level: 0.6 },
+    { stem: "bells", at: [-2, 7], level: 0.6 },
+    { stem: "cafe", at: [0, -6.4], level: 0.6 },
   ],
 };

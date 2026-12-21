@@ -8,41 +8,48 @@ import { treeShapes } from "../../../engine/trees";
 import type { World } from "../../../engine/world";
 import {
   BRIDGE,
-  CAMPUS,
   CITADEL,
   CITY_HALL,
+  COLLEGE,
   EAGLE,
+  EAST,
+  LADISLAU_ROAD,
   MOON_CHURCH,
   NORTH_ROAD,
-  EAST,
+  RAILWAY,
   REPUBLICII,
   river,
   RIVER_WIDTH,
+  SOUTH_ROAD,
+  STATION,
+  SYNAGOGUE,
   THEATRE,
   TRAM,
   UNIRII,
   WEST,
-  WEST_ROAD,
   ZIGZAG,
 } from "../plan";
 import { umbrella } from "./landmarks";
 
 const ROADS = [
-  { points: pointsOn(TRAM, 190), room: 0.72 },
+  { points: pointsOn([...TRAM, TRAM[0]], 260), room: 0.72 },
   { points: pointsOn(REPUBLICII), room: 0.78 },
-  { points: pointsOn(NORTH_ROAD, 190), room: 0.68 },
-  { points: pointsOn(WEST_ROAD), room: 0.68 },
+  { points: pointsOn(NORTH_ROAD, 190), room: 0.66 },
+  { points: pointsOn(SOUTH_ROAD, 190), room: 0.66 },
+  { points: pointsOn(LADISLAU_ROAD), room: 0.75 },
+  { points: pointsOn(RAILWAY, 190), room: 0.6 },
   { points: pointsOn(ZIGZAG), room: 0.3 },
 ];
 const PLACES: [Spot, across: number, deep: number][] = [
-  [UNIRII, 3.1, 2.1],
-  [EAGLE, 2.45, 1.35],
+  [UNIRII, 3, 2.2],
+  [EAGLE, 1.95, 2.3],
   [CITY_HALL, 1.85, 1.1],
-  [MOON_CHURCH, 2.2, 1.15],
-  [THEATRE, 1.5, 1.75],
-  [[THEATRE[0] - 0.6, -2.4], 3.2, 0.9],
+  [[MOON_CHURCH[0] + 0.3, MOON_CHURCH[1]], 2.4, 1.3],
+  [SYNAGOGUE, 1.3, 1.3],
+  [THEATRE, 1.5, 1.8],
+  [COLLEGE, 2.1, 1.75],
+  [STATION, 2, 0.9],
   [CITADEL, 3.2, 3.1],
-  [CAMPUS, 2.1, 1.75],
 ];
 const isOpen = (x: number, z: number) =>
   PLACES.every(

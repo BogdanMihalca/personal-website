@@ -1,14 +1,17 @@
 import {
   CatmullRomCurve3,
+  Group,
   InstancedMesh,
   MathUtils,
   Matrix4,
+  Mesh,
   SphereGeometry,
   TubeGeometry,
   Vector3,
 } from "three";
+import type { Triple } from "../../engine/clay";
 import type { World } from "../../engine/world";
-import { matrix, paint } from "../../engine/clay";
+import { matrix, paint, type Part } from "../../engine/clay";
 import { drift, voyage, type Drifter } from "../../engine/drift";
 import { treeShapes } from "../../engine/trees";
 import { person } from "../../engine/shapes";
@@ -20,9 +23,11 @@ import {
   willows,
 } from "./assets/houses";
 import {
+  carriage,
   CLOCK,
   clockHand,
   codeSigns,
+  DIAL,
   duck,
   kayak,
   MOON,
@@ -35,10 +40,12 @@ import {
 import { describeMoon, moonPhase } from "./moon";
 import {
   BRIDGE,
-  CAMPUS,
   CITADEL,
   CITY_HALL,
+  COLLEGE,
   MOON_CHURCH,
+  MOON_TURN,
+  RAILWAY,
   river,
   TRAM,
   UNIRII,
@@ -59,6 +66,7 @@ export async function build(world: World) {
   moon(world);
   clock(world);
   tram(world);
+  railway(world);
   fortress(world);
   lookout(world);
   await world.breathe();
@@ -143,26 +151,36 @@ function stainedGlass({ kit, mesh, egg, fx }: World) {
   });
 }
 
+/** From the foot of the Moon Church into the city */
+function onChurch([x, y, z]: Triple) {
+  const SCALE = 1.12;
+  return new Vector3(x, y, z)
+    .multiplyScalar(SCALE)
+    .applyAxisAngle(new Vector3(0, 1, 0), MOON_TURN)
+    .add(new Vector3(MOON_CHURCH[0], -0.03, MOON_CHURCH[1]));
+}
+/** Where its front looks: along -x, before the church is turned */
+const CHURCH_FRONT = MOON_TURN - Math.PI / 2;
+
 /** The moon in the church tower shows the same side as the one in the sky */
 function moon({ add, kit, egg, each, fx }: World) {
-  const [x, z] = MOON_CHURCH;
   const SCALE = 1.12;
   const ball = add(
-    "omr-moon",
+    "omr-moon-sphere",
     moonBall(),
     kit.materials.landmark,
-    [x + MOON[0] * SCALE, MOON[1] * SCALE - 0.03, z + MOON[2] * SCALE],
+    onChurch(MOON).toArray(),
     { scale: SCALE }
   );
   // At full moon the golden half faces the front. A growing moon is lit on the right.
   let spin = 0;
   each(() => {
-    ball.rotation.y = (0.5 - moonPhase()) * Math.PI * 2 + spin;
+    ball.rotation.y = CHURCH_FRONT + (0.5 - moonPhase()) * Math.PI * 2 + spin;
   });
   egg("moon-church", () => {
     fx.during(5, (share) => {
       spin = MathUtils.smootherstep(share, 0, 1) * Math.PI * 6;
-      ball.scale.setScalar(SCALE * (1 + Math.sin(share * Math.PI) * 0.55));
+      ball.scale.setScalar(SCALE * (1 + Math.sin(share * Math.PI) * 0.4));
     });
     fx.ring({ at: ball.position.clone(), color: "#ffd98a", radius: 1.3 });
     const { name, lit } = describeMoon();
@@ -170,21 +188,33 @@ function moon({ add, kit, egg, each, fx }: World) {
   });
 }
 
-/** The clock shows the time in Oradea */
-function clock({ add, kit, egg, each, fx }: World) {
+/** The clocks of City Hall and of the church show the time in Oradea */
+function clock({ kit, root, egg, each, fx }: World) {
   const SCALE = 1.1;
   const at = new Vector3(
     CITY_HALL[0] + CLOCK[0] * SCALE,
     CLOCK[1] * SCALE - 0.03,
     CITY_HALL[1] + CLOCK[2] * SCALE
   );
-  const hands = [
-    add("omr-hour-hand", clockHand(0.11, 0.03), kit.materials.landmark),
-    add("omr-minute-hand", clockHand(0.17, 0.02), kit.materials.landmark),
-  ];
-  hands.forEach((hand, i) => {
-    hand.position.copy(at);
-    hand.position.z += 0.012 + i * 0.01;
+  const faces = [
+    { name: "city-hall", at, turn: 0, size: 1 },
+    { name: "church", at: onChurch(DIAL), turn: CHURCH_FRONT, size: 0.82 },
+  ].map(({ name, at: middle, turn, size }) => {
+    const face = new Group();
+    face.name = `omr-clock-${name}`;
+    face.position.copy(middle);
+    face.rotation.y = turn;
+    face.scale.setScalar(size);
+    const hands = [clockHand(0.11, 0.03), clockHand(0.17, 0.02)].map(
+      (shape, i) => {
+        const hand = new Mesh(shape, kit.materials.landmark);
+        hand.position.z = 0.012 + i * 0.01;
+        face.add(hand);
+        return hand;
+      }
+    );
+    root.add(face);
+    return hands;
   });
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Bucharest",
@@ -199,8 +229,10 @@ function clock({ add, kit, egg, each, fx }: World) {
   let hurry = 0;
   each(() => {
     const now = minutes + (Date.now() - since) / 6e4 + hurry;
-    hands[0].rotation.z = -(now / 720) * Math.PI * 2;
-    hands[1].rotation.z = -(now / 60) * Math.PI * 2;
+    for (const [hour, minute] of faces) {
+      hour.rotation.z = -(now / 720) * Math.PI * 2;
+      minute.rotation.z = -(now / 60) * Math.PI * 2;
+    }
   });
   egg("clock-chime", () => {
     fx.during(5, (share) => {
@@ -208,41 +240,69 @@ function clock({ add, kit, egg, each, fx }: World) {
       hurry = MathUtils.smootherstep(share, 0, 1) * 720;
       if (share === 1) hurry = 0;
       const beat = 1 + Math.abs(Math.sin(share * Math.PI * 5)) * 0.7;
-      hands.forEach((hand) => hand.scale.setScalar(beat * (1 - share) + share));
+      faces[0].forEach((hand) =>
+        hand.scale.setScalar(beat * (1 - share) + share)
+      );
     });
     fx.ring({ at, color: "#f2c14e", radius: 5, count: 5, life: 3 });
   });
 }
 
-/** Tram number 1 crosses the river and the square, under its wire */
+/** Tram number 1 goes around the whole city, over two bridges and past the square */
 function tram(world: World) {
-  const { crowd, path, kit, target, egg, add, fx, scatter } = world;
-  const track = path(TRAM, 0.02);
+  const { crowd, path, kit, target, egg, add, fx, scatter, phone } = world;
+  const track = path(TRAM, 0.02, true);
   const mover = crowd({
-    name: "omr-tram",
+    name: "omr-tram-1",
     layers: [[tramCar(), kit.materials.life]],
     path: track,
     count: 2,
     cars: 3,
-    gap: 0.47, // back and forth: every step counts twice
-    speed: 0.4,
+    gap: 0.94,
+    speed: 0.62,
     lane: 0.16,
-    returns: true,
     size: 1.12,
   });
-  world.movers.set("omr-tram", mover);
-  world.vehicle("omr-tram", {
+  // And the other way around, on the other track
+  crowd({
+    name: "omr-tram-back",
+    layers: [[tramCar(), kit.materials.life]],
+    path: track,
+    count: 2,
+    cars: 3,
+    gap: 0.94,
+    speed: -0.62,
+    lane: 0.16,
+    size: 1.12,
+  });
+  // Two pairs of rails, and nowhere else in the city are there any
+  const rails = track.getSpacedPoints(phone ? 200 : 360);
+  const steel: Part[] = [-0.23, -0.09, 0.09, 0.23].map((off) => ({
+    geometry: new TubeGeometry(
+      new CatmullRomCurve3(beside(rails, off, 0.012)),
+      phone ? 300 : 620,
+      0.011,
+      3
+    ),
+    color: "#6d7378",
+  }));
+  add("omr-tram-track", paint(steel), kit.materials.life, [0, 0, 0], {
+    shadow: false,
+  });
+  world.movers.set("omr-tram-1", mover);
+  world.vehicle("omr-tram-1", {
     ...mover,
     name: "Tram #1",
-    behind: 3.1,
-    up: 0.85,
-    ahead: 0.4,
-    side: 1,
+    // Above the roofs: in the bends the houses stand close on both sides
+    behind: 2.9,
+    up: 1.75,
+    ahead: 0.9,
+    side: 0.15,
   });
   target({
     name: "Tram #1",
-    quip: "Ding ding, over the river.",
-    mesh: "omr-tram",
+    quip: "Once around the city, ding ding.",
+    mesh: "omr-tram-1",
     reach: 1.1,
     label: (into) => mover.locate(into).setY(1),
     hover: (into) => mover.locate(into).setY(0.2),
@@ -251,17 +311,11 @@ function tram(world: World) {
   // The wires, and the masts that hold them
   const masts: Matrix4[] = [];
   for (const side of [-0.18, 0.18]) {
-    const points = track.getSpacedPoints(90).map((point, i, all) => {
-      const ahead = all[Math.min(90, i + 1)]
-        .clone()
-        .sub(all[Math.max(0, i - 1)]);
-      const off = side / ahead.length();
-      return new Vector3(point.x - ahead.z * off, 0.6, point.z + ahead.x * off);
-    });
+    const points = beside(track.getSpacedPoints(180), side, 0.58);
     const wire = new CatmullRomCurve3(points);
     add(
       "tram-wire",
-      new TubeGeometry(wire, 200, 0.007, 4),
+      new TubeGeometry(wire, 420, 0.007, 4),
       kit.materials.iron,
       [0, 0, 0],
       { shadow: false }
@@ -300,6 +354,58 @@ function tram(world: World) {
     return kit.night.value < 0.3
       ? "Ding ding, and full speed across Piața Unirii. After dark the wire sparks."
       : undefined;
+  });
+}
+
+/** A line next to another one, `off` to its side and `lift` above it */
+const beside = (points: Vector3[], off: number, lift: number) =>
+  points.map((point, i) => {
+    const ahead = points[Math.min(points.length - 1, i + 1)]
+      .clone()
+      .sub(points[Math.max(0, i - 1)])
+      .setY(0)
+      .normalize();
+    return new Vector3(
+      point.x - ahead.z * off,
+      point.y + lift,
+      point.z + ahead.x * off
+    );
+  });
+
+/** The main line behind the last houses, with a train now and then */
+function railway({ add, crowd, kit, path }: World) {
+  const line = path(RAILWAY, 0.02);
+  const points = line.getSpacedPoints(120);
+  add(
+    "omr-cfr-line",
+    paint([
+      ...[-0.09, 0.09].map((off) => ({
+        geometry: new TubeGeometry(
+          new CatmullRomCurve3(beside(points, off, 0.012)),
+          160,
+          0.012,
+          3
+        ),
+        color: "#6d7378",
+      })),
+      {
+        geometry: new TubeGeometry(line, 160, 0.2, 4).scale(1, 0.12, 1),
+        color: "#a99f8e",
+      },
+    ]),
+    kit.materials.life,
+    [0, 0, 0],
+    { shadow: false }
+  );
+  crowd({
+    name: "omr-cfr-train",
+    layers: [[carriage("#2f6fae"), kit.materials.life]],
+    path: line,
+    count: 1,
+    cars: 5,
+    gap: 1.2,
+    speed: 0.9,
+    size: 1.05,
   });
 }
 
@@ -368,7 +474,7 @@ function lookout(world: World) {
     false
   ) as InstancedMesh;
   // A secret beyond the ten: half behind a bush, where nobody looks
-  const [bx, bz] = [-14.75, -10.35];
+  const [bx, bz] = [15.95, -9.15];
   add(
     "omr-toadstool",
     toadstool(),
@@ -444,7 +550,7 @@ function lookout(world: World) {
   });
 }
 
-/** Signs and pixels rise from the campus like the first programs did */
+/** Signs and pixels rise from the school like the first programs did */
 function code({ root, kit, egg, fx }: World) {
   const EACH = 9;
   const kinds = codeSigns().map((geometry, i) => {
@@ -455,7 +561,7 @@ function code({ root, kit, egg, fx }: World) {
     root.add(mesh);
     return mesh;
   });
-  const [x, z] = CAMPUS;
+  const [x, z] = COLLEGE;
   const place = new Matrix4();
   egg("code-camp", () => {
     kinds.forEach((mesh) => (mesh.visible = true));
