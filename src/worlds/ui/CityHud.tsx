@@ -357,6 +357,8 @@ function Panel(props: PanelProps) {
       data-riding={riding ? "" : undefined}
       data-hunting={round ? "" : undefined}
       data-blueprint={blueprint ? "" : undefined}
+      data-flying={leaving ? "" : undefined}
+      inert={leaving}
     >
       <Lens canvas={controls.canvas} glow={glow} />
 

@@ -2385,6 +2385,28 @@ html[data-world-open] {
   }
 }
 
+/* On the way to the next city nothing of the last one stays: the pins, cards
+   and labels go at once, and the next city's come back once it has landed */
+.hud {
+  transition: opacity 420ms var(--ease-out);
+}
+
+.hud[data-flying] {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+
+/* The sky between two cities, over the city and under the strip */
+.flight-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .hud-card {
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -3595,7 +3617,7 @@ html[data-world-open] {
     inset: 0;
     background: var(--accent);
     transform-origin: left;
-    animation: fly-line 560ms var(--ease-out) backwards;
+    animation: fly-line 2.9s cubic-bezier(0.45, 0, 0.25, 1) backwards;
   }
 }
 

@@ -40,6 +40,11 @@ import {
 } from "@/worlds/core/weatherService";
 import { followPointer } from "@/worlds/engine/pointer";
 import {
+  createFlight,
+  type Flight,
+  type SkyTone,
+} from "@/worlds/engine/flight";
+import {
   createStage,
   POSTER_TIME,
   type Anchor,
@@ -216,7 +221,10 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
     swapping: false,
   });
   const follower = useRef<((frame: WorldFrame) => void) | null>(null);
-  const depart = useRef(() => {});
+  /** Resolves once the old city is out of sight, for the next one */
+  const depart = useRef<(to: string) => Promise<void>>(() => Promise.resolve());
+  /** The flight between two cities outlives the scenes of both */
+  const flight = useRef<Flight | null>(null);
   const sky = useRef<HTMLDivElement>(null);
   const [controls, setControls] = useState<WorldControls>();
   const [Hud, setHud] = useState<ComponentType<CityHudProps>>();
@@ -431,15 +439,35 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         if (atOnce) stepWorld(OPENING);
         resume();
       };
-      depart.current = () => {
+      const tone = (): SkyTone => ({ ...scene.sky(), night: scene.night() });
+      depart.current = (to) => {
         show(null);
-        if (!reducedMotion) scene.depart();
-        surface.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: LEAVING,
-          easing: "ease-in",
-          fill: "forwards",
-        });
+        link(false);
         resume();
+        const next = findCity(to);
+        if (reducedMotion || !config || !next) {
+          // Without motion: a quick fade from one city to the other
+          return surface
+            .animate([{ opacity: 1 }, { opacity: 0 }], {
+              duration: reducedMotion ? 160 : LEAVING,
+              easing: "ease-in",
+              fill: "forwards",
+            })
+            .finished.then(
+              () => {},
+              () => {} // the scene went first
+            );
+        }
+        // Up out of the city and into the clouds
+        scene.depart();
+        flight.current?.dispose();
+        flight.current = createFlight(frame, {
+          from: config.coordinates,
+          to: next.coordinates,
+          phone,
+          sky: tone(),
+        });
+        return flight.current.covered;
       };
       // The next city of a flight takes over where the last one left
       if (away.release) {
@@ -452,13 +480,6 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         scene.expand(easeInOut(away.share));
         sky.current!.style.opacity = String(easeInOut(away.share));
         fit();
-        if (arriving) {
-          if (!reducedMotion) scene.arrive();
-          surface.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration: 380,
-            easing: "ease-out",
-          });
-        }
       }
 
       function tick(now: number) {
@@ -758,7 +779,29 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       });
       void askWeather();
       if (arriving) {
-        setTravel((trip) => trip && { ...trip, landed: true });
+        // Down through the clouds. The city takes over while they hide it all.
+        let shown = false;
+        const reveal = () => {
+          if (shown) return;
+          shown = true;
+          if (!reducedMotion) scene.arrive();
+          surface.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: reducedMotion ? 200 : 380,
+            easing: "ease-out",
+          });
+          resume();
+        };
+        const trip = flight.current;
+        const touchDown = () => {
+          reveal();
+          if (trip && flight.current === trip) {
+            trip.dispose();
+            flight.current = null;
+          }
+          setTravel((travel) => travel && { ...travel, landed: true });
+        };
+        if (trip) void trip.land(tone(), reveal).then(touchDown);
+        else touchDown();
       }
 
       if (process.env.NODE_ENV === "development") {
@@ -840,20 +883,32 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
     if (!full || !wanted || wanted === built || travel) return;
     setTravel({ from: built!, to: wanted, landed: false });
     setNotice(null);
-    depart.current();
+    void depart.current(wanted).then(() => {
+      // Somebody left the world on the way
+      if (worldCity() === null) {
+        flight.current?.dispose();
+        flight.current = null;
+        setTravel(null);
+        return;
+      }
+      world.current.swapping = true;
+      setWeather(null);
+      setBuilt(wanted);
+    });
   }, [full, wanted, built, travel]);
+  // A flight never outlives the scene, nor the full screen
   useEffect(() => {
-    if (!travel || travel.landed || travel.to === built) return;
-    const timer = setTimeout(
-      () => {
-        world.current.swapping = true;
-        setWeather(null);
-        setBuilt(travel.to);
-      },
-      reducedMotion ? 0 : LEAVING
-    );
-    return () => clearTimeout(timer);
-  }, [travel, built, reducedMotion]);
+    if (inWorld) return;
+    flight.current?.dispose();
+    flight.current = null;
+  }, [inWorld]);
+  useEffect(
+    () => () => {
+      flight.current?.dispose();
+      flight.current = null;
+    },
+    []
+  );
 
   return (
     <div
