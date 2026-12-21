@@ -7,6 +7,7 @@ import {
   useState,
   type KeyboardEvent,
 } from "react";
+import { FakeNewsDemo, type FakeNewsView, type TrainingData } from "./fakenews";
 import { firstBins, MapDemo } from "./map";
 import { cards, PlanFlipDemo, type BotPersona } from "./planflip";
 import { PlatformDemo } from "./platform";
@@ -268,6 +269,41 @@ export function LivePlatform() {
   return (
     <div ref={root}>
       <PlatformDemo attempts={attempts} live={live} onInject={inject} />
+    </div>
+  );
+}
+
+/** Reads the saved paragraph, then shows how much the new articles helped */
+export function LiveFakeNews() {
+  const [view, setView] = useState<FakeNewsView>("detector");
+  const [analysed, setAnalysed] = useState(true);
+  const [data, setData] = useState<TrainingData>("improved");
+  const [feedback, setFeedback] = useState<"yes" | "no" | null>(null);
+  const analyse = useCallback(() => {
+    setFeedback(null);
+    setAnalysed(false);
+    requestAnimationFrame(() => requestAnimationFrame(() => setAnalysed(true)));
+  }, []);
+  const play = useCallback<Play>((after) => {
+    setAnalysed(false);
+    after(500, () => setAnalysed(true));
+  }, []);
+  const settle = useCallback(() => setAnalysed(true), []);
+  const { root, live } = useShowcase(play, settle);
+
+  return (
+    <div ref={root}>
+      <FakeNewsDemo
+        view={view}
+        analysed={analysed}
+        data={data}
+        feedback={feedback}
+        live={live}
+        onView={setView}
+        onAnalyse={analyse}
+        onData={setData}
+        onFeedback={setFeedback}
+      />
     </div>
   );
 }

@@ -34,7 +34,8 @@ async function findCard(path: string[]) {
     const item = findWork(slug);
     return (
       item && {
-        label: item.kind === "product" ? "Product" : "Case study",
+        label:
+          item.role ?? (item.kind === "product" ? "Product" : "Case study"),
         title: item.name,
       }
     );

@@ -39,7 +39,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
   const isProduct = item.kind === "product";
   const path = `/work/${item.slug}`;
   const meta = isProduct
-    ? [item.platforms, "Indie product"]
+    ? [item.platforms, item.role ?? "Indie product"]
     : ["Client work, name kept private"];
 
   return (

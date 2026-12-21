@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { FakeNewsDemo } from "./fakenews";
 import { DemoLoader } from "./loader";
 import { MapDemo } from "./map";
 import { PlanFlipDemo } from "./planflip";
@@ -19,6 +20,11 @@ export const demos: Record<string, ReactNode> = {
   planflip: (
     <DemoLoader name="planflip">
       <PlanFlipDemo />
+    </DemoLoader>
+  ),
+  "fake-news-detector": (
+    <DemoLoader name="fakenews">
+      <FakeNewsDemo />
     </DemoLoader>
   ),
   "mapbox-migration": (

@@ -6,6 +6,8 @@
 export interface WorkItem {
   slug: string;
   kind: "product" | "case-study";
+  /** What it is, when not an indie product, e.g. "Dissertation project" */
+  role?: string;
   name: string;
   platforms: string;
   summary: string;
@@ -213,6 +215,87 @@ export const products: WorkItem[] = [
     ],
     outcome:
       "Live at planflip.app with a free tier for unlimited rooms (plus 10 EstimatorBot rounds a month) and a Pro plan for automatic pre-estimates, all bot personalities and MCP agent keys.",
+  },
+  {
+    slug: "fake-news-detector",
+    kind: "product",
+    role: "Dissertation project",
+    name: "Fake News Detector",
+    platforms: "Web · Romanian",
+    url: "https://ai-fake-news-ro.vercel.app",
+    summary:
+      "My dissertation: a fine-tuned BERT model that reads Romanian news and says whether it is real, and if not, what kind of fake it is: misinformation, propaganda, satire or plain fake news. Paste a text or a web address and see the probability of each.",
+    aside: "Built because Romanian had almost no tools for this.",
+    color: "var(--roof)",
+    stack: [
+      "Python",
+      "BERT",
+      "PyTorch",
+      "Transformers",
+      "scikit-learn",
+      "fastText",
+      "BeautifulSoup",
+    ],
+    highlights: [
+      { label: "Dataset", value: "2,194 Romanian articles" },
+      { label: "Labels", value: "Real news and four kinds of fake" },
+      { label: "Best model", value: "BERT, 96.53% accuracy" },
+      { label: "Compared", value: "Naive Bayes, LR, SVM, RoBERTa" },
+    ],
+    problem: [
+      "Fake news and misinformation spread fastest on social media, and readers need a quick way to check what they come across online.",
+      "For Romanian this is harder than for English: there are few datasets and few tools. The one open dataset I found, FakeRom, has 838 articles, most of them real news, with only a small share of fake ones split into satire, propaganda, misinformation and other nuances. Some of its articles are also dated, and they come from many sources and domains.",
+    ],
+    built: [
+      {
+        title: "A scraper for journalist-checked articles",
+        text: "Veridica publishes articles analysed by real journalists, each with its nuance. A Python scraper with requests and BeautifulSoup collected 1,356 of them, in parallel threads. Together with FakeRom that makes 2,194 articles.",
+      },
+      {
+        title: "Cleaning and balancing the data",
+        text: "Text is lowercased and stripped of special and single characters. The smaller classes get new samples through synonym replacement with Romanian fastText embeddings, and RandomOverSampler then evens out every class.",
+      },
+      {
+        title: "Fine-tuning BERT",
+        text: "bert-base-multilingual-cased, fine-tuned for five epochs on texts of up to 128 tokens, on the Mac's GPU through Metal. It returns a probability for each of the five labels.",
+      },
+      {
+        title: "Five models, side by side",
+        text: "Naive Bayes, logistic regression, SVM, BERT and RoBERTa, each trained on FakeRom alone and on the improved dataset, and scored on accuracy, precision, recall, F1 and log loss.",
+      },
+      {
+        title: "The web app",
+        text: "Paste a text or a web address and the result comes back as a radar and a bar for each label. Readers can say whether the result is right and which label fits better, and a data view shows the dataset with its tags, word frequency and article length.",
+      },
+    ],
+    architecture: {
+      caption: "From two datasets to a page anyone can use",
+      layers: [
+        ["Web app · text or web address", "Reader feedback"],
+        ["Fine-tuned multilingual BERT · five labels"],
+        ["FakeRom · 838 articles", "Veridica · 1,356 scraped articles"],
+      ],
+    },
+    decisions: [
+      {
+        title: "More data before a bigger model",
+        text: "Trained on FakeRom alone, BERT scored 92.86% on FakeRom's own test data but only 65.21% on the new articles. Adding the journalist-checked articles did more than any change of model.",
+      },
+      {
+        title: "BERT over the classic models",
+        text: "BERT reads each word in the context of the sentence around it, which matters when the difference between misinformation and propaganda is a matter of nuance. On the improved dataset it beat Naive Bayes, logistic regression, SVM and RoBERTa.",
+      },
+      {
+        title: "Balance the classes, don't drop them",
+        text: "Instead of cutting the real news down to the size of the smallest class, the smaller classes were augmented with synonyms and then oversampled, so no article was thrown away.",
+      },
+      {
+        title: "Ask the reader",
+        text: "Every result asks whether it was right. The model is still learning, and the answers point at where it goes wrong.",
+      },
+    ],
+    outcome:
+      "Live at ai-fake-news-ro.vercel.app. On the improved dataset, tested on articles from both sets, BERT reached 96.53% accuracy, ahead of SVM (94.65%), RoBERTa (94.43%), logistic regression (90.88%) and Naive Bayes (82.92%). It was trained mainly on Romanian articles, so other languages may score lower.",
   },
 ];
 

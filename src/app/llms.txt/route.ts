@@ -6,14 +6,17 @@ import { home, person, siteUrl } from "@/site.config";
 export const revalidate = 3600;
 
 const escapeLinkText = (text: string) =>
-  text.replace(/[\r\n]+/g, " ").replace(/\]/g, "\\]").trim();
+  text
+    .replace(/[\r\n]+/g, " ")
+    .replace(/\]/g, "\\]")
+    .trim();
 
 export async function GET() {
   // The summary still helps without the notes
   const notes = await getFeedNotes().catch(() => []);
   const content = `# ${person.name}
 
-> ${person.role} in ${home.city}. Production fintech work for clients, plus his own live products: ${products.map(({ name }) => name).join(" and ")}. Shipping since ${person.shippingSince}. Speaks English, Romanian and Spanish.
+> ${person.role} in ${home.city}. Production fintech work for clients, plus his own live products: ${new Intl.ListFormat("en").format(products.map(({ name }) => name))}. Shipping since ${person.shippingSince}. Speaks English, Romanian and Spanish.
 
 ## Products
 

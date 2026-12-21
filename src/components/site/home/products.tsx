@@ -48,7 +48,7 @@ export function Products() {
                   <WorkCopy
                     slug={product.slug}
                     live
-                    meta={[product.platforms, "Indie product"]}
+                    meta={[product.platforms, product.role ?? "Indie product"]}
                     title={product.name}
                     text={product.summary}
                     aside={product.aside}

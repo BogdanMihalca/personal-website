@@ -9,6 +9,7 @@ const live = {
   map: () => import("./live").then((module) => module.LiveMap),
   platform: () => import("./live").then((module) => module.LivePlatform),
   research: () => import("./live").then((module) => module.LiveResearch),
+  fakenews: () => import("./live").then((module) => module.LiveFakeNews),
 };
 
 interface DemoLoaderProps {

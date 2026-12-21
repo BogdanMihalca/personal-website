@@ -153,6 +153,7 @@ const workArt: Record<string, () => ReactNode> = {
   "mapbox-migration": MapPin,
   "fintech-platform": Shield,
   "research-platform": Neural,
+  "fake-news-detector": Lens,
 };
 
 /** The drawing that goes with a product or case study. */
@@ -324,6 +325,52 @@ function Neural() {
       <circle cx="10" cy="39" r="4" fill="var(--gold)" />
       <circle cx="54" cy="23" r="3.4" fill="var(--roof)" />
       <circle cx="47" cy="40" r="2.6" fill={tint("--sea", 30)} />
+    </>
+  );
+}
+
+/** Fake News Detector: a lens over a folded newspaper */
+function Lens() {
+  return (
+    <>
+      <Ground />
+      <g transform="rotate(-8 30 32)">
+        <rect x="9" y="13" width="34" height="38" rx="3" fill={CLAY.mid} />
+        <rect x="7" y="11" width="34" height="38" rx="3" fill={CLAY.light} />
+        <rect
+          x="11"
+          y="16"
+          width="26"
+          height="5"
+          rx="1.5"
+          fill="#16233b"
+          opacity=".75"
+        />
+        <path
+          d="M11 26h12M11 30h12M11 34h12M11 38h26M11 42h20"
+          stroke="#16233b"
+          strokeWidth="1.6"
+          opacity=".3"
+        />
+        <rect
+          x="26"
+          y="25"
+          width="11"
+          height="10"
+          rx="1.5"
+          fill="var(--roof)"
+          opacity=".8"
+        />
+      </g>
+      <path d="M45 44l9 9" stroke={shade("--gold", 30)} strokeWidth="6" />
+      <circle cx="38" cy="37" r="11" fill={tint("--sea", 55)} opacity=".55" />
+      <circle cx="38" cy="37" r="11" stroke="var(--gold)" strokeWidth="3.5" />
+      <path
+        d="M32 32a7 7 0 0 1 6-3"
+        stroke="white"
+        strokeWidth="2"
+        opacity=".8"
+      />
     </>
   );
 }
