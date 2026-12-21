@@ -14,6 +14,7 @@ const parts: [selector: string, name: string][] = [
   [".page-band", "PageHeader"],
   [".start-card", "StartHere"],
   [".filter-bar", "NoteIndex"],
+  [".portrait-frame", "InteractivePortrait"],
   [".facts", "Facts"],
   [".away-tile", "AwayTile"],
   [".arc-card", "Trajectory"],

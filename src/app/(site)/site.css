@@ -688,16 +688,94 @@ main {
   }
 }
 
-/* The portrait's stand-in: a crop of the poster in a matte frame */
+/* Bogdan's portrait in a Ground Station architectural matte frame */
 .portrait-frame {
-  padding: 8px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  box-shadow: 0 1px 2px rgb(22 35 59 / 0.06);
+  position: relative;
+  padding: 7px;
+  border: 1px solid color-mix(in oklab, var(--ink) 16%, var(--sea) 12%);
+  border-radius: 18px;
+  background: var(--tone-frame);
+  box-shadow:
+    inset 0 1px light-dark(rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.06)),
+    0 1px 2px rgb(7 21 33 / 0.07),
+    0 16px 34px -18px light-dark(rgb(22 35 59 / 0.24), rgb(0 0 0 / 0.55));
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 
-  & .poster {
-    background-size: auto 150%;
-    background-position: 58% 62%;
+  @media (hover: hover) and (pointer: fine) {
+    transition:
+      border-color 280ms var(--ease-out),
+      box-shadow 320ms var(--ease-out);
+
+    &:hover {
+      border-color: color-mix(in oklab, var(--ink) 26%, var(--sea) 20%);
+      box-shadow:
+        inset 0 1px light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.08)),
+        0 2px 4px rgb(7 21 33 / 0.08),
+        0 20px 40px -16px light-dark(rgb(22 35 59 / 0.3), rgb(0 0 0 / 0.65));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: perspective(900px) rotateX(var(--rx, 0deg))
+        rotateY(var(--ry, 0deg));
+      transition:
+        transform 540ms var(--spring),
+        border-color 280ms var(--ease-out),
+        box-shadow 320ms var(--ease-out);
+
+      &:hover {
+        will-change: transform;
+      }
+
+      &[data-tilt="active"] {
+        transition:
+          transform 180ms var(--ease-out),
+          border-color 280ms var(--ease-out),
+          box-shadow 320ms var(--ease-out);
+      }
+    }
+  }
+}
+
+.portrait-stage {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 11px;
+  background: color-mix(in oklab, var(--sea) 12%, var(--surface));
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px
+      light-dark(rgb(22 35 59 / 0.08), rgb(255 255 255 / 0.07));
+    pointer-events: none;
+  }
+}
+
+.portrait-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.portrait-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms var(--ease-out);
+
+  &[data-ready="true"] {
+    opacity: 1;
   }
 }
 
@@ -1187,6 +1265,18 @@ body:has(:is(.reading-thread, .filter-bar))>header {
   align-items: center;
   border-radius: 16px;
   padding: 18px 20px;
+}
+
+.author-avatar {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in oklab, var(--ink) 16%, var(--sea) 14%);
+  background: var(--surface);
+  object-fit: cover;
+  object-position: 50% 20%;
+  box-shadow: 0 1px 2px rgb(7 21 33 / 0.08);
 }
 
 .next-card {

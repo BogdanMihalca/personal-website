@@ -14,16 +14,15 @@ export type Vec3 = [x: number, y: number, z: number];
 
 export interface LiveWeather {
   temperatureC: number;
-  wmoCode: number;
   condition: WeatherCondition;
+  /** How hard it rains or snows, or how thick the fog is, from 0 to 1 */
+  strength: number;
   /** 0 to 100 */
   cloudCover: number;
   windSpeedKmh: number;
   /** Where the wind comes from, clockwise from north */
   windDirectionDeg: number;
   isDay: boolean;
-  sunriseIso: string;
-  sunsetIso: string;
   fetchedAt: number;
 }
 

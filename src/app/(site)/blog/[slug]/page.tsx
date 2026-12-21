@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Arrow } from "@/components/site/arrow";
@@ -11,11 +12,7 @@ import { NoteTools } from "@/components/site/note/tools";
 import { NoteMeta } from "@/components/site/note-rows";
 import { PageHeader } from "@/components/site/page-header";
 import { CardPicture } from "@/components/site/start-here";
-import {
-  CategoryArt,
-  categoryColor,
-  StationArt,
-} from "@/components/site/spot-art";
+import { CategoryArt, categoryColor } from "@/components/site/spot-art";
 import { ContentRenderer, noteSections } from "@/lib/content-renderer";
 import { getEngagement } from "@/lib/data/engagement";
 import { getNextNote, getNote, getRelatedNotes } from "@/lib/data/notes";
@@ -289,7 +286,14 @@ export default async function NotePage({ params }: NotePageProps) {
             aria-label="About the author"
             className="author-card plate mt-10"
           >
-            <StationArt name="dish" size={56} />
+            <Image
+              src={person.portrait.src}
+              alt={person.portrait.alt}
+              width={56}
+              height={56}
+              sizes="56px"
+              className="author-avatar"
+            />
             <div>
               <p className="font-display text-[17px] font-semibold">
                 {person.name}

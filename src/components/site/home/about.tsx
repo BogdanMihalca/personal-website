@@ -5,7 +5,7 @@ import { home, person } from "@/site.config";
 import { Arrow } from "../arrow";
 import { Channel } from "../channel";
 import { Dots } from "../dots";
-import { Portrait } from "../portrait";
+import { InteractivePortrait } from "../interactive-portrait";
 
 const statement =
   "I'm a full-stack engineer who cares how products feel, not just whether they pass the tests.";
@@ -42,7 +42,7 @@ export function About() {
             </p>
           </div>
           <div className="col-span-3 max-lg:mt-8">
-            <Portrait className="w-full max-lg:max-w-[200px]" />
+            <InteractivePortrait className="w-full max-lg:max-w-[220px]" />
           </div>
         </div>
         <dl className="mt-12 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 lg:mt-20">
