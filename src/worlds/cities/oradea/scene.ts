@@ -1,131 +1,209 @@
-import { oradeaShapes } from "./shapes";
-import type { CityScene, Spot } from "../../core/types";
+import type { CityScene } from "../../core/types";
+import {
+  blackEagle,
+  campus,
+  citadel,
+  cityHall,
+  footBridge,
+  moonChurch,
+  mushroom,
+  steelBridge,
+  stoneBridge,
+  theatre,
+} from "./assets/landmarks";
+import { build } from "./build";
+import {
+  along,
+  BRIDGE,
+  CAMPUS,
+  CITADEL,
+  CITY_HALL,
+  CIUPERCA,
+  EAGLE,
+  MOON_CHURCH,
+  NORTH_ROAD,
+  PAVILION,
+  PLINTH,
+  REPUBLICII,
+  river,
+  RIVER_WIDTH,
+  THEATRE,
+  TRAM,
+  WEST_ROAD,
+  ZIGZAG,
+} from "./plan";
 
-/** The Crișul Repede, winding through the middle of town */
-const river = (x: number) => -0.2 + Math.sin(x * 0.11) * 1.1;
-const along = (from: number, to: number, away: number) =>
-  Array.from({ length: 21 }, (_, i): Spot => {
-    const x = from + (i / 20) * (to - from);
-    return [x, river(x) + away];
-  });
-const near = (x: number, z: number, [cx, cz]: Spot, radius: number) =>
-  Math.hypot(x - cx, z - cz) < radius;
+/** Across the river at this x */
+const over = (x: number) => ({
+  at: [x, river(x)] as [number, number],
+  turn: -Math.atan(river(x + 0.5) - river(x - 0.5)),
+});
 
-const TRAM_X = -4;
-const SQUARE: Spot = [TRAM_X, 3.1]; // Piața Unirii
-const FORTRESS: Spot = [8.4, 4.4];
-
-/** Oradea from the south, with the hills of vineyards at the back. */
+/** Oradea from the south: a valley with its river, cut out like a model. */
 export const oradea: CityScene = {
-  coast: () => 11,
+  coast: () => 60,
   sea: false,
+  plinth: PLINTH,
   beach: [0, 0],
-  river: { spots: along(-44, 34, 0), width: 1.5 },
-  walk: along(-30, 26, -1.45),
+  river: { spots: along(PLINTH.x[0], PLINTH.x[1], 0), width: RIVER_WIDTH },
+  walk: along(-24.4, 15.4, 1.62),
   palette: {
-    ground: "#e3ddcf",
-    walls: ["#f2d7c9", "#d9e8d4", "#f3e3a8", "#e2d4ea"],
-    roofs: ["#a8553b", "#8c4a36", "#b9683f", "#6f7f78", "#c27a52"],
+    ground: "#e2d9c5",
+    // Cream, ochre, mint, dusty rose and a soft blue
+    walls: ["#f5e9d0", "#ecc987", "#cfe3cf", "#e6bcb0", "#c3d5e2", "#f0dcc0"],
+    roofs: ["#a8553b", "#94492f", "#b9683f", "#6f7f86", "#c27a52", "#5f6d75"],
     courtyard: "#8aa271",
-    hill: "#8ba56e",
-    tree: "#5e7f45",
-    sand: "#e4d6b6",
+    hill: "#86a467",
+    tree: "#5e8242",
+    sand: "#d9ccb0",
     shore: "#6fb3a8",
-    deep: "#3f7f86",
+    deep: "#3f8088",
     stone: "#d6ccbb",
-    street: "#cbc4b6",
+    street: "#c9bfae",
   },
-  grid: {
-    chamfered: false,
-    step: 1.2,
-    x: [-27, 21],
-    z: [-11.5, 7.5],
-    isOpen: (x, z) =>
-      Math.abs(x - TRAM_X) < 0.75 ||
-      Math.abs(z + 5.2) < 0.7 ||
-      near(x, z, SQUARE, 2.3) ||
-      near(x, z, FORTRESS, 2.9) ||
-      near(x, z, [-7.2, -2.6], 1.4) || // the theatre
-      near(x, z, [2.8, -6.4], 1.1), // the classroom
-  },
-  oldTown: { x: [-10, 1.5], z: [1.2, 5.6] },
+  // The houses stand in rows of their own: see assets/houses.ts
+  grid: { chamfered: false, step: 4, x: [0, 0], z: [0, 0], isOpen: () => true },
   streets: [
-    {
-      spots: Array.from({ length: 14 }, (_, i): Spot => [-34 + i * 5, -5.2]),
-      width: 0.6,
-    },
-    {
-      spots: Array.from({ length: 5 }, (_, i): Spot => [TRAM_X, -11 + i * 4.5]),
-      width: 0.5,
-      traffic: null,
-    },
+    { spots: NORTH_ROAD, width: 0.62 },
+    { spots: WEST_ROAD, width: 0.62 },
+    { spots: TRAM, width: 0.8, traffic: null },
+    { spots: REPUBLICII, width: 0.95, traffic: null },
+    { spots: ZIGZAG, width: 0.17, traffic: null },
   ],
-  rails: [
-    {
-      spots: Array.from({ length: 5 }, (_, i): Spot => [TRAM_X, -11 + i * 4.5]),
-      height: 0,
-      train: "tram",
-    },
+  hills: [
+    { at: CIUPERCA, size: [7.6, 2.7, 4.6] },
+    { at: [-22.5, -12.6], size: [6, 1.7, 4] },
+    { at: [-3.5, -14.6], size: [6, 1.3, 2.6] },
+    { at: [5, -14.4], size: [7, 1.9, 3.6] },
+    { at: [13.5, -14], size: [6, 1.5, 4] },
   ],
-  hills: Array.from({ length: 10 }, (_, i) => ({
-    at: [-34 + i * 6.8, -14.2 + (i % 2) * 0.6] as Spot,
-    size: [6.4, 1.3 + ((i * 3) % 4) * 0.35, 4] as [number, number, number],
-  })),
-  shapes: oradeaShapes,
+  shapes: {
+    blackEagle,
+    cityHall,
+    moonChurch,
+    theatre,
+    citadel,
+    stoneBridge,
+    footBridge,
+    steelBridge,
+    mushroom,
+    campus,
+  },
+  build,
   landmarks: [
     {
-      id: "omr-palace",
-      kind: "palace",
-      at: [-6.8, 3.4],
-      turn: 0.06,
+      id: "omr-black-eagle",
+      kind: "blackEagle",
+      at: EAGLE,
+      turn: 0.32,
+      scale: 1.12,
       name: "Black Eagle Palace",
-      quip: "Art Nouveau, with a glass passage inside.",
-      label: 2.3,
+      quip: "Art Nouveau with a passage of stained glass.",
+      label: 2.5,
       hover: 1,
     },
     {
-      id: "omr-clocktower",
-      kind: "clocktower",
-      at: [-1.4, 3],
+      id: "omr-city-hall",
+      kind: "cityHall",
+      at: CITY_HALL,
+      scale: 1.1,
       name: "City Hall",
       quip: "Climb the tower for the whole town in one look.",
-      label: 4.6,
-      hover: 2.2,
+      label: 4.5,
+      hover: 1.8,
     },
     {
-      id: "omr-starfort",
-      kind: "starfort",
-      at: FORTRESS,
-      turn: 0.3,
-      name: "Oradea Fortress",
-      quip: "Five corners, all of them sharp.",
-      label: 1.6,
-      hover: 0.4,
+      id: "omr-moon-church",
+      kind: "moonChurch",
+      at: MOON_CHURCH,
+      scale: 1.12,
+      name: "Moon Church",
+      quip: "The tower knows what the moon is up to.",
+      label: 3.9,
+      hover: 1.3,
     },
     {
       id: "omr-theatre",
       kind: "theatre",
-      at: [-7.2, -2.6],
-      name: "The theatre",
+      at: THEATRE,
+      scale: 1.2,
+      name: "State Theatre",
       quip: "Columns, velvet and a full house.",
       label: 2.1,
       hover: 0.8,
     },
     {
-      id: "omr-classroom",
-      kind: "classroom",
-      at: [2.8, -6.4],
-      name: "Classroom",
+      id: "omr-citadel",
+      kind: "citadel",
+      at: CITADEL,
+      turn: 0.31,
+      reach: 2,
+      name: "Oradea Citadel",
+      quip: "Five corners, all of them sharp.",
+      label: 1.8,
+      hover: 0.5,
+    },
+    {
+      id: "omr-ciuperca",
+      kind: "mushroom",
+      at: PAVILION,
+      scale: 1.15,
+      name: "Ciuperca Hill",
+      quip: "Meet at the mushroom, stay for the sunset.",
+      label: 1.7,
+      hover: 0.7,
+    },
+    {
+      id: "omr-campus",
+      kind: "campus",
+      at: CAMPUS,
+      name: "The campus",
       quip: "When green flag clicked: say “Hello!”",
-      label: 1.6,
+      reach: 1.5,
+      label: 2.1,
       hover: 0.6,
     },
-    { id: "omr-bridge", kind: "bridge", at: [TRAM_X, river(TRAM_X)] },
-    { id: "omr-bridge-2", kind: "bridge", at: [5, river(5)], turn: 0.1 },
-    { id: "omr-bridge-3", kind: "bridge", at: [-15, river(-15)], turn: -0.12 },
+    {
+      id: "omr-podul-ladislau",
+      kind: "stoneBridge",
+      ...over(BRIDGE.tram),
+      turn: 0,
+    },
+    {
+      id: "omr-podul-intelectualilor",
+      kind: "footBridge",
+      ...over(BRIDGE.walkers),
+      name: "Podul Intelectualilor",
+      quip: "For people on foot, and for ducks underneath.",
+      egg: "river-ducks",
+      label: 1.5,
+      hover: 0.3,
+    },
+    { id: "omr-podul-steel", kind: "steelBridge", ...over(BRIDGE.weir) },
+    {
+      id: "omr-cafe-republicii",
+      kind: "cafe",
+      at: [-9.6, -4.3],
+      turn: 0.5,
+      name: "Café on Calea Republicii",
+      quip: "Follow the steam.",
+      egg: "republicii-coffee",
+      label: 1.1,
+      hover: 0.3,
+    },
+    {
+      id: "omr-cafe-promenade",
+      kind: "cafe",
+      at: [-6.7, -8.2],
+      turn: -0.4,
+      name: "Café under the string lights",
+      quip: "Follow the steam.",
+      egg: "republicii-coffee",
+      label: 1.1,
+      hover: 0.3,
+    },
   ],
   movers: {
-    tram: { id: "omr-tram", name: "Tram", quip: "Ding ding, over the river." },
     runner: {
       id: "omr-runner",
       name: "A runner",

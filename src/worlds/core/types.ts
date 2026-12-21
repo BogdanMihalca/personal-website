@@ -62,7 +62,8 @@ export interface EasterEggDef {
   note?: string;
   /** Heard when the sound is on */
   sound?: SoundEffect;
-  requiresNight?: boolean;
+  /** "dusk" is content with a low sun, too */
+  requiresNight?: boolean | "dusk";
   requiresWeather?: WeatherCondition[];
 }
 

@@ -1,4 +1,4 @@
-import { photoPin } from "../../core/pins";
+import { coffeePin, photoPin } from "../../core/pins";
 import type { CityConfig } from "../../core/types";
 
 export const oradea: CityConfig = {
@@ -26,59 +26,155 @@ export const oradea: CityConfig = {
     target: [-4.6, 2.9, -4],
   },
   pins: [
-    photoPin("oradea", "unirii", "Piața Unirii", "Old Town", [-4, 1.3, 4.4]),
-    photoPin("oradea", "river", "Crișul Repede", "Riverside", [1.5, 0.9, 0.2]),
+    photoPin("oradea", "unirii", "Piața Unirii", "Old Town", [-4.6, 0.8, 5.9]),
+    photoPin("oradea", "river", "Crișul Repede", "Riverside", [7, 0.7, 1.6]),
     photoPin(
       "oradea",
       "fortress",
-      "Oradea Fortress",
+      "Oradea Citadel",
       "Cetate",
-      [8.4, 1.4, 4.4]
+      [11.6, 1.6, 6.6]
     ),
     photoPin(
       "oradea",
       "classroom",
       "The classroom",
       "University quarter",
-      [2.8, 1.8, -6.4]
+      [9.9, 1.5, -4.1]
     ),
+    {
+      ...photoPin(
+        "oradea",
+        "ciuperca",
+        "The view from Ciuperca",
+        "Dealul Ciuperca",
+        [-11.9, 1.3, -11.4]
+      ),
+      cameraOffset: [3.5, 4, 9],
+    },
+    coffeePin(
+      "republicii-coffee",
+      "cafe-republicii",
+      "An espresso on Republicii",
+      "Calea Republicii",
+      [-9.6, 0.9, -4.3],
+      "Espresso",
+      "Outside, with the whole street walking by"
+    ),
+    {
+      id: "moon",
+      category: "trivia",
+      title: "A clock for the moon",
+      neighborhood: "Piața Unirii",
+      position: [1.6, 2.1, 5.3],
+      summary:
+        "The church was built between 1784 and 1790. A ball in its tower, half black and half gold, turns with the phases of the moon.",
+    },
+    {
+      id: "star",
+      category: "trivia",
+      title: "Why a star?",
+      neighborhood: "Cetate",
+      position: [8.7, 1.1, 5],
+      summary:
+        "The five bastions went up between 1569 and 1618. From each of them the guards could see along the walls of the next, so nobody found a blind corner.",
+    },
+    {
+      id: "eagle",
+      category: "trivia",
+      title: "Under stained glass",
+      neighborhood: "Piața Unirii",
+      position: [-10.5, 1.9, 6],
+      summary:
+        "The Black Eagle Palace was built from 1907 to 1909. The glass passage runs through it from street to street.",
+    },
   ],
   easterEggs: [
     {
-      id: "tram",
-      label: "Ding ding",
-      hint: "Something yellow crosses a bridge",
+      id: "black-eagle",
+      label: "Black Eagle glow",
+      hint: "Glass that waits for the dark",
+      meshName: "omr-black-eagle",
+      note: "Amber, emerald and ruby. The passage opened in 1909, and its glass still has the best evening light in town.",
+      requiresNight: true,
+      sound: "chime",
+    },
+    {
+      id: "moon-church",
+      label: "Moon mechanism",
+      hint: "One tower keeps an eye on the sky",
+      meshName: "omr-moon-church",
+      sound: "chime",
+    },
+    {
+      id: "oradea-tram",
+      label: "Tram #1",
+      hint: "Red, white and in a hurry",
       meshName: "omr-tram",
+      note: "Ding ding, and full speed across Piața Unirii. Mind the sparks.",
+      sound: "bell",
     },
     {
-      id: "classroom",
-      label: "Green flag",
-      hint: "Where the first code was taught",
-      meshName: "omr-classroom",
-    },
-    {
-      id: "oradea-fortress",
-      label: "Five points",
+      id: "citadel-lights",
+      label: "Star fortress",
       hint: "A star on the ground",
-      meshName: "omr-starfort",
+      meshName: "omr-citadel",
+      note: "Torches around five bastions. It took from 1569 to 1618 to finish the star.",
+      sound: "spark",
     },
     {
-      id: "black-eagle-palace",
-      label: "Black eagle",
-      hint: "Look for a bird of stone",
-      meshName: "omr-palace",
+      id: "ciuperca-sunset",
+      label: "Ciuperca lookout",
+      hint: "Climb to the mushroom when the sun is low",
+      meshName: "omr-ciuperca",
+      note: "The lamps lead all the way up. From the mushroom one sees the whole town turn gold.",
+      requiresNight: "dusk",
+      sound: "chime",
     },
     {
-      id: "a-runner",
-      label: "Morning run",
-      hint: "Someone jogs by the water",
-      meshName: "omr-runner",
+      id: "code-camp",
+      label: "First lines of code",
+      hint: "Orange blocks on a lawn",
+      meshName: "omr-campus",
+      note: "This is where kids wrote their first programs. When green flag clicked: say “Hello!”",
+      sound: "chime",
     },
     {
-      id: "omr-postcard",
-      label: "Postcard",
+      id: "republicii-coffee",
+      label: "Republicii espresso",
+      hint: "Steam over the pedestrian street",
+      meshName: "omr-cafe-republicii",
+      note: "Small cup, long conversation. No cars on this street, so take your time.",
+      sound: "steam",
+    },
+    {
+      id: "river-ducks",
+      label: "Crișul Repede",
+      hint: "Something swims under the white bridge",
+      meshName: "omr-podul-intelectualilor",
+      note: "The name means “the quick Criș”. The ducks took it personally.",
+      sound: "splash",
+    },
+    {
+      id: "clock-chime",
+      label: "City Hall chime",
+      hint: "The hands on the tower are right",
+      meshName: "omr-city-hall",
+      note: "The clock shows the time in Oradea right now. City Hall was finished in 1903.",
+      sound: "bell",
+    },
+    {
+      id: "oradea-postcard",
+      label: "Origin postcard",
       hint: "Take a picture home",
       meshName: "postcard",
+      note: "Oradea as it is this minute, stamped with the star of the citadel.",
+      sound: "chime",
     },
+  ],
+  soundscape: [
+    { stem: "river", at: [-1, 0.4], level: 1 },
+    { stem: "bells", at: [-3, 5], level: 0.6 },
+    { stem: "cafe", at: [-8.4, -5], level: 0.6 },
   ],
 };

@@ -152,7 +152,10 @@ export async function createStage(
   const run = (id: string, at: Vector3): Discovery | null => {
     const egg = city.easterEggs.find((item) => item.id === id);
     if (!egg) return null;
-    if (egg.requiresNight && night.value < 0.45) {
+    if (egg.requiresNight === "dusk" && night.value < 0.08) {
+      return { title: egg.label, text: "Come back when the sun is low." };
+    }
+    if (egg.requiresNight === true && night.value < 0.45) {
       return { title: egg.label, text: "Come back after dark for this one." };
     }
     const { condition } = atmosphere.goal;
