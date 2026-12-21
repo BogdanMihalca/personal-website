@@ -1,7 +1,6 @@
 import type { CityScene, Spot } from "../../core/types";
 import {
   arch,
-  breakwater,
   bunkers,
   cathedral,
   goldenFish,
@@ -9,26 +8,52 @@ import {
   parkHouse,
   pergola,
 } from "./assets/landmarks";
-import { diagonal, PARK } from "./assets/quarters";
+import {
+  gasTower,
+  marketHall,
+  aquarium,
+  maremagnum,
+  olympicTowers,
+  woundedStar,
+} from "./assets/seafront";
+import { palau, stadium } from "./assets/stadium";
 import { build } from "./build";
-
-const coast = (x: number) =>
-  1.6 + Math.sin(x * 0.12) * 0.8 + (x < -9 ? (-9 - x) * 0.09 : 0);
+import {
+  BUNKERS,
+  CAFE_BORN,
+  CAFE_EIXAMPLE,
+  CAFE_RAVAL,
+  CAMP_NOU,
+  coast,
+  COLOM,
+  diagonal,
+  ESTEL,
+  FORUM,
+  GAS,
+  GLORIES,
+  HOTEL_W,
+  JAUME,
+  MARKET,
+  MIRAMAR,
+  MOLL,
+  PALAU,
+  PARK,
+  PASSEIG,
+  PEIX,
+  PORT,
+  SAGRADA,
+  SEBASTIA,
+  TOWERS,
+} from "./plan";
 
 const near = (x: number, z: number, [cx, cz]: number[], radius: number) =>
   Math.hypot(x - cx, z - cz) < radius;
 
-/** Port Vell, between the old town and Barceloneta */
-const PORT: CityScene["basin"] = { x: [-13.4, -9.3], z: -0.5 };
-
-/** The towers of the cable car: on the beach, and halfway on a pier */
-const BEACH_TOWER: Spot = [-5.5, coast(-5.5) - 0.95];
-const PIER_TOWER: Spot = [-13.6, 1.9];
-
 /** Barcelona seen from the sea, with Collserola at the back. */
 export const barcelona: CityScene = {
   coast,
-  beach: [-8.8, 34],
+  beach: [-3.9, 15.4],
+  walk: PASSEIG,
   basin: PORT,
   palette: {
     ground: "#e6dcc8",
@@ -50,18 +75,22 @@ export const barcelona: CityScene = {
     z: [-12.2, 1],
     isOpen: (x, z) =>
       Math.abs(z - diagonal(x)) < 1.95 ||
-      near(x, z, [2.1, -6.3], 1.75) || // Sagrada Família
-      near(x, z, [8.6, -3.4], 1.2) || // Glòries
-      near(x, z, [-18.6, -1.2], 4.4) || // Montjuïc
+      near(x, z, SAGRADA, 1.75) ||
+      near(x, z, GLORIES, 1.25) ||
+      near(x, z, CAMP_NOU, 2.35) ||
+      near(x, z, PALAU, 1.5) ||
+      near(x, z, [-16, -0.7], 4.7) || // Montjuïc
       (x < -21 && z > -5.5) || // the fields around the airport
-      near(x, z, [-13.7, -4.7], 2) || // Font Màgica
-      near(x, z, [-1.3, -7.7], 0.6) || // a café in the Eixample
-      (x < -1.2 && x > -14.6 && z > -4.9), // the old town and the park
+      near(x, z, [-14.4, -4.8], 2) || // Font Màgica
+      near(x, z, CAFE_EIXAMPLE, 0.6) ||
+      near(x, z, TOWERS, 1.5) ||
+      near(x, z, [TOWERS[0] + 1.3, TOWERS[1]], 0.9) ||
+      (x < 2.6 && x > -13.2 && z > -5.2), // the old town and the park
   },
   streets: [
     {
       spots: Array.from({ length: 11 }, (_, i): Spot => {
-        const x = -13.4 + i * 3.8;
+        const x = -15 + i * 3.16;
         return [x, diagonal(x)];
       }),
       width: 0.74,
@@ -78,23 +107,32 @@ export const barcelona: CityScene = {
     { at: [9, -14.4], size: [7.6, 2.9, 4.3] },
     { at: [16.8, -14], size: [7, 2.2, 4] },
     { at: [24, -13.6], size: [7.4, 2.6, 4] },
-    { at: [-18.6, -1.2], size: [6, 2.7, 4.4] }, // Montjuïc
+    { at: [-16, -0.7], size: [5.2, 2.6, 4] }, // Montjuïc
+    // Turó de la Rovira stands in front of the range, half as high as Tibidabo
+    { at: [BUNKERS[0], BUNKERS[1]], size: [3, 2, 2.3] },
   ],
   shapes: {
     fish: goldenFish,
     pergola,
     bunkers,
-    breakwater,
     fountain: magicFountain,
     cathedral,
     parkHouse,
     arch,
+    olympicTowers,
+    maremagnum,
+    aquarium,
+    marketHall,
+    gasTower,
+    woundedStar,
+    stadium,
+    palau,
   },
   landmarks: [
     {
       id: "bcn-sagrada-familia",
       kind: "spires",
-      at: [2.1, -6.3],
+      at: SAGRADA,
       scale: 1.22,
       turn: 0.12,
       name: "Sagrada Família",
@@ -105,7 +143,8 @@ export const barcelona: CityScene = {
     {
       id: "bcn-torre-glories",
       kind: "bullet",
-      at: [8.6, -3.4],
+      at: GLORIES,
+      scale: 1.15,
       name: "Torre Glòries",
       quip: "Better night mode than most apps.",
       label: 4.6,
@@ -114,16 +153,17 @@ export const barcelona: CityScene = {
     {
       id: "bcn-hotel-w",
       kind: "sail",
-      at: [-7.5, coast(-7.5) + 0.6],
+      at: HOTEL_W,
+      scale: 0.76,
       name: "Hotel W",
       quip: "Sunrise runs & specialty coffee.",
-      label: 5,
-      hover: 2,
+      label: 4,
+      hover: 1.6,
     },
     {
       id: "bcn-montjuic",
       kind: "fortress",
-      at: [-18.6, -1.2],
+      at: [-16, -0.7],
       name: "Montjuïc",
       quip: "10K hill repeats — legs still negotiating.",
       label: 1.5,
@@ -132,26 +172,37 @@ export const barcelona: CityScene = {
     {
       id: "bcn-columbus",
       kind: "column",
-      at: [-11.4, -1.35],
-      scale: 1.22,
+      at: COLOM,
+      scale: 0.86,
       name: "Columbus",
       quip: "Pointing out to sea since 1888.",
-      label: 4.4,
-      hover: 2.2,
+      label: 3.1,
+      hover: 1.5,
     },
     {
-      id: "bcn-port-vell",
-      kind: "marina",
-      at: [-11.3, 1.35],
-      name: "Port Vell",
-      quip: "The one port I never have to kill.",
-      label: 1.2,
-      hover: 0.1,
+      id: "bcn-maremagnum",
+      kind: "maremagnum",
+      at: [MOLL[0], MOLL[1] + 0.75],
+      name: "Maremagnum",
+      quip: "All mirrors, and a terrace over the boats.",
+      reach: 0.7,
+      label: 1.3,
+      hover: 0.3,
+    },
+    {
+      id: "bcn-aquarium",
+      kind: "aquarium",
+      at: [MOLL[0] + 0.05, MOLL[1] - 0.5],
+      name: "L’Aquàrium",
+      quip: "Sharks, 300 metres from the old town.",
+      reach: 0.6,
+      label: 1.1,
+      hover: 0.3,
     },
     {
       id: "bcn-port",
       kind: "cargo",
-      at: [-19.2, coast(-19.2) + 0.5],
+      at: [-20.6, coast(-20.6) + 0.5],
       name: "Port of Barcelona",
       quip: "Real containers. No Dockerfile.",
       label: 2.9,
@@ -160,7 +211,7 @@ export const barcelona: CityScene = {
     {
       id: "bcn-cruise-ship",
       kind: "cruise",
-      at: [-11.6, 6.2],
+      at: [-15.4, 5.6],
       turn: 1.25,
       afloat: true,
     },
@@ -176,7 +227,7 @@ export const barcelona: CityScene = {
     {
       id: "bcn-cafe-born",
       kind: "cafe",
-      at: [-5.3, -0.9],
+      at: CAFE_BORN,
       turn: 0.3,
       name: "Café in the Born",
       quip: "Follow the steam.",
@@ -187,7 +238,7 @@ export const barcelona: CityScene = {
     {
       id: "bcn-cafe-raval",
       kind: "cafe",
-      at: [-12.6, -2.9],
+      at: CAFE_RAVAL,
       name: "Café in the Raval",
       quip: "Follow the steam.",
       egg: "caffeine-bcn",
@@ -197,7 +248,7 @@ export const barcelona: CityScene = {
     {
       id: "bcn-cafe-eixample",
       kind: "cafe",
-      at: [-1.3, -7.7],
+      at: CAFE_EIXAMPLE,
       name: "Café in the Eixample",
       quip: "Follow the steam.",
       egg: "caffeine-bcn",
@@ -207,8 +258,8 @@ export const barcelona: CityScene = {
     {
       id: "bcn-peix-dor",
       kind: "fish",
-      at: [5.9, coast(5.9) - 1.25],
-      scale: 0.86,
+      at: PEIX,
+      scale: 0.72,
       turn: -0.12,
       name: "Peix d’Or",
       quip: "Frank Gehry’s fish, in gold steel since 1992.",
@@ -216,22 +267,61 @@ export const barcelona: CityScene = {
       hover: 0.9,
     },
     {
-      id: "bcn-port-olimpic",
-      kind: "marina",
-      at: [8.4, coast(8.4) + 1.05],
-      scale: 0.72,
-      afloat: true,
+      id: "bcn-mercat-barceloneta",
+      kind: "marketHall",
+      at: MARKET,
+      turn: Math.PI / 4,
+      name: "Mercat de la Barceloneta",
+      quip: "Iron and glass, and under it breakfast.",
+      reach: 0.7,
+      label: 1.1,
+      hover: 0.3,
     },
     {
-      id: "bcn-breakwater",
-      kind: "breakwater",
-      at: [8.4, coast(8.4) + 1.15],
-      afloat: true,
+      id: "bcn-gas-natural",
+      kind: "gasTower",
+      at: GAS,
+      turn: 0.3,
+      name: "Torre Mare Nostrum",
+      quip: "One of its wings rests on nothing at all.",
+      label: 3.8,
+      hover: 1.5,
+    },
+    {
+      id: "bcn-estel-ferit",
+      kind: "woundedStar",
+      at: ESTEL,
+      scale: 0.95,
+      name: "L’Estel ferit",
+      quip: "Four small rooms, none of them straight.",
+      reach: 0.7,
+      label: 1.8,
+      hover: 0.6,
+    },
+    {
+      id: "bcn-camp-nou",
+      kind: "stadium",
+      at: CAMP_NOU,
+      name: "Spotify Camp Nou",
+      quip: "Click for the roof that is still to come.",
+      reach: 1.7,
+      label: 2.3,
+      hover: 0.4,
+    },
+    {
+      id: "bcn-palau-blaugrana",
+      kind: "palau",
+      at: PALAU,
+      name: "Palau Blaugrana",
+      quip: "The hall next door, for every other ball.",
+      reach: 0.8,
+      label: 1.1,
+      hover: 0.3,
     },
     {
       id: "bcn-forum",
       kind: "pergola",
-      at: [16.6, coast(16.6) - 1.15],
+      at: FORUM,
       name: "Parc del Fòrum",
       quip: "A roof that makes electricity.",
       label: 2.3,
@@ -240,7 +330,8 @@ export const barcelona: CityScene = {
     {
       id: "bcn-bunkers",
       kind: "bunkers",
-      at: [1.6, -13.7],
+      at: BUNKERS,
+      scale: 0.8,
       name: "Bunkers del Carmel",
       quip: "The whole city, and usually somebody with a guitar.",
       label: 1.2,
@@ -249,14 +340,14 @@ export const barcelona: CityScene = {
     {
       id: "bcn-font-magica",
       kind: "fountain",
-      at: [-14.1, -5.5],
+      at: [-14.8, -5.6],
       turn: 0.35,
       name: "Font Màgica",
       quip: "Wait for the dark, then click.",
       label: 1.7,
       hover: 0.4,
     },
-    { id: "bcn-cathedral", kind: "cathedral", at: [-8.35, -2.35], turn: 0.3 },
+    { id: "bcn-cathedral", kind: "cathedral", at: [-7.9, -3], turn: 0.2 },
     {
       id: "bcn-park-house",
       kind: "parkHouse",
@@ -266,15 +357,19 @@ export const barcelona: CityScene = {
       label: 1.1,
       hover: 0.2,
     },
-    { id: "bcn-arc-de-triomf", kind: "arch", at: [-3.4, -4.35], turn: 0.2 },
+    { id: "bcn-arc-de-triomf", kind: "arch", at: [0.2, -3.95], turn: 0.15 },
     {
       id: "bcn-twin-towers",
-      kind: "twins",
-      at: [3, coast(3) - 2.1],
+      kind: "olympicTowers",
+      at: TOWERS,
       turn: 0.1,
-    }, // Port Olímpic
-    { id: "bcn-pylon", kind: "pylon", at: BEACH_TOWER },
-    { id: "bcn-pylon-2", kind: "pylon", at: PIER_TOWER, scale: 1.15 },
+      name: "Hotel Arts & Torre Mapfre",
+      quip: "Twins of 154 metres, and one wears its skeleton outside.",
+      label: 5.8,
+      hover: 2.6,
+    },
+    { id: "bcn-pylon", kind: "pylon", at: SEBASTIA, scale: 0.9 },
+    { id: "bcn-pylon-2", kind: "pylon", at: JAUME, scale: 1.2 },
     {
       id: "bcn-tibidabo",
       kind: "temple",
@@ -284,7 +379,7 @@ export const barcelona: CityScene = {
       label: 2.6,
       hover: 0.6,
     },
-    { id: "bcn-collserola-tower", kind: "mast", at: [-13.4, -13.6] }, // Collserola tower
+    { id: "bcn-collserola-tower", kind: "mast", at: [-10, -13.6] }, // Collserola tower
   ],
   movers: {
     runner: {
@@ -301,9 +396,9 @@ export const barcelona: CityScene = {
 
   build,
   cableCar: [
-    { at: BEACH_TOWER, height: 3.15 },
-    { at: PIER_TOWER, height: 3.65 },
-    { at: [-16.6, -0.4], height: 1.1 },
+    { at: SEBASTIA, height: 2.83 },
+    { at: JAUME, height: 3.8 },
+    { at: MIRAMAR, height: 0.75 },
   ],
   departures: [
     [-32.6, 0.06, 1.7],

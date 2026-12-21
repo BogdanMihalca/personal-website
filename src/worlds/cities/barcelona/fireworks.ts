@@ -96,7 +96,7 @@ export function fireworks(world: World) {
 
   let shots = 0;
   const launch = (at: { x: number }) => {
-    const x = MathUtils.clamp(at.x, -7.5, 24);
+    const x = MathUtils.clamp(at.x, -3.5, 24);
     const rocket = {
       x,
       z: coast(x) + 1.1,
@@ -111,7 +111,7 @@ export function fireworks(world: World) {
   };
   world.patch({
     holds: (x, z, night) =>
-      night > 0.45 && x > -8.8 && x < 26 && z > coast(x) - 2.1 && z < 9,
+      night > 0.45 && x > -4.2 && x < 26 && z > coast(x) - 2.1 && z < 9,
     poke: launch,
   });
   return launch;

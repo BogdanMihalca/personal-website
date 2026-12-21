@@ -10,24 +10,7 @@ import {
 import { street } from "../../../engine/ground";
 import { treeShapes } from "../../../engine/trees";
 import type { World } from "../../../engine/world";
-
-/** Avinguda Diagonal, which cuts across the whole grid */
-export const DIAGONAL = 0.32;
-export const diagonal = (x: number) => -2.6 + (x - 2) * DIAGONAL;
-
-/** La Rambla, from Plaça Catalunya down to Columbus */
-const RAMBLA: Spot[] = [
-  [-8.7, -4.5],
-  [-9.6, -3.3],
-  [-10.6, -2.1],
-];
-/** Via Laietana, which cuts the old town in two */
-const LAIETANA: Spot[] = [
-  [-6.6, -4.4],
-  [-6.9, -2.6],
-  [-7.7, -0.6],
-];
-export const PARK = { at: [-3.2, -2.4] as Spot, size: [1.55, 1.25] as Spot };
+import { diagonal, DIAGONAL, LAIETANA, PARK, PORT, RAMBLA } from "../plan";
 
 const offLine = (line: Spot[], x: number, z: number) =>
   Math.min(
@@ -55,7 +38,7 @@ export function alongDiagonal(world: World) {
   const width = 1.06;
   const blocks: Matrix4[] = [];
   for (const side of [-1, 1]) {
-    for (let x = -13.2; x < 23; x += 1.2) {
+    for (let x = -15; x < 23; x += 1.2) {
       const out = side * 0.98;
       const at: Spot = [
         x + Math.sin(-turn) * -out,
@@ -66,7 +49,7 @@ export function alongDiagonal(world: World) {
       const busy = scene.landmarks.some(
         ({ at: [lx, lz] }) => Math.hypot(lx - px, lz - pz) < 1.35
       );
-      if (busy || (px < -2.2 && pz > -4.3)) continue;
+      if (busy || (px < 2.4 && pz > -4.6)) continue;
       blocks.push(matrix([px, 0, pz], [1, 0.56 + random() * 0.28, 1], turn));
     }
   }
@@ -92,14 +75,17 @@ const tone = ({ random, scene }: World) => {
 export function oldTown(world: World) {
   const { land, shore, scatter, random, kit, scene, root } = world;
   const houses: Matrix4[] = [];
-  for (let x = -13.9; x < -4.2; x += 0.43) {
-    for (let z = -4.1; z < 0.7; z += 0.43) {
+  for (let x = -13.9; x < -1.2; x += 0.43) {
+    for (let z = -4.7; z < 0.7; z += 0.43) {
       const px = x + (random() - 0.5) * 0.17;
       const pz = z + (random() - 0.5) * 0.17;
       if (shore(px, pz) > -0.62 || land(px, pz) > 0.18) continue;
       if (offLine(RAMBLA, px, pz) < 0.42 || offLine(LAIETANA, px, pz) < 0.32)
         continue;
-      if (inPark(px, pz, 0.3) || Math.hypot(px + 13.5, pz + 3.9) < 1) continue;
+      if (inPark(px, pz, 0.3) || Math.hypot(px + 14.2, pz + 4) < 1.1) continue;
+      // East of the harbour Barceloneta begins, and has rows of its own
+      if (px > PORT.x[1] - 0.3 && pz > -1.35) continue;
+      if (diagonal(px) - pz > -1.75) continue;
       // Lanes that wander, and a few small squares
       if (Math.abs(Math.sin(px * 1.9 + Math.sin(pz * 1.3) * 1.4)) < 0.1)
         continue;

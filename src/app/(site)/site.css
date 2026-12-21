@@ -2203,9 +2203,9 @@ html:has(dialog:modal) {
   }
 }
 
+/* No gutter: the city covers the whole window, and it would leave a strip */
 html[data-world-open] {
   overflow: hidden;
-  scrollbar-gutter: stable;
 }
 
 /* The controls are frosted glass: light by day, dark at night, whatever the theme

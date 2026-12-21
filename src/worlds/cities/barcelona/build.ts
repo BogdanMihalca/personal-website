@@ -3,6 +3,9 @@ import type { World } from "../../engine/world";
 import { craneJib, craneLoad, craneMast, hoistedBox } from "./assets/landmarks";
 import { coffeeRoute } from "./coffee-route";
 import { fireworks } from "./fireworks";
+import { GLORIES, SAGRADA } from "./plan";
+import { seafront } from "./seafront";
+import { campNou } from "./stadium";
 import { alongDiagonal, ciutadella, oldTown } from "./assets/quarters";
 
 const smooth = (t: number) => MathUtils.smoothstep(t, 0, 1);
@@ -12,6 +15,8 @@ export async function build(world: World) {
   alongDiagonal(world);
   oldTown(world);
   ciutadella(world);
+  await seafront(world);
+  campNou(world);
   await world.breathe();
   gold(world);
   torreGlories(world);
@@ -54,8 +59,8 @@ function torreGlories(world: World) {
   const tower = mesh("bcn-torre-glories");
   if (!tower) return;
   tower.material = kit.showpiece(
-    `float up = vPlace.y / 4.3;
-     float turnAround = atan(vPlace.z + 3.4, vPlace.x - 8.6);
+    `float up = vPlace.y / 4.95;
+     float turnAround = atan(vPlace.z - (${GLORIES[1].toFixed(2)}), vPlace.x - ${GLORIES[0].toFixed(2)});
      vec3 aurora = mix(vec3(0.05, 0.9, 0.62), vec3(0.42, 0.2, 1.0),
          0.5 + 0.5 * sin(up * 7.0 + uTime * 0.9))
        * (0.35 + 0.65 * smoothstep(0.25, 0.9,
@@ -95,7 +100,8 @@ function sagradaCrane({ kit, root, fx, egg, each, add }: World) {
   const { landmark } = kit.materials;
   const crane = new Group();
   crane.name = "bcn-sagrada-crane";
-  crane.position.set(3.05, 4.55, -6.85);
+  const [x, z] = [SAGRADA[0] + 0.95, SAGRADA[1] - 0.55];
+  crane.position.set(x, 4.55, z);
   root.add(crane);
   const mast = add("bcn-crane-mast", craneMast(), landmark);
   const jib = new Group();
@@ -105,7 +111,7 @@ function sagradaCrane({ kit, root, fx, egg, each, add }: World) {
   jib.add(arm, load);
   crane.add(mast, jib);
   // Its scaffold goes down to the ground
-  const foot = add("bcn-crane-foot", craneMast(), landmark, [3.05, 0, -6.85]);
+  const foot = add("bcn-crane-foot", craneMast(), landmark, [x, 0, z]);
   foot.scale.set(1, 4.55 / 1.5, 1);
 
   let swing = 0;
@@ -293,9 +299,9 @@ function promenade(world: World, launch: ReturnType<typeof fireworks>) {
     quip: "Flat, by the sea, and always somebody running.",
     mesh: "bcn-boardwalk",
     egg: "10k-run",
-    reach: 1.5,
-    label: (into) => into.set(-1.2, 1, scene.coast(-1.2) - 1.3),
-    hover: (into) => into.set(-1.2, 0.2, scene.coast(-1.2) - 1.3),
+    reach: 0.9,
+    label: (into) => into.set(0.9, 1, scene.coast(0.9) - 1),
+    hover: (into) => into.set(0.9, 0.2, scene.coast(0.9) - 1),
   });
   egg("10k-run", ({ at }) => {
     if (kit.night.value > 0.45) launch(at);
@@ -353,7 +359,7 @@ function rides({ vehicle, movers, egg }: World) {
       behind: 1.5,
       up: 0.7,
       ahead: 0.5,
-      seaward: 0.55,
+      seaward: 0.08,
     });
   }
   egg("red-cabin", () => {});

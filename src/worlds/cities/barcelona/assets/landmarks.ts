@@ -167,8 +167,7 @@ export function bunkers() {
       }
     );
   }
-  // High enough for the slope behind it
-  return paint(parts).translate(0, 0.3, 0);
+  return paint(parts).translate(0, -0.02, 0);
 }
 
 /** The palace on Montjuïc, the stairs and the round basin of the fountain */
@@ -405,27 +404,4 @@ export const hoistedBox = () =>
       color: "#4a5866",
       at: [x, 0.56, 0],
     })),
-  ]);
-
-/** A pier of rocks around the Port Olímpic */
-export const breakwater = () =>
-  paint([
-    { geometry: box(0.3, 0.24, 2.7, 0.08), color: "#c9bda6", at: [1.4, 0, 0] },
-    {
-      geometry: box(2.1, 0.24, 0.3, 0.08),
-      color: "#c9bda6",
-      at: [0.5, 0, 1.3],
-    },
-    {
-      geometry: turned([
-        [0.07, 0],
-        [0.05, 0.4],
-        [0.07, 0.42],
-        [0.05, 0.55],
-        [0.001, 0.6],
-      ]),
-      color: "#c65d3b",
-      at: [-0.45, 0.22, 1.3],
-      lamp: 1.8,
-    },
   ]);

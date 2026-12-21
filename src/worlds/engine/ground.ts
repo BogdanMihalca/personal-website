@@ -258,7 +258,7 @@ export function buildGround(
   phone: boolean
 ) {
   const { materials, add } = kitOf;
-  const { coast, streets, basin, beach, river, edge } = pack;
+  const { coast, streets, basin, beach, river, edge, palette } = pack;
   const inland = pack.sea === false;
   const shore = shoreOf(pack);
   const ground = new Group();
@@ -375,12 +375,20 @@ export function buildGround(
     stone.rotation.y = Math.atan2(to[0] - from[0], to[1] - from[1]);
   };
   // Cliffs need no quay
-  for (let x = WEST; x < beach[0] && !pack.palette.cliff; x += 1.5) {
-    const next = Math.min(x + 1.5, beach[0] + 0.4);
-    const middle = (x + next) / 2;
-    if (basin && middle > basin.x[0] - 0.2 && middle < basin.x[1] + 0.2)
-      continue;
-    wall([x, coast(x)], [next, coast(next)]);
+  const quays: Spot[] = palette.cliff
+    ? []
+    : [
+        [WEST, basin ? basin.x[0] : beach[0] + 0.4],
+        ...(basin ? [[basin.x[1], beach[0] + 0.4] as Spot] : []),
+        [beach[1] - 0.4, EAST],
+      ];
+  for (const [from, to] of quays) {
+    const count = Math.ceil((to - from) / 1.5);
+    for (let i = 0; i < count; i += 1) {
+      const x = from + ((to - from) * i) / count;
+      const next = from + ((to - from) * (i + 1)) / count;
+      wall([x, coast(x)], [next, coast(next)]);
+    }
   }
   if (basin) {
     const { x, z } = basin;
