@@ -82,12 +82,11 @@ export async function Hero() {
         <p className="col-span-6 mt-2.5 max-w-[34em] text-lg leading-[1.45] text-body md:mt-3 md:text-[22px]">
           I build products people trust with their money.{" "}
           <strong className="font-semibold text-ink">
-            Production fintech for clients, my own apps on the side.
-          </strong>{" "}
-          Currently in orbit: WealthDash and PlanFlip.
+            Careful where it counts, simple where you touch it.
+          </strong>
         </p>
         <p className="col-span-7 mt-2.5 leading-snug text-muted md:mt-3 md:text-lg">
-          Right now: shipping WealthDash, looking up when the ISS passes.
+          Usually near good coffee or the sea, looking up when the ISS passes.
         </p>
         <div className="col-span-7 mt-[22px] flex flex-wrap items-center gap-2 max-md:[&_svg]:hidden max-md:[&>.btn]:px-2 max-md:[&>a]:text-sm md:mt-8 md:gap-3">
           <Link prefetch={false} href="/work" className="btn btn-primary">
