@@ -1,5 +1,4 @@
 import type { ReactNode, SVGProps } from "react";
-import { stamps } from "@/scenes/stamps";
 
 type ArtProps = SVGProps<SVGSVGElement> & {
   size?: number;
@@ -540,36 +539,6 @@ export function CoffeeArt({ size = 64 }: { size?: number }) {
       <path d="M37 25h12v9q0 17-17 17 8-6 5-26z" fill={shade("--roof", 14)} />
       <ellipse cx="32" cy="25" rx="17" ry="4.5" fill={tint("--roof", 45)} />
       <ellipse cx="32" cy="25.5" rx="13.5" ry="3" fill="#5a3422" />
-    </Art>
-  );
-}
-
-/** The profile of a run: up, over and home */
-export function RunArt({ size = 64 }: { size?: number }) {
-  return (
-    <Art size={size} className="run">
-      <path
-        d="M3 50q8-2 13-12t12-5 11-15 12 8 10 24z"
-        fill="color-mix(in oklab, var(--hill) 32%, transparent)"
-      />
-      <path
-        className="run-line"
-        pathLength="1"
-        d="M3 50q8-2 13-12t12-5 11-15 12 8 10 24"
-        stroke="var(--hill)"
-        strokeWidth="3"
-      />
-      <circle cx="41" cy="16.5" r="4" fill="var(--roof)" />
-    </Art>
-  );
-}
-
-/** A small clay mark per city, like a stamp in a passport */
-export function CityStamp({ city }: { city: string }) {
-  return (
-    <Art size={64}>
-      <Ground />
-      {stamps[city]}
     </Art>
   );
 }

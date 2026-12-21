@@ -24,7 +24,7 @@ import { landmarkShapes } from "./landmarks";
 import { treeShapes, trunk } from "./trees";
 import type { World } from "./world";
 
-export interface Monument {
+interface Monument {
   name?: string;
   mesh: Mesh;
   /** Where it stands and how large it is while nobody points at it */

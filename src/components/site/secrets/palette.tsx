@@ -123,6 +123,8 @@ export function Palette({ onClose }: { onClose: () => void }) {
         ] as [string, () => void, string][])
       : []),
     ["Copy email", () => copy(person.email, "Copied — talk soon."), "contact"],
+    // A file, not a page
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     ["Download CV", () => location.assign("/cv.pdf"), "resume pdf"],
     ["Switch theme", toggleTheme, "dark light obsidian chalk"],
     [

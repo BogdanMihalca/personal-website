@@ -1,10 +1,3 @@
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
-
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
-
 export const getRealUserAgent = (headers: Headers) => {
   if (headers.has('user-agent')) {
     return headers.get('user-agent') || 'unknown';

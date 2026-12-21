@@ -44,7 +44,7 @@ export const deck = (z: number) =>
 
 /** Saphan Taksin, downstream: a road on either side of the railway */
 export const TAKSIN: Spot = [15, river(15)];
-export const TAKSIN_TOP = 0.72;
+const TAKSIN_TOP = 0.72;
 export const taksinDeck = (z: number) =>
   TAKSIN_TOP * smooth((8.4 - z) / 2.6) * smooth((z + 4) / 2.6);
 /** From the middle of the bridge to the middle of each road */

@@ -55,7 +55,7 @@ const comparable = (text: string) =>
 const slugify = (text: string) =>
   comparable(text).replace(/ /g, "-").slice(0, 60) || "section";
 
-export interface Section {
+interface Section {
   id: string;
   text: string;
 }

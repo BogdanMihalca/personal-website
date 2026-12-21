@@ -15,7 +15,7 @@ export interface DemoTransaction {
   aiSorted?: boolean;
 }
 
-export const initialTransactions: DemoTransaction[] = [
+const initialTransactions: DemoTransaction[] = [
   {
     id: "tx-1",
     merchant: "Carrefour Market",
@@ -30,7 +30,7 @@ export const initialTransactions: DemoTransaction[] = [
   },
 ];
 
-export const quickPresets = [
+const quickPresets = [
   { label: "coffee 4.50", raw: "coffee 4.50" },
   { label: "taxi 12", raw: "taxi 12" },
   { label: "OCR 24.60", raw: "bistro receipt 24.60" },

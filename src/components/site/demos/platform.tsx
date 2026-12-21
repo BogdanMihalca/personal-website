@@ -20,7 +20,7 @@ function Slab(props: { x: number; y: number; width: number; color: string }) {
 }
 
 /** Which module the nth deploy ships, and the versions after it */
-export function deployState(deploys: number) {
+function deployState(deploys: number) {
   const versions = modules.map(({ version }) => version);
   for (let i = 0; i < deploys; i += 1) versions[i % modules.length] += 1;
   return { versions, last: deploys > 0 ? (deploys - 1) % modules.length : -1 };

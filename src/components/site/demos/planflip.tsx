@@ -25,7 +25,7 @@ export interface SprintTicket {
   botNotes: Record<BotPersona, { match: string; high: string; low: string }>;
 }
 
-export const sprintTickets: SprintTicket[] = [
+const sprintTickets: SprintTicket[] = [
   {
     id: "pf-4912",
     key: "PF-4912",

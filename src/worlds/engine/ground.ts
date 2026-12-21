@@ -12,8 +12,8 @@ import { createRandom, rectangle, slab, sweep } from "./clay";
 import type { Kit } from "./materials";
 
 // The model has melted into the page before it ends
-export const WEST = -38;
-export const EAST = 30;
+const WEST = -38;
+const EAST = 30;
 const BACK = -19;
 const FRONT = 13;
 

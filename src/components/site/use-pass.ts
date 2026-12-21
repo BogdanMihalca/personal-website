@@ -40,7 +40,7 @@ function offer(fresh: PassBook) {
 export const currentBook = (): PassBook =>
   book ?? { madeAt: 0, passes: null, overhead: [] };
 
-export const nextIn = (passes: Pass[] | null | undefined, at = Date.now()) =>
+const nextIn = (passes: Pass[] | null | undefined, at = Date.now()) =>
   passes?.find(({ end }) => end > at);
 
 export interface NextPass {

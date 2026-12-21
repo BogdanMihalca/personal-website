@@ -14,7 +14,7 @@ import { RichText } from "./rich-text";
 import { shareToSocial } from "./share";
 import { statusName } from "./status-name";
 
-export interface EditorPost {
+interface EditorPost {
   id: number;
   title: string;
   slug: string;
@@ -109,6 +109,7 @@ export function PostEditor({ post, categories, tags }: PostEditorProps) {
       }
       if (fields.status === PostStatus.PUBLISHED) {
         // The site has another root layout, so this is a full page load
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
         window.location.assign(`/blog/${saved.slug}`);
       } else {
         toast.success("Saved");

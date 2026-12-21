@@ -8,7 +8,7 @@ export const solvedOnServer = solved.onServer;
 export const onSolve = solved.listen;
 export const solve = solved.add;
 
-export const quizKey = (city: string, pin: string) => `${city}:${pin}`;
+const quizKey = (city: string, pin: string) => `${city}:${pin}`;
 
 /** How many questions a city asks, and how many of them are answered */
 export function countSolved(all: string[], { id, pins }: CityConfig) {

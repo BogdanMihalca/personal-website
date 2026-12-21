@@ -20,7 +20,7 @@ export const groups = [
   },
 ] as const;
 
-export type GroupId = (typeof groups)[number]["id"];
+type GroupId = (typeof groups)[number]["id"];
 export type Choice = Record<GroupId, boolean>;
 
 export const nothing: Choice = {

@@ -17,7 +17,7 @@ import {
   type Light,
   type Veil,
 } from "../core/timeOfDay";
-import { createCamera, type Anchor } from "../core/cameraController";
+import { createCamera } from "../core/cameraController";
 import type { SoundEffect, CityConfig, CityScene } from "../core/types";
 import type { Sky } from "../core/weatherService";
 import { createAirspace } from "./airspace";
@@ -36,7 +36,7 @@ import { createWorld, type Target, type Vehicle } from "./world";
 export type { Anchor } from "../core/cameraController";
 
 /** What the stage has to know about a city besides its scene */
-export type StageCity = Pick<
+type StageCity = Pick<
   CityConfig,
   "airspace" | "defaultCamera" | "framing" | "pins" | "easterEggs"
 >;
@@ -641,5 +641,3 @@ export async function createStage(
 }
 
 export type Stage = Awaited<ReturnType<typeof createStage>>;
-export type SceneAnchors = ReturnType<Stage["anchors"]>;
-export type { Anchor as PinAnchor };

@@ -66,7 +66,7 @@ export interface Clue {
   story: string;
 }
 
-export interface EasterEggDef {
+interface EasterEggDef {
   id: string;
   label: string;
   hint: string;
@@ -209,7 +209,7 @@ export type LandmarkKind =
   | "airport"
   | "cafe";
 
-export interface Landmark {
+interface Landmark {
   /** The name of its object in the scene, such as bcn-torre-glories. An easter egg finds it by this. */
   id: string;
   /** The easter egg behind it, when several objects share one */
@@ -240,7 +240,7 @@ export type Mover = "runner" | "cabin";
 
 export type Traffic = "cars" | "tuktuks" | "scooters";
 
-export interface Hill {
+interface Hill {
   at: Spot;
   size: [width: number, height: number, depth: number];
   /** A volcano: a straight cone with a crater, never terraced */
@@ -254,7 +254,7 @@ interface CableStop {
   height: number;
 }
 
-export interface MoverInfo {
+interface MoverInfo {
   id: string;
   name: string;
   quip: string;

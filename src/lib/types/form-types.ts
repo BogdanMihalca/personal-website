@@ -15,16 +15,6 @@ export interface TagFormState extends BaseFormState {
     };
 }
 
-export interface CategoryFormState extends BaseFormState {
-    errors?: {
-        _form?: string[];
-        name?: string[];
-        slug?: string[];
-        description?: string[];
-        image?: string[];
-    };
-}
-
 /** A post's own search and sharing texts */
 export interface SEOData {
   metaTitle?: string;
@@ -34,11 +24,4 @@ export interface SEOData {
   ogImage?: string;
   keywords?: string;
   canonicalUrl?: string;
-}
-
-export interface BaseEntity {
-    id: number;
-    _count?: Record<string, number>;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    [key: string]: any;
 }

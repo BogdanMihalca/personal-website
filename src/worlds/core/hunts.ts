@@ -2,7 +2,7 @@ import { keepList } from "./kept-list";
 import type { Clue } from "./types";
 
 /** Clues in one round of "Find it" */
-export const ROUND = 5;
+const ROUND = 5;
 
 /** The scores a visitor has reached, as "city:score", in this browser only. */
 const scores = keepList("world-hunts");

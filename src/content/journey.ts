@@ -27,7 +27,7 @@ export const journey: Stop[] = cities.map(
 );
 
 /** The cities one can visit. Without a home pack the journey stays hidden. */
-export const openCities = home.scene.pack ? cities.filter(isReady) : [];
+const openCities = home.scene.pack ? cities.filter(isReady) : [];
 
 export const isOpen = ({ id }: { id: string }) =>
   openCities.some((city) => city.id === id);

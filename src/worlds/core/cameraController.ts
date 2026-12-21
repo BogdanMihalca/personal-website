@@ -358,5 +358,3 @@ export function createCamera(
     },
   };
 }
-
-export type CameraController = ReturnType<typeof createCamera>;

@@ -54,7 +54,7 @@ const OPENING = 1.1; // seconds from the page to full screen
 /** How long the old city takes to fall away before the next one is built */
 const LEAVING = 340; // ms
 
-export type Choice = "live" | Exclude<Daytime, "dawn">;
+type Choice = "live" | Exclude<Daytime, "dawn">;
 const choices: Choice[] = ["live", "day", "golden", "night"];
 
 interface Place {

@@ -45,7 +45,7 @@ function trip(order: number[]) {
 }
 
 /** The shortest round trip: every order is tried, there are only a few bins */
-export function shortestOrder(bins: number[]) {
+function shortestOrder(bins: number[]) {
   let best = bins;
   let bestKm = trip(bins).km;
   const permute = (done: number[], rest: number[]) => {

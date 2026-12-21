@@ -16,7 +16,7 @@ interface Beach {
   /** How deep the sea has cut into it between its breakwaters */
   cove: number;
 }
-export const BEACHES: Beach[] = [
+const BEACHES: Beach[] = [
   { name: "Sant Sebastià", x: [-3.9, -1.45], cove: 0.22 },
   { name: "Sant Miquel", x: [-1.45, 0.1], cove: 0.2 },
   { name: "Barceloneta", x: [0.1, 1.7], cove: 0.34 },

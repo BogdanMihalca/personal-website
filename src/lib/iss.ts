@@ -125,7 +125,7 @@ async function runRefresh() {
   }
 }
 
-export interface IssPass {
+interface IssPass {
   start: Date;
   end: Date;
   /** Where to look when it appears, e.g. "south-west" */
@@ -156,7 +156,7 @@ const STEP = 10_000;
  * and in sunlight, and the sun is at least 6° below the horizon. With `unseen`,
  * the ones nobody can see count as well.
  */
-export function findPasses(
+function findPasses(
   tle: Tle,
   from: Date,
   limit: number,
