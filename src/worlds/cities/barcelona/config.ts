@@ -276,5 +276,7 @@ export const barcelona: CityConfig = {
     { stem: "waves", at: [-12, 5], level: 0.6 },
     { stem: "cafe", at: [-8, -2.8], level: 0.7 },
     { stem: "bells", at: [2, -6], level: 0.4 },
+    { stem: "guitar", at: [-5.4, -2.6], level: 0.9 },
+    { stem: "gulls", at: [-7.5, 2], level: 0.8, when: "day" },
   ],
 };

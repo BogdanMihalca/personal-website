@@ -656,16 +656,16 @@ function SoundButton({
 }: Pick<CityHudProps, "city" | "controls" | "notice">) {
   const on = useSyncExternalStore(onSound, soundIsOn, () => false);
   const audio = useRef<ReturnType<typeof createAudio> | null>(null);
-  const { ear } = controls;
+  const { ear, find, sing } = controls;
   useEffect(() => {
     if (!on) return;
-    const playing = createAudio(city.soundscape ?? [], ear);
+    const playing = createAudio(city.soundscape ?? [], ear, { find, sing });
     audio.current = playing;
     return () => {
       audio.current = null;
       playing.stop();
     };
-  }, [on, city, ear]);
+  }, [on, city, ear, find, sing]);
   useEffect(() => {
     if (!notice) return;
     const { sound, egg } = notice;
@@ -679,7 +679,16 @@ function SoundButton({
       aria-label="Sound of the city"
       onClick={() => setSound(!on)}
     >
-      <Icon name={on ? "sound" : "muted"} />
+      {on ? (
+        <span className="hud-bars" aria-hidden>
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+      ) : (
+        <Icon name="muted" />
+      )}
     </button>
   );
 }

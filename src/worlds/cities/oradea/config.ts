@@ -213,5 +213,7 @@ export const oradea: CityConfig = {
     { stem: "river", at: [-1, 0.4], level: 1 },
     { stem: "bells", at: [-3, 8], level: 0.6 },
     { stem: "cafe", at: [1.2, -6.4], level: 0.6 },
+    { stem: "tram", at: [-8, 3], level: 0.8, follow: "omr-tram-1" },
+    { stem: "birds", at: [-10, -1], level: 0.8, when: "day" },
   ],
 };

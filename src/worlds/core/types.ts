@@ -114,7 +114,18 @@ export type SoundStem =
   | "market"
   | "bells"
   | "boats"
-  | "cicadas";
+  | "cicadas"
+  // The voices only one city has
+  | "tram"
+  | "birds"
+  | "guitar"
+  | "gulls"
+  | "skytrain"
+  | "tuktuk"
+  | "temple"
+  | "khim"
+  | "gamelan"
+  | "frogs";
 export type SoundEffect =
   "bell" | "chime" | "horn" | "splash" | "steam" | "spark" | "swoosh";
 export interface SoundSpot {
@@ -122,6 +133,10 @@ export interface SoundSpot {
   at: [x: number, z: number];
   /** 0 to 1 */
   level: number;
+  /** The object it moves along with. Until that one is there it stays at `at`. */
+  follow?: string;
+  /** Only heard then */
+  when?: "day" | "night";
 }
 
 // ---- what the 3D engine builds a city from: loaded with the city

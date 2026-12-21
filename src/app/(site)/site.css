@@ -2320,6 +2320,47 @@ html[data-world-open] {
   }
 }
 
+/* The city is playing */
+.hud-bars {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 18px;
+
+  i {
+    width: 2.5px;
+    height: 100%;
+    border-radius: 2px;
+    background: currentcolor;
+    transform: scaleY(0.35);
+    animation: hud-bars 1.1s ease-in-out infinite alternate;
+  }
+  i:nth-child(2) {
+    animation-duration: 0.8s;
+    animation-delay: -0.5s;
+  }
+  i:nth-child(3) {
+    animation-duration: 1.4s;
+    animation-delay: -0.9s;
+  }
+  i:nth-child(4) {
+    animation-duration: 0.95s;
+    animation-delay: -0.2s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    i {
+      animation: none;
+      transform: scaleY(0.6);
+    }
+  }
+}
+@keyframes hud-bars {
+  to {
+    transform: scaleY(0.95);
+  }
+}
+
 .hud-tabs {
   display: flex;
   gap: 2px;

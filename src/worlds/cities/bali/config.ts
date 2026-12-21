@@ -192,5 +192,8 @@ export const bali: CityConfig = {
     { stem: "surf", at: [-6, 4], level: 1 },
     { stem: "cicadas", at: [-9, -8], level: 0.8 },
     { stem: "cafe", at: [-6.6, -0.6], level: 0.35 },
+    { stem: "gamelan", at: [-3.4, -3.1], level: 1 },
+    { stem: "birds", at: [2, -11], level: 0.5, when: "day" },
+    { stem: "frogs", at: [-2.6, -8.6], level: 0.8, when: "night" },
   ],
 };

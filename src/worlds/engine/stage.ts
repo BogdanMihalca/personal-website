@@ -28,6 +28,7 @@ import { buildCity } from "./city";
 import { createEffects } from "./effects";
 import { landOf, shoreOf } from "./ground";
 import { createLife } from "./life";
+import { createNotes } from "./notes";
 import { createMaterials } from "./materials";
 import { createStation } from "./station";
 import { createWorld, type Target, type Vehicle } from "./world";
@@ -138,6 +139,7 @@ export async function createStage(
 
   const view = createCamera(city, phone);
   const { camera, project } = view;
+  const sing = createNotes(world, camera, () => calm);
 
   /** The chosen landmark. It lifts a little and the camera leans towards it. */
   let chosen: string | null = null;
@@ -343,6 +345,12 @@ export async function createStage(
     },
     night: () => night.value,
     /** Where the camera looks and how close it is, for the sound */
+    /** Where an object that has a name is right now */
+    find(mesh: string) {
+      const target = targets.find((item) => item.mesh === mesh);
+      return target ? target.hover(point) : null;
+    },
+    sing,
     ear: () => ({
       x: view.focus.x,
       z: view.focus.z,

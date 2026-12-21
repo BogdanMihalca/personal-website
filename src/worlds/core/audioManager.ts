@@ -41,21 +41,37 @@ export interface Ear {
   night: number;
 }
 
+/** What the sound knows of the scene, and what it shows there */
+export interface Place {
+  /** Where an object is right now */
+  find: (mesh: string) => { x: number; z: number } | null;
+  /** Lets this many notes rise from a spot */
+  sing: (at: [x: number, z: number], count: number) => void;
+}
+
 const FADE = 0.9; // seconds
 
-export function createAudio(spots: SoundSpot[], ear: () => Ear) {
+export function createAudio(
+  spots: SoundSpot[],
+  ear: () => Ear,
+  { find, sing }: Place
+) {
   const audio = new AudioContext();
   const master = audio.createGain();
   master.gain.value = 0;
   master.gain.linearRampToValueAtTime(0.7, audio.currentTime + FADE);
-  master.connect(audio.destination);
+  // However many voices meet, they never clip
+  const limit = audio.createDynamicsCompressor();
+  limit.threshold.value = -9;
+  limit.ratio.value = 12;
+  master.connect(limit).connect(audio.destination);
 
   const long = audio.createBuffer(1, audio.sampleRate * 4, audio.sampleRate);
   const data = long.getChannelData(0);
   for (let i = 0; i < data.length; i += 1) data[i] = Math.random() * 2 - 1;
 
   const running: AudioScheduledSourceNode[] = [];
-  const timers: ReturnType<typeof setInterval>[] = [];
+  const timers: ReturnType<typeof setInterval | typeof setTimeout>[] = [];
   function noise(
     type: BiquadFilterType,
     pitch: number,
@@ -127,6 +143,51 @@ export function createAudio(spots: SoundSpot[], ear: () => Ear) {
     [1, 2.02, 2.76, 5.4].forEach((part, i) =>
       tone(pitch * part, 0.09 / (i + 1), 3.2 / (i * 0.6 + 1), into, { delay })
     );
+  /** A plucked string: a burst of noise that goes round and round and wears off */
+  const plucked = new Map<string, AudioBuffer>();
+  function pluck(
+    pitch: number,
+    loud: number,
+    into: AudioNode,
+    delay = 0,
+    { wear = 0.996, soft = 0.5 } = {}
+  ) {
+    const key = `${pitch.toFixed(1)}-${wear}`;
+    let sound = plucked.get(key);
+    if (!sound) {
+      const { sampleRate } = audio;
+      sound = audio.createBuffer(1, sampleRate * 1.8, sampleRate);
+      const out = sound.getChannelData(0);
+      const lap = Math.round(sampleRate / pitch);
+      let last = 0;
+      for (let i = 0; i < out.length; i += 1) {
+        if (i < lap) {
+          last += (Math.random() * 2 - 1 - last) * soft;
+          out[i] = last;
+        } else {
+          out[i] = wear * 0.5 * (out[i - lap] + out[Math.max(0, i - lap - 1)]);
+        }
+      }
+      // Without a click at its end
+      for (let i = 1; i < 2000; i += 1) out[out.length - i] *= i / 2000;
+      plucked.set(key, sound);
+    }
+    const source = audio.createBufferSource();
+    source.buffer = sound;
+    const gain = audio.createGain();
+    gain.gain.value = loud;
+    source.connect(gain).connect(into);
+    source.start(audio.currentTime + 0.02 + delay);
+  }
+  /** A bronze key of a gamelan. They come in pairs a little apart, and beat. */
+  const bronze = (pitch: number, into: AudioNode, delay: number, loud = 0.05) =>
+    [pitch, pitch + 7].forEach((one) =>
+      [1, 2.76, 5.4].forEach((part, i) =>
+        tone(one * part, loud / (1 + i * 2.5), 1.1 / (i + 1), into, { delay })
+      )
+    );
+  const pick = <T>(from: T[]) => from[Math.floor(Math.random() * from.length)];
+
   const again = (from: number, run: () => void) =>
     void timers.push(
       setInterval(
@@ -137,7 +198,17 @@ export function createAudio(spots: SoundSpot[], ear: () => Ear) {
       )
     );
 
-  const stems: Record<SoundStem, (into: AudioNode) => void> = {
+  /** The same, and once soon after the sound comes on */
+  const phrase = (from: number, run: () => void) => {
+    timers.push(setTimeout(run, 900 + Math.random() * 2600));
+    again(from, run);
+  };
+
+  /** Each of them plays into its channel. `show` lets notes rise from it. */
+  const stems: Record<
+    SoundStem,
+    (into: AudioNode, show: (count: number) => void) => void
+  > = {
     waves(into) {
       noise("lowpass", 520, 0.3, breathing(0.11, 0.45, into));
       noise("bandpass", 1900, 0.5, breathing(0.17, 0.12, into));
@@ -162,11 +233,11 @@ export function createAudio(spots: SoundSpot[], ear: () => Ear) {
       }
       noise("highpass", 5200, 0.5, breathing(0.4, 0.05, into));
     },
-    bells(into) {
-      bell(392, into, 1.5);
-      again(17000, () => {
+    bells(into, show) {
+      phrase(17000, () => {
         bell(392, into);
         bell(330, into, 1.3);
+        show(2);
       });
     },
     boats(into) {
@@ -190,6 +261,150 @@ export function createAudio(spots: SoundSpot[], ear: () => Ear) {
       );
       noise("bandpass", 5900, 12, breathing(31, 0.4, into));
     },
+    // Oradea: wheels over the joints of the rails, and ding ding
+    tram(into, show) {
+      noise("lowpass", 170, 0.8, breathing(0.8, 0.25, into));
+      again(1500, () => {
+        for (const delay of [0, 0.11])
+          tone(190, 0.05, 0.05, into, { delay, type: "square", to: 90 });
+      });
+      phrase(12000, () => {
+        for (const delay of [0, 0.24]) {
+          tone(1244, 0.09, 0.7, into, { delay });
+          tone(3130, 0.03, 0.4, into, { delay });
+        }
+        show(2);
+      });
+    },
+    birds(into) {
+      phrase(3800, () => {
+        const pitch = 2500 + Math.random() * 1500;
+        const count = 2 + Math.floor(Math.random() * 4);
+        for (let i = 0; i < count; i += 1) {
+          tone(pitch, 0.03, 0.08, into, {
+            delay: i * 0.13,
+            to: pitch * (i % 2 ? 0.8 : 1.35),
+          });
+        }
+      });
+    },
+    // Barcelona: a guitar somewhere in the lanes, down the Andalusian cadence
+    guitar(into, show) {
+      const chords = [
+        [110, 220, 261.6, 329.6, 440],
+        [98, 196, 246.9, 293.7, 392],
+        [87.3, 174.6, 220, 261.6, 349.2],
+        [82.4, 164.8, 207.7, 246.9, 329.6],
+      ];
+      phrase(15000, () => {
+        chords.forEach((chord, bar) => {
+          const at = bar * 1.05;
+          // A quick strum, then a few single strings
+          chord.forEach((pitch, i) => pluck(pitch, 0.16, into, at + i * 0.022));
+          for (let i = 0; i < 4; i += 1) {
+            const pitch = pick(chord.slice(2)) * (i === 3 ? 2 : 1);
+            pluck(pitch, 0.13, into, at + 0.36 + i * 0.17);
+          }
+        });
+        show(5);
+      });
+    },
+    gulls(into) {
+      phrase(8000, () => {
+        const pitch = 1150 + Math.random() * 350;
+        for (let i = 0; i < 3; i += 1) {
+          tone(pitch * 1.25, 0.03, 0.34, into, {
+            delay: i * 0.42,
+            type: "triangle",
+            to: pitch * 0.8,
+          });
+        }
+      });
+    },
+    // Bangkok: the doors close, and the train hums off
+    skytrain(into, show) {
+      noise("bandpass", 420, 1.4, breathing(0.3, 0.3, into));
+      phrase(13000, () => {
+        [1046.5, 880, 698.5].forEach((pitch, i) =>
+          tone(pitch, 0.06, 0.7, into, { delay: i * 0.22 })
+        );
+        show(3);
+      });
+    },
+    tuktuk(into) {
+      const low = audio.createBiquadFilter();
+      low.type = "bandpass";
+      low.frequency.value = 320;
+      low.Q.value = 0.7;
+      low.connect(breathing(13, 0.48, into));
+      const engine = audio.createOscillator();
+      engine.type = "sawtooth";
+      engine.frequency.value = 74;
+      engine.connect(low);
+      engine.start();
+      running.push(engine);
+    },
+    /** Small bells under the eaves, moved by the wind */
+    temple(into, show) {
+      phrase(7000, () => {
+        const count = 3 + Math.floor(Math.random() * 4);
+        for (let i = 0; i < count; i += 1) {
+          const pitch = pick([1568, 1760, 2093, 2349, 2637]);
+          tone(pitch, 0.03, 1.8, into, { delay: i * 0.21 });
+          tone(pitch * 2.7, 0.01, 0.8, into, { delay: i * 0.21 });
+        }
+        show(2);
+      });
+    },
+    /** A hammered dulcimer on five notes, two strokes on each */
+    khim(into, show) {
+      const scale = [392, 440, 523.3, 587.3, 659.3, 784, 880];
+      phrase(14000, () => {
+        let step = 3;
+        for (let i = 0; i < 12; i += 1) {
+          step = Math.max(0, Math.min(6, step + pick([-2, -1, 1, 1, 2, -1])));
+          for (const twice of [0, 0.085]) {
+            pluck(scale[step], 0.1, into, i * 0.21 + twice, {
+              wear: 0.992,
+              soft: 0.9,
+            });
+          }
+        }
+        show(4);
+      });
+    },
+    // Bali: a gong, and over it two hands that fill each other's gaps
+    gamelan(into, show) {
+      const scale = [554, 593, 645, 757, 818, 1108];
+      phrase(16000, () => {
+        tone(82, 0.16, 4.5, into);
+        tone(165, 0.05, 3, into);
+        const [low, high] = pick([
+          [0, 3],
+          [1, 4],
+          [2, 5],
+        ]);
+        for (let i = 0; i < 24; i += 1) {
+          const step =
+            i % 3 === 0 ? low : i % 3 === 1 ? high : (low + high) >> 1;
+          bronze(scale[step], into, 0.3 + i * 0.135, i % 8 ? 0.035 : 0.06);
+        }
+        tone(82, 0.14, 4.5, into, { delay: 0.3 + 24 * 0.135 });
+        show(5);
+      });
+    },
+    frogs(into) {
+      again(1900, () => {
+        const pitch = pick([410, 470, 620]);
+        for (let i = 0; i < 5; i += 1) {
+          tone(pitch, 0.035, 0.07, into, {
+            delay: i * 0.085,
+            type: "square",
+            to: pitch * 0.82,
+          });
+        }
+      });
+    },
   };
   const tuned: Partial<Record<SoundStem, number>> = {
     boats: 0.16,
@@ -199,15 +414,39 @@ export function createAudio(spots: SoundSpot[], ear: () => Ear) {
     cicadas: 0.3,
     waves: 0.4,
     surf: 0.55,
+    bells: 1.4,
+    tram: 1.3,
+    birds: 1.5,
+    gulls: 1.6,
+    guitar: 2,
+    khim: 2,
+    temple: 1.8,
+    gamelan: 1.8,
+    skytrain: 0.9,
+    tuktuk: 0.12,
+    frogs: 0.4,
   };
 
-  const channels = spots.map(({ stem, at, level }) => {
+  const channels = spots.map(({ stem, at: [x, z], level, follow, when }) => {
+    const at: [number, number] = [x, z];
     const gain = audio.createGain();
     gain.gain.value = 0;
     const pan = audio.createStereoPanner();
     gain.connect(pan).connect(master);
-    stems[stem](gain);
-    return { at, level: level * (tuned[stem] ?? 1), gain, pan };
+    const channel = {
+      at,
+      level: level * (tuned[stem] ?? 1),
+      gain,
+      pan,
+      follow,
+      when,
+      /** Too quiet to show anything for it */
+      silent: false,
+    };
+    stems[stem](gain, (count) => {
+      if (!channel.silent) sing(at, count);
+    });
+    return channel;
   });
   const rain = audio.createGain();
   rain.gain.value = 0;
@@ -224,10 +463,16 @@ export function createAudio(spots: SoundSpot[], ear: () => Ear) {
     const now = audio.currentTime;
     // From high above one hears everything a little, close up one thing well
     const near = Math.min(1, Math.max(0, (zoom - 0.9) / 1.8));
-    for (const { at, level, gain, pan } of channels) {
+    for (const channel of channels) {
+      const { at, level, gain, pan, follow, when } = channel;
+      const there = follow ? find(follow) : null;
+      if (there) at.splice(0, 2, there.x, there.z);
+      const awake =
+        when === "night" ? air.night : when === "day" ? 1 - air.night : 1;
       const away = Math.hypot(at[0] - x, at[1] - z);
       const close = 1 / (1 + (away / 5) ** 2);
-      const loud = level * (0.3 * (1 - near) + near * close);
+      const loud = level * awake * (0.42 * (1 - near) + near * close);
+      channel.silent = loud < level * 0.08;
       gain.gain.setTargetAtTime(loud * (1 - air.rain * 0.4), now, 0.4);
       pan.pan.setTargetAtTime(
         Math.max(-0.8, Math.min(0.8, (at[0] - x) / 22)),

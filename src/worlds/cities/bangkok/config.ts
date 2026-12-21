@@ -223,5 +223,9 @@ export const bangkok: CityConfig = {
     { stem: "boats", at: [-5, 1], level: 0.9 },
     { stem: "market", at: [-13.5, -5], level: 1 },
     { stem: "river", at: [6, 3.5], level: 0.5 },
+    { stem: "temple", at: [-1.2, 5.6], level: 0.8 },
+    { stem: "khim", at: [-7.8, -3.1], level: 0.8 },
+    { stem: "skytrain", at: [15, -0.1], level: 0.8, follow: "bkk-bts" },
+    { stem: "tuktuk", at: [-11, -4], level: 0.7, follow: "bkk-tuktuk" },
   ],
 };

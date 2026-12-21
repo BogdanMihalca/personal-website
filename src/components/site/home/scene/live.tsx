@@ -111,6 +111,9 @@ export interface WorldControls {
   /** The city as it stands now, for the postcard */
   snapshot(): HTMLCanvasElement;
   ear: Stage["ear"];
+  /** Where an object is, and notes that rise from a spot: for the sound */
+  find: Stage["find"];
+  sing: Stage["sing"];
   /** Runs after every frame */
   follow(listener: ((frame: WorldFrame) => void) | null): void;
 }
@@ -700,6 +703,8 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         },
         snapshot: () => scene.snapshot(time),
         ear: scene.ear,
+        find: scene.find,
+        sing: scene.sing,
         follow: (listener) => (follower.current = listener),
       });
       void askWeather();
