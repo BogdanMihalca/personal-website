@@ -37,10 +37,10 @@ interface Step {
 const timeline: Step[] = [
   {
     year: "Now",
-    when: "Today, from Barcelona",
-    role: "Fintech by day, my own products after hours",
-    place: "Lateral Group and home",
-    text: "For clients I work mostly in fintech, the kind of code where a rounding error is a real error. After hours I build my own. WealthDash and PlanFlip are live, and there is always a next one on the desk.",
+    when: "Since Jul 2021",
+    role: "Software engineer, and my own products after hours",
+    place: "Lateral Group",
+    text: "Client work across the stack, mostly in fintech: the kind of code where a rounding error is a real error. Along the way, mapping and route navigation, a research collaboration platform, leave management, and a microfrontend platform in lending. Mostly React, TypeScript, Node and GraphQL. After hours I build my own: WealthDash and PlanFlip are live, and there is always a next one on the desk.",
     aside: "The clients keep me careful. My own products keep me curious.",
     link: { href: "/work", label: "See what I'm building" },
   },
@@ -51,13 +51,6 @@ const timeline: Step[] = [
     place: "University of Oradea",
     text: "Studied alongside the job at Lateral Group. My dissertation was the Fake News Detector: a BERT model that sorts Romanian news into real news, fake news, misinformation, propaganda and satire, and now runs in the browser.",
     link: { href: "/work/fake-news-detector", label: "See the dissertation" },
-  },
-  {
-    year: 2021,
-    when: "Jul 2021 to now",
-    role: "Software engineer",
-    place: "Lateral Group",
-    text: "Client work across the stack: mapping and route navigation, a research collaboration platform, leave management, and a microfrontend platform in lending. Mostly React, TypeScript, Node and GraphQL.",
   },
   {
     year: 2021,
