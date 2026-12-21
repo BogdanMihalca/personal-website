@@ -21,7 +21,13 @@ import {
 } from "../../../engine/clay";
 import { box, rod, turned } from "../../../engine/landmarks";
 import { hull } from "../../../engine/shapes";
-import { BRIDGE_TOP, deck, RAIL_HEIGHT } from "../plan";
+import {
+  BRIDGE_TOP,
+  CARRIAGEWAY,
+  deck,
+  RAIL_HEIGHT,
+  taksinDeck,
+} from "../plan";
 
 const IVORY = "#f3ecdc";
 const GOLD = "#e0a92e";
@@ -356,6 +362,211 @@ export function grandPalace() {
   return paint(parts);
 }
 
+/** Wat Pho: the long hall of the reclining Buddha, and four chedis for four kings */
+export function watPho() {
+  const parts: Part[] = [
+    { geometry: box(3.3, 0.05, 2.5, 0.02), color: "#e4dac4" },
+    ...thaiHall(1.75, 0.6, 0.5, [-0.65, 0.05, 0.55], 0, ["#2f7a52", "#d9622b"]),
+    // The head of the Buddha, in the light of the open doors
+    {
+      geometry: new SphereGeometry(0.13, 14, 10).scale(1.25, 1, 1),
+      color: GOLD,
+      at: [0.36, 0.33, 0.55],
+      lamp: 1.6,
+    },
+  ];
+  for (const [x, z, w, d] of [
+    [0, 1.2, 3.3, 0.06],
+    [0, -1.2, 3.3, 0.06],
+    [-1.62, 0, 0.06, 2.4],
+    [1.62, 0, 0.06, 2.4],
+  ])
+    parts.push({
+      geometry: new BoxGeometry(w, 0.2, d),
+      color: WHITE,
+      at: [x, 0.1, z],
+      lamp: 0.45,
+    });
+  // Green, white, yellow and blue: covered in ceramic flowers
+  ["#3f8f6b", "#f2ece0", "#e3b43c", "#3a6fa8"].forEach((color, i) => {
+    const at: Triple = [0.62 + (i % 2) * 0.62, 0.05, -0.1 - (i > 1 ? 0.66 : 0)];
+    const tall = 1.25;
+    for (let step = 0; step < 6; step += 1) {
+      const half = 0.25 * (1 - step * 0.13);
+      parts.push(
+        {
+          geometry: slab(notched(half), 0.09, { bevel: 0.008 }),
+          color,
+          at: [at[0], at[1] + step * 0.09, at[2]],
+          lamp: 0.55,
+        },
+        {
+          geometry: slab(notched(half * 1.07), 0.018, { bevel: 0.004 }),
+          color: step % 2 ? "#f7e7b5" : "#e8896b",
+          at: [at[0], at[1] + step * 0.09 + 0.078, at[2]],
+          lamp: 0.7,
+        }
+      );
+    }
+    parts.push({
+      geometry: turned(
+        [
+          [0.12, 0],
+          [0.09, 0.14],
+          [0.055, 0.17],
+          [0.03, 0.4],
+          [0.001, tall - 0.54],
+        ],
+        10
+      ),
+      color,
+      at: [at[0], at[1] + 0.54, at[2]],
+      lamp: 0.8,
+    });
+  });
+  // Smaller ones along the gallery
+  for (let i = 0; i < 7; i += 1)
+    parts.push(chedi(0.42, [-1.4 + i * 0.27, 0.05, -0.35]));
+  parts.push(
+    ...thaiHall(1.2, 0.5, 0.36, [-0.75, 0.05, -0.85], 0, ["#c65a2a", "#2f7a52"])
+  );
+  return paint(parts);
+}
+
+/** ICONSIAM behind pleated glass, and the tallest flats in the country beside it */
+export function iconsiam() {
+  const parts: Part[] = [
+    { geometry: box(4.3, 0.06, 2, 0.02), color: "#e6dfd0" },
+    {
+      geometry: box(2.7, 0.82, 1.15, 0.05),
+      color: "#a9c6d2",
+      at: [0.7, 0.05, 0.05],
+      lamp: 0.5,
+    },
+    {
+      geometry: box(2.9, 0.07, 1.32, 0.03),
+      color: "#f3efe4",
+      at: [0.7, 0.86, 0.05],
+      lamp: 0.6,
+    },
+    {
+      geometry: box(1.1, 0.3, 0.8, 0.05),
+      color: "#c7dbe2",
+      at: [1.2, 0.92, 0],
+      lamp: 0.8,
+    },
+  ];
+  // The folds of the facade, on the side of the land and on that of the river
+  for (let i = 0; i < 17; i += 1) {
+    for (const side of [-1, 1]) {
+      const high = 0.7 + 0.14 * Math.sin(i * 0.75);
+      parts.push({
+        geometry: new CylinderGeometry(0.115, 0.06, high, 4),
+        color: i % 2 ? "#dcebf0" : "#e9c987",
+        at: [-0.55 + i * 0.156, 0.06 + high / 2, 0.05 + side * 0.6],
+        lamp: i % 2 ? 1 : 1.25,
+      });
+    }
+  }
+  const tower = (x: number, z: number, high: number, wide: number) => {
+    const floors = Math.round(high / 0.15);
+    for (let i = 0; i < floors; i += 1) {
+      const share = i / floors;
+      // It opens a little on the way up, like a flower, and closes again
+      const half = wide * (0.88 + 0.16 * Math.sin(share * 2.7));
+      const y = 0.06 + i * 0.15;
+      parts.push(
+        {
+          geometry: new BoxGeometry(half, 0.115, half * 0.82),
+          color: "#7f9fb1",
+          at: [x, y + 0.06, z],
+          lamp: Math.sin(i * 37.7 + x) > -0.3 ? 1.1 : 0.25,
+        },
+        {
+          geometry: new BoxGeometry(half * 1.08, 0.035, half * 0.9),
+          color: "#f8f4ea",
+          at: [x, y + 0.133, z],
+          lamp: 0.25,
+        }
+      );
+    }
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1])
+        parts.push({
+          geometry: new BoxGeometry(0.05, high + 0.35, 0.05),
+          color: "#e7c883",
+          at: [
+            x + sx * wide * 0.53,
+            (high + 0.35) / 2 + 0.06,
+            z + sz * wide * 0.44,
+          ],
+          lamp: 0.75,
+        });
+    parts.push({
+      geometry: box(wide * 0.6, 0.28, wide * 0.5, 0.03),
+      color: "#f3dfae",
+      at: [x, high + 0.05, z],
+      lamp: 1.4,
+    });
+  };
+  tower(-0.95, 0.35, 7.2, 0.86);
+  tower(-1.75, -0.35, 5.9, 0.7);
+  return paint(parts);
+}
+
+/** Saphan Taksin: two roads, and between them just enough room for one track */
+export function taksinBridge() {
+  const parts: Part[] = [];
+  const STEP = 0.3;
+  for (let z = -4; z < 8.3; z += STEP) {
+    const [from, to] = [taksinDeck(z), taksinDeck(z + STEP)];
+    const tilt = -Math.atan2(to - from, STEP);
+    const y = (from + to) / 2;
+    for (const side of [-1, 1]) {
+      const x = side * CARRIAGEWAY;
+      parts.push({
+        geometry: new BoxGeometry(0.5, 0.08, STEP + 0.02),
+        color: "#c9c4b9",
+        at: [x, y - 0.02, z + STEP / 2],
+        turn: [tilt, 0, 0],
+      });
+      for (const edge of [-0.26, 0.26])
+        parts.push({
+          geometry: new BoxGeometry(0.03, 0.1, STEP + 0.02),
+          color: "#efe9dc",
+          at: [x + edge, y + 0.04, z + STEP / 2],
+          turn: [tilt, 0, 0],
+          lamp: 0.3,
+        });
+    }
+  }
+  for (const z of [-1.1, 0.7, 2.1, 3.7, 5.3])
+    for (const side of [-1, 1])
+      parts.push({
+        geometry: box(0.36, taksinDeck(z) + 0.35, 0.2, 0.04),
+        color: "#bdb7aa",
+        at: [side * CARRIAGEWAY, -0.4, z],
+      });
+  for (let z = -2.4; z < 7; z += 1.15)
+    for (const side of [-1, 1]) {
+      const y = taksinDeck(z);
+      parts.push(
+        {
+          geometry: rod(0.012, 0.42),
+          color: "#7f8a90",
+          at: [side * 1.05, y + 0.22, z],
+        },
+        {
+          geometry: new SphereGeometry(0.03, 6, 5),
+          color: "#ffe7ae",
+          at: [side * 1.02, y + 0.43, z],
+          lamp: 3.6,
+        }
+      );
+    }
+  return paint(parts);
+}
+
 /** The Rama VIII bridge: one golden pylon that holds the road on a fan of cables */
 export function ramaBridge() {
   const parts: Part[] = [];
@@ -422,14 +633,13 @@ export function ramaBridge() {
     at: [0, 4.24, 5.05],
     lamp: 2,
   });
-  for (let i = 0; i < 11; i += 1) {
-    const from = new Vector3(0, 2.6 + i * 0.13, 5.05);
-    const z = 4.25 - i * 0.37;
-    for (const x of [-0.36, 0.36]) {
-      beam(from, new Vector3(x, deck(z) + 0.05, z), 0.011, 1.3, 4);
-    }
-    if (i % 2) continue;
-    beam(from, new Vector3(0, 0.12, 6.1 + i * 0.16), 0.014, 1.3, 4);
+  // 28 pairs over the river, and 28 in a single row to hold them back
+  for (let i = 0; i < 28; i += 1) {
+    const from = new Vector3(0, 2.6 + i * 0.05, 5.05);
+    const z = 4.35 - i * 0.142;
+    for (const x of [-0.36, 0.36])
+      beam(from, new Vector3(x, deck(z) + 0.05, z), 0.008, 1.3, 3);
+    beam(from, new Vector3(0, 0.1, 5.95 + i * 0.062), 0.009, 1.3, 3);
   }
   // A pier on the far bank
   parts.push({
@@ -641,7 +851,7 @@ export const stall = () =>
     },
   ]);
 
-/** A station over the street: platforms under a long, curved roof. Along +z. */
+/** A station in the middle of the bridge, squeezed between its roads. Along +z. */
 export function station() {
   const parts: Part[] = [];
   for (const x of [-1, 1]) {
@@ -663,13 +873,6 @@ export function station() {
         at: [x * 0.43, 0.63, 0],
         turn: [0, 0, x * 0.24],
         lamp: 0.55,
-      },
-      // Stairs to the street
-      {
-        geometry: box(0.16, 0.05, 1.5, 0.01),
-        color: "#c3c8cb",
-        at: [x * 0.72, -0.52, 1.05],
-        turn: [0.72, 0, 0],
       }
     );
     for (const z of [-1.2, -0.4, 0.4, 1.2]) {
@@ -688,7 +891,7 @@ export function station() {
       );
     }
   }
-  return paint(parts).translate(0, RAIL_HEIGHT, 0);
+  return paint(parts).scale(0.85, 1, 1).translate(0, RAIL_HEIGHT, 0);
 }
 
 /** One car of the skytrain, white over blue, with doors that glow */

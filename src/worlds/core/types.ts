@@ -249,6 +249,8 @@ export interface CityScene {
   };
   /** An area with smaller, irregular houses */
   oldTown?: { x: [number, number]; z: [number, number] };
+  /** Traffic keeps left */
+  keepsLeft?: boolean;
   /** Main streets with their traffic. Null keeps a street free of it. */
   streets: { spots: Spot[]; width: number; traffic?: Traffic | null }[];
   hills: Hill[];

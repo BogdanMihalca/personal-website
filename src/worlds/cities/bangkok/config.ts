@@ -26,15 +26,15 @@ export const bangkok: CityConfig = {
     target: [-4.6, 2.9, -4],
   },
   pins: [
-    photoPin("bangkok", "wat-arun", "Wat Arun", "Thonburi", [-8.2, 3.2, 4.6]),
-    photoPin("bangkok", "river", "Chao Phraya", "Riverside", [3.8, 0.8, 4.4]),
-    photoPin("bangkok", "market", "Night market", "Old town", [-1, 1, -1.2]),
+    photoPin("bangkok", "wat-arun", "Wat Arun", "Thonburi", [1.2, 1, 6.7]),
+    photoPin("bangkok", "river", "Chao Phraya", "Riverside", [4.6, 0.8, 3.9]),
+    photoPin("bangkok", "market", "Night market", "Old town", [-10.7, 1, -7]),
     photoPin(
       "bangkok",
       "palace",
       "Grand Palace",
       "Phra Nakhon",
-      [-5.6, 1.9, -3]
+      [-10.6, 1, -2.2]
     ),
     {
       ...photoPin(
@@ -42,7 +42,7 @@ export const bangkok: CityConfig = {
         "skybar",
         "The city from above",
         "Bang Rak",
-        [6.2, 6, -0.5]
+        [8.2, 1.1, 0.5]
       ),
       cameraOffset: [4, 5, 9],
     },
@@ -51,7 +51,7 @@ export const bangkok: CityConfig = {
       "iced-coffee",
       "An iced coffee by the market",
       "Old town",
-      [-3.95, 1.2, 0.35],
+      [-16.8, 1.2, -3.8],
       "Oliang",
       "Black, sweet and over crushed ice"
     ),
@@ -59,8 +59,8 @@ export const bangkok: CityConfig = {
       "bkk-coffee",
       "iced-tea",
       "An iced Thai tea",
-      "Phra Nakhon",
-      [-12.3, 1.2, -4.7],
+      "Chinatown",
+      [1.6, 1.2, 0.2],
       "Cha yen",
       "Orange, with condensed milk"
     ),
@@ -76,7 +76,7 @@ export const bangkok: CityConfig = {
       },
       title: "A temple of broken plates",
       neighborhood: "Thonburi",
-      position: [-10.6, 1.9, 5],
+      position: [-3.8, 1, 6.4],
       summary:
         "The towers of Wat Arun are covered with pieces of Chinese porcelain. Much of it came as ballast on trading ships.",
     },
@@ -92,7 +92,7 @@ export const bangkok: CityConfig = {
       },
       title: "The missing pixels",
       neighborhood: "Silom",
-      position: [10.9, 5.6, -3.7],
+      position: [17.6, 1.2, -6.2],
       summary:
         "Mahanakhon is 314 metres tall and was finished in 2016. The gaps that wind around it are terraces and balconies.",
     },
@@ -108,9 +108,29 @@ export const bangkok: CityConfig = {
       },
       title: "One leg to stand on",
       neighborhood: "Rama VIII",
-      position: [1.4, 3.1, 5],
+      position: [-18.9, 1.1, 2.6],
       summary:
         "The Rama VIII bridge opened in 2002. A single pylon on the Thonburi side carries the whole span, so the river stays free of piers.",
+    },
+    {
+      id: "single-track",
+      category: "trivia",
+      quiz: {
+        question: "Why do trains take turns at Saphan Taksin?",
+        options: [
+          "There is only one track",
+          "The river is too windy",
+          "Boats go first",
+        ],
+        correctIndex: 0,
+        explanation:
+          "The station sits between the two roads of the bridge, and there was room for a single track. One train waits until the other has left.",
+      },
+      title: "After you",
+      neighborhood: "Sathorn",
+      position: [17.1, 1, 0.6],
+      summary:
+        "Saphan Taksin is the only stop of the Skytrain right on the river. It was meant to be temporary, and it stayed.",
     },
   ],
   easterEggs: [
@@ -200,8 +220,8 @@ export const bangkok: CityConfig = {
     },
   ],
   soundscape: [
-    { stem: "boats", at: [-3, 1.8], level: 0.9 },
-    { stem: "market", at: [-1.8, -1.5], level: 1 },
+    { stem: "boats", at: [-5, 1], level: 0.9 },
+    { stem: "market", at: [-13.5, -5], level: 1 },
     { stem: "river", at: [6, 3.5], level: 0.5 },
   ],
 };

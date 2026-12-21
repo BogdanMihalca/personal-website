@@ -107,7 +107,8 @@ export async function createLife(world: World) {
           Math.round(path.getLength() / (traffic === "cars" ? 4.2 : 3.2))
         ),
         speed: traffic === "cars" ? speed : speed * 0.8,
-        lane: traffic === "scooters" ? 0.09 : 0.13,
+        lane:
+          (traffic === "scooters" ? 0.09 : 0.13) * (pack.keepsLeft ? -1 : 1),
         colors:
           traffic !== "cars"
             ? undefined

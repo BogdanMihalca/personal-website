@@ -20,16 +20,19 @@ import {
   viaduct,
 } from "./assets/quarters";
 import {
-  BRIDGE_X,
+  CARRIAGEWAY,
   deck,
   LOOP,
   MARKET,
   RAIL_HEIGHT,
+  RAMA,
   river,
   RIVER_WIDTH,
   SKYTRAIN,
   STATE_TOWER,
   STATION,
+  taksinDeck,
+  trackOff,
 } from "./plan";
 
 /** What only Bangkok has, and what its easter eggs do. */
@@ -134,39 +137,41 @@ function market(world: World) {
   });
 }
 
-/** Two trains, one each way, that stop at the station */
+/**
+ * Two trains, half a lap apart. The bridge has a single track, so while one is on
+ * it the other is always far away.
+ */
 function skytrain(world: World) {
   const { crowd, kit, egg, fx, target } = world;
-  const track = new CatmullRomCurve3(
+  const middle = new CatmullRomCurve3(
     SKYTRAIN.map(([x, z]) => new Vector3(x, RAIL_HEIGHT + 0.02, z))
-  );
-  const points = track.getSpacedPoints(200);
-  const nearest = points.reduce(
-    (best, point, i) =>
-      Math.hypot(point.x - STATION[0], point.z - STATION[1]) <
-      Math.hypot(points[best].x - STATION[0], points[best].z - STATION[1])
-        ? i
-        : best,
-    0
-  );
-  // So that the middle of the train is in the middle of the platform
-  const half = 1.3 / track.getLength();
-  const stop = nearest / 200;
-  const trains = [1.5, -1.5].map((speed, i) =>
-    crowd({
-      name: i ? "bkk-bts-back" : "bkk-bts",
-      layers: [[skyCar(), kit.materials.life]],
-      path: track,
-      count: 1,
-      cars: 4,
-      gap: 0.86,
-      speed,
-      lane: 0.155,
-      stops: [(speed > 0 ? stop : 1 - stop) + half],
-      wait: 4,
-    })
-  );
-  const [train] = trains;
+  ).getSpacedPoints(120);
+  const lane = (side: number) =>
+    middle.map(({ x, y, z }) => new Vector3(x + side * trackOff(z), y, z));
+  // Out on the left track and back on the other one. It turns where nobody looks.
+  const track = new CatmullRomCurve3([...lane(1), ...lane(-1).reverse()], true);
+  const points = track.getSpacedPoints(600);
+  const stops = [points.slice(0, 300), points.slice(300)].map((half, i) => {
+    const away = ({ x, z }: Vector3) =>
+      Math.hypot(x - STATION[0], z - STATION[1]);
+    const nearest = half.reduce(
+      (best, point, k) => (away(point) < away(half[best]) ? k : best),
+      0
+    );
+    // So that the middle of the train is in the middle of the platform
+    return (nearest + i * 300) / 600 + 1.3 / track.getLength();
+  });
+  const train = crowd({
+    name: "bkk-bts",
+    layers: [[skyCar(), kit.materials.life]],
+    path: track,
+    count: 2,
+    cars: 4,
+    gap: 0.86,
+    speed: 1.5,
+    stops,
+    wait: 4,
+  });
   world.vehicle("bkk-bts", {
     ...train,
     name: "BTS Skytrain",
@@ -194,25 +199,23 @@ function skytrain(world: World) {
     hover: (into) => into.set(STATION[0], RAIL_HEIGHT + 0.2, STATION[1]),
   });
   egg("bts-express", () => {
-    trains.forEach((item) => item.dash(14, 7));
+    train.dash(14, 7);
     let last = -1;
     fx.during(7, (share) => {
       const beat = Math.floor(share * 50);
       if (beat === last) return;
       last = beat;
-      trains.forEach((item) =>
-        fx.burst({
-          at: item.locate(new Vector3()).setY(RAIL_HEIGHT + 0.1),
-          count: 2,
-          colors: ["#8fd0ff", "#ffe7ae"],
-          up: 0.12,
-          out: 0.1,
-          life: 0.9,
-          size: 0.045,
-          glow: true,
-          spread: 0.08,
-        })
-      );
+      fx.burst({
+        at: train.locate(new Vector3()).setY(RAIL_HEIGHT + 0.1),
+        count: 3,
+        colors: ["#8fd0ff", "#ffe7ae"],
+        up: 0.12,
+        out: 0.1,
+        life: 0.9,
+        size: 0.045,
+        glow: true,
+        spread: 0.08,
+      });
     });
   });
 }
@@ -306,12 +309,12 @@ function boats(world: World) {
     size: 0.85,
   });
   for (const [x, side] of [
-    [-6.4, -1],
-    [-9.4, 1],
-    [-2, -1],
+    [-8.4, -1],
+    [-1.2, 1],
+    [-3.4, -1],
     [-17, 1],
-    [6.5, 1],
-    [10.8, -1],
+    [10.2, 1],
+    [12.6, -1],
   ]) {
     add(
       "bkk-pier",
@@ -411,27 +414,46 @@ function krathongs(world: World) {
   });
 }
 
-/** Traffic that follows the road up and over the river */
-function overTheBridge({ crowd, kit }: World) {
-  const road = new CatmullRomCurve3(
+/** Traffic that follows the roads up and over the river */
+function overTheBridge({ crowd, kit, target }: World) {
+  target({
+    name: "Rama VIII Bridge",
+    quip: "One pylon, 84 cables, no legs in the water.",
+    mesh: "bkk-rama8-bridge",
+    reach: 1.2,
+    label: (into) => into.set(RAMA[0], 4.9, RAMA[1] + 5),
+    hover: (into) => into.set(RAMA[0], 2.4, RAMA[1] + 5),
+  });
+  const colors = ["#ff6fb0", "#2fae66", "#f6f3ec", "#f2c230"];
+  const rama = new CatmullRomCurve3(
     Array.from({ length: 48 }, (_, i) => {
       const z = 17 - (i / 47) * 19.1;
-      return new Vector3(BRIDGE_X, deck(z) + 0.035, z);
+      return new Vector3(RAMA[0], deck(z) + 0.035, RAMA[1] + z);
     })
   );
-  for (const speed of [0.7, -0.64]) {
-    crowd({
-      name: "bridge-traffic",
-      layers: [[car(), kit.materials.life]],
-      path: road,
-      count: 6,
-      speed,
-      lane: 0.16,
-      climbs: true,
-      size: 0.9,
-      colors: ["#ff6fb0", "#2fae66", "#f6f3ec", "#f2c230"],
-    });
-  }
+  const taksin = new CatmullRomCurve3(
+    new CatmullRomCurve3(SKYTRAIN.map(([x, z]) => new Vector3(x, 0, z)))
+      .getSpacedPoints(90)
+      .map(({ x, z }) => new Vector3(x, taksinDeck(z) + 0.03, z))
+  );
+  for (const [path, lane, count] of [
+    [rama, 0.16, 6],
+    [taksin, CARRIAGEWAY - 0.12, 7],
+    [taksin, CARRIAGEWAY + 0.12, 7],
+  ] as const)
+    for (const speed of [0.7, -0.64])
+      crowd({
+        name: "bridge-traffic",
+        layers: [[car(), kit.materials.life]],
+        path,
+        count,
+        speed: speed * (lane > CARRIAGEWAY ? 0.85 : 1),
+        // They keep left
+        lane: -lane,
+        climbs: true,
+        size: 0.9,
+        colors,
+      });
 }
 
 /** A wave of light that climbs the missing pixels of the Mahanakhon */

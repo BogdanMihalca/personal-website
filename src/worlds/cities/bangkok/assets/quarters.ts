@@ -9,26 +9,30 @@ import { treeShapes } from "../../../engine/trees";
 import type { World } from "../../../engine/world";
 import {
   BRIDGE_ROAD,
+  ICONSIAM,
   LOOP,
   MAHANAKHON,
   MARKET,
   PALACE,
   PARK,
   RAIL_HEIGHT,
+  RAMA,
   river,
   RIVER_WIDTH,
   SKYTRAIN,
   SOUTH_RAMP,
   SOUTH_ROAD,
   STATE_TOWER,
-  STATION,
+  TAKSIN,
+  trackOff,
   TUKTUK_ROAD,
   WAT_ARUN,
+  WAT_PHO,
 } from "../plan";
 import { stall, tent } from "./landmarks";
 
 const ROADS = [
-  { points: pointsOn(SKYTRAIN, 190), room: 0.9 },
+  { points: pointsOn(SKYTRAIN, 190), room: 1.4 },
   { points: pointsOn(TUKTUK_ROAD), room: 0.62 },
   { points: pointsOn(BRIDGE_ROAD), room: 0.72 },
   { points: pointsOn(SOUTH_RAMP), room: 0.72 },
@@ -37,9 +41,13 @@ const ROADS = [
 ];
 const PLACES: [Spot, across: number, deep: number][] = [
   [WAT_ARUN, 2.4, 2],
-  [PALACE, 2.95, 2],
+  [PALACE, 2.95, 1.9],
   [MARKET, 2.3, 1.5],
-  [STATION, 1.7, 0.9],
+  [WAT_PHO, 2, 1.6],
+  [ICONSIAM, 2.4, 1.35],
+  // Under the ramps of the Rama VIII bridge, and the park at its foot
+  [[RAMA[0], RAMA[1] + 5.4], 1.5, 2.2],
+  [[RAMA[0], RAMA[1]], 0.8, 2.4],
   [PARK, 3.1, 1.7],
 ];
 const isOpen = (x: number, z: number) =>
@@ -69,7 +77,7 @@ export const suburbs = (world: World) =>
   });
 
 /** Where the glass towers take over from the shophouses */
-const isDowntown = (x: number, z: number) => x > 3.4 && z < river(x);
+const isDowntown = (x: number, z: number) => x > 6.4 && z < river(x);
 
 /** Shophouses under tin roofs, with their signs and air conditioners */
 export function shophouses(world: World) {
@@ -175,8 +183,13 @@ export function shophouses(world: World) {
 /** Silom and Sukhumvit: glass, taller the closer it is to the middle */
 export function downtown(world: World) {
   const { scatter, random, kit } = world;
-  const isFree = free(world, -1);
   const empty = thinning(world.scene);
+  // Glass gives way later than the shophouses do
+  const isFree = (x: number, z: number) =>
+    world.shore(x, z) < -1 &&
+    empty(x, z) < 0.5 &&
+    random() > empty(x, z) &&
+    isOpen(x, z);
   const towers: Matrix4[] = [];
   const glass: string[] = [];
   const STEP = 1.32;
@@ -184,18 +197,19 @@ export function downtown(world: World) {
     [MAHANAKHON, 1.75],
     [STATE_TOWER, 1.35],
   ] as const;
-  for (let x = 3.9; x < 25; x += STEP) {
+  for (let x = 6.9; x < 27; x += STEP) {
     for (let z = -17; z < 4; z += STEP) {
       const px = x + (random() - 0.5) * 0.25;
       const pz = z + (random() - 0.5) * 0.25;
       if (!isDowntown(px, pz) || !isFree(px, pz)) continue;
       if (own.some(([[ox, oz], room]) => Math.hypot(ox - px, oz - pz) < room))
         continue;
-      const middle = Math.hypot((px - 10.2) / 5, (pz + 6) / 5);
+      const middle = Math.hypot((px - 13.5) / 7, (pz + 9.5) / 6);
       // Low in front, so nothing hides the towers with a name
       const height =
         (0.9 + 3.6 * Math.max(0, 1 - middle) + random() * 1.3) *
-        (pz > -3.4 ? 0.42 : 1) *
+        (pz > -5 ? 0.42 : 1) *
+        (pz > PARK[1] && Math.abs(px - PARK[0] + 0.6) < 3 ? 0.4 : 1) *
         (1 - 0.6 * empty(px, pz));
       towers.push(
         matrix(
@@ -298,6 +312,20 @@ export function viaduct({ add, scatter, kit, land }: World) {
   });
   below.index!.array.reverse();
   add("bkk-viaduct-below", below, kit.materials.quay);
+  // Two tracks, which become one on the bridge
+  const middle = pointsOn(SKYTRAIN, 180);
+  for (const side of [-1, 1])
+    add(
+      `bkk-track-${side < 0 ? "in" : "out"}`,
+      street(
+        middle.map(({ x, z }): Spot => [x + side * trackOff(z), z]),
+        land,
+        0.1,
+        // One a hair above the other, where they share the bridge
+        { height: () => RAIL_HEIGHT + 0.012 + side * 0.002 }
+      ),
+      kit.materials.iron
+    );
   // Its sides, seen from the street
   const points = pointsOn(SKYTRAIN, 180);
   const sides: Matrix4[] = [];
@@ -320,7 +348,7 @@ export function viaduct({ add, scatter, kit, land }: World) {
         )
       );
     }
-    if (i % 4 === 2) piers.push(matrix([point.x, 0, point.z]));
+    if (i % 6 === 2) piers.push(matrix([point.x, 0, point.z]));
   });
   scatter(
     "viaduct-walls",
@@ -390,7 +418,7 @@ export function palms({ scatter, random, kit, scene, some }: World) {
   }
   for (let i = 0; i < some(54); i += 1) {
     const x = -35 + (i / some(54)) * 63;
-    if (Math.abs(x - 1.4) < 0.9) continue;
+    if (Math.abs(x - RAMA[0]) < 0.9 || Math.abs(x - TAKSIN[0]) < 1.6) continue;
     trees.push(
       matrix(
         [x, 0, river(x) + (i % 2 ? 1 : -1) * (RIVER_WIDTH / 2 + 0.36)],
