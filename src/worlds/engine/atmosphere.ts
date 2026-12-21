@@ -229,6 +229,11 @@ export function createAtmosphere(
       now.condition = goal.condition;
       now.storm = goal.storm;
       wind.value.set(...now.wind);
+      const { value: gust } = kit.gust;
+      if (gust) {
+        const steady = wind.value.length() || 1;
+        wind.value.multiplyScalar((steady + gust) / steady);
+      }
       wet.value = MathUtils.clamp(now.rain * 1.4, 0, 1);
       veil.cloud = MathUtils.clamp((now.cloud - 0.25) / 0.75, 0, 1);
       veil.gloom = now.rain;

@@ -17,7 +17,7 @@ import {
   type Veil,
 } from "../core/timeOfDay";
 import { createCamera, type Anchor } from "../core/cameraController";
-import type { CityConfig, CityScene } from "../core/types";
+import type { SoundEffect, CityConfig, CityScene } from "../core/types";
 import type { Sky } from "../core/weatherService";
 import { createAirspace } from "./airspace";
 import { createAtmosphere } from "./atmosphere";
@@ -55,6 +55,7 @@ export interface Discovery {
   egg?: string;
   title: string;
   text: string;
+  sound?: SoundEffect;
 }
 
 /** The moment the posters show. The live scene starts here, so they match. */
@@ -140,7 +141,9 @@ export async function createStage(
   const point = new Vector3();
   const { targets } = world;
   const eggOf = (target: Target) =>
-    city.easterEggs.find(({ meshName }) => meshName === target.mesh);
+    city.easterEggs.find(({ id, meshName }) =>
+      target.egg ? id === target.egg : meshName === target.mesh
+    );
 
   const pinSpots = city.pins.map(
     ({ position: [x, y, z] }) => new Vector3(x, world.ground(x, z) + y, z)
@@ -156,12 +159,33 @@ export async function createStage(
     if (egg.requiresWeather && !egg.requiresWeather.includes(condition)) {
       return { title: egg.label, text: "This one waits for other weather." };
     }
+    return {
+      egg: id,
+      title: egg.label,
+      text: egg.note ?? "",
+      sound: egg.sound,
+      ...answer(id, at),
+    };
+  };
+  const answer = (id: string, at: Vector3) => {
     const says = world.runs.get(id)?.({
       time: clockNow,
       at,
       night: night.value,
     });
-    return { egg: id, title: egg.label, text: says ?? egg.note ?? "" };
+    return typeof says === "string" ? { text: says } : says;
+  };
+
+  /** The words in the air right now, and where */
+  const floating = () => {
+    const { float } = world.now;
+    if (!float) return null;
+    const share = (clockNow - float.start) / float.seconds;
+    if (share >= 1) {
+      world.now.float = null;
+      return null;
+    }
+    return { ...project(float.at(point), 8), text: float.text(share) };
   };
 
   const stage = {
@@ -188,8 +212,14 @@ export async function createStage(
       view.aim();
     },
 
-    look: view.look,
-    zoom: view.zoomBy,
+    look(yaw: number, pitch: number) {
+      world.now.ride = null;
+      view.look(yaw, pitch);
+    },
+    zoom(factor: number) {
+      world.now.ride = null;
+      view.zoomBy(factor);
+    },
     depart: view.depart,
     arrive: view.arrive,
     startFrom: view.startFrom,
@@ -200,6 +230,7 @@ export async function createStage(
 
     /** Goes to a pin. Null goes back to the whole city. */
     visit(id: string | null) {
+      world.now.ride = null;
       const index = city.pins.findIndex((pin) => pin.id === id);
       view.flyTo(pinSpots[index] ?? null, city.pins[index]?.cameraOffset);
     },
@@ -249,7 +280,15 @@ export async function createStage(
       const target = targets.find((item) => item.name === name);
       if (!target) return null;
       const egg = eggOf(target);
-      return egg ? run(egg.id, target.hover(new Vector3())) : null;
+      const at = target.hover(new Vector3());
+      if (egg) return run(egg.id, at);
+      const says = answer(target.mesh, at);
+      return says ? { title: target.name, ...says } : null;
+    },
+    /** Finds an easter egg without a click on its object, from a pin */
+    reveal(egg: string): Discovery | null {
+      const target = targets.find((item) => eggOf(item)?.id === egg);
+      return run(egg, target?.hover(new Vector3()) ?? new Vector3());
     },
     /** The station overhead: its orbit lights up and home answers */
     contact(): Discovery | null {
@@ -292,6 +331,14 @@ export async function createStage(
      */
     render(time: number, { seconds = Infinity, flying = time } = {}) {
       clockNow = time;
+      const { ride } = world.now;
+      if (ride) {
+        const over = time > ride.start + ride.seconds;
+        if (over) world.now.ride = null;
+        if (view.isOpen() && !calm) {
+          view.flyTo(over ? null : ride.locate(point), ride.offset);
+        }
+      }
       // Drifts on its own, and starts where the poster stands
       view.update(seconds, Math.sin((flying - POSTER_TIME) * 0.16) * 0.045);
       const ease = 1 - Math.exp(-seconds * 7);
@@ -356,6 +403,7 @@ export async function createStage(
       }),
       pins: pinSpots.map((spot) => project(point.copy(spot), 8)),
       zoom: view.zoom(),
+      float: floating(),
     }),
 
     /** For the checks: what the graphics card holds, and what is in the scene */

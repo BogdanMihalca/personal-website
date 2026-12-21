@@ -1,4 +1,4 @@
-import { photoPin } from "../../core/pins";
+import { coffeePin as coffee, photoPin } from "../../core/pins";
 import type { CityConfig } from "../../core/types";
 
 export const barcelona: CityConfig = {
@@ -49,55 +49,147 @@ export const barcelona: CityConfig = {
       "Collserola",
       [-4.9, 1.5, -13.2]
     ),
+    coffee(
+      "caffeine-bcn",
+      "cafe-raval",
+      "A coffee in the Raval",
+      "El Raval",
+      [-12.6, 0.9, -2.9],
+      "Cortado",
+      "Medium roast, short and strong"
+    ),
+    coffee(
+      "caffeine-bcn",
+      "cafe-born",
+      "A coffee in the Born",
+      "El Born",
+      [-5.3, 0.9, -0.9],
+      "Flat white",
+      "Light roast, fruity"
+    ),
+    coffee(
+      "caffeine-bcn",
+      "cafe-eixample",
+      "A coffee in the Eixample",
+      "L’Eixample",
+      [-1.3, 0.9, -7.7],
+      "Filter coffee",
+      "Light roast, no sugar"
+    ),
+    {
+      id: "peix",
+      category: "trivia",
+      title: "A fish drawn by a computer",
+      neighborhood: "Port Olímpic",
+      position: [5.9, 2, 0.8],
+      summary:
+        "Frank Gehry’s office drew the Peix with aircraft design software. It stood ready for the Olympic summer of 1992.",
+    },
+    {
+      id: "octagons",
+      category: "trivia",
+      title: "Why the corners are cut",
+      neighborhood: "L’Eixample",
+      position: [12.6, 1.3, -6.6],
+      summary:
+        "Ildefons Cerdà planned the blocks in 1859 with chamfered corners, so that trams could turn and every crossing became a small square.",
+    },
+    {
+      id: "bunkers",
+      category: "spot",
+      title: "Bunkers del Carmel",
+      neighborhood: "El Carmel",
+      position: [1.6, 1.1, -13.7],
+      summary:
+        "Anti-aircraft guns stood here in the Civil War. Today people bring a picnic and look at the whole city.",
+    },
   ],
   easterEggs: [
     {
-      id: "a-runner",
+      id: "light-show",
+      label: "Torre Glòries",
+      hint: "The tower knows three shows",
+      meshName: "bcn-torre-glories",
+      sound: "chime",
+    },
+    {
+      id: "10k-run",
       label: "10K",
       hint: "Someone is in a hurry by the sea",
       meshName: "bcn-runner",
+      note: "Off along the promenade, with the palms leaning in. Ten kilometres, sea on one side.",
+      sound: "swoosh",
     },
     {
-      id: "coffee-stop",
+      id: "caffeine-bcn",
       label: "Caffeine",
       hint: "Follow the steam",
-      meshName: "bcn-cafe",
+      meshName: "bcn-cafe-born",
+      note: "Fresh in the Raval, the Born and the Eixample. The coffee pins say what to order.",
+      sound: "steam",
     },
     {
-      id: "cable-car",
+      id: "still-building",
+      label: "Still building",
+      hint: "The crane has been busy for a while",
+      meshName: "bcn-sagrada-familia",
+      note: "The first stone was laid on 19 March 1882. The crane is still moving them.",
+      sound: "bell",
+    },
+    {
+      id: "magic-fountain",
+      label: "Font Màgica",
+      hint: "Water and light below Montjuïc",
+      meshName: "bcn-font-magica",
+      note: "It has danced since the World Exposition of 1929.",
+      requiresNight: true,
+      sound: "splash",
+    },
+    {
+      id: "red-cabin",
       label: "Red cabin",
       hint: "Look up over the port",
       meshName: "bcn-cabin",
+      note: "All aboard. This cable car has crossed the harbour since 1931.",
+      sound: "swoosh",
     },
     {
-      id: "columbus",
-      label: "That way",
-      hint: "He is pointing at something",
-      meshName: "bcn-column",
-    },
-    {
-      id: "el-prat-airport",
-      label: "Boarding",
-      hint: "Head south-west",
-      meshName: "bcn-airport",
+      id: "port-ops",
+      label: "Port shift",
+      hint: "One more container",
+      meshName: "bcn-port",
+      note: "Hoisted, swung and shipped. No Dockerfile was involved.",
+      sound: "horn",
     },
     {
       id: "contact-iss",
       label: "Ground Station",
       hint: "Something passes overhead",
       meshName: "iss-station",
+      note: "Contact. The orbit lights up and the ground station answers.",
+      sound: "chime",
     },
     {
       id: "barrel-roll",
       label: "El Prat takeoff",
       hint: "Tap a departing plane",
       meshName: "air-departure",
+      note: "A full roll over the sea. Please keep your seat belts fastened.",
+      sound: "swoosh",
     },
     {
       id: "bcn-postcard",
       label: "Postcard",
       hint: "Take a picture home",
       meshName: "postcard",
+      note: "Barcelona as it is this minute, stamped with an Eixample block.",
+      sound: "chime",
     },
+  ],
+  soundscape: [
+    { stem: "waves", at: [2, 4], level: 1 },
+    { stem: "waves", at: [-12, 5], level: 0.6 },
+    { stem: "cafe", at: [-9, -2.4], level: 0.7 },
+    { stem: "bells", at: [2, -6], level: 0.4 },
   ],
 };

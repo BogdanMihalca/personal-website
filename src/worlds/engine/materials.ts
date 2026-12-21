@@ -59,6 +59,8 @@ export function createMaterials(
   /** Set by the weather: how wet the ground is, and the wind over the city */
   const wet = { value: 0 };
   const wind = { value: new Vector2() };
+  /** A gust on top of it, for a moment */
+  const gust = { value: 0 };
   /** Where the sunlight comes from */
   const sun = { value: new Vector3(0, 1, 0) };
   const frame = {
@@ -500,6 +502,7 @@ export function createMaterials(
     dress,
     wet,
     wind,
+    gust,
     sun,
     gleam,
     palette,

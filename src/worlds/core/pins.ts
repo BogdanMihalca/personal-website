@@ -28,3 +28,28 @@ export function photoPin(
     ...real,
   };
 }
+
+/**
+ * A place for coffee. It stands in until the real address is known, so it names
+ * a neighbourhood and an order, and no café. Opening it finds the easter egg.
+ */
+export const coffeePin = (
+  egg: string,
+  id: string,
+  title: string,
+  neighborhood: string,
+  position: Vec3,
+  order: string,
+  tip: string,
+  category: "coffee" | "food" = "coffee"
+): WorldPin => ({
+  id,
+  category,
+  title,
+  neighborhood,
+  position,
+  summary: "The real address follows. Until then, this is what to ask for.",
+  placeholder: true,
+  meta: { order, tip },
+  egg,
+});

@@ -4,7 +4,6 @@ import {
   ConeGeometry,
   CylinderGeometry,
   InstancedMesh,
-  SphereGeometry,
   type BufferGeometry,
   type Material,
   type Matrix4,
@@ -21,9 +20,8 @@ import {
 } from "./clay";
 import { buildGround, hasBeach, street } from "./ground";
 import { landmarkShapes } from "./landmarks";
+import { treeShapes, trunk } from "./trees";
 import type { World } from "./world";
-
-const TRUNK = "#8a6a4a";
 
 export interface Monument {
   name?: string;
@@ -144,46 +142,7 @@ export async function buildCity(world: World) {
   await breathe();
 
   // ---- trees: round ones in the city, pines on the hills, palms by the sea
-  const leaves = (shift = 0) =>
-    `#${new Color(palette.tree).offsetHSL(0, 0, shift).getHexString()}`;
-  const ball = (x: number, y: number, z: number, size: number, shift = 0) => ({
-    geometry: new SphereGeometry(size, 10, 8),
-    color: leaves(shift),
-    at: [x, y, z] as [number, number, number],
-  });
-  const trunk = (height: number, radius = 0.025) => ({
-    geometry: new CylinderGeometry(radius * 0.7, radius, height, 6),
-    color: TRUNK,
-    at: [0, height / 2, 0] as [number, number, number],
-  });
-  const round = paint([
-    trunk(0.3),
-    ball(0, 0.4, 0, 0.17),
-    ball(0.09, 0.34, 0.05, 0.12, -0.02),
-    ball(-0.08, 0.36, -0.05, 0.12, 0.02),
-  ]);
-  const pine = paint([
-    trunk(0.3, 0.03),
-    ball(0, 0.42, 0, 0.2),
-    ball(0.16, 0.36, 0.04, 0.15, -0.03),
-    ball(-0.14, 0.37, 0.07, 0.15, 0.02),
-    ball(0.02, 0.37, -0.15, 0.14),
-  ]);
-  const palm = paint([
-    trunk(0.62, 0.028),
-    ...Array.from({ length: 7 }, (_, i) => {
-      const angle = (i / 7) * Math.PI * 2;
-      return {
-        geometry: new ConeGeometry(0.045, 0.36, 5)
-          .scale(1, 1, 0.35)
-          .translate(0, 0.17, 0)
-          .rotateX(1.95),
-        color: leaves(i % 2 ? 0.03 : -0.01),
-        at: [0, 0.63, 0] as [number, number, number],
-        turn: [0, angle, 0] as [number, number, number],
-      };
-    }),
-  ]);
+  const { round, pine, palm } = treeShapes(palette.tree);
 
   const share = phone ? 0.5 : 1;
   const grove = (
@@ -349,12 +308,13 @@ export async function buildCity(world: World) {
     mesh.rotation.y = turn;
     monuments.push({ name, mesh, base, size });
     if (!name) continue;
-    const { quip, label = 3, hover = 1, reach = 1.2 } = landmark;
+    const { quip, label = 3, hover = 1, reach = 1.2, egg } = landmark;
     const ground = Math.max(0, land(...at));
     world.target({
       name,
       quip,
       mesh: id,
+      egg,
       reach,
       label: (into) => into.set(at[0], ground + label, at[1]),
       hover: (into) => into.set(at[0], ground + hover, at[1]),

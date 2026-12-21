@@ -11,7 +11,7 @@ import {
   type Material,
   type Mesh,
 } from "three";
-import type { CityScene, Spot, Vec3 } from "../core/types";
+import type { CityScene, SoundEffect, Spot, Vec3 } from "../core/types";
 import type { Sky } from "../core/weatherService";
 import { createRandom } from "./clay";
 import type { Effects } from "./effects";
@@ -62,12 +62,33 @@ export interface Mover {
   dash: (distance: number, seconds: number) => void;
 }
 
-/** What a click on something sets off. The text it returns goes on the card. */
+/** Words that hang in the air over something for a while */
+export interface Float {
+  /** Changes along the way, from 0 to 1 */
+  text: (share: number) => string;
+  at: (into: Vector3) => Vector3;
+  start: number;
+  seconds: number;
+}
+
+/** The camera goes along with something */
+export interface Ride {
+  locate: (into: Vector3) => Vector3;
+  /** Where the camera is, seen from there */
+  offset: Vec3;
+  start: number;
+  seconds: number;
+}
+
+/**
+ * What a click on something sets off. The text it returns goes on the card. A
+ * thing without an easter egg can have one too, under the name of its object.
+ */
 export type EggRun = (context: {
   time: number;
   at: Vector3;
   night: number;
-}) => string | void;
+}) => string | { text: string; sound?: SoundEffect } | void;
 
 /** Something one can point at and click */
 export interface Target {
@@ -75,6 +96,8 @@ export interface Target {
   quip?: string;
   /** The object in the scene it stands for: easter eggs find it by this */
   mesh: string;
+  /** The easter egg behind it, when several objects share one */
+  egg?: string;
   /** How far around its hover point it can be clicked */
   reach: number;
   /** Where the label stands and where one points at it */
@@ -110,6 +133,11 @@ export function createWorld({
   const updates: ((time: number, real: number) => void)[] = [];
   const targets: Target[] = [];
   const runs = new Map<string, EggRun>();
+  const movers = new Map<string, Mover>();
+  const now: { float: Float | null; ride: Ride | null } = {
+    float: null,
+    ride: null,
+  };
   /** Seconds that do not stand still with reduced motion */
   let real = 0;
 
@@ -319,6 +347,23 @@ export function createWorld({
     target: (target: Target) => void targets.push(target),
     /** What the easter egg with this id does */
     egg: (id: string, run: EggRun) => void runs.set(id, run),
+    /** Lets words hang over something */
+    float(seconds: number, at: Float["at"], text: Float["text"]) {
+      now.float = { seconds, at, text, start: real };
+    },
+    /** Takes the camera along, unless the visitor steers */
+    ride(seconds: number, locate: Ride["locate"], offset: Vec3) {
+      now.ride = { seconds, locate, offset, start: real };
+    },
+    /** A gust that bends the trees and dies down again */
+    gust(seconds: number, strength = 1) {
+      fx.during(seconds, (share) => {
+        kit.gust.value = Math.sin(share * Math.PI) * strength;
+      });
+    },
+    now,
+    /** What moves and has a name, by that of its object */
+    movers,
     mesh: <T extends Mesh = Mesh>(name: string) =>
       root.getObjectByName(name) as T | undefined,
     /** A curve over the ground */

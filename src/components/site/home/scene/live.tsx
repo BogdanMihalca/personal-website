@@ -96,6 +96,8 @@ export interface WorldControls {
   canvas: HTMLCanvasElement;
   light(choice: Choice | number): void;
   weather(choice: WeatherChoice): void;
+  /** Finds the easter egg behind a pin */
+  reveal(egg: string): void;
   /** Flies to a pin, or back to the whole city */
   visit(pin: string | null): void;
   /** The city as it stands now, for the postcard */
@@ -166,6 +168,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const stationLabel = useRef<HTMLSpanElement>(null);
   const landmarkLabel = useRef<HTMLDivElement>(null);
+  const floatLabel = useRef<HTMLSpanElement>(null);
   const landmarkButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const selectLandmark = useRef<(name: string | null) => void>(() => {});
   const clickLandmark = useRef<(name: string) => void>(() => {});
@@ -311,6 +314,13 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
             fits ? above : -above - 14
           );
         } else if (stationLabel.current) hide(stationLabel.current);
+        if (floatLabel.current) {
+          const { float } = anchors;
+          if (float) {
+            floatLabel.current.textContent = float.text;
+            place(floatLabel.current, float, -44);
+          } else hide(floatLabel.current);
+        }
         anchors.targets.forEach((item, index) => {
           const button = landmarkButtons.current[index];
           if (button) {
@@ -632,6 +642,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
           weatherChoice = next;
           applyWeather(reducedMotion);
         },
+        reveal: (egg) => discover(scene.reveal(egg)),
         visit: (pin) => {
           scene.visit(pin);
           redraw();
@@ -766,6 +777,11 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       >
         ISS
       </span>
+      <span
+        ref={floatLabel}
+        aria-hidden
+        className={`${pill} pointer-events-none tabular-nums opacity-0`}
+      />
       <div
         ref={landmarkLabel}
         aria-hidden

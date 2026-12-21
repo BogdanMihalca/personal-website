@@ -79,7 +79,13 @@ export async function createLife(world: World) {
     movers.runner = crowd({
       name: "runner",
       layers: [[person("#e4572e", "#16233b"), materials.life]],
-      path: walk,
+      // Back and forth where one can see them
+      path: curveOf(
+        walkSpots.filter(([x]) => x < 13),
+        land,
+        0.01
+      ),
+      returns: true,
       count: 2,
       speed: 0.62,
       lane: 0.12,
@@ -166,7 +172,7 @@ export async function createLife(world: World) {
       : [
           [4, 4, 8.5, 1],
           [-1, 5.6, 9, 0.8],
-          [10, 2.8, 5, 0.6],
+          [10, 4.4, 5, 0.6],
         ];
   laps.forEach(([x, out, width, depth], i) => {
     const path = new CatmullRomCurve3(
@@ -343,6 +349,7 @@ export async function createLife(world: World) {
     const mover = movers[kind as MoverKind];
     if (!mover) continue;
     mover.mesh.name = info.id;
+    world.movers.set(info.id, mover);
     world.target({
       name: info.name,
       quip: info.quip,

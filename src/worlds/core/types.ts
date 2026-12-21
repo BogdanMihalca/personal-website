@@ -44,6 +44,8 @@ export interface WorldPin {
   /** Stands in until the real photo and story arrive */
   placeholder?: boolean;
   meta?: { order?: string; tip?: string; mapsUrl?: string };
+  /** The easter egg that opening this pin finds */
+  egg?: string;
 }
 
 export interface EasterEggDef {
@@ -136,6 +138,8 @@ export type LandmarkKind =
 export interface Landmark {
   /** The name of its object in the scene, such as bcn-torre-glories. An easter egg finds it by this. */
   id: string;
+  /** The easter egg behind it, when several objects share one */
+  egg?: string;
   /** How far around its hover point it can be clicked. 1.2 by default. */
   reach?: number;
   /** A shape every city has, or one from the pack's own `shapes` */

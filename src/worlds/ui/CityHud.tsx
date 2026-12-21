@@ -100,7 +100,7 @@ export function CityHud(props: CityHudProps) {
 
 function Panel(props: CityHudProps) {
   const { city, controls, weather, notice, onNotice } = props;
-  const { follow, visit, light, weather: setSky } = controls;
+  const { follow, visit, reveal, light, weather: setSky } = controls;
   const root = useRef<HTMLDivElement>(null);
   const pins = useRef(new Map<string, HTMLButtonElement>());
   const glow = useRef<((night: number) => void) | null>(null);
@@ -150,8 +150,10 @@ function Panel(props: CityHudProps) {
       if (id === null && chosen) pins.current.get(chosen)?.focus();
       setChosen(id);
       visit(id);
+      const { egg } = city.pins.find((pin) => pin.id === id) ?? {};
+      if (egg) reveal(egg);
     },
-    [chosen, visit]
+    [chosen, visit, reveal, city]
   );
   const go = (id: string) => {
     setPassport(false);
@@ -487,10 +489,10 @@ function SoundButton({
     };
   }, [on, city, ear]);
   useEffect(() => {
-    if (!notice?.egg) return;
-    const egg = city.easterEggs.find(({ id }) => id === notice.egg);
-    audio.current?.play(egg?.sound ?? "chime");
-  }, [notice, city]);
+    if (!notice) return;
+    const { sound, egg } = notice;
+    if (sound || egg) audio.current?.play(sound ?? "chime");
+  }, [notice]);
   return (
     <button
       type="button"

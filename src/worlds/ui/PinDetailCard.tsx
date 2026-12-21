@@ -75,6 +75,9 @@ export function PinDetailCard({ pin, city, count, onStep, onClose }: Props) {
             {neighborhood}, {city}
             {pin.dateTaken && ` · ${pin.dateTaken}`}
           </span>
+          {placeholder && !photoUrl && (
+            <span className="label text-muted">Placeholder</span>
+          )}
         </p>
         <h3 className="mt-2 text-[22px] leading-tight font-semibold">
           {title}
