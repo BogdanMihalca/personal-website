@@ -7,6 +7,9 @@ import { useEffect, useRef } from "react";
  * list whose rows carry data-preview. It is empty until the first visit, so the
  * pictures cost nothing at rest, and touch screens never see it.
  */
+/** How long the pointer rests on a row before its picture shows */
+const INTENT = 110;
+
 export function RowPreview() {
   const root = useRef<HTMLSpanElement>(null);
 
@@ -16,7 +19,15 @@ export function RowPreview() {
     const image = frame?.querySelector("img");
     const time = frame?.querySelector("b");
     if (!frame || !list || !image || !time) return;
-    if (!matchMedia("(hover: hover) and (width >= 64rem)").matches) return;
+    // Only where it clears the longest titles
+    if (!matchMedia("(hover: hover) and (width >= 80rem)").matches) return;
+
+    // A sweep down the list shows nothing: the pointer has to rest on a row
+    let waiting = 0;
+    const later = (event: Event) => {
+      clearTimeout(waiting);
+      waiting = window.setTimeout(() => show(event), INTENT);
+    };
 
     const show = (event: Event) => {
       const row = (event.target as Element).closest<HTMLElement>(
@@ -37,20 +48,24 @@ export function RowPreview() {
       delete frame.dataset.still;
       if (image.complete && image.naturalWidth) frame.dataset.on = "";
     };
-    const hide = () => delete frame.dataset.on;
+    const hide = () => {
+      clearTimeout(waiting);
+      delete frame.dataset.on;
+    };
     const ready = () => {
       if (list.querySelector("[data-preview]:is(:hover, :focus-within)"))
         frame.dataset.on = "";
     };
 
-    list.addEventListener("pointerover", show);
+    list.addEventListener("pointerover", later);
     list.addEventListener("focusin", show);
     list.addEventListener("pointerleave", hide);
     list.addEventListener("focusout", hide);
     image.addEventListener("load", ready);
     image.addEventListener("error", hide);
     return () => {
-      list.removeEventListener("pointerover", show);
+      clearTimeout(waiting);
+      list.removeEventListener("pointerover", later);
       list.removeEventListener("focusin", show);
       list.removeEventListener("pointerleave", hide);
       list.removeEventListener("focusout", hide);

@@ -4880,7 +4880,8 @@ body:has(.comms) .footer-horizon {
 .row-preview {
   display: none;
 
-  @media (hover: hover) and (width >=64rem) {
+  /* Only where it clears the longest titles, see row-preview.tsx */
+  @media (hover: hover) and (width >=80rem) {
     display: flex;
     position: absolute;
     top: 0;
@@ -4901,6 +4902,11 @@ body:has(.comms) .footer-horizon {
 
       &::after {
         opacity: 0;
+      }
+
+      /* Older covers are loud: a touch of warmth, so they sit with the page */
+      img {
+        filter: saturate(0.86) contrast(0.94) sepia(0.08);
       }
     }
 
