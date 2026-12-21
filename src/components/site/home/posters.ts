@@ -16,19 +16,19 @@ export const posterVars = {
 } as CSSProperties;
 
 /**
- * CSS picks the poster, so the browser would find it late. These preloads match
- * the default theme and only the fitting one is fetched.
+ * CSS picks the poster, so the browser would find it late. The visitor's theme
+ * lives in their browser, so a small script preloads the one poster that will
+ * show: the saved theme, else the system's. [href, media] for each width.
  */
-export const posterPreloads = [
-  { theme: "chalk", scheme: "light" },
-  { theme: "obsidian", scheme: "dark" },
-].flatMap(({ theme, scheme }) => [
-  {
-    href: poster(theme, "phone", "avif"),
-    media: `(prefers-color-scheme: ${scheme}) and (max-width: 719.98px)`,
-  },
-  {
-    href: poster(theme, "desktop", "avif"),
-    media: `(prefers-color-scheme: ${scheme}) and (min-width: 720px)`,
-  },
-]);
+export const posterPreloads = Object.fromEntries(
+  [
+    ["light", "chalk"],
+    ["dark", "obsidian"],
+  ].map(([scheme, theme]) => [
+    scheme,
+    [
+      [poster(theme, "phone", "avif"), "(max-width: 719.98px)"],
+      [poster(theme, "desktop", "avif"), "(min-width: 720px)"],
+    ],
+  ])
+) as Record<"light" | "dark", [href: string, media: string][]>;

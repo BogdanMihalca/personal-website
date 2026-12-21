@@ -4,7 +4,8 @@ import { loadScene } from "@/worlds/core/registry";
 import { home, person } from "@/site.config";
 import { Arrow } from "../arrow";
 import { PassCard } from "./pass-card";
-import { posterPreloads as preloads, posterVars } from "./posters";
+import { PosterPreload } from "./poster-preload";
+import { posterVars } from "./posters";
 import { SceneLoader } from "./scene/loader";
 
 const { pack } = home.scene;
@@ -60,18 +61,7 @@ export async function Hero() {
 
   return (
     <div data-tone="hero" className="overflow-hidden">
-      {pack &&
-        preloads.map(({ href, media }) => (
-          <link
-            key={href}
-            rel="preload"
-            as="image"
-            type="image/avif"
-            fetchPriority="high"
-            href={href}
-            media={media}
-          />
-        ))}
+      {pack && <PosterPreload />}
       <div className="wrap grid-12 pt-6 md:pt-14">
         <h1 className="hero-name col-span-8 text-[60px] leading-[0.9] font-extrabold tracking-[-0.03em] md:text-[136px] md:leading-[0.86]">
           {person.firstName}

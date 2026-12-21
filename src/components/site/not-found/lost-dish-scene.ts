@@ -89,7 +89,7 @@ export function mountLostDish(
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.06;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -438,7 +438,10 @@ export function mountLostDish(
     starPositions[i * 3 + 2] = -2.0 - (i % 4) * 0.5;
   }
   const starsGeo = new THREE.BufferGeometry();
-  starsGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+  starsGeo.setAttribute(
+    "position",
+    new THREE.BufferAttribute(starPositions, 3)
+  );
   const matStars = new THREE.PointsMaterial({
     color: 0xeae7de,
     size: 0.055,
@@ -527,7 +530,11 @@ export function mountLostDish(
         const dy = event.clientY - lastPointer.y;
         draggedDistance += Math.hypot(dx, dy);
         targetYaw += dx * 0.012;
-        targetTilt = THREE.MathUtils.clamp(targetTilt + dy * 0.005, -0.22, 0.34);
+        targetTilt = THREE.MathUtils.clamp(
+          targetTilt + dy * 0.005,
+          -0.22,
+          0.34
+        );
         lastPointer = { x: event.clientX, y: event.clientY };
         if (reducedMotion) renderOnce();
         return;
