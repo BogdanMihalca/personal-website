@@ -18,7 +18,7 @@ type BustAnim =
 
 const DEFAULT_PHOTO = {
   src: "/images/bogdan-portrait.jpg",
-  alt: "Bogdan Mihalca smiling outdoors in Barcelona",
+  alt: "Bogdan Mihalca smiling outdoors",
 };
 
 const COOLDOWN_MS = 3400;
@@ -388,7 +388,10 @@ export function InteractivePortrait({
   const isMeltdown = anim === "meltdown-4" || anim === "meltdown-5";
   const isHeated = isMeltdown || anim === "poke-3";
   const toggleLabel =
-    mode === "clay" ? "Reveal real photo" : "Switch to interactive clay bust";
+    // Starts with the word on the button, so voice control finds it
+    mode === "clay"
+      ? "IRL: reveal the real photo"
+      : "Clay: switch to the interactive clay bust";
 
   const clayIsInitialLcp = priority && defaultMode === "clay";
   const photoIsInitialLcp = priority && defaultMode === "photo";
@@ -451,7 +454,7 @@ export function InteractivePortrait({
           </div>
         </div>
 
-        {/* Layer B: Real Barcelona Portrait with GPU Circular Iris Wipe */}
+        {/* Layer B: Real portrait with GPU Circular Iris Wipe */}
         <div className="photo-layer" aria-hidden={mode === "clay" || undefined}>
           <Image
             src={photoSrc}

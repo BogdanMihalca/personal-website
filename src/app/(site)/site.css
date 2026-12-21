@@ -947,7 +947,7 @@ main {
   }
 }
 
-/* Bogdan's dual-layer 2.5D clay bust + real Barcelona photo portrait */
+/* Bogdan's dual-layer 2.5D clay bust + real photo portrait */
 .portrait-frame {
   --night-elev: #0d2031;
   --night-text: #eae7de;
@@ -1191,7 +1191,7 @@ main {
   animation-delay: 540ms;
 }
 
-/* Real Barcelona photo reveal layer via GPU circular iris clip-path */
+/* Real photo reveal layer via GPU circular iris clip-path */
 .photo-layer {
   position: absolute;
   inset: 0;

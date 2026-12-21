@@ -426,7 +426,7 @@ function mast(clay: Clay): Model {
   };
 }
 
-/** About: a globe with the way from Oradea to Barcelona */
+/** About: a globe with the way from the first city to the home city */
 function globe(clay: Clay): Model {
   const group = new Group();
   const R = 0.72;

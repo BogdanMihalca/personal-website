@@ -1,4 +1,4 @@
-import { person } from "@/site.config";
+import { home, person } from "@/site.config";
 
 const art = String.raw`
         .            *                 .
@@ -18,7 +18,7 @@ console.log(
   `%c${art}%c
 Hello, Bună, Hola.
 
-I'm ${person.firstName}. I build web things in Barcelona, and this site is
+I'm ${person.firstName}. I build web things in ${home.city}, and this site is
 one of them: Next.js, React, three.js and a Postgres database. The ISS
 up there is the real one, by the way. It moves when it does.
 

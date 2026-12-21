@@ -28,7 +28,7 @@ export const person = {
   /** A file in public/, about 800 x 1000 px. Null: a frame says it is missing. */
   portrait: {
     src: "/images/bogdan-portrait.jpg",
-    alt: "Bogdan Mihalca smiling outdoors in Barcelona",
+    alt: "Bogdan Mihalca smiling outdoors",
     width: 896,
     height: 1120,
   },
