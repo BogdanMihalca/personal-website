@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import { notFound } from "next/navigation";
-import { ArchitectureDiagram } from "@/components/site/architecture-diagram";
+import { Architecture } from "@/components/site/architecture";
 import { Arrow } from "@/components/site/arrow";
 import { demos } from "@/components/site/demos";
 import { PageHeader, Section } from "@/components/site/page-header";
@@ -43,7 +44,10 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
     : ["Client work, name kept private"];
 
   return (
-    <article>
+    <article
+      className="work-detail"
+      style={{ "--project": item.color ?? "var(--sea)" } as CSSProperties}
+    >
       <Breadcrumbs
         trail={[
           ["Work", "/work"],
@@ -148,7 +152,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
 
       {item.architecture && (
         <Section title="Architecture">
-          <ArchitectureDiagram {...item.architecture} />
+          <Architecture slug={item.slug} architecture={item.architecture} />
         </Section>
       )}
 
