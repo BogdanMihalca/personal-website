@@ -696,7 +696,7 @@ export function InteractivePortrait({
             loading={
               photoIsInitialLcp
                 ? undefined
-                : defaultMode === "photo" || warmAltAssets
+                : warmAltAssets
                   ? "eager"
                   : "lazy"
             }
