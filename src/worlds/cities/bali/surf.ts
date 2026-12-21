@@ -15,6 +15,12 @@ const WEST = -17.5;
 const EAST = 24;
 const NEAR = 0.25;
 const FAR = 5.2;
+/** Clicks until the sea is at its wildest, and seconds until it calms down */
+const PEAK = 4;
+const STIRRED = 8;
+/** Seconds a wipeout is in the air, and until one has paddled back */
+const AIR = 0.75;
+const BACK = 4.5;
 /** Where a set starts and where it runs out */
 const SET = { from: 4.7, to: 0.9 };
 
@@ -104,7 +110,7 @@ export function surf(world: World) {
   );
   kit.own.push(material);
   const water = kit.add(root, geometry, material, [0, 0, 0], false);
-  water.name = "dps-surf";
+  water.name = "dps-swell-waves";
   water.renderOrder = -1;
   water.frustumCulled = false;
 
@@ -118,13 +124,31 @@ export function surf(world: World) {
   const dummy = new Object3D();
   const spots = homes.map(() => new Vector3());
   const GAP = (Math.PI * 2) / CREST;
+  /** Every click makes the sea a little wilder, for a while */
+  const stirred = { clicks: 0, until: 0, power: 0 };
+  let now = 0;
+  const stir = () => {
+    stirred.clicks = Math.min(PEAK, stirred.clicks + 1);
+    stirred.until = now + STIRRED;
+  };
+  /** The one who falls: a jump, a splash, then the long way back out */
+  const fall = { who: -1, start: 0, rests: 0, splashed: false };
+  const fell = new Vector3();
   let last: number | null = null;
-  each((time) => {
+  each((time, real) => {
+    now = real;
+    if (real > stirred.until) stirred.clicks = 0;
+    stirred.power = MathUtils.lerp(
+      stirred.power,
+      stirred.clicks / PEAK,
+      stirred.clicks ? 0.05 : 0.02
+    );
+    const { power } = stirred;
     const strong = Math.min(1.2, Math.hypot(...sky.wind));
-    uniforms.uSwell.value = 0.2 + strong * 0.42;
+    uniforms.uSwell.value = 0.2 + strong * 0.42 + power * 0.62;
     const step = last === null ? 0 : Math.max(0, Math.min(0.1, time - last));
     last = time;
-    uniforms.uPhase.value += step * (0.75 + strong * 0.9);
+    uniforms.uPhase.value += step * (0.75 + strong * 0.9 + power * 1.1);
     const set = uniforms.uSet.value;
     homes.forEach((home, i) => {
       const line =
@@ -143,7 +167,7 @@ export function surf(world: World) {
           MathUtils.smoothstep(away, 0.3, 1.2) *
           (1 - MathUtils.smoothstep(away, 3.5, 4.9))
         : 0;
-      let lean = rides ? Math.sin(time * 1.8 + i) * 0.28 : 0;
+      let lean = rides ? Math.sin(time * 1.8 + i) * (0.28 + power * 0.4) : 0;
       let turn = rides ? Math.PI - 0.75 : 0.1;
       if (set > 0.01) {
         // Everybody takes the same wave, one behind the other
@@ -170,11 +194,104 @@ export function surf(world: World) {
       dummy.position.set(x, -0.1 + high, coast(x) + away - high * 0.55);
       dummy.rotation.set(rides ? -0.12 : 0, turn, lean);
       dummy.scale.setScalar(1.7);
+      const falls = power > 0.8 && set < 0.01 && fall.who < 0;
+      if (falls && real > fall.rests && share > 0.15 && share < 0.5) {
+        Object.assign(fall, { who: i, start: real, splashed: false });
+        fell.copy(dummy.position);
+      }
+      if (fall.who === i) wipeOut(real - fall.start, i);
       dummy.updateMatrix();
       riders.setMatrixAt(i, dummy.matrix);
       spots[i].copy(dummy.position);
     });
     riders.instanceMatrix.needsUpdate = true;
+  });
+
+  function wipeOut(age: number, i: number) {
+    const x = fell.x;
+    if (age < AIR) {
+      const t = age / AIR;
+      dummy.position.set(
+        x + t * 0.35,
+        fell.y + Math.sin(t * Math.PI) * 0.75 - t * fell.y,
+        fell.z + t * 0.3
+      );
+      dummy.rotation.set(t * 9, t * 5, t * 3);
+      return;
+    }
+    if (!fall.splashed) {
+      fall.splashed = true;
+      const at = new Vector3(x + 0.35, -0.05, fell.z + 0.3);
+      fx.burst({
+        at,
+        count: 34,
+        colors: ["#ffffff", "#e3f7f6"],
+        up: 1.7,
+        out: 0.9,
+        gravity: 3.4,
+        life: 1.1,
+        size: 0.1,
+        spread: 0.12,
+      });
+      // The puff of a cartoon
+      fx.burst({
+        at: at.clone().setY(0.15),
+        count: 12,
+        colors: ["#ffffff"],
+        up: 0.35,
+        out: 0.7,
+        life: 1.3,
+        size: 0.2,
+        spread: 0.1,
+      });
+      fx.ring({ at, radius: 1.4, count: 2, life: 1.8 });
+    }
+    // Under for a moment, then flat on the board and out again
+    const out = (age - AIR) / BACK;
+    if (out >= 1) {
+      Object.assign(fall, { who: -1, rests: now + 3 });
+      return;
+    }
+    const line = MathUtils.smoothstep(out, 0.75, 1);
+    const home = dummy.position.clone();
+    const { x: lean, y: turn, z: roll } = dummy.rotation;
+    const away = MathUtils.lerp(
+      fell.z + 0.3 - coast(x),
+      4.1,
+      MathUtils.smoothstep(out, 0.12, 0.8)
+    );
+    dummy.position.set(
+      x + 0.35,
+      -0.1 +
+        Math.sin(now * 5 + i) * 0.03 -
+        0.5 * (1 - MathUtils.smoothstep(out, 0, 0.16)),
+      coast(x) + away
+    );
+    dummy.position.lerp(home, line);
+    dummy.rotation.set(
+      lean * line,
+      MathUtils.lerp(0.1, turn, line),
+      Math.sin(now * 6) * 0.18 * (1 - line) + roll * line
+    );
+  }
+
+  world.patch({
+    holds: (x, z) =>
+      x > -15.5 && x < 23 && z - coast(x) > 0.15 && z - coast(x) < FAR,
+    poke(at) {
+      stir();
+      fx.ring({ at: at.setY(0.02), radius: 0.9, count: 2, life: 1.6 });
+      fx.burst({
+        at,
+        count: 8,
+        colors: ["#ffffff", "#dff5f3"],
+        up: 0.8,
+        out: 0.4,
+        gravity: 2.8,
+        life: 0.8,
+        size: 0.06,
+      });
+    },
   });
 
   target({
@@ -186,6 +303,7 @@ export function surf(world: World) {
     hover: (into) => into.copy(spots[1]).setY(0.1),
   });
   egg("surf-set", () => {
+    stir();
     uniforms.uSetX.value = 0;
     fx.during(
       11,

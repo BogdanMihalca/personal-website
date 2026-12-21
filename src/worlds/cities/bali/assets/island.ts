@@ -79,7 +79,11 @@ export function villas(world: World) {
     const z = -7 + random() * 8.6;
     const thick = Math.sin(x * 0.9 + z * 0.7) + Math.sin(z * 1.6 - x * 0.4);
     if (thick < -0.5 || !isFree(x, z) || land(x, z) > 0.3) continue;
-    const into = random() > 0.36 ? palms : bushes;
+    // Right at the lane only palms: a bush would hide the road from the scooter
+    const byTheLane = lanes.some(
+      (point) => Math.hypot(point.x - x, point.z - z) < 0.85
+    );
+    const into = random() > 0.36 || byTheLane ? palms : bushes;
     into.push(
       matrix(
         [x, Math.max(0, land(x, z)), z],

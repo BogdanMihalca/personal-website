@@ -1,8 +1,15 @@
-import { CatmullRomCurve3, CylinderGeometry, Vector3 } from "three";
+import { CatmullRomCurve3, CylinderGeometry, MathUtils, Vector3 } from "three";
 import { paint } from "../../engine/clay";
+import {
+  drift,
+  shimmer,
+  shimmerMaterial,
+  voyage,
+  type Drifter,
+} from "../../engine/drift";
 import { car, fan, longtail, person, tuktuk } from "../../engine/shapes";
 import type { World } from "../../engine/world";
-import { barge, pier, skyCar } from "./assets/landmarks";
+import { barge, krathong, pier, skyCar } from "./assets/landmarks";
 import {
   downtown,
   nightMarket,
@@ -39,6 +46,7 @@ export async function build(world: World) {
   skytrain(world);
   tukTuks(world);
   boats(world);
+  krathongs(world);
   overTheBridge(world);
   await world.breathe();
   pixels(world);
@@ -349,6 +357,57 @@ function boats(world: World) {
         spread: 0.08,
       });
     });
+  });
+}
+
+/** After dark a click sets a lotus with a candle on the river, as at Loi Krathong */
+function krathongs(world: World) {
+  const { kit, fx, target, egg } = world;
+  const lights = world.pool<Drifter>({
+    name: "bkk-krathong-pool",
+    layers: [
+      [krathong(), kit.materials.life],
+      [
+        shimmer(0.55, "#ff9a3c", 0.34).translate(0, 0.035, 0),
+        shimmerMaterial(kit),
+      ],
+    ],
+    most: 20,
+    step: (item, { data, age }) => drift(item, river, data, age, 1.5),
+  });
+  const float = (at: { x: number; z: number }) => {
+    const { x } = at;
+    const off = MathUtils.clamp(at.z - river(x), -1.15, 1.15);
+    const light = { x, off, speed: 0.5, phase: Math.random() * 7 };
+    lights.spawn(light, voyage(light));
+    fx.ring({
+      at: new Vector3(x, -0.1, river(x) + off),
+      color: "#ffcf8a",
+      radius: 0.6,
+      count: 2,
+      life: 1.8,
+    });
+  };
+  world.patch({
+    holds: (x, z, night) =>
+      night > 0.45 &&
+      x > -28 &&
+      x < 20 &&
+      Math.abs(z - river(x)) < RIVER_WIDTH / 2 - 0.1,
+    poke: float,
+  });
+  const x = -4.6;
+  target({
+    name: "Chao Phraya",
+    quip: "After dark it carries your lights away.",
+    mesh: "bkk-krathong-pool",
+    reach: 0.8,
+    label: (into) => into.set(x, 0.7, river(x)),
+    hover: (into) => into.set(x, -0.05, river(x)),
+  });
+  egg("bkk-krathong-pool", ({ at, night }) => {
+    if (night <= 0.45) return "Come back after dark and set a light on it.";
+    float({ x: at.x, z: at.z + (Math.random() - 0.5) * 1.6 });
   });
 }
 

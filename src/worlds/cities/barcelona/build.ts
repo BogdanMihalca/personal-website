@@ -1,6 +1,8 @@
 import { Group, MathUtils, Vector3 } from "three";
 import type { World } from "../../engine/world";
 import { craneJib, craneLoad, craneMast, hoistedBox } from "./assets/landmarks";
+import { coffeeRoute } from "./coffee-route";
+import { fireworks } from "./fireworks";
 import { alongDiagonal, ciutadella, oldTown } from "./assets/quarters";
 
 const smooth = (t: number) => MathUtils.smoothstep(t, 0, 1);
@@ -16,8 +18,9 @@ export async function build(world: World) {
   sagradaCrane(world);
   fountain(world);
   harbour(world);
-  promenade(world);
+  promenade(world, fireworks(world));
   coffee(world);
+  coffeeRoute(world);
   rides(world);
 }
 
@@ -283,8 +286,8 @@ function harbour(world: World) {
 }
 
 /** A runner gets a clock, a distance and a tailwind */
-function promenade(world: World) {
-  const { target, egg, gust, float, targets, scene, movers } = world;
+function promenade(world: World, launch: ReturnType<typeof fireworks>) {
+  const { target, egg, gust, float, targets, scene, movers, kit } = world;
   target({
     name: "Barceloneta",
     quip: "Flat, by the sea, and always somebody running.",
@@ -294,7 +297,8 @@ function promenade(world: World) {
     label: (into) => into.set(-1.2, 1, scene.coast(-1.2) - 1.3),
     hover: (into) => into.set(-1.2, 0.2, scene.coast(-1.2) - 1.3),
   });
-  egg("10k-run", () => {
+  egg("10k-run", ({ at }) => {
+    if (kit.night.value > 0.45) launch(at);
     const runner = targets.find(({ mesh }) => mesh === "bcn-runner");
     if (!runner) return;
     gust(12, 0.8);

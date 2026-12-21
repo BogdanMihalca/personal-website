@@ -2271,7 +2271,9 @@ html[data-world-open] {
   }
 
   @media (width < 45rem) {
-    bottom: calc(var(--gap) + 64px);
+    /* Under the name of the city: the cards and the ride pill need the foot */
+    top: calc(var(--gap) + 188px);
+    bottom: auto;
   }
 }
 

@@ -676,7 +676,10 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
           scene.setLight(lightOf(hour, here), true);
           redraw();
         },
-        filter: scene.setFilter,
+        filter(name) {
+          scene.setFilter(name);
+          resume();
+        },
         leaveRide() {
           scene.leave();
           redraw();

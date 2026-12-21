@@ -9,6 +9,7 @@ import {
 } from "three";
 import type { World } from "../../engine/world";
 import { matrix, paint } from "../../engine/clay";
+import { drift, voyage, type Drifter } from "../../engine/drift";
 import { treeShapes } from "../../engine/trees";
 import { person } from "../../engine/shapes";
 import {
@@ -26,7 +27,9 @@ import {
   kayak,
   MOON,
   moonBall,
+  paperBoat,
   toadstool,
+  toyDuck,
   tramCar,
 } from "./assets/landmarks";
 import { describeMoon, moonPhase } from "./moon";
@@ -524,7 +527,9 @@ function onTheRiver(world: World) {
     label: (into) => ducks.locate(into).setY(0.6),
     hover: ducks.locate,
   });
-  egg("river-ducks", () => {
+  const launch = paperBoats(world);
+  egg("river-ducks", ({ at }) => {
+    launch(at);
     ducks.dash(7, 6);
     kayaks.dash(9, 6);
     const x = BRIDGE.walkers;
@@ -549,6 +554,39 @@ function onTheRiver(world: World) {
       over: 1.2,
     });
   });
+}
+
+/** A click on the river folds a paper boat. Now and then it is a toy duck. */
+function paperBoats(world: World) {
+  const { kit, fx } = world;
+  const boats = world.pool<Drifter>({
+    name: "omr-paper-boats",
+    kinds: true,
+    layers: [
+      [paperBoat(), kit.materials.life],
+      [toyDuck(), kit.materials.life],
+    ],
+    most: 12,
+    step: (item, { data, age }) => drift(item, river, data, age, 1.7),
+  });
+  const launch = (at: { x: number; z: number }) => {
+    const { x } = at;
+    const off = MathUtils.clamp(at.z - river(x), -0.6, 0.6);
+    // The Crișul Repede flows west, to Hungary
+    const boat = { x, off, speed: -0.85, phase: Math.random() * 7 };
+    boats.spawn(boat, voyage(boat), { kind: Math.random() < 0.2 ? 1 : 0 });
+    fx.ring({
+      at: new Vector3(x, -0.1, river(x) + off),
+      radius: 0.5,
+      count: 2,
+      life: 1.6,
+    });
+  };
+  world.patch({
+    holds: (x, z) => x > -28 && x < 21 && Math.abs(z - river(x)) < 0.95,
+    poke: launch,
+  });
+  return launch;
 }
 
 function coffee({ fx, egg, scene, ground }: World) {

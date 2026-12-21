@@ -837,3 +837,36 @@ export const cart = () =>
       lamp: 4,
     },
   ]);
+
+/** Banana leaves folded into a lotus, with flowers and a candle */
+export const krathong = () =>
+  paint([
+    {
+      geometry: new CylinderGeometry(0.1, 0.075, 0.04, 14),
+      color: "#3f7d43",
+      at: [0, 0.02, 0],
+      lamp: 0.25,
+    },
+    ...Array.from({ length: 8 }, (_, i): Part => {
+      const angle = (i / 8) * Math.PI * 2;
+      return {
+        geometry: new ConeGeometry(0.036, 0.09, 5).rotateX(0.55),
+        color: i % 2 ? "#ff9fc4" : "#ffc4d9",
+        at: [Math.sin(angle) * 0.075, 0.07, Math.cos(angle) * 0.075],
+        turn: [0, angle, 0],
+        lamp: 0.9,
+      };
+    }),
+    {
+      geometry: new CylinderGeometry(0.013, 0.013, 0.09, 6),
+      color: "#fff3d0",
+      at: [0, 0.085, 0],
+      lamp: 1.2,
+    },
+    {
+      geometry: new SphereGeometry(0.024, 8, 6).scale(1, 1.7, 1),
+      color: "#ffb03a",
+      at: [0, 0.16, 0],
+      lamp: 3,
+    },
+  ]);

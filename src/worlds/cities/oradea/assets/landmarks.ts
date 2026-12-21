@@ -1003,6 +1003,49 @@ export const duck = () =>
     },
   ]);
 
+/** Folded from one sheet: a hull with a peak in the middle */
+export const paperBoat = () =>
+  paint([
+    {
+      geometry: new CylinderGeometry(0.1, 0.05, 0.07, 4)
+        .rotateY(Math.PI / 4)
+        .scale(0.62, 1, 1.75),
+      color: "#fdfcf7",
+      at: [0, 0.035, 0],
+      lamp: 0.35,
+    },
+    {
+      geometry: new ConeGeometry(0.085, 0.13, 4)
+        .rotateY(Math.PI / 4)
+        .scale(0.35, 1, 1.15),
+      color: "#f1f3f4",
+      at: [0, 0.115, 0],
+      lamp: 0.35,
+    },
+  ]);
+
+/** The yellow one from the bathtub */
+export const toyDuck = () =>
+  paint([
+    {
+      geometry: new SphereGeometry(0.085, 10, 8).scale(0.85, 0.68, 1.15),
+      color: "#ffd02e",
+      at: [0, 0.045, 0],
+      lamp: 0.3,
+    },
+    {
+      geometry: new SphereGeometry(0.052, 10, 8),
+      color: "#ffd02e",
+      at: [0, 0.13, 0.05],
+      lamp: 0.3,
+    },
+    {
+      geometry: new ConeGeometry(0.024, 0.045, 6).rotateX(Math.PI / 2),
+      color: "#f07d1a",
+      at: [0, 0.125, 0.11],
+    },
+  ]);
+
 export const kayak = () =>
   paint([
     {

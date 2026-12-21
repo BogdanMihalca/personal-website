@@ -17,6 +17,8 @@ export interface PoolOptions<T> {
   most: number;
   /** The layers are different shapes, and each toy has one of them */
   kinds?: boolean;
+  /** Each spawn brings its own colours */
+  colored?: boolean;
   /** Copies of the shape that belong to each of them, like sparks */
   per?: number;
   /** Puts copy `k` where it belongs. `share` goes from 0 to 1. */
@@ -29,13 +31,15 @@ export interface PoolOptions<T> {
 /** Things a visitor can make as many of as they like: a ring buffer of them. */
 export function createPool<T>(
   parent: Object3D,
-  { name, layers, most, per = 1, kinds = false, step }: PoolOptions<T>
+  { name, layers, most, per = 1, kinds = false, colored, step }: PoolOptions<T>
 ) {
   const [mesh, ...others] = layers.map(([geometry, material], i) => {
     const layer = new InstancedMesh(geometry, material, most * per);
     layer.name = i ? `${name}-${i}` : name;
     layer.frustumCulled = false;
     layer.visible = false;
+    // From the start, or the first one would have to wait for a new shader
+    if (colored) layer.setColorAt(0, new Color());
     parent.add(layer);
     return layer;
   });
