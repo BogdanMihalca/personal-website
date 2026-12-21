@@ -58,12 +58,27 @@ const sounds: Record<string, (at: number) => void> = {
   },
   /** A key of the console */
   key: (at) => rustle(at, 1500, 0.16, 0.035),
+  /** A small camera iris shutter */
+  shutter: (at) => {
+    rustle(at, 4200, 0.13, 0.022);
+    rustle(at + 0.03, 1750, 0.11, 0.028);
+  },
 };
 
 function play(name: string) {
   context ??= new AudioContext();
   void context.resume();
   sounds[name]?.(context.currentTime + 0.01);
+}
+
+/** Plays a named foley cue only when the visitor turned Sounds on. */
+export function playIfEnabled(name: keyof typeof sounds) {
+  try {
+    if (localStorage.getItem("sound") !== "on") return;
+  } catch {
+    return;
+  }
+  play(name);
 }
 
 /** Only real presses count, so the demos never make a sound by themselves */

@@ -688,51 +688,56 @@ main {
   }
 }
 
-/* Bogdan's portrait in a Ground Station architectural matte frame */
+/* Bogdan's dual-layer 2.5D clay bust + real Barcelona photo portrait */
 .portrait-frame {
+  --night-elev: #0d2031;
+  --night-text: #eae7de;
+  --live: var(--accent);
+  --bust-shadow: light-dark(rgb(22 35 59 / 0.24), rgb(2 8 15 / 0.72));
+
   position: relative;
-  padding: 7px;
-  border: 1px solid color-mix(in oklab, var(--ink) 16%, var(--sea) 12%);
+  padding: 6px;
+  border: 1px solid
+    light-dark(
+      color-mix(in oklab, var(--ink) 15%, var(--sea) 10%),
+      rgb(234 231 222 / 0.14)
+    );
   border-radius: 18px;
-  background: var(--tone-frame);
+  background: light-dark(#faf5e9, var(--night-elev));
   box-shadow:
     inset 0 1px light-dark(rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.06)),
     0 1px 2px rgb(7 21 33 / 0.07),
-    0 16px 34px -18px light-dark(rgb(22 35 59 / 0.24), rgb(0 0 0 / 0.55));
-  touch-action: pan-y;
+    0 16px 34px -18px light-dark(rgb(22 35 59 / 0.24), rgb(0 0 0 / 0.68));
   user-select: none;
   -webkit-user-select: none;
 
   @media (hover: hover) and (pointer: fine) {
     transition:
-      border-color 280ms var(--ease-out),
-      box-shadow 320ms var(--ease-out);
+      border-color 260ms var(--ease-out),
+      box-shadow 300ms var(--ease-out);
 
     &:hover {
-      border-color: color-mix(in oklab, var(--ink) 26%, var(--sea) 20%);
-      box-shadow:
-        inset 0 1px light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.08)),
-        0 2px 4px rgb(7 21 33 / 0.08),
-        0 20px 40px -16px light-dark(rgb(22 35 59 / 0.3), rgb(0 0 0 / 0.65));
+      border-color: light-dark(
+        color-mix(in oklab, var(--ink) 26%, var(--sea) 18%),
+        rgb(234 231 222 / 0.24)
+      );
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      transform: perspective(900px) rotateX(var(--rx, 0deg))
-        rotateY(var(--ry, 0deg));
-      transition:
-        transform 540ms var(--spring),
-        border-color 280ms var(--ease-out),
-        box-shadow 320ms var(--ease-out);
-
-      &:hover {
-        will-change: transform;
-      }
-
-      &[data-tilt="active"] {
+      &[data-mode="photo"] {
+        transform: perspective(900px) rotateX(var(--photo-rx, 0deg))
+          rotateY(var(--photo-ry, 0deg));
         transition:
-          transform 180ms var(--ease-out),
-          border-color 280ms var(--ease-out),
-          box-shadow 320ms var(--ease-out);
+          transform 520ms var(--spring),
+          border-color 260ms var(--ease-out),
+          box-shadow 300ms var(--ease-out);
+
+        &[data-photo-tilt="active"] {
+          transition:
+            transform 180ms var(--ease-out),
+            border-color 260ms var(--ease-out),
+            box-shadow 300ms var(--ease-out);
+        }
       }
     }
   }
@@ -743,39 +748,521 @@ main {
   aspect-ratio: 4 / 5;
   width: 100%;
   overflow: hidden;
-  border-radius: 11px;
-  background: color-mix(in oklab, var(--sea) 12%, var(--surface));
+  border-radius: 12px;
+  background: light-dark(#f4ecdc, #0a1926);
 
   &::after {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 14;
     border-radius: inherit;
     box-shadow: inset 0 0 0 1px
-      light-dark(rgb(22 35 59 / 0.08), rgb(255 255 255 / 0.07));
+      light-dark(rgb(22 35 59 / 0.08), rgb(255 255 255 / 0.08));
     pointer-events: none;
   }
 }
 
-.portrait-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.portrait-canvas {
+.clay-stage {
   position: absolute;
   inset: 0;
+  background: light-dark(
+    radial-gradient(
+      circle at 50% 42%,
+      rgb(217 164 65 / 0.24) 0%,
+      rgb(243 233 212 / 0.78) 54%,
+      #f2e8d5 100%
+    ),
+    linear-gradient(180deg, #10263a 0%, #091724 100%)
+  );
+}
+
+/* Soft backlight rim-halo so the matte-black clay jacket separates cleanly in Obsidian dark mode */
+.clay-halo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: light-dark(
+    radial-gradient(
+      ellipse 70% 56% at 50% 56%,
+      rgb(255 252 244 / 0.85) 0%,
+      rgb(217 164 65 / 0.16) 52%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 74% 60% at 50% 58%,
+      rgb(122 186 226 / 0.34) 0%,
+      rgb(217 164 65 / 0.14) 48%,
+      transparent 78%
+    )
+  );
+}
+
+/* Warm reddish ambient heat behind head during angry P0 flash & meltdown */
+.clay-heat {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms var(--ease-out);
+  background: radial-gradient(
+    circle at 50% 38%,
+    light-dark(rgb(212 58 47 / 0.3), rgb(240 82 70 / 0.42)) 0%,
+    transparent 64%
+  );
+}
+
+.clay-stage[data-heated] .clay-heat {
+  opacity: 1;
+}
+
+.clay-tilt {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 14px 20px var(--bust-shadow));
+}
+
+.clay-motion {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 82%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[data-anim="poke-1"] {
+      animation: bust-recoil 240ms var(--spring);
+    }
+
+    &[data-anim="poke-2"] {
+      animation: bust-shake-sm 300ms var(--ease-out);
+    }
+
+    &[data-anim="poke-3"] {
+      animation: bust-shake-md 600ms var(--ease-out);
+    }
+
+    &[data-anim="meltdown-4"] {
+      animation: bust-vibrate-a 150ms linear infinite;
+    }
+
+    &[data-anim="meltdown-5"] {
+      animation:
+        bust-jolt 200ms var(--ease-out),
+        bust-vibrate-b 130ms linear 200ms infinite;
+    }
+
+    &[data-anim="exhale"] {
+      animation: bust-exhale 350ms var(--spring);
+    }
+  }
+}
+
+.clay-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 82%;
+  scale: 1.12;
+  transform-origin: 50% 82%;
+  opacity: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 70ms linear;
+
+  &[data-active] {
+    opacity: 1;
+  }
+}
+
+/* 4 pure-CSS matte-clay SVG steam puffs rising from both ears during Pokes 4-5 */
+.clay-steam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+.steam-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.steam-puff {
+  position: absolute;
+  width: 13%;
+  height: auto;
+  opacity: 0;
+  filter: drop-shadow(0 2px 4px rgb(7 21 33 / 0.18));
+  animation: clay-steam-rise 1.05s ease-out infinite;
+}
+
+.steam-puff-0 {
+  top: 34%;
+  left: 14%;
+  animation-delay: 0ms;
+}
+
+.steam-puff-1 {
+  top: 39%;
+  left: 19%;
+  width: 10.5%;
+  animation-delay: 380ms;
+}
+
+.steam-puff-2 {
+  top: 34%;
+  right: 14%;
+  transform: scaleX(-1);
+  animation-name: clay-steam-rise-mirror;
+  animation-delay: 160ms;
+}
+
+.steam-puff-3 {
+  top: 39%;
+  right: 19%;
+  width: 10.5%;
+  transform: scaleX(-1);
+  animation-name: clay-steam-rise-mirror;
+  animation-delay: 540ms;
+}
+
+/* Real Barcelona photo reveal layer via GPU circular iris clip-path */
+.photo-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  clip-path: circle(0% at 88% 92%);
+  pointer-events: none;
+  transition: clip-path 520ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  @media (prefers-reduced-motion: reduce) {
+    clip-path: none !important;
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+  }
+}
+
+.portrait-frame[data-mode="photo"] .photo-layer {
+  clip-path: circle(150% at 88% 92%);
+  pointer-events: auto;
+
+  @media (prefers-reduced-motion: reduce) {
+    opacity: 1;
+  }
+}
+
+.portrait-real-img {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Primary interactive surface trigger button (sibling to .portrait-toggle) */
+.portrait-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
   display: block;
   width: 100%;
   height: 100%;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 320ms var(--ease-out);
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
 
-  &[data-ready="true"] {
+  &:focus-visible {
+    outline: 2px solid var(--live);
+    outline-offset: -3px;
+  }
+}
+
+/* Dry comedic reaction pill */
+.portrait-pill {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 22;
+  max-width: calc(100% - 20px);
+  padding: 5px 11px;
+  border: 1px solid
+    light-dark(var(--line), rgb(234 231 222 / 0.18));
+  border-radius: 9999px;
+  background: light-dark(
+    color-mix(in srgb, var(--surface) 92%, transparent),
+    color-mix(in srgb, var(--night-elev) 88%, transparent)
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgb(7 21 33 / 0.16);
+  color: light-dark(var(--ink), var(--night-text));
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% -4px;
+  transition:
+    opacity 180ms var(--ease-out),
+    translate 220ms var(--spring);
+
+  &[data-open] {
     opacity: 1;
+    translate: -50% 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    translate: -50% 0;
+    transition: opacity 150ms ease-out;
+  }
+}
+
+/* Quiet first-visit micro-hint */
+.portrait-hint {
+  position: absolute;
+  left: 10px;
+  right: 78px;
+  bottom: 10px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: light-dark(rgb(22 35 59 / 0.68), rgb(234 231 222 / 0.72));
+  text-shadow: 0 1px 2px light-dark(rgb(255 255 255 / 0.7), rgb(7 21 33 / 0.8));
+  opacity: 1;
+  transition: opacity 240ms var(--ease-out);
+
+  &[data-dismissed] {
+    opacity: 0;
+  }
+}
+
+.hint-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .hint-desktop {
+    display: none;
+  }
+  .hint-touch {
+    display: inline;
+  }
+}
+
+/* Explicit IRL / CLAY mode toggle pill button in bottom-right corner */
+.portrait-toggle {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  padding-inline: 10px;
+  touch-action: manipulation;
+
+  @media (pointer: coarse) {
+    min-height: 32px;
+    padding-inline: 12px;
+  }
+  border: 1px solid
+    light-dark(var(--line), rgb(234 231 222 / 0.18));
+  border-radius: 9999px;
+  background: light-dark(
+    color-mix(in srgb, var(--surface) 90%, transparent),
+    color-mix(in srgb, var(--night-elev) 85%, transparent)
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 2px 8px rgb(7 21 33 / 0.14);
+  color: light-dark(var(--ink), var(--night-text));
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color 180ms var(--ease-out),
+    background-color 180ms var(--ease-out),
+    transform 160ms var(--ease-out);
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: light-dark(
+        color-mix(in oklab, var(--ink) 35%, transparent),
+        rgb(234 231 222 / 0.36)
+      );
+      background: light-dark(
+        var(--surface),
+        color-mix(in srgb, var(--night-elev) 96%, white 4%)
+      );
+    }
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--live);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes bust-recoil {
+  0% {
+    transform: scale(1, 1);
+  }
+  38% {
+    transform: scale(0.95, 1.04) translateY(-2px);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes bust-shake-sm {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-4px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-2.5px);
+  }
+  88% {
+    transform: translateX(1.5px);
+  }
+}
+
+@keyframes bust-shake-md {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  14% {
+    transform: translateX(-6px) rotate(-1.2deg);
+  }
+  30% {
+    transform: translateX(6px) rotate(1.2deg);
+  }
+  48% {
+    transform: translateX(-5px) rotate(-0.8deg);
+  }
+  66% {
+    transform: translateX(4px) rotate(0.6deg);
+  }
+  84% {
+    transform: translateX(-2px);
+  }
+}
+
+@keyframes bust-jolt {
+  0% {
+    transform: scale(1.03, 0.97) translateX(-4px);
+  }
+  50% {
+    transform: scale(0.98, 1.02) translateX(4px);
+  }
+  100% {
+    transform: scale(1, 1) translateX(0);
+  }
+}
+
+@keyframes bust-vibrate-a {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-2.5px, 0.8px);
+  }
+  50% {
+    transform: translate(2.5px, -0.8px);
+  }
+  75% {
+    transform: translate(-2px, -0.6px);
+  }
+}
+
+@keyframes bust-vibrate-b {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(2.5px, -0.9px);
+  }
+  50% {
+    transform: translate(-2.5px, 0.9px);
+  }
+  75% {
+    transform: translate(2.2px, 0.6px);
+  }
+}
+
+@keyframes bust-exhale {
+  0% {
+    transform: scale(1, 1);
+  }
+  42% {
+    transform: scale(1.022, 0.98) translateY(2px);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+@keyframes clay-steam-rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px) scale(0.65);
+  }
+  25% {
+    opacity: 0.94;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-7px, -26px) scale(1.22);
+  }
+}
+
+@keyframes clay-steam-rise-mirror {
+  0% {
+    opacity: 0;
+    transform: scaleX(-1) translate(0, 4px) scale(0.65);
+  }
+  25% {
+    opacity: 0.94;
+  }
+  100% {
+    opacity: 0;
+    transform: scaleX(-1) translate(-7px, -26px) scale(1.22);
   }
 }
 

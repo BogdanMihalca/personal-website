@@ -88,7 +88,7 @@ export default async function AboutPage() {
       <div className="about-intro">
         <div className="wrap grid-12 py-6 md:py-10">
           <div className="col-span-3 max-lg:mb-8 max-lg:max-w-[240px]">
-            <InteractivePortrait priority />
+            <InteractivePortrait defaultMode="clay" priority />
           </div>
           <div className="col-span-6 space-y-5 text-lg leading-[1.5] text-body md:text-[21px]">
             <p>

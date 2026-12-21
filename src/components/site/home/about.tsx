@@ -42,7 +42,11 @@ export function About() {
             </p>
           </div>
           <div className="col-span-3 max-lg:mt-8">
-            <InteractivePortrait className="w-full max-lg:max-w-[220px]" />
+            <InteractivePortrait
+              defaultMode="photo"
+              priority={false}
+              className="w-full max-lg:max-w-[220px]"
+            />
           </div>
         </div>
         <dl className="mt-12 grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 lg:mt-20">
