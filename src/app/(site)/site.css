@@ -540,6 +540,49 @@ main {
   padding: clamp(16px, 3vw, 32px);
 }
 
+/* The same way as a model on a table, over the flat drawing */
+.route-model {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  aspect-ratio: 3 / 2;
+  background: linear-gradient(
+    light-dark(#cfe3ec, #0d1c30),
+    light-dark(#f3efe2, #1d2a3d)
+  );
+
+  @variant md {
+    aspect-ratio: 10 / 3;
+  }
+}
+
+.route-drawing {
+  position: absolute;
+  inset: auto 0 12%;
+  transition: opacity 400ms var(--ease-out);
+
+  [data-ready] > & {
+    opacity: 0;
+  }
+}
+
+.route-view {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+
+  [data-ready] > & {
+    opacity: 1;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
+
 .arc-plane {
   offset-rotate: auto;
   offset-distance: 100%;

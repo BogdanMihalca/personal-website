@@ -97,6 +97,7 @@ export function createStudio(draw: () => void) {
     camera,
     material,
     floor,
+    sun,
     dispose() {
       stopTheme();
       scene.traverse((item) => {
