@@ -483,6 +483,8 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       }
 
       function tick(now: number) {
+        // A city that was left must not draw again, nor move its labels
+        if (signal.aborted) return void (ticking = 0);
         ticking = requestAnimationFrame(tick);
         // 30 frames a second are enough on a phone
         if (phone && now - lastFrame < 32) return;
@@ -503,6 +505,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       /** Runs only on screen; without motion, only while something happens. */
       function resume() {
         const runs =
+          !signal.aborted &&
           (visible || away.release) &&
           !document.hidden &&
           (!reducedMotion || scene.isBusy());
@@ -513,7 +516,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       }
       /** For changes that happen while the loop stands still. */
       function redraw() {
-        if (!ticking) draw();
+        if (!ticking && !signal.aborted) draw();
       }
 
       // ---- easter eggs
@@ -715,6 +718,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         onScreen.disconnect();
         onResize.disconnect();
         pause();
+        if (stationLabel.current) hide(stationLabel.current);
         if (away.swapping) return;
         away.release?.();
         away.release = undefined;
