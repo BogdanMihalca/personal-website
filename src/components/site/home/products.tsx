@@ -60,7 +60,7 @@ export function Products() {
                   />
                 </div>
                 <div
-                  className={`glow max-lg:mt-6 ${layout.demo}`}
+                  className={`glow tilt-in max-lg:mt-6 ${layout.demo}`}
                   style={{ "--glow": product.color } as CSSProperties}
                 >
                   {demos[product.slug]}

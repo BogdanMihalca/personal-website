@@ -81,16 +81,17 @@ function puffs(
     });
 }
 
-/** Work: something that ships */
-function rocket(clay: Clay): Model {
+/** Work: something that ships. launch.ts flies it. */
+function rocket(clay: Clay) {
   const group = new Group();
-  const pad: Part[] = [
-    { geometry: box(1.7, 0.16, 1.3), color: SLATE },
+  const tower = new Group();
+  const pad = clay([{ geometry: box(1.7, 0.16, 1.3), color: SLATE }], group);
+  const mast: Part[] = [
     { geometry: box(1.2, 0.08, 0.9), color: CREAM, at: [0, 0.16, 0] },
   ];
   for (const side of [-1, 1]) {
     for (const front of [-1, 1]) {
-      pad.push({
+      mast.push({
         geometry: new CylinderGeometry(0.03, 0.035, 1.75, 8),
         color: ROOF,
         at: [-0.68 + side * 0.1, 1.03, front * 0.1],
@@ -98,18 +99,40 @@ function rocket(clay: Clay): Model {
     }
   }
   for (let i = 0; i < 5; i += 1) {
-    pad.push({
+    mast.push({
       geometry: new BoxGeometry(0.26, 0.035, 0.26),
       color: i % 2 ? WHITE : ROOF,
       at: [-0.68, 0.45 + i * 0.34, 0],
     });
   }
-  pad.push({
+  mast.push({
     geometry: new SphereGeometry(0.06, 12, 8),
     color: GOLD,
     at: [-0.68, 1.96, 0],
   });
-  clay(pad, group);
+  clay(mast, tower);
+  // Where it comes down again: a plate with a ring to aim at
+  const target = clay(
+    [
+      { geometry: box(1.2, 0.08, 1.05), color: CREAM, at: [0, 0.16, 0] },
+      {
+        geometry: new TorusGeometry(0.4, 0.028, 8, 40)
+          .rotateX(Math.PI / 2)
+          .scale(1, 0.4, 1),
+        color: ROOF,
+        at: [0, 0.243, 0],
+      },
+      ...[-1, 1].flatMap((x) =>
+        [-1, 1].map((z) => ({
+          geometry: new SphereGeometry(0.045, 12, 8),
+          color: GOLD,
+          at: [x * 0.76, 0.19, z * 0.56] as Triple,
+          lamp: 1,
+        }))
+      ),
+    ],
+    group
+  );
 
   const arm = new Group();
   arm.position.set(-0.6, 1.3, 0);
@@ -117,6 +140,7 @@ function rocket(clay: Clay): Model {
     [{ geometry: box(0.36, 0.07, 0.1, 0.02), color: SLATE, at: [0.18, 0, 0] }],
     arm
   );
+  tower.add(arm);
   const ship = new Group();
   const hull = [
     [0, 0.0],
@@ -182,53 +206,59 @@ function rocket(clay: Clay): Model {
     });
   }
   clay(body, ship);
+  // Its cones hang from the nozzle, so a longer flame grows downwards
   const flame = clay(
     [
       {
-        geometry: new ConeGeometry(0.13, 0.5, 14).rotateX(Math.PI),
-        color: GOLD,
-        at: [0, -0.32, 0],
+        geometry: new ConeGeometry(0.15, 1, 18)
+          .rotateX(Math.PI)
+          .translate(0, -0.5, 0),
+        color: "#ee7a35",
         lamp: 1,
       },
       {
-        geometry: new ConeGeometry(0.075, 0.34, 12).rotateX(Math.PI),
+        geometry: new ConeGeometry(0.115, 0.72, 16)
+          .rotateX(Math.PI)
+          .translate(0, -0.36, 0.05),
+        color: GOLD,
+        lamp: 1,
+      },
+      {
+        geometry: new ConeGeometry(0.07, 0.42, 14)
+          .rotateX(Math.PI)
+          .translate(0, -0.21, 0.12),
         color: WHITE,
-        at: [0, -0.24, 0.02],
         lamp: 1,
       },
     ],
     ship
   );
-  group.add(arm, ship);
-  const smoke = puffs(clay, group, [WHITE, CREAM], 14, (item, i, age) => {
+  flame.position.y = -0.09;
+  flame.castShadow = flame.receiveShadow = false;
+  // Hot gas that breaks off the end of the flame
+  const gas = puffs(clay, ship, [WHITE, CREAM], 7, (item, i, age) => {
+    item.position.set(
+      Math.sin(i * 2.4) * 0.12 * age,
+      -0.5 - age * 1.1,
+      Math.cos(i * 2.4) * 0.12 * age
+    );
+    item.scale.setScalar(0.09 * Math.sin(Math.PI * age ** 0.7));
+  });
+  group.add(tower, ship);
+  // The blast hits the plate, rolls outwards and thins out
+  const smoke = puffs(clay, group, [WHITE, CREAM], 26, (item, i, age) => {
     const angle = i * 2.4;
-    const out = 0.25 + age * 0.75;
+    const out = 0.2 + (1 - (1 - age) ** 2) * (0.75 + (i % 3) * 0.22);
     item.position.set(
       Math.cos(angle) * out,
-      0.25 + age * 0.22,
-      Math.sin(angle) * out * 0.7
+      0.27 + age * age * (0.2 + (i % 4) * 0.12),
+      Math.sin(angle) * out * 0.75
     );
-    item.scale.setScalar(0.17 * Math.sin(Math.PI * Math.sqrt(age)));
+    item.scale.setScalar(
+      (0.17 + (i % 3) * 0.05) * Math.sin(Math.PI * age ** 0.6)
+    );
   });
-  return {
-    group,
-    pose(time, since) {
-      // Up, out of the picture, and back down on its own tail
-      const LENGTH = 5;
-      const up =
-        smoothstep(since, 0.5, 2.1) ** 2 -
-        (since < LENGTH ? smoothstep(since, 2.6, LENGTH - 0.3) : 1);
-      const flying = since < LENGTH ? Math.max(0, up) : 0;
-      const shake = since < 0.9 ? Math.sin(time * 60) * 0.008 : 0;
-      ship.position.set(shake, 0.36 + flying * 2.6, 0);
-      ship.rotation.y = time * 0.25 + flying * 3;
-      const burning = since < LENGTH - 0.2;
-      flame.visible = burning;
-      flame.scale.setScalar(0.85 + Math.sin(time * 31) * 0.16);
-      arm.rotation.y = swell(since, LENGTH, 0.12) * 1.5;
-      smoke(since < 2.2 ? since : since - 3.2, 1.9);
-    },
-  };
+  return { group, pad, tower, arm, target, ship, flame, gas, smoke };
 }
 
 /** Notes: a mast that sends them, and a paper plane that carries one */
@@ -1076,15 +1106,22 @@ function bin(clay: Clay): Model {
   };
 }
 
-const models = { rocket, mast, globe, lock, plug, cookie, terms, bin };
+const models = { mast, globe, lock, plug, cookie, terms, bin };
 
-export type ModelName = keyof typeof models;
+export type ModelName = keyof typeof models | "rocket";
 
-export function createModel(name: ModelName, material: Material) {
-  return models[name]((parts, into) => {
+const clayIn =
+  (material: Material): Clay =>
+  (parts, into) => {
     const mesh = new Mesh(paint(parts), material);
     mesh.castShadow = mesh.receiveShadow = true;
     into?.add(mesh);
     return mesh;
-  });
-}
+  };
+
+export const createModel = (
+  name: Exclude<ModelName, "rocket">,
+  material: Material
+) => models[name](clayIn(material));
+
+export const createRocket = (material: Material) => rocket(clayIn(material));

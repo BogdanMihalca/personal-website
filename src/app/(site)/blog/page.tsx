@@ -57,6 +57,12 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
         intro={`Software, AI and security - ${count} transmissions so far.`}
       />
       {start.length > 0 && <StartHere notes={start} />}
+      {/* Flies down the margin with the scroll, by CSS alone */}
+      <svg className="scroll-plane" viewBox="0 0 48 48" aria-hidden="true">
+        <path className="wing" d="M24 45 5 9l19 7Z" />
+        <path className="wing far" d="M24 45 43 9l-19 7Z" />
+        <path className="keel" d="M24 45 21 15.500l3 .5 3-.5Z" />
+      </svg>
       <FrameKeeper />
       <NoteIndex path="/blog" filter={filter} />
     </>

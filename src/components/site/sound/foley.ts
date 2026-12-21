@@ -58,6 +58,11 @@ const sounds: Record<string, (at: number) => void> = {
   },
   /** A key of the console */
   key: (at) => rustle(at, 1500, 0.16, 0.035),
+  /** A small rocket, some way off */
+  launch: (at) => {
+    rustle(at, 260, 0.3, 2.6);
+    rustle(at + 0.15, 900, 0.09, 2);
+  },
   /** A small camera iris shutter */
   shutter: (at) => {
     rustle(at, 4200, 0.13, 0.022);

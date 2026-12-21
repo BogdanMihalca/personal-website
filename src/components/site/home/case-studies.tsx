@@ -5,30 +5,30 @@ import { demos } from "../demos";
 export function CaseStudies() {
   return (
     <Channel id="case-studies" tone="cases" channel="CH-02" horizon="wide">
-      <header data-reveal className="mb-12 lg:mb-16">
-        <h2
-          id="case-studies-title"
-          className="max-w-[12em] text-[36px] leading-none font-semibold tracking-[-0.03em] md:text-[60px] lg:text-[68px]"
+      <div className="grid-12">
+        <header
+          data-reveal
+          className="col-span-3 max-lg:mb-10 lg:sticky lg:top-24 lg:self-start"
         >
-          <span className="rise">Built with other teams</span>
-        </h2>
-        <p className="mt-4 text-lg text-body">
-          Client work. The names stay private, the work doesn&apos;t.
-        </p>
-      </header>
+          <h2
+            id="case-studies-title"
+            className="text-[44px] leading-[0.98] font-semibold tracking-[-0.03em] md:text-[60px] lg:text-[50px]"
+          >
+            <span className="rise">Built with other teams</span>
+          </h2>
+          <p className="mt-5 max-w-[24ch] text-body max-lg:max-w-none">
+            Client work. The names stay private, the work doesn&apos;t.
+          </p>
+        </header>
 
-      <div className="work-list">
-        {caseStudies.map((study, i) => {
-          const mirrored = i % 2 === 1;
-          return (
+        <div className="work-list col-span-9">
+          {caseStudies.map((study) => (
             <article
               key={study.slug}
               data-reveal
-              className="grid-12 items-center"
+              className="lg:grid lg:grid-cols-9 lg:gap-x-6"
             >
-              <div
-                className={`col-span-4 row-start-1 ${mirrored ? "col-start-9" : ""}`}
-              >
+              <div className="col-span-9 lg:max-w-[600px]">
                 <WorkCopy
                   slug={study.slug}
                   meta={["Client work"]}
@@ -42,14 +42,12 @@ export function CaseStudies() {
                   }}
                 />
               </div>
-              <div
-                className={`col-span-7 row-start-1 max-lg:mt-6 ${mirrored ? "col-start-1" : "col-start-6"}`}
-              >
+              <div className="tilt-in col-span-9 max-lg:mt-6 lg:mt-7 lg:max-w-[760px]">
                 {demos[study.slug]}
               </div>
             </article>
-          );
-        })}
+          ))}
+        </div>
       </div>
     </Channel>
   );

@@ -244,6 +244,9 @@ body:has(.tint-archive) .footer-horizon {
     display: block;
     width: 100%;
     height: 100%;
+  }
+
+  canvas:not(.pad-view) {
     mask:
       linear-gradient(transparent, #000 9%) intersect,
       linear-gradient(90deg, transparent, #000 5% 95%, transparent);
@@ -251,6 +254,41 @@ body:has(.tint-archive) .footer-horizon {
 
   @media print {
     display: none;
+  }
+}
+
+/* The rocket in flight. launch.ts moves it by transform only. */
+.ship-view {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 5;
+  pointer-events: none;
+  will-change: transform;
+
+  &[hidden] {
+    display: none;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+/* The end of /work, where it lands */
+.landing {
+  background: var(--tone-cases);
+
+  .wrap {
+    padding-block: clamp(16px, 3vw, 40px) 170px;
+
+    @variant lg {
+      min-height: 330px;
+      padding-block: 96px;
+    }
+  }
+
+  .clay-model {
+    bottom: 12px;
   }
 }
 
@@ -5428,5 +5466,184 @@ body:has(.comms) .footer-horizon {
   48%,
   62% {
     opacity: 0.25;
+  }
+}
+/* Who is signed in, on the notes */
+.account-badge {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--page);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  width: 216px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 14px 8px;
+  background: var(--surface);
+  box-shadow: 0 18px 40px -14px rgb(7 21 33 / 0.35);
+  font-size: 15px;
+
+  &[hidden] {
+    display: none;
+  }
+
+  ul {
+    margin-top: 10px;
+    border-top: 1px solid var(--line);
+    padding-top: 6px;
+  }
+
+  :is(a, button) {
+    display: block;
+    width: 100%;
+    border-radius: 8px;
+    margin-inline: -8px;
+    padding: 8px;
+    box-sizing: content-box;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in oklab, var(--accent) 9%, transparent);
+    }
+  }
+}
+
+/* Scroll effects that need no script. They only move and fade, which the
+   browser does off the main thread, and end where the page is at rest. */
+.scroll-plane {
+  display: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* Panels tip up from the page as they come in */
+    :is(.tilt-in, .away > li) {
+      transform-origin: 50% 100%;
+      animation: tilt-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 32%;
+    }
+
+    /* Leaving the top of a page: the hills come up, the title sinks behind */
+    .page-band {
+
+      h1,
+      h1 + p {
+        animation: sink linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 480px;
+      }
+
+      .band-ridge {
+        transform-origin: 50% 100%;
+        animation: hills-rise linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 520px;
+      }
+    }
+
+    /* A note flies down the margin of the archive, where there is one */
+    @media (width >=80rem) {
+      .scroll-plane {
+        display: block;
+        position: fixed;
+        top: 0;
+        right: max(8px, calc((100vw - 1184px) / 4 - 17px));
+        z-index: 5;
+        width: 34px;
+        height: 34px;
+        pointer-events: none;
+        filter: drop-shadow(0 8px 6px rgb(7 21 33 / 0.22));
+        animation: glide linear both;
+        animation-timeline: scroll(root block);
+
+        .wing {
+          fill: light-dark(#fff, #dfe8ee);
+          stroke: var(--accent);
+          stroke-width: 1.4;
+          stroke-linejoin: round;
+        }
+
+        .far {
+          fill: light-dark(#dbe6ea, #a9bcc8);
+        }
+
+        .keel {
+          fill: var(--accent);
+        }
+      }
+    }
+  }
+}
+
+@keyframes tilt-in {
+  from {
+    opacity: 0.4;
+    transform: perspective(1100px) translateY(36px) rotateX(9deg) scale(0.965);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sink {
+  to {
+    transform: translateY(56px);
+  }
+}
+
+@keyframes hills-rise {
+  to {
+    transform: scaleY(1.45);
+  }
+}
+
+@keyframes glide {
+  0% {
+    opacity: 0;
+    transform: translate(0, 18vh) rotate(8deg);
+  }
+
+  8% {
+    opacity: 1;
+  }
+
+  20% {
+    transform: translate(-7px, 32vh) rotate(24deg);
+  }
+
+  40% {
+    transform: translate(6px, 46vh) rotate(-22deg);
+  }
+
+  60% {
+    transform: translate(-7px, 58vh) rotate(24deg);
+  }
+
+  80% {
+    transform: translate(6px, 68vh) rotate(-20deg);
+  }
+
+  94% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(0, 80vh) rotate(4deg);
   }
 }

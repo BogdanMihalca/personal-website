@@ -22,10 +22,17 @@ export function ClayModel({ name }: { name: ModelName }) {
     // Safari has no idle callback
     const idle = window.requestIdleCallback ?? ((run) => setTimeout(run, 200));
     const start = () =>
-      import("./stage")
-        .then(({ mountClay }) => {
+      (name === "rocket"
+        ? import("./launch").then(({ mountLaunch }) => mountLaunch)
+        : import("./stage").then(
+            ({ mountClay }) =>
+              (host: HTMLElement) =>
+                mountClay(host, name)
+          )
+      )
+        .then((mount) => {
           if (gone || !host.current) return;
-          stop = mountClay(host.current, name);
+          stop = mount(host.current);
           setReady(true);
         })
         .catch(() => {}); // no WebGL: the header does without

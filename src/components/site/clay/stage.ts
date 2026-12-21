@@ -1,94 +1,18 @@
-import {
-  Color,
-  DirectionalLight,
-  HemisphereLight,
-  MathUtils,
-  Mesh,
-  MeshStandardMaterial,
-  PCFSoftShadowMap,
-  PerspectiveCamera,
-  PlaneGeometry,
-  Scene,
-  ShadowMaterial,
-  WebGLRenderer,
-} from "three";
-import { isDark, onTheme } from "../theme";
+import { MathUtils } from "three";
 import { createModel, type ModelName } from "./models";
+import { createStudio } from "./studio";
 
 /** Puts a small clay model into `host`. Returns the way to take it down. */
-export function mountClay(host: HTMLElement, name: ModelName) {
+export function mountClay(
+  host: HTMLElement,
+  name: Exclude<ModelName, "rocket">
+) {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const renderer = new WebGLRenderer({
-    antialias: true,
-    alpha: true,
-    powerPreference: "low-power",
-  });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = PCFSoftShadowMap;
+  const studio = createStudio(() => draw());
+  const { renderer, scene, camera, material } = studio;
   host.append(renderer.domElement);
-
-  const scene = new Scene();
-  const camera = new PerspectiveCamera(26, 1, 0.1, 30);
-  camera.position.set(0, 2.15, 6.6);
-  camera.lookAt(0, 1.14, 0);
-  const glow = { value: 0 };
-  const material = new MeshStandardMaterial({
-    vertexColors: true,
-    roughness: 0.78,
-  });
-  // The lamps in the models shine after dark
-  material.onBeforeCompile = (shader) => {
-    shader.uniforms.glow = glow;
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        "#include <common>",
-        "#include <common>\nattribute float lamp;\nvarying float vLamp;"
-      )
-      .replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\nvLamp = lamp;"
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        "#include <common>",
-        "#include <common>\nuniform float glow;\nvarying float vLamp;"
-      )
-      .replace(
-        "#include <emissivemap_fragment>",
-        "totalEmissiveRadiance += diffuseColor.rgb * vLamp * glow;"
-      );
-  };
   const { group, pose } = createModel(name, material);
-  const floor = new Mesh(new PlaneGeometry(8, 8), new ShadowMaterial());
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  const sky = new HemisphereLight();
-  const sun = new DirectionalLight();
-  sun.position.set(-2.6, 5, 3.6);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.radius = 5;
-  sun.shadow.normalBias = 0.03;
-  Object.assign(sun.shadow.camera, {
-    left: -2.4,
-    right: 2.4,
-    top: 3,
-    bottom: -2,
-    far: 12,
-  });
-  scene.add(group, floor, sky, sun);
-
-  const theme = () => {
-    const dark = isDark();
-    sky.color = new Color(dark ? "#8fb2dc" : "#ffffff");
-    sky.groundColor = new Color(dark ? "#26313d" : "#cdb99a");
-    sky.intensity = dark ? 2 : 2.1;
-    sun.color = new Color(dark ? "#cfe0ff" : "#fff3dc");
-    sun.intensity = dark ? 2.1 : 2.4;
-    floor.material.opacity = dark ? 0.4 : 0.2;
-    glow.value = dark ? 0.9 : 0.12;
-  };
+  scene.add(group);
 
   const goal = { x: 0, y: 0 };
   let time = 0;
@@ -105,7 +29,9 @@ export function mountClay(host: HTMLElement, name: ModelName) {
     last = now;
     time += passed;
     const near = 1 - Math.exp(-5 * passed);
-    group.rotation.y = MathUtils.lerp(group.rotation.y, goal.x * 0.55, near);
+    // It also turns away as the page scrolls past
+    const turn = goal.x * 0.55 + MathUtils.clamp(scrollY / 420, 0, 1.4);
+    group.rotation.y = MathUtils.lerp(group.rotation.y, turn, near);
     group.rotation.x = MathUtils.lerp(group.rotation.x, goal.y * 0.12, near);
     draw();
     frame = requestAnimationFrame(step);
@@ -151,11 +77,6 @@ export function mountClay(host: HTMLElement, name: ModelName) {
     },
     { signal }
   );
-  const stopTheme = onTheme(() => {
-    theme();
-    draw();
-  });
-  theme();
   resize.observe(host);
   seen.observe(host);
 
@@ -164,15 +85,6 @@ export function mountClay(host: HTMLElement, name: ModelName) {
     events.abort();
     resize.disconnect();
     seen.disconnect();
-    stopTheme();
-    scene.traverse((item) => {
-      if (item instanceof Mesh) item.geometry.dispose();
-    });
-    material.dispose();
-    floor.material.dispose();
-    sun.dispose();
-    renderer.dispose();
-    renderer.forceContextLoss();
-    renderer.domElement.remove();
+    studio.dispose();
   };
 }
