@@ -104,6 +104,77 @@ export const bali: CityConfig = {
       summary:
         "The cliff is about 70 metres high. Down below is one of the best-known waves in Indonesia.",
     },
+    {
+      id: "nyepi",
+      category: "trivia",
+      quiz: {
+        question: "What closes in Bali for the day of Nyepi?",
+        options: ["Only the bars", "The schools", "Even the airport"],
+        correctIndex: 2,
+        explanation:
+          "For 24 hours nobody works, travels or switches on a light. The evening before is the loud part: giant monsters called ogoh-ogoh are carried through the streets.",
+      },
+      title: "The day the island is silent",
+      neighborhood: "Ubud",
+      position: [2.4, 1, -1.5],
+      summary:
+        "Nyepi is the Balinese new year, and it begins at six in the morning with silence.",
+    },
+    {
+      id: "monkeys",
+      category: "trivia",
+      quiz: {
+        question: "What do the monkeys of Uluwatu do with stolen glasses?",
+        options: [
+          "They wear them",
+          "They trade them for food",
+          "They throw them into the sea",
+        ],
+        correctIndex: 1,
+        explanation:
+          "Researchers watched them for 273 days. The adults had learned to go for what people want back most, and to hold out for a better offer.",
+      },
+      title: "A fair trade",
+      neighborhood: "Uluwatu",
+      position: [10.1, 1.1, 4.4],
+      summary: "The study appeared in 2021. So hold on to your phone.",
+    },
+    {
+      id: "names",
+      category: "trivia",
+      quiz: {
+        question: "Why are so many people in Bali called Wayan?",
+        options: [
+          "It means friend",
+          "It is a name for the first child",
+          "It is the name of a king",
+        ],
+        correctIndex: 1,
+        explanation:
+          "The second is often Made, the third Nyoman and the fourth Ketut. With the fifth child the names start again.",
+      },
+      title: "Hello, Wayan",
+      neighborhood: "Tegallalang",
+      position: [0.7, 1, -7.4],
+      summary:
+        "The names tell the order of birth, and they work for girls and boys.",
+    },
+    {
+      id: "kecak",
+      category: "trivia",
+      quiz: {
+        question: "Which instruments play for the kecak dance?",
+        options: ["Drums and gongs", "None: a choir of men", "Bamboo flutes"],
+        correctIndex: 1,
+        explanation:
+          "The circle chants “cak-cak-cak” and tells a story from the Ramayana.",
+      },
+      title: "An orchestra of voices",
+      neighborhood: "Uluwatu",
+      position: [16, 1.2, 2.6],
+      summary:
+        "In the 1930s the dancer Wayan Limbak and the painter Walter Spies made it known far beyond Bali. Its roots are in an older trance ritual.",
+    },
   ],
   easterEggs: [
     {
@@ -186,6 +257,52 @@ export const bali: CityConfig = {
       meshName: "postcard",
       note: "Bali as it is this minute, stamped with a wave.",
       sound: "chime",
+    },
+  ],
+  clues: [
+    {
+      place: "Mount Agung",
+      clue: "I am the highest point of the island, and I like to wear a ring of clouds.",
+      story:
+        "The volcano is a little over 3,000 metres high. Hikes to the sunrise start at night.",
+    },
+    {
+      place: "Tanah Lot",
+      clue: "At low tide you can walk to me. At high tide you cannot.",
+      story:
+        "The priest Nirartha is said to have founded the temple in the 16th century.",
+    },
+    {
+      place: "Uluwatu",
+      clue: "I am a temple on a cliff, and my neighbours steal sunglasses.",
+      story: "It stands about 70 metres above the sea.",
+    },
+    {
+      place: "Split gate",
+      clue: "I was cut down the middle, on purpose.",
+      story:
+        "A candi bentar. The two halves mirror each other, and there is no roof over the way in.",
+    },
+    {
+      place: "Jatiluwih",
+      clue: "I am the terraces in the west, where the farmers share one water.",
+      story:
+        "The subak system goes back to the 9th century and has been World Heritage since 2012.",
+    },
+    {
+      place: "Surf shack",
+      clue: "Soft boards for beginners, stories for free.",
+      story: "The four surfers past the breakers rented here.",
+    },
+    {
+      place: "Beach fire",
+      clue: "By day I am a pile of wood under string lights.",
+      story: "After dark there is a fire, and somebody left a guitar.",
+    },
+    {
+      place: "Tegallalang",
+      clue: "I am the terraces in the middle, just in front of the volcano.",
+      story: "Every step is a field, and every field a mirror.",
     },
   ],
   soundscape: [

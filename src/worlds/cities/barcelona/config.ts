@@ -188,6 +188,38 @@ export const barcelona: CityConfig = {
       summary:
         "Anti-aircraft guns stood here in the Civil War. Today people bring a picnic and look at the whole city.",
     },
+    {
+      id: "castells",
+      category: "trivia",
+      quiz: {
+        question: "Who climbs to the very top of a castell?",
+        options: ["The strongest adult", "A child", "The mayor"],
+        correctIndex: 1,
+        explanation:
+          "The enxaneta, a child in a helmet, climbs over everybody, raises a hand, and only then is the tower complete.",
+      },
+      title: "A tower made of people",
+      neighborhood: "Barri Gòtic",
+      position: [-9.5, 1.1, -1.5],
+      summary:
+        "Castells have been on UNESCO’s list of living heritage since 2010. The tallest reach ten levels.",
+    },
+    {
+      id: "park-guell",
+      category: "trivia",
+      quiz: {
+        question: "What was Park Güell meant to be?",
+        options: ["A housing estate", "A zoo", "A cemetery"],
+        correctIndex: 0,
+        explanation:
+          "Sixty houses were planned and only two were built. Work stopped in 1914, and in 1926 it became a public park.",
+      },
+      title: "The estate nobody wanted",
+      neighborhood: "Park Güell",
+      position: [-0.6, 1.6, -11],
+      summary:
+        "Gaudí’s failed building project has been a UNESCO World Heritage Site since 1984.",
+    },
   ],
   easterEggs: [
     {
@@ -269,6 +301,68 @@ export const barcelona: CityConfig = {
       meshName: "postcard",
       note: "Barcelona as it is this minute, stamped with an Eixample block.",
       sound: "chime",
+    },
+  ],
+  clues: [
+    {
+      place: "Barcelona Cathedral",
+      clue: "Thirteen white geese live in my cloister.",
+      story:
+        "By tradition there is one for every year of Saint Eulàlia’s life.",
+    },
+    {
+      place: "Sagrada Família",
+      clue: "My first stone was laid in 1882, and the crane is still here.",
+      story: "The first stone was laid on 19 March 1882.",
+    },
+    {
+      place: "Hotel W",
+      clue: "Everybody calls me the Sail.",
+      story: "Ricardo Bofill drew it. In Barcelona it is the Hotel Vela.",
+    },
+    {
+      place: "Peix d’Or",
+      clue: "I am a fish, and I was drawn with software for aircraft.",
+      story: "By Frank Gehry’s office, for the Olympic summer of 1992.",
+    },
+    {
+      place: "Columbus",
+      clue: "I have been pointing out to sea since 1888.",
+      story: "The lift inside the column was the first in Barcelona.",
+    },
+    {
+      place: "Bunkers del Carmel",
+      clue: "People call me bunkers, but I never was one.",
+      story:
+        "Four anti-aircraft guns stood here from 1938. Today people come for the view.",
+    },
+    {
+      place: "Tibidabo",
+      clue: "I am the top of the hills, with a Ferris wheel next to a church.",
+      story: "512 metres up. The amusement park opened in 1901.",
+    },
+    {
+      place: "Arc de Triomf",
+      clue: "I look like a victory arch, but there was no battle.",
+      story:
+        "Josep Vilaseca built it as the entrance to the exposition of 1888.",
+    },
+    {
+      place: "Parc del Fòrum",
+      clue: "My roof makes electricity.",
+      story: "The pergola carries 2,668 solar modules.",
+    },
+    {
+      place: "Montjuïc",
+      clue: "I helped to measure the metre.",
+      story:
+        "In the 1790s Pierre Méchain used the castle as the southern end of the line from Dunkirk.",
+    },
+    {
+      place: "Mercat de la Barceloneta",
+      clue: "Iron and glass, and under it breakfast.",
+      story:
+        "The quarter’s market since the 1880s, with 180 solar panels on its roof.",
     },
   ],
   soundscape: [

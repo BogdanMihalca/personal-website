@@ -106,6 +106,12 @@ export interface WorldControls {
   weather(choice: WeatherChoice): void;
   /** Finds the easter egg behind a pin */
   reveal(egg: string): void;
+  /** While a listener is set, clicks on landmarks go to it and nowhere else */
+  hunt(listener: ((place: string) => void) | null): void;
+  /** Confetti over a landmark, or over the whole city */
+  cheer(place: string | null): void;
+  /** Flies to a landmark */
+  pointOut(place: string): void;
   /** Flies to a pin, or back to the whole city */
   visit(pin: string | null): void;
   /** The city as it stands now, for the postcard */
@@ -574,13 +580,16 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         if (landmark) {
           const [title, quip] = landmarkLabel.current!.children;
           title.textContent = landmark.name;
-          quip.textContent = landmark.quip ?? "";
+          // In the game a remark would say too much
+          quip.textContent = hunter ? "" : (landmark.quip ?? "");
         }
         redraw();
       };
       selectLandmark.current = show;
+      let hunter: ((place: string) => void) | null = null;
       clickLandmark.current = (name) => {
         show(name);
+        if (hunter) return hunter(name);
         discover(scene.trigger(name));
         // On board, a label on the vehicle would only be in the way
         if (scene.riding()) show(null);
@@ -710,6 +719,19 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
           applyWeather(reducedMotion);
         },
         reveal: (egg) => discover(scene.reveal(egg)),
+        hunt(listener) {
+          hunter = listener;
+          show(null);
+        },
+        cheer(place) {
+          scene.cheer(place);
+          resume();
+        },
+        pointOut(place) {
+          scene.pointOut(place);
+          show(place);
+          redraw();
+        },
         visit: (pin) => {
           scene.visit(pin);
           redraw();

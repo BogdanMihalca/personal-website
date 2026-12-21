@@ -2819,6 +2819,58 @@ html[data-world-open] {
   }
 }
 
+/* A clue and what one does with it */
+.hud-hunt {
+  position: absolute;
+  /* Over the sky: anything in the city below may be the answer */
+  top: calc(var(--gap) + 52px);
+  left: var(--gap);
+  z-index: 3;
+  width: calc(100vw - 2 * var(--gap));
+  padding: 14px 18px 16px;
+  background: var(--glass-solid);
+  outline: none;
+
+  @variant md {
+    top: var(--gap);
+    width: min(460px, calc(100vw - 360px - 3 * var(--gap)));
+  }
+
+  @media (width >= 80rem) {
+    left: 50%;
+    translate: -50% 0;
+  }
+}
+
+.hud[data-hunting] .hud-place {
+  @media (width < 80rem) {
+    display: none;
+  }
+}
+
+.hunt-dot {
+  width: 8px;
+  height: 8px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+
+  &[data-state="done"] {
+    border-color: var(--gold);
+    background: var(--gold);
+  }
+
+  &[data-state="now"] {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+}
+
+/* While one looks for a place, the pins would give hints and take the clicks */
+.hud[data-hunting] .hud-pin {
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* What the camera rides along with, just above the pill at the foot */
 .hud-ride {
   position: absolute;
@@ -3367,7 +3419,7 @@ html[data-world-open] {
     animation: late 160ms ease-out backwards;
   }
 
-  .hud-toast {
+  :is(.hud-toast, .hud-hunt) {
     animation: card-in 280ms var(--ease-out) backwards;
   }
 

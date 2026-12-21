@@ -6,6 +6,12 @@ import {
   isFound,
   onFind,
 } from "../core/finds";
+import {
+  countSolved,
+  onSolve,
+  solvedOnServer,
+  solvedSoFar,
+} from "../core/quizzes";
 import type { CityConfig } from "../core/types";
 
 /** The easter eggs of a city: hints first, names once they are found. */
@@ -19,6 +25,10 @@ export function DiscoveryChecklist({
   onOpen: (open: boolean) => void;
 }) {
   const found = useSyncExternalStore(onFind, foundSoFar, foundOnServer);
+  const quizzes = countSolved(
+    useSyncExternalStore(onSolve, solvedSoFar, solvedOnServer),
+    city
+  );
   const { easterEggs } = city;
   const count = countFound(found, city);
   // The star jumps whenever something new is found
@@ -64,6 +74,12 @@ export function DiscoveryChecklist({
               );
             })}
           </ul>
+          <p className="mt-2.5 flex justify-between border-t border-line pt-2.5">
+            Questions answered
+            <span className="tabular-nums">
+              {quizzes.done}/{quizzes.total}
+            </span>
+          </p>
         </div>
       )}
     </div>

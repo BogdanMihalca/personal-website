@@ -24,10 +24,23 @@ import {
   setSound,
   soundIsOn,
 } from "../core/audioManager";
-import { find, foundOnServer, foundSoFar, onFind } from "../core/finds";
+import {
+  countFound,
+  find,
+  foundOnServer,
+  foundSoFar,
+  onFind,
+} from "../core/finds";
+import { drawRound } from "../core/hunts";
 import { cities, findCity, isReady, kmBetween } from "../core/registry";
 import { glassFor } from "../core/timeOfDay";
-import type { CityConfig, LiveWeather, PinCategory } from "../core/types";
+import type {
+  CityConfig,
+  Clue,
+  LiveWeather,
+  PinCategory,
+  SoundEffect,
+} from "../core/types";
 import {
   compass,
   conditionNames,
@@ -35,6 +48,7 @@ import {
 } from "../core/weatherService";
 import { CitySwitcherPill } from "./CitySwitcherPill";
 import { DiscoveryChecklist } from "./DiscoveryChecklist";
+import { FindIt } from "./FindIt";
 import { Icon, WeatherIcon, type IconName } from "./icons";
 import { Lens } from "./Lens";
 import { PassportDrawer } from "./PassportDrawer";
@@ -149,6 +163,18 @@ function Panel(props: PanelProps) {
   const [riding, setRiding] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const found = useSyncExternalStore(onFind, foundSoFar, foundOnServer);
+  const [round, setRound] = useState<{ key: number; clues: Clue[] } | null>(
+    null
+  );
+
+  // The last secret of a city is worth a party
+  const { cheer } = controls;
+  const count = countFound(found, city);
+  const before = useRef(count);
+  useEffect(() => {
+    if (count > before.current && count === city.easterEggs.length) cheer(null);
+    before.current = count;
+  }, [count, city, cheer]);
 
   const shown = useMemo(
     () => city.pins.filter(({ category }) => passes(filter, category)),
@@ -222,6 +248,20 @@ function Panel(props: PanelProps) {
     },
     [chosen, visit, reveal, city]
   );
+  const play = () => {
+    if (chosen) open(null);
+    controls.leaveRide();
+    onNotice(null);
+    setFindsOpen(false);
+    setSkyOpen(false);
+    setRound({
+      key: (round?.key ?? 0) + 1,
+      clues: drawRound(city.clues ?? []),
+    });
+  };
+  /** The sounds of the game go the way of every other sound */
+  const [ding, setDing] = useState<Ding | null>(null);
+  const ring = useCallback((sound: Ding["sound"]) => setDing({ sound }), []);
   const go = (id: string) => {
     setPassport(false);
     enterWorld(id);
@@ -253,6 +293,7 @@ function Panel(props: PanelProps) {
       else if (chosen && !passport) open(null);
       else if (passport) setPassport(false);
       else if (findsOpen) setFindsOpen(false);
+      else if (round) setRound(null);
       else if (skyOpen) setSkyOpen(false);
       else return;
       event.preventDefault();
@@ -260,7 +301,17 @@ function Panel(props: PanelProps) {
     };
     addEventListener("keydown", onKey, true);
     return () => removeEventListener("keydown", onKey, true);
-  }, [postcard, chosen, passport, findsOpen, skyOpen, open, riding, controls]);
+  }, [
+    postcard,
+    chosen,
+    passport,
+    findsOpen,
+    skyOpen,
+    round,
+    open,
+    riding,
+    controls,
+  ]);
 
   useEffect(() => {
     if (!notice) return;
@@ -298,6 +349,7 @@ function Panel(props: PanelProps) {
       ref={root}
       className="hud"
       data-riding={riding ? "" : undefined}
+      data-hunting={round ? "" : undefined}
       data-blueprint={blueprint ? "" : undefined}
     >
       <Lens canvas={controls.canvas} glow={glow} />
@@ -341,7 +393,24 @@ function Panel(props: PanelProps) {
 
       <div className="hud-side">
         <div className="hud-tools">
-          <SoundButton city={city} controls={controls} notice={notice} />
+          <SoundButton
+            city={city}
+            controls={controls}
+            notice={notice}
+            ding={ding}
+          />
+          {!!city.clues?.length && (
+            <button
+              type="button"
+              className="hud-chip hud-icon"
+              aria-pressed={!!round}
+              aria-label={`Play “Find it” in ${city.name}`}
+              title="Find it: a game"
+              onClick={() => (round ? setRound(null) : play())}
+            >
+              <Icon name="find" />
+            </button>
+          )}
           <button
             type="button"
             className="hud-chip hud-icon"
@@ -431,7 +500,20 @@ function Panel(props: PanelProps) {
         </div>
       )}
 
-      {notice && !postcard && (
+      {round && (
+        <FindIt
+          key={round.key}
+          city={city.id}
+          name={city.name}
+          clues={round.clues}
+          controls={controls}
+          onSound={ring}
+          onAgain={play}
+          onClose={() => setRound(null)}
+        />
+      )}
+
+      {notice && !postcard && !round && (
         <Toast
           key={notice.key}
           notice={notice}
@@ -648,12 +730,20 @@ function TelemetryBadge({
   );
 }
 
+/** A sound that belongs to no discovery. A new object plays it again. */
+interface Ding {
+  sound: SoundEffect;
+}
+
 /** Off until asked for. The browser remembers the choice. */
 function SoundButton({
   city,
   controls,
   notice,
-}: Pick<CityHudProps, "city" | "controls" | "notice">) {
+  ding,
+}: Pick<CityHudProps, "city" | "controls" | "notice"> & {
+  ding: Ding | null;
+}) {
   const on = useSyncExternalStore(onSound, soundIsOn, () => false);
   const audio = useRef<ReturnType<typeof createAudio> | null>(null);
   const { ear, find, sing } = controls;
@@ -671,6 +761,9 @@ function SoundButton({
     const { sound, egg } = notice;
     if (sound || egg) audio.current?.play(sound ?? "chime");
   }, [notice]);
+  useEffect(() => {
+    if (ding) audio.current?.play(ding.sound);
+  }, [ding]);
   return (
     <button
       type="button"

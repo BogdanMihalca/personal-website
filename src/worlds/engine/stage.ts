@@ -145,6 +145,13 @@ export async function createStage(
   let chosen: string | null = null;
   /** It hops when it is clicked */
   let hop = { name: "", height: 0 };
+  const hopUp = (name: string) => {
+    if (calm) return;
+    const mine = (hop = { name, height: 0 });
+    fx.during(0.7, (share) => {
+      mine.height = 2.4 * Math.sin(share * Math.PI);
+    });
+  };
   /** The part of the orbit that is on screen, as angles from its top */
   let arc = { from: -0.2, to: 0.2 };
   let clockNow = POSTER_TIME;
@@ -409,13 +416,46 @@ export async function createStage(
         radius: 1 + target.reach,
         strength: 0.5,
       });
-      if (!calm) {
-        const mine = (hop = { name, height: 0 });
-        fx.during(0.7, (share) => {
-          mine.height = 2.4 * Math.sin(share * Math.PI);
+      hopUp(name);
+      return { title: target.name, text: target.fact, sound: "chime" };
+    },
+    /** Confetti over a landmark, or over the whole city */
+    cheer(name: string | null) {
+      const target = targets.find((item) => item.name === name);
+      const colors = ["#f2b134", "#ff6b57", "#2fb3a6", "#6f93ff", "#ffffff"];
+      const at = target
+        ? target.label(new Vector3())
+        : view.focus.clone().setY(9);
+      if (target) {
+        hopUp(target.name);
+        fx.ring({
+          at: target.hover(new Vector3()).setY(at.y - 0.2),
+          color: "#f2b134",
+          radius: 1.6,
+          strength: 0.6,
         });
       }
-      return { title: target.name, text: target.fact, sound: "chime" };
+      fx.burst({
+        at,
+        count: target ? 70 : 260,
+        colors,
+        up: target ? 1.7 : 0.6,
+        out: target ? 1.3 : 2.5,
+        gravity: target ? 1.9 : 1.1,
+        life: target ? 2.4 : 4,
+        size: target ? 0.08 : 0.1,
+        glow: true,
+        over: target ? 0.15 : 2.5,
+        spread: target ? 0.2 : 11,
+        drift: 0.3,
+      });
+    },
+    /** Goes to a landmark */
+    pointOut(name: string) {
+      const target = targets.find((item) => item.name === name);
+      if (!target) return;
+      leave();
+      view.flyTo(target.hover(new Vector3()));
     },
     /** Finds an easter egg without a click on its object, from a pin */
     reveal(egg: string): Discovery | null {

@@ -7,6 +7,12 @@ import {
 } from "react";
 import { countFound, foundOnServer, foundSoFar, onFind } from "../core/finds";
 import { cities, findCity, isReady, kmBetween } from "../core/registry";
+import {
+  countSolved,
+  onSolve,
+  solvedOnServer,
+  solvedSoFar,
+} from "../core/quizzes";
 import type { CityChapter, CityConfig, LiveWeather } from "../core/types";
 import { conditionNames, getWeather } from "../core/weatherService";
 import { Icon, StampMark, WeatherIcon } from "./icons";
@@ -50,6 +56,8 @@ export function PassportDrawer({ current, onGo, onClose }: Props) {
     {}
   );
   const found = useSyncExternalStore(onFind, foundSoFar, foundOnServer);
+
+  const solved = useSyncExternalStore(onSolve, solvedSoFar, solvedOnServer);
 
   useLayoutEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -172,6 +180,7 @@ export function PassportDrawer({ current, onGo, onClose }: Props) {
                 city={city}
                 weather={weather[city.id]}
                 found={countFound(found, city)}
+                quizzes={countSolved(solved, city)}
                 from={city.id === current ? undefined : findCity(current)}
                 here={city.id === current}
                 onGo={() => onGo(city.id)}
@@ -193,6 +202,7 @@ function Ticket({
   city,
   weather,
   found,
+  quizzes,
   from,
   here,
   onGo,
@@ -200,6 +210,7 @@ function Ticket({
   city: CityConfig;
   weather: LiveWeather | null | undefined;
   found: number;
+  quizzes: { done: number; total: number };
   /** The city one would leave from */
   from?: CityConfig;
   here: boolean;
@@ -262,6 +273,12 @@ function Ticket({
           {open ? `${found}/${total}` : "Scheduled"}
           {open && <span className="sr-only"> secrets found</span>}
         </span>
+        {open && quizzes.total > 0 && (
+          <span className="label text-muted tabular-nums">
+            {quizzes.done}/{quizzes.total} <span aria-hidden>?</span>
+            <span className="sr-only">questions answered</span>
+          </span>
+        )}
         {done && (
           <span className="ticket-mark label" aria-hidden>
             Complete

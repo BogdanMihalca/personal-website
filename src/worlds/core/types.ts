@@ -57,6 +57,15 @@ export interface WorldPin {
   egg?: string;
 }
 
+/** One riddle of "Find it": the answer is a click on a place */
+export interface Clue {
+  /** The name of the landmark one has to click */
+  place: string;
+  clue: string;
+  /** Told once it is found */
+  story: string;
+}
+
 export interface EasterEggDef {
   id: string;
   label: string;
@@ -102,6 +111,8 @@ export interface CityConfig {
   defaultCamera: { position: Vec3; target: Vec3 };
   pins: WorldPin[];
   easterEggs: EasterEggDef[];
+  /** What "Find it" draws its rounds from */
+  clues?: Clue[];
   /** What one hears, and where in the city it comes from */
   soundscape?: SoundSpot[];
 }

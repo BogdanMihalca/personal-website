@@ -132,6 +132,58 @@ export const bangkok: CityConfig = {
       summary:
         "Saphan Taksin is the only stop of the Skytrain right on the river. It was meant to be temporary, and it stayed.",
     },
+    {
+      id: "long-name",
+      category: "trivia",
+      quiz: {
+        question: "How many letters does Bangkok’s full name have?",
+        options: ["28", "96", "168"],
+        correctIndex: 2,
+        explanation:
+          "Guinness lists it as the longest place name in the world. In daily life people say Krung Thep, the city of angels.",
+      },
+      title: "A name to run out of breath",
+      neighborhood: "Rattanakosin",
+      position: [-10.9, 1, -1.9],
+      summary:
+        "The full name is a small poem from the days when the city became the capital in 1782.",
+    },
+    {
+      id: "giant-swing",
+      category: "trivia",
+      quiz: {
+        question: "What did the riders of the Giant Swing try to catch?",
+        options: [
+          "A bird",
+          "A purse of coins, with their teeth",
+          "The king’s hat",
+        ],
+        correctIndex: 1,
+        explanation:
+          "It hung from a tall pole. The ceremony was stopped in 1935, after people had been hurt and killed.",
+      },
+      title: "Higher than a house",
+      neighborhood: "Phra Nakhon",
+      position: [-3.1, 1.2, -8.4],
+      summary:
+        "Today’s red frame is made of teak and was set up again in 2007. Nobody swings on it any more.",
+    },
+    {
+      id: "lizards",
+      category: "trivia",
+      quiz: {
+        question: "Who lives in the ponds of Lumphini Park?",
+        options: ["Crocodiles", "Water monitors", "Otters"],
+        correctIndex: 1,
+        explanation:
+          "In 2016 the park counted about 400 of these lizards. They swim, climb and mostly ignore the joggers.",
+      },
+      title: "The other joggers",
+      neighborhood: "Lumphini Park",
+      position: [10.9, 1, -12.6],
+      summary:
+        "Lumphini was Bangkok’s first public park. Its water monitors can grow longer than two metres.",
+    },
   ],
   easterEggs: [
     {
@@ -217,6 +269,53 @@ export const bangkok: CityConfig = {
       meshName: "postcard",
       note: "Bangkok as it is this minute, stamped with a temple spire.",
       sound: "chime",
+    },
+  ],
+  clues: [
+    {
+      place: "Wat Pho",
+      clue: "Somebody 46 metres long is lying down inside me.",
+      story:
+        "The reclining Buddha. The soles of its feet show 108 signs in mother-of-pearl.",
+    },
+    {
+      place: "Wat Arun",
+      clue: "I am named after the dawn, and I wear broken porcelain.",
+      story: "Much of it came as ballast on Chinese trading ships.",
+    },
+    {
+      place: "Grand Palace",
+      clue: "I am as old as the capital, and my roofs are gold.",
+      story:
+        "Founded in 1782. The kings lived and ruled here for about 150 years.",
+    },
+    {
+      place: "King Power Mahanakhon",
+      clue: "I am a tower with missing pixels.",
+      story:
+        "The gaps are terraces and balconies. On top, 314 metres up, one can stand on glass.",
+    },
+    {
+      place: "State Tower",
+      clue: "My bar is under a golden dome.",
+      story: "It stands where Silom meets the river. Look for the gold.",
+    },
+    {
+      place: "ICONSIAM",
+      clue: "I keep a floating market indoors.",
+      story:
+        "SookSiam, on the ground floor, has food and crafts from all 77 provinces.",
+    },
+    {
+      place: "Rama VIII Bridge",
+      clue: "I stand on one leg.",
+      story:
+        "A single pylon on the Thonburi side carries the whole span, so the river stays free.",
+    },
+    {
+      place: "Night market",
+      clue: "Come to my tents hungry.",
+      story: "Mango sticky rice first, everything else after.",
     },
   ],
   soundscape: [

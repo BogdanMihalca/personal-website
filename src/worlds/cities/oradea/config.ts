@@ -125,6 +125,62 @@ export const oradea: CityConfig = {
       summary:
         "The Black Eagle Palace was built from 1907 to 1909. The glass passage runs through it from street to street.",
     },
+    {
+      id: "thermal",
+      category: "trivia",
+      quiz: {
+        question: "What helps to heat the homes of Oradea?",
+        options: [
+          "Hot water from underground",
+          "Steam from the river",
+          "Mirrors on the hill",
+        ],
+        correctIndex: 0,
+        explanation:
+          "The city drills for it. When a new geothermal plant opened, it brought the share to about 15 percent of the heat made in Oradea.",
+      },
+      title: "Heat from below",
+      neighborhood: "Aleea Ștrandului",
+      position: [13.3, 1, -3.4],
+      summary:
+        "The same warm water fills the pools of the Nymphaea, on the north bank of the river. It is named after a water lily that grows in warm springs near the city.",
+    },
+    {
+      id: "secession",
+      category: "trivia",
+      quiz: {
+        question: "What did the Darvas–La Roche House become?",
+        options: [
+          "Romania’s first Art Nouveau museum",
+          "A casino",
+          "The post office",
+        ],
+        correctIndex: 0,
+        explanation:
+          "The Vágó brothers designed the house, which was finished around 1912. The museum opened there after the restoration of 2018 to 2020.",
+      },
+      title: "A house with its own museum",
+      neighborhood: "Strada Iosif Vulcan",
+      position: [-1.1, 1, -8.2],
+      summary:
+        "Oradea has so many houses in this style that it joined the Réseau Art Nouveau Network, with cities such as Brussels and Barcelona.",
+    },
+    {
+      id: "theatre",
+      category: "trivia",
+      quiz: {
+        question: "How long did it take to build the theatre?",
+        options: ["Three months", "Fifteen months", "Nine years"],
+        correctIndex: 1,
+        explanation:
+          "It opened in October 1900. Its architects, Fellner and Helmer of Vienna, had a lot of practice: they drew dozens of theatres across Europe.",
+      },
+      title: "Curtain up",
+      neighborhood: "Piața Regele Ferdinand",
+      position: [-5.7, 1.1, -5.4],
+      summary:
+        "The theatre closes the north end of the bridge, and the pedestrian street begins right behind it.",
+    },
   ],
   easterEggs: [
     {
@@ -207,6 +263,64 @@ export const oradea: CityConfig = {
       meshName: "postcard",
       note: "Oradea as it is this minute, stamped with the star of the citadel.",
       sound: "chime",
+    },
+  ],
+  clues: [
+    {
+      place: "Moon Church",
+      clue: "My tower keeps an eye on the moon.",
+      story:
+        "A ball in the tower, half black and half gold, turns once every moon month.",
+    },
+    {
+      place: "Black Eagle Palace",
+      clue: "Walk through me from street to street, under coloured glass.",
+      story:
+        "The palace was built from 1907 to 1909. The glass passage has three ways in.",
+    },
+    {
+      place: "Oradea Citadel",
+      clue: "I am a star, but I never left the ground.",
+      story:
+        "Five bastions, built between 1569 and 1618, so that no attacker found a blind corner.",
+    },
+    {
+      place: "State Theatre",
+      clue: "I was ready in fifteen months, and then the curtain went up.",
+      story: "Fellner and Helmer of Vienna drew it. It opened in October 1900.",
+    },
+    {
+      place: "Sinagoga Neologă Sion",
+      clue: "My Moorish dome is mirrored in the river.",
+      story:
+        "Finished in 1878, to plans by the city’s own architect, David Busch.",
+    },
+    {
+      place: "Gara Centrală",
+      clue: "From me the rails run on to Hungary.",
+      story:
+        "The line to the west crosses the border and runs on to Püspökladány.",
+    },
+    {
+      place: "Saint Nicholas Cathedral",
+      clue: "The roof of my tower burned down twice.",
+      story:
+        "In 1836 and again in 1907. It stands on the west side of the square.",
+    },
+    {
+      place: "Ciuperca Hill",
+      clue: "My name means mushroom, and the whole town lies at my feet.",
+      story: "Lamps lead up to the terrace. The best time is a clear evening.",
+    },
+    {
+      place: "City Hall",
+      clue: "Climb my tower, and mind the clock.",
+      story: "Finished in 1903. The hands show the time in Oradea right now.",
+    },
+    {
+      place: "Podul Intelectualilor",
+      clue: "No cars on me, and ducks below me.",
+      story: "The footbridge over the Crișul Repede, the “quick Criș”.",
     },
   ],
   soundscape: [
