@@ -11,8 +11,8 @@ import { surfer } from "../../engine/shapes";
 import type { World } from "../../engine/world";
 import { bend, coast, CREST } from "./plan";
 
-const WEST = -17.5;
-const EAST = 24;
+const WEST = -33;
+const EAST = 9;
 const NEAR = 0.25;
 const FAR = 5.2;
 /** Clicks until the sea is at its wildest, and seconds until it calms down */
@@ -100,7 +100,7 @@ export function surf(world: World) {
         diffuseColor.rgb *= 1.0 - 0.55 * uNight;
         diffuseColor.a = max(foam, smoothstep(0.03, 0.2, vHigh) * 0.9)
           * smoothstep(0.25, 0.6, vAway) * (1.0 - smoothstep(4.6, 5.1, vAway))
-          * smoothstep(-17.2, -12.5, vPlace.x);`,
+          * (1.0 - smoothstep(4.6, 8.4, vPlace.x));`,
       bump: `vec3 up_ = normalize(cross(dFdx(vPlace), dFdy(vPlace)));
         up_ *= sign(up_.y);
         normal = normalize((viewMatrix * vec4(normalize(up_ + vec3(0.0, 0.5, 0.0)), 0.0)).xyz);`,
@@ -115,7 +115,7 @@ export function surf(world: World) {
   water.frustumCulled = false;
 
   // ---- the surfers
-  const homes = [-9.5, -3.6, 1.8, 6];
+  const homes = [-14.2, -9.8, -4.6, 1.2];
   const riders = new InstancedMesh(surfer(), kit.materials.life, homes.length);
   riders.name = "dps-surfers";
   riders.frustumCulled = false;
@@ -277,7 +277,7 @@ export function surf(world: World) {
 
   world.patch({
     holds: (x, z) =>
-      x > -15.5 && x < 23 && z - coast(x) > 0.15 && z - coast(x) < FAR,
+      x > -30 && x < 7.4 && z - coast(x) > 0.15 && z - coast(x) < FAR,
     poke(at) {
       stir();
       fx.ring({ at: at.setY(0.02), radius: 0.9, count: 2, life: 1.6 });
@@ -304,7 +304,7 @@ export function surf(world: World) {
   });
   egg("surf-set", () => {
     stir();
-    uniforms.uSetX.value = 0;
+    uniforms.uSetX.value = -6;
     fx.during(
       11,
       (share) => {

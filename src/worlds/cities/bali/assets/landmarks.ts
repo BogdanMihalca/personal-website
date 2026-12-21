@@ -6,6 +6,7 @@ import {
   Float32BufferAttribute,
   SphereGeometry,
   TorusGeometry,
+  Vector2,
 } from "three";
 import {
   createRandom,
@@ -17,6 +18,7 @@ import {
 } from "../../../engine/clay";
 import { box, rod } from "../../../engine/landmarks";
 import { hull, scooter } from "../../../engine/shapes";
+import { CLIFF, cliffEdge } from "../plan";
 
 const BRICK = "#b9684a";
 const STONE = "#8d897b";
@@ -310,6 +312,62 @@ const meru = ([x, y, z]: Triple, tiers: number, size: number): Part[] => {
   return parts;
 };
 
+/** Sheer limestone in layers, with grass on top. The sea has undercut it. */
+export function seaCliff() {
+  const parts: Part[] = [];
+  const random = createRandom(21);
+  const PALE = ["#e9dcc0", "#d9c8a5", "#f0e5cd", "#cdbb97", "#e3d3b3"];
+  const LAYERS = 9;
+  const tall = (CLIFF.height + 0.5) / LAYERS;
+  for (let layer = 0; layer < LAYERS; layer += 1) {
+    const share = layer / (LAYERS - 1);
+    // Worn back at the waterline, then almost straight up
+    const out =
+      (layer === 1 ? 0.95 : 1 - share * 0.035) + (random() - 0.5) * 0.022;
+    const shift = random() * 0.05;
+    const points = Array.from({ length: 96 }, (_, i) => {
+      const angle = (i / 96) * Math.PI * 2;
+      const [x, z] = cliffEdge(angle + shift);
+      const crack = 1 - 0.022 * Math.max(0, Math.sin(angle * 37 + layer * 0.4));
+      return new Vector2(x * out * crack, z * out * crack);
+    });
+    parts.push({
+      geometry: slab(points, tall * 1.02, { bevel: 0.035 }),
+      color: PALE[layer % PALE.length],
+      at: [0, -0.5 + layer * tall, 0],
+    });
+  }
+  parts.push({
+    geometry: slab(
+      Array.from({ length: 96 }, (_, i) => {
+        const [x, z] = cliffEdge((i / 96) * Math.PI * 2);
+        return new Vector2(x * 0.95, z * 0.95);
+      }),
+      0.06,
+      { bevel: 0.03 }
+    ),
+    color: "#7fae52",
+    at: [0, CLIFF.height - 0.02, 0],
+  });
+  // Blocks that have come down
+  for (let i = 0; i < 16; i += 1) {
+    const angle = 0.2 + (i / 16) * 2.8;
+    const [x, z] = cliffEdge(angle);
+    const size = 0.16 + random() * 0.2;
+    parts.push({
+      geometry: box(size * 1.3, size, size, size * 0.2),
+      color: PALE[i % 4],
+      at: [
+        x * (1.02 + random() * 0.07),
+        -0.2 + random() * 0.08,
+        z * (1.02 + random() * 0.07),
+      ],
+      turn: [random() * 0.6, random() * 7, random() * 0.5],
+    });
+  }
+  return paint(parts);
+}
+
 /** The temple of Uluwatu, on the edge of its cliff */
 export const uluwatu = () =>
   paint([
@@ -317,8 +375,9 @@ export const uluwatu = () =>
       geometry: slab(rectangle(1.9, 1.1, 0.2), 0.1, { bevel: 0.03 }),
       color: "#c6baa0",
     },
-    ...meru([0.45, 0.08, 0.05], 3, 0.42),
-    ...meru([-0.55, 0.08, 0.12], 1, 0.3),
+    ...meru([0.5, 0.08, 0.05], 5, 0.4),
+    ...meru([-0.42, 0.08, 0.16], 3, 0.32),
+    ...meru([-0.78, 0.08, -0.1], 1, 0.26),
     ...thatch([-0.1, 0.42, -0.3], 0.5, 0.36, 0.22, DARK_THATCH),
     ...posts([-0.1, 0.08, -0.3], 0.38, 0.26, 0.34),
     // A wall along the edge

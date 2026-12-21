@@ -31,17 +31,17 @@ export const bali: CityConfig = {
       "terraces",
       "Rice terraces",
       "Tegallalang",
-      [-11.6, 1.2, -8]
+      [-0.8, 0.9, -8]
     ),
-    photoPin("bali", "gate", "Split gate", "Ubud", [-3.5, 2.1, -3]),
-    photoPin("bali", "beach", "The beach", "South coast", [-8.8, 0.8, 0.6]),
+    photoPin("bali", "gate", "Split gate", "Ubud", [-1.5, 1, -2.7]),
+    photoPin("bali", "beach", "The beach", "South coast", [0.9, 0.8, 1]),
     {
       ...photoPin(
         "bali",
         "agung",
         "Above the clouds",
         "Karangasem",
-        [-4.6, 0.9, -13.6]
+        [1.4, 0.9, -12.8]
       ),
       cameraOffset: [3, 3.5, 10],
     },
@@ -50,7 +50,7 @@ export const bali: CityConfig = {
       "kopi",
       "A coffee with sand on the feet",
       "South coast",
-      [-11.2, 1.3, -0.95],
+      [4.5, 1, 0.5],
       "Kopi tubruk",
       "Let the grounds sink before the first sip"
     ),
@@ -59,7 +59,7 @@ export const bali: CityConfig = {
       "nasi",
       "Lunch between two waves",
       "South coast",
-      [-1.4, 1.4, -0.2],
+      [-7.9, 1, -0.4],
       "Nasi goreng",
       "With a fried egg on top",
       "food"
@@ -76,7 +76,7 @@ export const bali: CityConfig = {
       },
       title: "Water by agreement",
       neighborhood: "Jatiluwih",
-      position: [4.4, 0.8, -8.2],
+      position: [-14.4, 0.9, -8.4],
       summary:
         "The farmers share the water of the terraces through the subak, a cooperative system from the 9th century. It has been a UNESCO World Heritage site since 2012.",
     },
@@ -91,7 +91,7 @@ export const bali: CityConfig = {
       },
       title: "A temple in the surf",
       neighborhood: "Tanah Lot",
-      position: [10.6, 1.9, 4.6],
+      position: [-17.4, 0.9, 3.4],
       summary:
         "The priest Nirartha is said to have founded it in the 16th century. At low tide one can walk over.",
     },
@@ -100,7 +100,7 @@ export const bali: CityConfig = {
       category: "spot",
       title: "The edge of the island",
       neighborhood: "Uluwatu",
-      position: [-18.7, 0.9, 3.9],
+      position: [14.6, 0.9, 2.6],
       summary:
         "The cliff is about 70 metres high. Down below is one of the best-known waves in Indonesia.",
     },
@@ -189,8 +189,8 @@ export const bali: CityConfig = {
     },
   ],
   soundscape: [
-    { stem: "surf", at: [-1, 4], level: 1 },
-    { stem: "cicadas", at: [-10, -7], level: 0.8 },
-    { stem: "cafe", at: [-1.4, -0.2], level: 0.35 },
+    { stem: "surf", at: [-6, 4], level: 1 },
+    { stem: "cicadas", at: [-9, -8], level: 0.8 },
+    { stem: "cafe", at: [-6.6, -0.6], level: 0.35 },
   ],
 };

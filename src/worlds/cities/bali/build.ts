@@ -8,11 +8,23 @@ import {
   type Matrix4,
 } from "three";
 import { matrix, paint } from "../../engine/clay";
+import { foam, type Rim } from "../../engine/foam";
 import { fan } from "../../engine/shapes";
 import type { World } from "../../engine/world";
 import { beach, terraces, villas } from "./assets/island";
-import { firewood, jukung, surfScooter } from "./assets/landmarks";
-import { AGUNG, coast, FIRE, GATE, LANE, TANAH_LOT, TERRACES } from "./plan";
+import { firewood, jukung, seaCliff, surfScooter } from "./assets/landmarks";
+import {
+  AGUNG,
+  CLIFF,
+  cliffEdge,
+  coast,
+  FIRE,
+  GATE,
+  JATILUWIH,
+  LANE,
+  TANAH_LOT,
+  TERRACES,
+} from "./plan";
 import { surf } from "./surf";
 
 /** What only Bali has, and what its easter eggs do. */
@@ -23,6 +35,7 @@ export async function build(world: World) {
   beach(world);
   await world.breathe();
   surf(world);
+  headland(world);
   outriggers(world);
   await world.breathe();
   scooter(world);
@@ -34,14 +47,46 @@ export async function build(world: World) {
   mist(world);
 }
 
+/** The cliff of Uluwatu, and the swell that breaks at its foot all day */
+function headland(world: World) {
+  const { add, kit, fx, each, sky } = world;
+  const [cx, cz] = CLIFF.at;
+  add("dps-uluwatu-cliff", seaCliff(), kit.materials.life, [cx, 0, cz]);
+  const rim = Array.from({ length: 70 }, (_, i): Rim => {
+    const angle = -0.15 + (i / 69) * (Math.PI + 0.3);
+    const [x, z] = cliffEdge(angle);
+    const long = Math.hypot(x, z);
+    return [cx + x, cz + z, x / long, z / long];
+  });
+  foam(world, "dps-cliff-foam", [rim], 0.85);
+  let next = 1;
+  each((_, real) => {
+    if (real < next) return;
+    const strong = Math.hypot(...sky.wind);
+    next = real + 1.5 - Math.min(1, strong);
+    const [x, z] = cliffEdge(0.35 + Math.random() * 2.2);
+    fx.burst({
+      at: new Vector3(cx + x * 1.03, -0.05, cz + z * 1.03),
+      count: 9,
+      colors: ["#ffffff", "#dff5f3"],
+      up: 1 + strong,
+      out: 0.45,
+      gravity: 2.8,
+      life: 1.1,
+      size: 0.09,
+      spread: 0.3,
+    });
+  });
+}
+
 /** Painted jukungs under sail, out past the breakers */
 function outriggers({ crowd, kit }: World) {
   const wake = fan(0.05, 0.3, -1.3).translate(0, 0.02, -0.4);
   (
     [
-      ["#2f7fd0", ["#ff6b57", "#ffd23f"], 1, 5.5, 8, 0.3],
-      ["#e4572e", ["#f6f3ec", "#2fb3a6"], -8, 5.9, 6, -0.26],
-      ["#2fb3a6", ["#ffd23f", "#f6f3ec"], 8, 6.1, 7, 0.24],
+      ["#2f7fd0", ["#ff6b57", "#ffd23f"], -9, 5.5, 8, 0.3],
+      ["#e4572e", ["#f6f3ec", "#2fb3a6"], 0, 6.6, 6, -0.26],
+      ["#2fb3a6", ["#ffd23f", "#f6f3ec"], -16, 6.1, 7, 0.24],
     ] as const
   ).forEach(([color, sail, x, away, width, speed], i) => {
     crowd({
@@ -74,13 +119,13 @@ function scooter({ crowd, kit, path, target, egg, fx, vehicle }: World) {
     name: "dps-scooter",
     layers: [[surfScooter(), kit.materials.life]],
     path: path(
-      LANE.filter(([x]) => x > -18 && x < 14),
+      LANE.filter(([x]) => x > -20 && x < 9),
       0.015
     ),
     count: 1,
     speed: 0.55,
     returns: true,
-    lane: 0.1,
+    lane: -0.1,
     size: 1.45,
   });
   vehicle("dps-scooter", {
@@ -127,19 +172,20 @@ function sunriseFields({ egg, fx, kit, gust }: World) {
       kit.gleam.value = Math.sin(share * Math.PI) ** 0.7;
       if (share === 1) kit.gleam.value = 0;
     });
-    fx.burst({
-      at: new Vector3(TERRACES[0], 2.6, TERRACES[1] + 1),
-      count: 50,
-      colors: ["#ffd98a", "#fff0c4", "#ffbf6b"],
-      up: 0.25,
-      out: 0.5,
-      life: 4,
-      size: 0.04,
-      glow: true,
-      over: 6,
-      spread: 3,
-      drift: 0.4,
-    });
+    for (const [x, z] of [TERRACES, JATILUWIH])
+      fx.burst({
+        at: new Vector3(x, 2.6, z + 1),
+        count: 40,
+        colors: ["#ffd98a", "#fff0c4", "#ffbf6b"],
+        up: 0.25,
+        out: 0.5,
+        life: 4,
+        size: 0.04,
+        glow: true,
+        over: 6,
+        spread: 3,
+        drift: 0.4,
+      });
   });
 }
 

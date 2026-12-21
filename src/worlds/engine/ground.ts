@@ -57,7 +57,7 @@ const simplex = new SimplexNoise({ random: createRandom(9) });
 
 /** The round hills before anything is cut into them */
 const roundHill = (
-  { hills, terraces }: CityScene,
+  { hills, terraces, ridge }: CityScene,
   atX: number,
   atZ: number
 ) => {
@@ -80,6 +80,7 @@ const roundHill = (
     const away = ((x - at[0]) / size[0]) ** 2 + ((z - at[1]) / size[2]) ** 2;
     if (away < 1) sum += (size[1] * (1 - away) ** 2 * (1 + away)) ** 2.4;
   }
+  if (ridge) sum += ridge(x, z) ** 2.4;
   return sum ** (1 / 2.4);
 };
 

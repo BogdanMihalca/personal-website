@@ -17,7 +17,10 @@ import {
   coast,
   GATE,
   HILL_LANE,
+  CLIFF,
+  JATILUWIH,
   LANE,
+  ridge,
   SHACK,
   TANAH_LOT,
   TERRACES,
@@ -25,12 +28,16 @@ import {
   WARUNG,
 } from "./plan";
 
-/** Bali from the sea: surf, villas among palms, rice terraces and the volcano. */
+/** Bali from the sea in the south-west: surf, palms, rice terraces, the volcano. */
 export const bali: CityScene = {
   coast,
+  // A little more sea, for the cliff of Uluwatu
+  edge: { at: [-4.5, -3.4], size: [32, 15] },
   beach: BEACH,
   sailboats: false,
-  terraces: 0.36,
+  terraces: 0.3,
+  ridge,
+  keepsLeft: true,
   palette: {
     ground: "#b9bd84",
     walls: ["#d9c9a8", "#c98f6e", "#e4d6bc", "#bfae92"],
@@ -54,17 +61,12 @@ export const bali: CityScene = {
   ],
   hills: [
     { at: AGUNG, size: [11, 6.4, 4.6], cone: true },
-    { at: [-20.6, 1.4], size: [5.6, 1.7, 6], mesa: true },
-    // Tegallalang: one long ridge, with shoulders and side valleys
-    { at: [-4, -13], size: [44, 1.9, 7.6] },
-    { at: [-27, -10.4], size: [11, 2.1, 5.2] },
-    { at: [-19.5, -12.2], size: [8, 2.6, 5.4] },
-    { at: [-12.4, -10.6], size: [6.4, 2.7, 4.8] },
-    { at: [-6.6, -10], size: [6, 1.5, 3.6] },
-    { at: [1.6, -11.6], size: [7.4, 2.5, 5.6] },
-    { at: [8.4, -10], size: [6.2, 1.7, 4.2] },
-    { at: [15.4, -11.4], size: [8.4, 2.7, 5.4] },
-    { at: [25, -11.6], size: [10, 2.2, 5.4] },
+    // The land behind the cliff of Uluwatu
+    {
+      at: [CLIFF.at[0], CLIFF.at[1] - 1.6],
+      size: [5.6, CLIFF.height, 5],
+      mesa: true,
+    },
   ],
   shapes: {
     plume,
@@ -104,8 +106,9 @@ export const bali: CityScene = {
       at: ULUWATU,
       name: "Uluwatu",
       quip: "A temple, a cliff and a very long way down.",
-      label: 1.7,
-      hover: 0.5,
+      scale: 1.2,
+      label: 2.5,
+      hover: 0.6,
     },
     {
       id: "dps-tanah-lot",
@@ -125,6 +128,18 @@ export const bali: CityScene = {
       turn: 0.15,
       name: "Tegallalang",
       quip: "Every step is a field, and every field a mirror.",
+      reach: 1.7,
+      label: 1.6,
+      hover: 0.4,
+    },
+    {
+      id: "dps-jatiluwih",
+      kind: "viewpoint",
+      at: JATILUWIH,
+      turn: -0.2,
+      name: "Jatiluwih",
+      quip: "One valley, one water, hundreds of farmers.",
+      egg: "rice-terrace-glow",
       reach: 1.7,
       label: 1.6,
       hover: 0.4,

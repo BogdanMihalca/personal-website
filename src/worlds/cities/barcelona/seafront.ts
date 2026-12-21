@@ -1,18 +1,16 @@
 import {
   CatmullRomCurve3,
-  Float32BufferAttribute,
-  BufferGeometry,
   Group,
   InstancedMesh,
   MathUtils,
   Matrix4,
-  MeshBasicMaterial,
   Object3D,
   Vector3,
   type BufferGeometry as Shape,
 } from "three";
 import type { Spot } from "../../core/types";
 import { matrix, paint, rectangle, slab, type Part } from "../../engine/clay";
+import { foam, type Rim } from "../../engine/foam";
 import { box } from "../../engine/landmarks";
 import type { World } from "../../engine/world";
 import {
@@ -286,7 +284,8 @@ const ARMS: Spot[][] = (() => {
 })();
 
 /** Dark boulders between the beaches and around the Port Olímpic, and their foam */
-function breakwaters({ scatter, random, kit, root, add }: World) {
+function breakwaters(world: World) {
+  const { scatter, random, kit, add } = world;
   const lines = [
     ...ESPIGONS.map((x, i): Spot[] => {
       const z = shoreline(x);
@@ -302,9 +301,7 @@ function breakwaters({ scatter, random, kit, root, add }: World) {
     (spots) => new CatmullRomCurve3(spots.map(([x, z]) => new Vector3(x, 0, z)))
   );
   const rocks: Matrix4[] = [];
-  const position: number[] = [];
-  const strength: number[] = [];
-  const index: number[] = [];
+  const rims: Rim[][] = [];
   for (const line of lines) {
     const count = Math.round(line.getLength() * 13);
     for (let i = 0; i <= count; i += 1) {
@@ -322,24 +319,8 @@ function breakwaters({ scatter, random, kit, root, add }: World) {
     // A ring of foam around each: it starts and ends on the sand
     const STEPS = 34;
     const points = line.getSpacedPoints(STEPS);
-    const start = position.length / 3;
-    let row = 0;
-    const put = (x: number, z: number, ox: number, oz: number) => {
-      for (const [reach, alpha] of [
-        [0.1, 0.9],
-        [0.21, 0.75],
-        [0.34, 0],
-      ]) {
-        position.push(x + ox * reach, -0.085, z + oz * reach);
-        strength.push(alpha);
-      }
-      if (row) {
-        const b = start + row * 3;
-        for (const k of [0, 1])
-          index.push(b - 3 + k, b + k, b - 2 + k, b - 2 + k, b + k, b + 1 + k);
-      }
-      row += 1;
-    };
+    const rim: Rim[] = [];
+    const put = (...spot: Rim) => rim.push(spot);
     const tangent = new Vector3();
     points.forEach(({ x, z }, i) => {
       line.getTangentAt(i / STEPS, tangent);
@@ -359,6 +340,7 @@ function breakwaters({ scatter, random, kit, root, add }: World) {
       line.getTangentAt(1 - i / STEPS, tangent);
       put(x, z, -tangent.z, tangent.x);
     });
+    rims.push(rim);
   }
   scatter("bcn-espigons", boulder(), kit.materials.life, rocks, [
     "#6d7074",
@@ -366,28 +348,7 @@ function breakwaters({ scatter, random, kit, root, add }: World) {
     "#5e6266",
     "#87878a",
   ]);
-  const ribbon: Shape = new BufferGeometry()
-    .setAttribute("position", new Float32BufferAttribute(position, 3))
-    .setAttribute("strength", new Float32BufferAttribute(strength, 1))
-    .setIndex(index);
-  const white = kit.dress(
-    new MeshBasicMaterial({ color: 0xffffff, depthWrite: false, side: 2 }),
-    {
-      melts: true,
-      vertexHead: "attribute float strength; varying float vStrength;",
-      vertex: "vStrength = strength;",
-      head: "varying float vStrength;",
-      color: `float chop = 0.55 + min(0.6, length(uWind) * 0.8);
-        float lap = noise(vPlace.xz * 5.0 + vec2(0.0, -uTime * 0.5))
-          + 0.35 * sin(uTime * 0.9 + vPlace.x * 1.4);
-        diffuseColor.a *= vStrength * chop * smoothstep(0.2, 0.75, lap)
-          * (1.0 - uNight * 0.55);`,
-    }
-  );
-  kit.own.push(white);
-  const foam = kit.add(root, ribbon, white, [0, 0, 0], false);
-  foam.name = "bcn-foam";
-  foam.renderOrder = 1;
+  foam(world, "bcn-foam", rims);
   const { landmark } = kit.materials;
   const [westEnd, eastEnd] = ARMS.map((arm) => arm.at(-1)!);
   add("bcn-beacon-red", beacon("#c8372d"), landmark, [

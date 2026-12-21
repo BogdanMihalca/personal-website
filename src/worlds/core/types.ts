@@ -205,6 +205,8 @@ export interface CityScene {
   sea?: boolean;
   /** A river through the city, as a line of spots from west to east */
   river?: { spots: Spot[]; width: number };
+  /** One long ridge that flows into the hills: its height, before any steps */
+  ridge?: (x: number, z: number) => number;
   /** Hills cut into steps this high, like rice terraces */
   terraces?: number;
   /** Where people walk and run, when it is not along a beach */

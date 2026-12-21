@@ -7,14 +7,15 @@ import type { World } from "../../../engine/world";
 import {
   AGUNG,
   BAR,
+  CLIFF,
   coast,
   FIRE,
   GATE,
   HILL_LANE,
+  JATILUWIH,
   LANE,
   SHACK,
   TERRACES,
-  ULUWATU,
   WARUNG,
 } from "../plan";
 import { beanbag, hut, villa } from "./landmarks";
@@ -28,11 +29,11 @@ export function villas(world: World) {
     [WARUNG, 1.5],
     [SHACK, 1.5],
     [BAR, 1.4],
-    [ULUWATU, 2.6],
+    [CLIFF.at, 5],
   ];
   const homes: { at: Spot; turn: number }[] = [];
   for (let tries = 0; tries < 2600 && homes.length < 34; tries += 1) {
-    const x = -17 + random() * 33;
+    const x = -25 + random() * 33;
     const z = -6.2 + random() * 6.4;
     if (shore(x, z) > -2.5) continue;
     if (
@@ -75,7 +76,7 @@ export function villas(world: World) {
     tries < 3000 && palms.length < world.some(290);
     tries += 1
   ) {
-    const x = -26 + random() * 46;
+    const x = -29 + random() * 48;
     const z = -7 + random() * 8.6;
     const thick = Math.sin(x * 0.9 + z * 0.7) + Math.sin(z * 1.6 - x * 0.4);
     if (thick < -0.5 || !isFree(x, z) || land(x, z) > 0.3) continue;
@@ -106,7 +107,10 @@ export function terraces({ land, scatter, random, kit, scene, some }: World) {
     const z = -14.5 + random() * 9;
     const y = land(x, z);
     if (y < 0.3 || y > 3.6) continue;
-    if (Math.hypot(x - TERRACES[0], z - TERRACES[1]) < 1.3) continue;
+    if (
+      [TERRACES, JATILUWIH].some(([vx, vz]) => Math.hypot(x - vx, z - vz) < 1.3)
+    )
+      continue;
     // Groves that run across the rims, in irregular tongues
     const thick =
       Math.sin(x * 0.7 + z * 1.3) + Math.sin(x * 0.31 - z * 0.9 + 2);
