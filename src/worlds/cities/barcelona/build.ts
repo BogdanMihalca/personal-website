@@ -356,10 +356,11 @@ function rides({ vehicle, movers, egg }: World) {
     vehicle("bcn-runner", {
       ...runner,
       name: "Barceloneta 10K",
-      behind: 1.5,
-      up: 0.7,
+      behind: 1.6,
+      // Above the roofs of Barceloneta, which come right up to the promenade
+      up: 1.2,
       ahead: 0.5,
-      seaward: 0.08,
+      seaward: 0.45,
     });
   }
   egg("red-cabin", () => {});
