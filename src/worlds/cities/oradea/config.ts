@@ -26,13 +26,112 @@ export const oradea: CityConfig = {
     target: [-4.6, 2.9, -4],
   },
   pins: [
-    photoPin("oradea", "unirii", "Piața Unirii", "Old Town", [-5.2, 0.7, 6.4]),
     photoPin(
       "oradea",
-      "river",
-      "Crișul Repede",
+      "piata-unirii",
+      "Piața Unirii",
+      "Old Town",
+      [-5.2, 0.7, 6.4],
+      {
+        summary:
+          "City Hall on the left, Saint Ladislaus Church on the right, and King Ferdinand on his horse in front.",
+      }
+    ),
+    photoPin(
+      "oradea",
+      "bishops-palace",
+      "The Bishop’s Palace",
+      "Piața Unirii",
+      [-7.1, 1.6, 5.1],
+      {
+        summary:
+          "The Greek Catholic Bishop’s Palace, with its roof back in place after the fire of 2018.",
+      }
+    ),
+    photoPin(
+      "oradea",
+      "tower-view",
+      "From the City Hall tower",
+      "Piața Unirii",
+      [-9.9, 4.6, 1.2],
+      {
+        summary:
+          "The Ladislaus bridge, the Crișul Repede and the hills behind the town. The dome on the right is the Sion synagogue.",
+        cameraOffset: [-7, 3.5, 6.5],
+      }
+    ),
+    photoPin(
+      "oradea",
+      "river-sunset",
+      "Sunset on the Crișul Repede",
       "Riverside",
-      [-12.4, 0.5, 0.2]
+      [0.6, 0.5, 0.8],
+      {
+        summary:
+          "Looking down the river to the Ladislaus bridge, with City Hall and its tower behind it.",
+        cameraOffset: [8.5, 3.2, 1.5],
+      }
+    ),
+    photoPin(
+      "oradea",
+      "synagogue",
+      "The Sion Synagogue",
+      "Riverside",
+      [2.5, 0.8, 2.5],
+      {
+        summary:
+          "The dome of the Neolog synagogue in the evening sun, seen from across the river.",
+        cameraOffset: [2.5, 3, -6.5],
+      }
+    ),
+    photoPin(
+      "oradea",
+      "state-theatre",
+      "The State Theatre",
+      "Piața Regele Ferdinand",
+      [-2.9, 0.8, -4.2],
+      {
+        summary:
+          "Its name stands over the columns in two languages, Romanian and Hungarian.",
+      }
+    ),
+    photoPin(
+      "oradea",
+      "basilica",
+      "The Roman Catholic Basilica",
+      "Șirul Canonicilor",
+      [-9.6, 1.2, -10.3],
+      {
+        summary:
+          "A Baroque cathedral, built between 1752 and 1780. It stands in its own park, north of the centre.",
+      }
+    ),
+    photoPin(
+      "oradea",
+      "cathedral",
+      "The Resurrection Cathedral",
+      "Piața Emanuil Gojdu",
+      [9.2, 1, 3.3],
+      {
+        summary:
+          "The new Orthodox cathedral, close to the citadel. It was consecrated in September 2020.",
+      }
+    ),
+    photoPin(
+      "oradea",
+      "tram-line",
+      "Pink sky after the rain",
+      "Along the tram line",
+      [7, 0.8, -5.6],
+      { summary: "Wet asphalt and the last light on the blocks." }
+    ),
+    photoPin(
+      "oradea",
+      "frost",
+      "Frost in the square",
+      "Among the blocks",
+      [5.4, 0.8, 8.4],
+      { summary: "Every branch is white, down to the last twig." }
     ),
     photoPin(
       "oradea",
