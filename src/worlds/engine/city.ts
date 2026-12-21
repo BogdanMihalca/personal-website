@@ -17,6 +17,7 @@ import {
   rectangle,
   slab,
 } from "./clay";
+import { outwards } from "./edge";
 import { buildGround, hasBeach } from "./ground";
 import { landmarkShapes } from "./landmarks";
 import { treeShapes, trunk } from "./trees";
@@ -34,7 +35,7 @@ export interface Monument {
 export async function buildCity(world: World) {
   const { root: city, kit, land, shore, scene: pack, phone, breathe } = world;
   const { materials, palette, add } = kit;
-  const { coast, grid, oldTown, plinth } = pack;
+  const { coast, grid, oldTown } = pack;
   const random = createRandom(7);
   const between = ([from, to]: [number, number]) =>
     from + random() * (to - from);
@@ -45,13 +46,7 @@ export async function buildCity(world: World) {
   city.add(buildGround(pack, kit, land, phone));
   await breathe();
 
-  /** Inside the model, with a little room to its edge */
-  const inside = (x: number, z: number, room = 0.3) =>
-    !plinth ||
-    (x > plinth.x[0] + room &&
-      x < plinth.x[1] - room &&
-      z > plinth.z[0] + room &&
-      z < plinth.z[1] - room);
+  const out = outwards(pack);
   const onLandmark = (x: number, z: number) =>
     pack.landmarks.some(
       ({ at, scale = 1 }) => Math.hypot(at[0] - x, at[1] - z) < 1.7 * scale
@@ -63,7 +58,7 @@ export async function buildCity(world: World) {
   for (let x = grid.x[0]; x <= grid.x[1]; x += step) {
     for (let z = grid.z[0]; z <= grid.z[1]; z += step) {
       if (shore(x, z) > -2.3 || grid.isOpen(x, z)) continue;
-      if (land(x, z) > 0.22 || !inside(x, z, 0.7)) continue;
+      if (land(x, z) > 0.22) continue;
       const height = 0.5 + random() * 0.3 + (random() > 0.95 ? 0.45 : 0);
       spots.push({ x, z, height });
     }
@@ -153,7 +148,7 @@ export async function buildCity(world: World) {
     const trees: Matrix4[] = [];
     for (let i = 0; i < count; i += 1) {
       const at = where();
-      if (!at || shore(...at) > -0.7 || !inside(...at)) continue;
+      if (!at || shore(...at) > -0.7 || out(...at) > 1.05) continue;
       trees.push(
         matrix(
           [at[0], Math.max(0, land(...at)) - 0.02, at[1]],
@@ -307,7 +302,8 @@ export async function buildCity(world: World) {
       landmarkShapes[kind as keyof typeof landmarkShapes];
     const mesh = add(city, shape(), materials.landmark, [at[0], base, at[1]]);
     // What stands at the far ends melts away with the land around it
-    if (!plinth && Math.abs(at[0] + 4.5) > 17) mesh.material = materials.life;
+    if (Math.abs(at[0] + 4.5) > 17 || out(...at) > 0.7)
+      mesh.material = materials.life;
     mesh.name = id;
     mesh.scale.setScalar(size);
     mesh.rotation.y = turn;

@@ -1,3 +1,4 @@
+import { distanceKm } from "../../lib/distance";
 import { bali } from "../cities/bali/config";
 import { bangkok } from "../cities/bangkok/config";
 import { barcelona } from "../cities/barcelona/config";
@@ -22,6 +23,13 @@ const scenes: Record<string, () => Promise<CityScene>> = {
 
 export const findCity = (id: string | null) =>
   cities.find((city) => city.id === id);
+
+/** As the plane flies between two of them */
+export const kmBetween = (a: CityConfig, b: CityConfig) =>
+  distanceKm(
+    { lat: a.coordinates.lat, lon: a.coordinates.lng },
+    { lat: b.coordinates.lat, lon: b.coordinates.lng }
+  );
 
 export const isReady = ({ id, status }: CityConfig) =>
   status === "ready" && id in scenes;

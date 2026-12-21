@@ -1,14 +1,14 @@
 import {
   BufferGeometry,
   CatmullRomCurve3,
-  Color,
   Float32BufferAttribute,
   Group,
   MathUtils,
   Vector3,
 } from "three";
+import { SimplexNoise } from "three/addons/math/SimplexNoise.js";
 import type { CityScene, Spot } from "../core/types";
-import { rectangle, slab, sweep } from "./clay";
+import { createRandom, rectangle, slab, sweep } from "./clay";
 import type { Kit } from "./materials";
 
 // The model has melted into the page before it ends
@@ -53,8 +53,27 @@ const sandy = ([from, to]: CityScene["beach"], x: number) =>
   MathUtils.smoothstep(x, from, from + 0.8) *
   (1 - MathUtils.smoothstep(x, to - 0.8, to));
 
+const simplex = new SimplexNoise({ random: createRandom(9) });
+
 /** The round hills before anything is cut into them */
-const roundHill = (hills: CityScene["hills"], x: number, z: number) => {
+const roundHill = (
+  { hills, terraces }: CityScene,
+  atX: number,
+  atZ: number
+) => {
+  // Rice fields follow the land, which never makes a circle
+  const x =
+    atX +
+    (terraces
+      ? 2.1 * simplex.noise(atX * 0.13, atZ * 0.2) +
+        0.45 * simplex.noise(atX * 0.42 + 7, atZ * 0.5)
+      : 0);
+  const z =
+    atZ +
+    (terraces
+      ? 0.9 * simplex.noise(atX * 0.16 + 31, atZ * 0.2) +
+        0.32 * simplex.noise(atX * 0.5, atZ * 0.55 + 11)
+      : 0);
   let sum = 0;
   for (const { at, size, cone, mesa } of hills) {
     if (cone || mesa) continue;
@@ -62,6 +81,21 @@ const roundHill = (hills: CityScene["hills"], x: number, z: number) => {
     if (away < 1) sum += (size[1] * (1 - away) ** 2 * (1 + away)) ** 2.4;
   }
   return sum ** (1 / 2.4);
+};
+
+/**
+ * On which terrace this height is, with fractions. The steps are not all as
+ * high as each other, so some fields are broad and some are only a ledge.
+ */
+const rungOf = (hill: number, terraces: number) => {
+  const step = hill / terraces;
+  return step + 0.3 * Math.sin(step * 1.9);
+};
+
+/** The larger of two heights, with a soft valley where they meet */
+const softMax = (a: number, b: number, soft: number) => {
+  const share = Math.max(0, 1 - Math.abs(a - b) / soft);
+  return Math.max(a, b) + share * share * soft * 0.25;
 };
 
 /** Height of the land. Hills flow into each other, beaches run into the sea. */
@@ -85,12 +119,14 @@ export function landOf(pack: CityScene) {
         cone = Math.max(cone, size[1] * ((1 - r) ** 1.25 - crater));
       }
     }
-    let hill = roundHill(hills, x, z);
+    let hill = roundHill(pack, x, z);
     if (terraces) {
       // Flat steps with a soft edge, so the light catches every terrace
-      const step = hill / terraces;
-      const edge = MathUtils.smoothstep(step % 1, 0.72, 1);
-      hill = terraces * (Math.floor(step) + edge) * Math.min(1, hill * 4);
+      const step = rungOf(hill, terraces);
+      const edge = MathUtils.smoothstep(step % 1, 0.66, 1);
+      const steps =
+        terraces * (Math.floor(step) + edge) * Math.min(1, hill * 4);
+      hill = cone > 0 ? softMax(steps, cone, 0.9 * Math.min(1, cone)) : steps;
     }
     const rolling =
       hill *
@@ -117,21 +153,29 @@ function grid(
   to: (x: number) => number,
   height: (x: number, z: number) => number,
   shoreAt: (x: number, z: number) => number,
-  [west, east]: [number, number] = [WEST, EAST]
+  /** Puts more of the rows where the detail is: maps 0..1 to 0..1 */
+  spacing: (share: number) => number = (share) => share
 ) {
   const position: number[] = [];
   const shore: number[] = [];
   const index: number[] = [];
   for (let i = 0; i <= columns; i += 1) {
-    const x = west + (i / columns) * (east - west);
+    const x = WEST + (i / columns) * (EAST - WEST);
     for (let j = 0; j <= rows; j += 1) {
-      const z = from(x) + (to(x) - from(x)) * (j / rows);
+      const z = from(x) + (to(x) - from(x)) * spacing(j / rows);
       position.push(x, height(x, z), z);
       shore.push(shoreAt(x, z));
-      if (i === columns || j === rows) continue;
+    }
+  }
+  const at = (point: number) => position[point * 3 + 1];
+  for (let i = 0; i < columns; i += 1) {
+    for (let j = 0; j < rows; j += 1) {
       const a = i * (rows + 1) + j;
       const b = a + rows + 1;
-      index.push(a, a + 1, b, b, a + 1, b + 1);
+      // Each cell folds along the slope, or the rims of terraces get teeth
+      if (Math.abs(at(a) - at(b + 1)) < Math.abs(at(a + 1) - at(b)))
+        index.push(a, a + 1, b + 1, a, b + 1, b);
+      else index.push(a, a + 1, b, b, a + 1, b + 1);
     }
   }
   const geometry = new BufferGeometry()
@@ -206,110 +250,6 @@ export const promenade = (pack: CityScene) =>
   pack.walk ?? (hasBeach(pack) ? alongBeach(pack, 1.5) : null);
 export const sands = (pack: CityScene) => alongBeach(pack, 0.72);
 
-const LAYERS = ["#8d9a63", "#b08a5e", "#93704c", "#7a5d42"];
-const DEEP = -1.5;
-
-/**
- * The side of a model that ends in a clean cut: layers of earth under the land,
- * the river in between, and a bevelled board that carries it all.
- */
-function buildPlinth(
-  { x, z }: NonNullable<CityScene["plinth"]>,
-  land: Land,
-  { materials, add }: Kit
-) {
-  const plinth = new Group();
-  plinth.name = "plinth";
-  const STEP = 0.2;
-  const edge: Spot[] = [];
-  const walk = (from: Spot, to: Spot) => {
-    const steps = Math.ceil(
-      Math.hypot(to[0] - from[0], to[1] - from[1]) / STEP
-    );
-    for (let i = 0; i <= steps; i += 1) {
-      const t = i / steps;
-      edge.push([
-        from[0] + (to[0] - from[0]) * t,
-        from[1] + (to[1] - from[1]) * t,
-      ]);
-    }
-  };
-  walk([x[0], z[1]], [x[1], z[1]]);
-  walk([x[1], z[1]], [x[1], z[0]]);
-  walk([x[1], z[0]], [x[0], z[0]]);
-  walk([x[0], z[0]], [x[0], z[1]]);
-
-  const position: number[] = [];
-  const color: number[] = [];
-  const lamp: number[] = [];
-  const shade = new Color();
-  const band = (
-    a: Spot,
-    b: Spot,
-    [aTop, bTop]: [number, number],
-    [aLow, bLow]: [number, number],
-    hex: string
-  ) => {
-    shade.set(hex);
-    for (const [spot, y] of [
-      [a, aLow],
-      [b, bLow],
-      [a, aTop],
-      [a, aTop],
-      [b, bLow],
-      [b, bTop],
-    ] as [Spot, number][]) {
-      position.push(spot[0], y, spot[1]);
-      color.push(shade.r, shade.g, shade.b);
-      lamp.push(0);
-    }
-  };
-  for (let i = 0; i < edge.length - 1; i += 1) {
-    const a = edge[i];
-    const b = edge[i + 1];
-    const high: [number, number] = [land(...a), land(...b)];
-    // The river, cut open
-    if (Math.min(...high) < -0.13) {
-      band(
-        a,
-        b,
-        [-0.12, -0.12],
-        high.map((y) => Math.min(y, -0.12)) as [number, number],
-        "#4f949a"
-      );
-    }
-    LAYERS.forEach((hex, k) => {
-      const at = (top: number, share: number) => top + (DEEP - top) * share;
-      const from = [0, 0.1, 0.42, 0.75][k];
-      const to = [0.1, 0.42, 0.75, 1][k];
-      band(
-        a,
-        b,
-        [at(high[0], from), at(high[1], from)],
-        [at(high[0], to), at(high[1], to)],
-        hex
-      );
-    });
-  }
-  const side = new BufferGeometry()
-    .setAttribute("position", new Float32BufferAttribute(position, 3))
-    .setAttribute("color", new Float32BufferAttribute(color, 3))
-    .setAttribute("lamp", new Float32BufferAttribute(lamp, 1));
-  side.computeVertexNormals();
-  add(plinth, side, materials.landmark).name = "plinth-earth";
-
-  const board = add(
-    plinth,
-    slab(rectangle(x[1] - x[0] + 0.9, z[1] - z[0] + 0.9, 0.9, 6), 0.5, {
-      bevel: 0.16,
-    }),
-    materials.board,
-    [(x[0] + x[1]) / 2, DEEP - 0.44, (z[0] + z[1]) / 2]
-  );
-  board.name = "plinth-board";
-  return plinth;
-}
-
 /** Land, streets and sea. */
 export function buildGround(
   pack: CityScene,
@@ -318,7 +258,8 @@ export function buildGround(
   phone: boolean
 ) {
   const { materials, add } = kitOf;
-  const { coast, streets, basin, beach, river, plinth } = pack;
+  const { coast, streets, basin, beach, river, edge } = pack;
+  const inland = pack.sea === false;
   const shore = shoreOf(pack);
   const ground = new Group();
   const place = (geometry: BufferGeometry, material: keyof Kit["materials"]) =>
@@ -326,28 +267,36 @@ export function buildGround(
 
   const terrain = place(
     grid(
-      // Terraces need more detail to keep their steps
-      Math.round((phone ? 130 : 220) * (pack.terraces ? 1.7 : 1)),
-      Math.round((phone ? 60 : 100) * (pack.terraces ? 2.2 : 1)),
-      () => plinth?.z[0] ?? BACK,
-      (x) => plinth?.z[1] ?? coast(x) + 1.1,
+      // Terraces need more detail to keep their steps, and so does a wide valley
+      Math.round(
+        (phone ? 130 : 220) * (pack.terraces ? 2.6 : inland ? 1.4 : 1)
+      ),
+      Math.round((phone ? 60 : 100) * (pack.terraces ? 2.2 : inland ? 1.6 : 1)),
+      () => (edge ? edge.at[1] - edge.size[1] * 1.07 : BACK),
+      (x) =>
+        edge && inland ? edge.at[1] + edge.size[1] * 1.07 : coast(x) + 1.1,
       land,
       shore,
-      plinth?.x
+      // Four of five rows for the hills with the fields, behind the villas
+      pack.terraces
+        ? (t) => (t < 0.8 ? (t / 0.8) * 0.6 : 0.6 + (t - 0.8) * 2)
+        : undefined
     ),
     "land"
   );
   terrain.name = "terrain";
   if (pack.terraces) {
-    // On which terrace a point is. Smooth, so the edges of the fields are too.
+    // On which terrace a point is, and how much of a field it is: the jungle of
+    // the volcano grows into them. Both are smooth, so their edges are too.
     const { position } = terrain.geometry.attributes;
-    const rungs = new Float32Array(position.count);
+    const rungs = new Float32Array(position.count * 2);
     for (let i = 0; i < position.count; i += 1) {
-      const hill = roundHill(pack.hills, position.getX(i), position.getZ(i));
-      const isField = position.getY(i) < hill + 0.1;
-      rungs[i] = isField ? hill / pack.terraces : 0;
+      const hill = roundHill(pack, position.getX(i), position.getZ(i));
+      rungs[i * 2] = rungOf(hill, pack.terraces);
+      rungs[i * 2 + 1] =
+        1 - MathUtils.smoothstep(position.getY(i) - hill, 0.25, 0.7);
     }
-    terrain.geometry.setAttribute("rung", new Float32BufferAttribute(rungs, 1));
+    terrain.geometry.setAttribute("rung", new Float32BufferAttribute(rungs, 2));
   }
   terrain.renderOrder = -3; // below everything else that fades
   if (river) {
@@ -389,7 +338,6 @@ export function buildGround(
       wall.name = "embankment";
     }
   }
-  if (plinth) ground.add(buildPlinth(plinth, land, kitOf));
   const walk = promenade(pack);
   for (const { spots, width } of [
     ...streets,
@@ -400,7 +348,7 @@ export function buildGround(
     road.castShadow = false;
     road.renderOrder = -1;
   }
-  if (pack.sea === false) return ground;
+  if (inland) return ground;
   const sea = place(
     grid(
       90,

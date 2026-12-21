@@ -9,6 +9,7 @@ import {
   palms,
   park,
   shophouses,
+  suburbs,
   viaduct,
 } from "./assets/quarters";
 import {
@@ -29,6 +30,7 @@ export async function build(world: World) {
   shophouses(world);
   await world.breathe();
   downtown(world);
+  suburbs(world);
   viaduct(world);
   park(world);
   palms(world);
@@ -48,8 +50,8 @@ export async function build(world: World) {
 /** The water of the river, from west to east */
 const stream = () =>
   new CatmullRomCurve3(
-    Array.from({ length: 40 }, (_, i) => {
-      const x = -24.2 + (i / 39) * 39.4;
+    Array.from({ length: 60 }, (_, i) => {
+      const x = -36 + (i / 59) * 64;
       return new Vector3(x, -0.13, river(x));
     })
   );
@@ -145,7 +147,7 @@ function skytrain(world: World) {
   const trains = [1.5, -1.5].map((speed, i) =>
     crowd({
       name: i ? "bkk-bts-back" : "bkk-bts",
-      layers: [[skyCar(), kit.materials.landmark]],
+      layers: [[skyCar(), kit.materials.life]],
       path: track,
       count: 1,
       cars: 4,
@@ -268,7 +270,7 @@ function boats(world: World) {
         [wake.clone(), kit.materials.wake],
       ],
       path: water,
-      count: 4,
+      count: 6,
       speed,
       lane: 0.42,
       spread: 0.25,
@@ -278,11 +280,11 @@ function boats(world: World) {
   crowd({
     name: "bkk-dinner-cruise",
     layers: [
-      [barge(), kit.materials.landmark],
+      [barge(), kit.materials.life],
       [fan(0.16, 0.6, -2.2).translate(0, 0.02, -0.9), kit.materials.wake],
     ],
     path: water,
-    count: 2,
+    count: 3,
     speed: 0.2,
     lane: -0.08,
     size: 0.85,
@@ -337,8 +339,8 @@ function boats(world: World) {
 /** Traffic that follows the road up and over the river */
 function overTheBridge({ crowd, kit }: World) {
   const road = new CatmullRomCurve3(
-    Array.from({ length: 30 }, (_, i) => {
-      const z = 8.9 - (i / 29) * 11;
+    Array.from({ length: 48 }, (_, i) => {
+      const z = 17 - (i / 47) * 19.1;
       return new Vector3(BRIDGE_X, deck(z) + 0.035, z);
     })
   );
@@ -347,7 +349,7 @@ function overTheBridge({ crowd, kit }: World) {
       name: "bridge-traffic",
       layers: [[car(), kit.materials.life]],
       path: road,
-      count: 4,
+      count: 6,
       speed,
       lane: 0.16,
       climbs: true,

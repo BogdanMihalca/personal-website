@@ -14,6 +14,7 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from "three";
 import type { CityScene } from "../core/types";
+import { EDGE_FADE, edgeOf } from "./edge";
 
 interface Dress {
   /** Melts into the page towards the edges of the model */
@@ -49,10 +50,11 @@ const NOISE = `
 
 /** Clay materials. `page` is the colour behind the canvas. */
 export function createMaterials(
-  { palette, beach, plinth, terraces = 0 }: CityScene,
+  pack: CityScene,
   accentColor: number,
   page: number
 ) {
+  const { palette, beach, terraces = 0 } = pack;
   /** Shared by every shader: 0 by day, 1 at night, and the scene's clock */
   const night = { value: 0 };
   const clock = { value: 0 };
@@ -63,16 +65,8 @@ export function createMaterials(
   const gust = { value: 0 };
   /** Where the sunlight comes from */
   const sun = { value: new Vector3(0, 1, 0) };
-  const frame = {
-    value: plinth
-      ? new Vector4(
-          (plinth.x[0] + plinth.x[1]) / 2,
-          (plinth.z[0] + plinth.z[1]) / 2,
-          (plinth.x[1] - plinth.x[0]) / 2,
-          (plinth.z[1] - plinth.z[0]) / 2
-        )
-      : new Vector4(),
-  };
+  const { at, size } = edgeOf(pack);
+  const frame = { value: new Vector4(...at, ...size) };
   // As the browser shows it, to mix after the conversion to screen colours
   const backdrop = { value: new Color(page).convertLinearToSRGB() };
 
@@ -133,16 +127,7 @@ export function createMaterials(
         uniform vec4 uFrame;
         ${NOISE} ${look.head ?? ""}`
       );
-      const cut =
-        look.melts && plinth
-          ? `vec2 beyond = abs(vPlace.xz - uFrame.xy) - uFrame.zw;
-             if (max(beyond.x, beyond.y) > 0.0) discard;`
-          : "";
-      insert(
-        "fragmentShader",
-        "#include <color_fragment>",
-        `${cut} ${look.color ?? ""}`
-      );
+      insert("fragmentShader", "#include <color_fragment>", look.color);
       insert("fragmentShader", "#include <normal_fragment_maps>", look.bump);
       insert(
         "fragmentShader",
@@ -176,20 +161,8 @@ export function createMaterials(
           }`
         );
       }
-      if (look.melts && !plinth) {
-        // First the colour of the page, like haze, then nothing at all
-        insert(
-          "fragmentShader",
-          "#include <colorspace_fragment>",
-          `float edge = pow(
-              pow(abs(vPlace.x + 4.5) / 32.0, 2.7)
-                + pow(abs(vPlace.z + 4.0) / 14.0, 2.7),
-              1.0 / 2.7
-            ) + (noise(vPlace.xz * 0.35) - 0.5) * 0.12;
-          gl_FragColor.rgb = mix(gl_FragColor.rgb, uPage,
-            smoothstep(0.62, 0.98, edge));
-          gl_FragColor.a *= 1.0 - smoothstep(0.8, 1.0, edge);`
-        );
+      if (look.melts) {
+        insert("fragmentShader", "#include <colorspace_fragment>", EDGE_FADE);
       }
     };
     return material;
@@ -238,9 +211,9 @@ export function createMaterials(
         melts: true,
         wets: true,
         vertexHead: `attribute float shore; varying float vShore;
-          ${terraces ? "attribute float rung; varying float vRung;" : ""}`,
+          ${terraces ? "attribute vec2 rung; varying vec2 vRung;" : ""}`,
         vertex: `vShore = shore; ${terraces ? "vRung = rung;" : ""}`,
-        head: `varying float vShore; ${terraces ? "varying float vRung;" : ""}
+        head: `varying float vShore; ${terraces ? "varying vec2 vRung;" : ""}
           uniform vec3 uGround; uniform vec3 uHill; uniform vec3 uSand;
           uniform vec3 uCliff; uniform vec2 uBeach; uniform float uGleam; float paddy = 0.0;`,
         color: `float patches = noise(vPlace.xz * 0.9) - 0.5;
@@ -258,13 +231,14 @@ export function createMaterials(
           ${
             terraces
               ? `// Flooded fields between low walls of earth, step by step
-          float onHill = smoothstep(0.85, 1.1, vRung);
-          float share = fract(vRung);
-          float soft = fwidth(vRung) * 0.7 + 0.01;
+          float onHill = smoothstep(0.85, 1.1, vRung.x) * smoothstep(0.35, 0.65,
+            vRung.y + patches * 0.35);
+          float share = fract(vRung.x);
+          float soft = fwidth(vRung.x) * 0.7 + 0.01;
           float level_ = smoothstep(0.0, soft, share)
-            * (1.0 - smoothstep(0.74 - soft, 0.74 + soft, share));
-          float bund = level_ * smoothstep(0.62 - soft, 0.62 + soft, share);
-          float story = floor(vRung);
+            * (1.0 - smoothstep(0.68 - soft, 0.68 + soft, share));
+          float bund = level_ * smoothstep(0.56 - soft, 0.56 + soft, share);
+          float story = floor(vRung.x);
           float field = noise(vec2(story * 7.3,
             floor(vPlace.x * 0.45 + sin(vPlace.z) * 0.5)));
           paddy = onHill * level_ * (1.0 - bund) * step(0.4, field);
@@ -437,8 +411,8 @@ export function createMaterials(
 
     // Aircraft and the station
     stone: clay(palette.stone),
-    /** The wooden board under a model that ends in a clean cut */
-    board: clay(0xe9e2d4, { roughness: 0.75 }),
+    /** Wires, masts and rails that run out of the model */
+    iron: clay(0x2a3340, { roughness: 0.6 }, { melts: true }),
     white: clay(0xf6f5f1, { side: DoubleSide }),
     trim: clay(0xc65d3b, { side: DoubleSide }),
     navy: clay(0x2b3a55, { roughness: 0.4 }),

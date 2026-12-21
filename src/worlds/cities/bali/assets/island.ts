@@ -5,6 +5,7 @@ import { pointsOn } from "../../../engine/rows";
 import { treeShapes } from "../../../engine/trees";
 import type { World } from "../../../engine/world";
 import {
+  AGUNG,
   BAR,
   coast,
   FIRE,
@@ -95,29 +96,64 @@ export function villas(world: World) {
 export function terraces({ land, scatter, random, kit, scene, some }: World) {
   const palms: Matrix4[] = [];
   const huts: Matrix4[] = [];
-  for (let tries = 0; tries < 2600; tries += 1) {
-    const x = -27 + random() * 48;
-    const z = -13 + random() * 7;
+  const bamboo: Matrix4[] = [];
+  for (let tries = 0; tries < 9000; tries += 1) {
+    const x = -31 + random() * 56;
+    const z = -14.5 + random() * 9;
     const y = land(x, z);
-    if (y < 0.4 || y > 3.1) continue;
+    if (y < 0.3 || y > 3.6) continue;
     if (Math.hypot(x - TERRACES[0], z - TERRACES[1]) < 1.3) continue;
+    // Groves that run across the rims, in irregular tongues
+    const thick =
+      Math.sin(x * 0.7 + z * 1.3) + Math.sin(x * 0.31 - z * 0.9 + 2);
+    if (thick > 1.05 && palms.length + bamboo.length < some(420)) {
+      (random() > 0.42 ? palms : bamboo).push(
+        matrix([x, y - 0.03, z], 0.7 + random() * 0.5, random() * 7)
+      );
+      continue;
+    }
     // Only where a ledge is flat
     if (
       Math.abs(land(x + 0.16, z) - y) > 0.025 ||
       Math.abs(land(x, z + 0.16) - y) > 0.025
     )
       continue;
-    if (huts.length < 16 && random() > 0.75)
+    if (huts.length < 24 && random() > 0.8)
       huts.push(matrix([x, y, z], 0.95, random() * 7));
-    else if (palms.length < some(80))
+    else if (random() > 0.93 && palms.length < some(420))
       palms.push(matrix([x, y, z], 0.8 + random() * 0.35, random() * 7));
   }
+  // The jungle of the volcano comes down between the fields
+  const jungle: Matrix4[] = [];
+  const [ax, az] = AGUNG;
+  for (let tries = 0; tries < 6000 && jungle.length < some(300); tries += 1) {
+    const angle = random() * Math.PI;
+    const out = 0.3 + random() * 0.62;
+    const x = ax + Math.cos(angle) * 11 * out;
+    const z = az + Math.sin(angle) * 4.6 * out;
+    const y = land(x, z);
+    const thick = Math.sin(x * 1.1 + z) + Math.sin(z * 1.9 - x * 0.6);
+    if (y < 1.7 || y > 4.1 || thick < random() * 1.6 - 1.1) continue;
+    jungle.push(matrix([x, y - 0.06, z], 0.75 + random() * 0.55, random() * 7));
+  }
+  scatter(
+    "dps-agung-jungle",
+    treeShapes(scene.palette.tree).round,
+    kit.materials.tree,
+    jungle
+  );
   scatter("dps-field-huts", hut(), kit.materials.life, huts);
   scatter(
     "dps-field-palms",
     treeShapes(scene.palette.tree).coconut,
     kit.materials.tree,
     palms
+  );
+  scatter(
+    "dps-field-bushes",
+    treeShapes(scene.palette.tree).round,
+    kit.materials.tree,
+    bamboo
   );
 }
 

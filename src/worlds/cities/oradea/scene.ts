@@ -6,7 +6,7 @@ import {
   cityHall,
   footBridge,
   moonChurch,
-  mushroom,
+  lookout,
   steelBridge,
   stoneBridge,
   theatre,
@@ -23,7 +23,9 @@ import {
   MOON_CHURCH,
   NORTH_ROAD,
   PAVILION,
-  PLINTH,
+  EAST,
+  EDGE,
+  WEST,
   REPUBLICII,
   river,
   RIVER_WIDTH,
@@ -39,14 +41,14 @@ const over = (x: number) => ({
   turn: -Math.atan(river(x + 0.5) - river(x - 0.5)),
 });
 
-/** Oradea from the south: a valley with its river, cut out like a model. */
+/** Oradea from the south: a valley with its river, lost in the mist all around. */
 export const oradea: CityScene = {
   coast: () => 60,
   sea: false,
-  plinth: PLINTH,
+  edge: EDGE,
   beach: [0, 0],
-  river: { spots: along(PLINTH.x[0], PLINTH.x[1], 0), width: RIVER_WIDTH },
-  walk: along(-24.4, 15.4, 1.62),
+  river: { spots: along(WEST, EAST, 0, 64), width: RIVER_WIDTH },
+  walk: along(-36, 28, 1.62, 64),
   palette: {
     ground: "#e2d9c5",
     // Cream, ochre, mint, dusty rose and a soft blue
@@ -72,10 +74,15 @@ export const oradea: CityScene = {
   ],
   hills: [
     { at: CIUPERCA, size: [7.6, 2.7, 4.6] },
-    { at: [-22.5, -12.6], size: [6, 1.7, 4] },
-    { at: [-3.5, -14.6], size: [6, 1.3, 2.6] },
-    { at: [5, -14.4], size: [7, 1.9, 3.6] },
-    { at: [13.5, -14], size: [6, 1.5, 4] },
+    { at: [-22.5, -13.4], size: [7, 1.9, 5] },
+    { at: [-30, -10.5], size: [7, 1.3, 4.6] },
+    { at: [-11, -18], size: [7, 2.2, 4.4] },
+    { at: [5.6, -15.4], size: [7, 1.9, 4.6] },
+    { at: [14, -14.6], size: [7, 1.6, 5] },
+    { at: [23, -13], size: [7, 1.3, 4.6] },
+    // South of the city the land rises only a little
+    { at: [-27, 11], size: [8, 0.7, 5] },
+    { at: [19, 14.5], size: [8, 0.6, 4.5] },
   ],
   shapes: {
     blackEagle,
@@ -86,7 +93,7 @@ export const oradea: CityScene = {
     stoneBridge,
     footBridge,
     steelBridge,
-    mushroom,
+    lookout,
     campus,
   },
   build,
@@ -144,14 +151,15 @@ export const oradea: CityScene = {
       hover: 0.5,
     },
     {
-      id: "omr-ciuperca",
-      kind: "mushroom",
+      id: "omr-ciuperca-terrace",
+      kind: "lookout",
       at: PAVILION,
-      scale: 1.15,
+      turn: 0.12,
+      reach: 1.5,
       name: "Ciuperca Hill",
-      quip: "Meet at the mushroom, stay for the sunset.",
-      label: 1.7,
-      hover: 0.7,
+      quip: "The whole town below, and a long sunset.",
+      label: 1.5,
+      hover: 0.4,
     },
     {
       id: "omr-campus",

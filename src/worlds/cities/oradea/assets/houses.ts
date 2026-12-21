@@ -1,6 +1,8 @@
 import { Color, SphereGeometry, Vector3, type Matrix4 } from "three";
 import type { Spot } from "../../../core/types";
 import { gabled, matrix, paint, rectangle, slab } from "../../../engine/clay";
+import { thinning } from "../../../engine/edge";
+import { outskirts } from "../../../engine/outskirts";
 import { houseRows, pointsOn } from "../../../engine/rows";
 import { treeShapes } from "../../../engine/trees";
 import type { World } from "../../../engine/world";
@@ -12,50 +14,65 @@ import {
   EAGLE,
   MOON_CHURCH,
   NORTH_ROAD,
-  PLINTH,
+  EAST,
   REPUBLICII,
   river,
   RIVER_WIDTH,
   THEATRE,
   TRAM,
   UNIRII,
+  WEST,
   WEST_ROAD,
+  ZIGZAG,
 } from "../plan";
 import { umbrella } from "./landmarks";
+
+const ROADS = [
+  { points: pointsOn(TRAM, 190), room: 0.72 },
+  { points: pointsOn(REPUBLICII), room: 0.78 },
+  { points: pointsOn(NORTH_ROAD, 190), room: 0.68 },
+  { points: pointsOn(WEST_ROAD), room: 0.68 },
+  { points: pointsOn(ZIGZAG), room: 0.3 },
+];
+const PLACES: [Spot, across: number, deep: number][] = [
+  [UNIRII, 3.1, 2.1],
+  [EAGLE, 2.45, 1.35],
+  [CITY_HALL, 1.85, 1.1],
+  [MOON_CHURCH, 2.2, 1.15],
+  [THEATRE, 1.5, 1.75],
+  [[THEATRE[0] - 0.6, -2.4], 3.2, 0.9],
+  [CITADEL, 3.2, 3.1],
+  [CAMPUS, 2.1, 1.75],
+];
+const isOpen = (x: number, z: number) =>
+  PLACES.every(
+    ([[px, pz], across, deep]) =>
+      Math.abs(x - px) > across || Math.abs(z - pz) > deep
+  ) &&
+  ROADS.every(({ points, room }) =>
+    points.every((point) => Math.hypot(point.x - x, point.z - z) > room)
+  );
+
+/** Villages in the valley, between the last streets and the hills */
+export const suburbs = (world: World) =>
+  outskirts(world, {
+    name: "omr",
+    houses: 150,
+    trees: 620,
+    tree: "round",
+    isFree: isOpen,
+    house: [0.6, 0.36, 0.52],
+  });
 
 /** Terraces of townhouses around their yards, wherever there is room */
 export function townhouses(world: World) {
   const { land, shore, scatter, random, kit, scene } = world;
-  const roads = [
-    { points: pointsOn(TRAM), room: 0.72 },
-    { points: pointsOn(REPUBLICII), room: 0.78 },
-    { points: pointsOn(NORTH_ROAD), room: 0.68 },
-    { points: pointsOn(WEST_ROAD), room: 0.68 },
-  ];
-  const places: [Spot, across: number, deep: number][] = [
-    [UNIRII, 3.1, 2.1],
-    [EAGLE, 2.45, 1.35],
-    [CITY_HALL, 1.85, 1.1],
-    [MOON_CHURCH, 2.2, 1.15],
-    [THEATRE, 1.5, 1.75],
-    [[THEATRE[0] - 0.6, -2.4], 3.2, 0.9],
-    [CITADEL, 3.2, 3.1],
-    [CAMPUS, 2.1, 1.75],
-  ];
+  const empty = thinning(scene);
   const isFree = (x: number, z: number) =>
-    x > PLINTH.x[0] + 0.5 &&
-    x < PLINTH.x[1] - 0.5 &&
-    z > PLINTH.z[0] + 0.5 &&
-    z < PLINTH.z[1] - 0.5 &&
     shore(x, z) < -0.95 &&
     land(x, z) < 0.3 &&
-    places.every(
-      ([[px, pz], across, deep]) =>
-        Math.abs(x - px) > across || Math.abs(z - pz) > deep
-    ) &&
-    roads.every(({ points, room }) =>
-      points.every((point) => Math.hypot(point.x - x, point.z - z) > room)
-    );
+    random() > empty(x, z) * 1.15 &&
+    isOpen(x, z);
 
   const houses: Matrix4[] = [];
   const roofs: Color[] = [];
@@ -79,10 +96,10 @@ export function townhouses(world: World) {
   };
   houseRows(
     {
-      x: [PLINTH.x[0] + 0.9, PLINTH.x[1]],
+      x: [-33.1, 25],
       river,
       bank: 1.62,
-      count: 5,
+      count: 6,
       wide: 2.55,
       deep: 2.2,
       lane: 0.42,
@@ -111,10 +128,9 @@ export function townhouses(world: World) {
 export function willows({ scatter, random, kit, scene, some }: World) {
   const trees: Matrix4[] = [];
   const bridges = Object.values(BRIDGE);
-  for (let i = 0; i < some(64); i += 1) {
+  for (let i = 0; i < some(90); i += 1) {
     const side = i % 2 ? 1 : -1;
-    const x =
-      PLINTH.x[0] + 1 + (i / some(64)) * (PLINTH.x[1] - PLINTH.x[0] - 2);
+    const x = WEST + 3 + (i / some(90)) * (EAST - WEST - 6);
     if (bridges.some((at) => Math.abs(at - x) < 1.15)) continue;
     trees.push(
       matrix(

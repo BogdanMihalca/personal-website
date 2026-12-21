@@ -16,7 +16,6 @@ import type {
   WorldFrame,
 } from "@/components/site/home/scene/live";
 import { hourNow } from "@/components/site/home/scene/live";
-import { distanceKm } from "@/lib/distance";
 import { enterWorld, leaveWorld } from "../core/address";
 import {
   createAudio,
@@ -25,7 +24,7 @@ import {
   soundIsOn,
 } from "../core/audioManager";
 import { find } from "../core/finds";
-import { cities, findCity, isReady } from "../core/registry";
+import { cities, findCity, isReady, kmBetween } from "../core/registry";
 import { glassFor } from "../core/timeOfDay";
 import type { CityConfig, LiveWeather, PinCategory } from "../core/types";
 import {
@@ -125,11 +124,23 @@ function Panel(props: CityHudProps) {
   useEffect(() => {
     const world = root.current!.closest<HTMLElement>("[data-world]");
     follow(({ pins: places, zoom, night }: WorldFrame) => {
-      places.forEach(({ x, y, onScreen }, i) => {
+      places.forEach(({ x, y, onScreen, foot }, i) => {
         const button = pins.current.get(city.pins[i]?.id);
         if (!button) return;
         button.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
         button.style.visibility = onScreen ? "visible" : "hidden";
+        // The stem down to the ground, which leans a little with the camera
+        const [dx, dy] = [foot.x - x, foot.y - y];
+        button.style.setProperty(
+          "--fall",
+          `${Math.hypot(dx, dy).toFixed(1)}px`
+        );
+        button.style.setProperty(
+          "--lean",
+          `${Math.atan2(-dx, dy).toFixed(3)}rad`
+        );
+        const side = x < 130 ? "left" : x > innerWidth - 130 ? "right" : "";
+        if (button.dataset.side !== side) button.dataset.side = side;
       });
       const near = String(zoom > NEAR);
       if (root.current && root.current.dataset.near !== near) {
@@ -243,11 +254,15 @@ function Panel(props: CityHudProps) {
             aria-pressed={chosen === id}
             onClick={() => open(chosen === id ? null : id)}
           >
+            <span className="pin-stem" aria-hidden />
             <span className="pin-mark">
               <Icon name={pinIcons[category]} />
               {thumbnailUrl && (
                 <PinPicture src={thumbnailUrl} alt="" sizes="96px" />
               )}
+            </span>
+            <span className="pin-name" aria-hidden>
+              {title}
             </span>
           </button>
         ))}
@@ -556,11 +571,7 @@ function Flight({
   const from = findCity(travel.from);
   const to = findCity(travel.to);
   if (!from || !to) return null;
-  const spot = ({ coordinates: { lat, lng } }: CityConfig) => ({
-    lat,
-    lon: lng,
-  });
-  const km = Math.round(distanceKm(spot(from), spot(to)));
+  const km = Math.round(kmBetween(from, to));
   return (
     <p role="status" className="hud-card flight num">
       <span className="sr-only">

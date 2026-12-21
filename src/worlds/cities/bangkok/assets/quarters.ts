@@ -2,6 +2,8 @@ import { BoxGeometry, Color, CylinderGeometry, type Matrix4 } from "three";
 import type { Spot } from "../../../core/types";
 import { gabled, matrix, paint, rectangle, slab } from "../../../engine/clay";
 import { street } from "../../../engine/ground";
+import { thinning } from "../../../engine/edge";
+import { outskirts } from "../../../engine/outskirts";
 import { houseRows, pointsOn } from "../../../engine/rows";
 import { treeShapes } from "../../../engine/trees";
 import type { World } from "../../../engine/world";
@@ -12,11 +14,11 @@ import {
   MARKET,
   PALACE,
   PARK,
-  PLINTH,
   RAIL_HEIGHT,
   river,
   RIVER_WIDTH,
   SKYTRAIN,
+  SOUTH_RAMP,
   SOUTH_ROAD,
   STATE_TOWER,
   STATION,
@@ -25,17 +27,12 @@ import {
 } from "../plan";
 import { stall, tent } from "./landmarks";
 
-const inside = (x: number, z: number, room = 0.5) =>
-  x > PLINTH.x[0] + room &&
-  x < PLINTH.x[1] - room &&
-  z > PLINTH.z[0] + room &&
-  z < PLINTH.z[1] - room;
-
 const ROADS = [
-  { points: pointsOn(SKYTRAIN), room: 0.9 },
+  { points: pointsOn(SKYTRAIN, 190), room: 0.9 },
   { points: pointsOn(TUKTUK_ROAD), room: 0.62 },
   { points: pointsOn(BRIDGE_ROAD), room: 0.72 },
-  { points: pointsOn(SOUTH_ROAD), room: 0.64 },
+  { points: pointsOn(SOUTH_RAMP), room: 0.72 },
+  { points: pointsOn(SOUTH_ROAD, 190), room: 0.64 },
   { points: pointsOn([...LOOP, LOOP[0]]), room: 0.42 },
 ];
 const PLACES: [Spot, across: number, deep: number][] = [
@@ -45,18 +42,31 @@ const PLACES: [Spot, across: number, deep: number][] = [
   [STATION, 1.7, 0.9],
   [PARK, 3.1, 1.7],
 ];
-const free =
-  ({ shore }: World, bank: number) =>
-  (x: number, z: number) =>
-    inside(x, z) &&
-    shore(x, z) < bank &&
-    PLACES.every(
-      ([[px, pz], across, deep]) =>
-        Math.abs(x - px) > across || Math.abs(z - pz) > deep
-    ) &&
-    ROADS.every(({ points, room }) =>
-      points.every((point) => Math.hypot(point.x - x, point.z - z) > room)
-    );
+const isOpen = (x: number, z: number) =>
+  PLACES.every(
+    ([[px, pz], across, deep]) =>
+      Math.abs(x - px) > across || Math.abs(z - pz) > deep
+  ) &&
+  ROADS.every(({ points, room }) =>
+    points.every((point) => Math.hypot(point.x - x, point.z - z) > room)
+  );
+/** Fewer and fewer towards the edge of the city */
+const free = ({ shore, scene, random }: World, bank: number) => {
+  const empty = thinning(scene);
+  return (x: number, z: number) =>
+    shore(x, z) < bank && random() > empty(x, z) * 1.15 && isOpen(x, z);
+};
+
+/** Low houses and palms, out to where the haze begins */
+export const suburbs = (world: World) =>
+  outskirts(world, {
+    name: "bkk",
+    houses: 170,
+    trees: 760,
+    tree: "palm",
+    isFree: isOpen,
+    house: [0.42, 0.4, 0.5],
+  });
 
 /** Where the glass towers take over from the shophouses */
 const isDowntown = (x: number, z: number) => x > 3.4 && z < river(x);
@@ -82,10 +92,10 @@ export function shophouses(world: World) {
   const DEPTH = 0.62;
   houseRows(
     {
-      x: [PLINTH.x[0] + 0.7, PLINTH.x[1]],
+      x: [-33, 25],
       river,
       bank: RIVER_WIDTH / 2 + 0.6,
-      count: 6,
+      count: 7,
       wide: 2.5,
       deep: 1.8,
       lane: 0.34,
@@ -166,6 +176,7 @@ export function shophouses(world: World) {
 export function downtown(world: World) {
   const { scatter, random, kit } = world;
   const isFree = free(world, -1);
+  const empty = thinning(world.scene);
   const towers: Matrix4[] = [];
   const glass: string[] = [];
   const STEP = 1.32;
@@ -173,8 +184,8 @@ export function downtown(world: World) {
     [MAHANAKHON, 1.75],
     [STATE_TOWER, 1.35],
   ] as const;
-  for (let x = 3.9; x < PLINTH.x[1]; x += STEP) {
-    for (let z = PLINTH.z[0] + 0.9; z < 4; z += STEP) {
+  for (let x = 3.9; x < 25; x += STEP) {
+    for (let z = -17; z < 4; z += STEP) {
       const px = x + (random() - 0.5) * 0.25;
       const pz = z + (random() - 0.5) * 0.25;
       if (!isDowntown(px, pz) || !isFree(px, pz)) continue;
@@ -184,7 +195,8 @@ export function downtown(world: World) {
       // Low in front, so nothing hides the towers with a name
       const height =
         (0.9 + 3.6 * Math.max(0, 1 - middle) + random() * 1.3) *
-        (pz > -3.4 ? 0.42 : 1);
+        (pz > -3.4 ? 0.42 : 1) *
+        (1 - 0.6 * empty(px, pz));
       towers.push(
         matrix(
           [px, 0, pz],
@@ -279,15 +291,15 @@ export function viaduct({ add, scatter, kit, land }: World) {
   add(
     "bkk-viaduct",
     street(SKYTRAIN, land, 0.66, { height: top }),
-    kit.materials.stone
+    kit.materials.quay
   );
   const below = street(SKYTRAIN, land, 0.66, {
     height: () => RAIL_HEIGHT - 0.1,
   });
   below.index!.array.reverse();
-  add("bkk-viaduct-below", below, kit.materials.stone);
+  add("bkk-viaduct-below", below, kit.materials.quay);
   // Its sides, seen from the street
-  const points = pointsOn(SKYTRAIN, 110);
+  const points = pointsOn(SKYTRAIN, 180);
   const sides: Matrix4[] = [];
   const piers: Matrix4[] = [];
   points.forEach((point, i) => {
@@ -313,13 +325,13 @@ export function viaduct({ add, scatter, kit, land }: World) {
   scatter(
     "viaduct-walls",
     new BoxGeometry(0.04, 0.16, 1),
-    kit.materials.stone,
+    kit.materials.quay,
     sides
   );
   scatter(
     "viaduct-piers",
     new CylinderGeometry(0.16, 0.075, 0.96, 10).translate(0, 0.48, 0),
-    kit.materials.stone,
+    kit.materials.quay,
     piers
   );
 }
@@ -376,8 +388,8 @@ export function palms({ scatter, random, kit, scene, some }: World) {
       )
     );
   }
-  for (let i = 0; i < some(34); i += 1) {
-    const x = -24 + i * 1.18;
+  for (let i = 0; i < some(54); i += 1) {
+    const x = -35 + (i / some(54)) * 63;
     if (Math.abs(x - 1.4) < 0.9) continue;
     trees.push(
       matrix(

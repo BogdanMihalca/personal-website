@@ -126,7 +126,7 @@ export const oradea: CityConfig = {
       id: "ciuperca-sunset",
       label: "Ciuperca lookout",
       hint: "Climb to the mushroom when the sun is low",
-      meshName: "omr-ciuperca",
+      meshName: "omr-ciuperca-terrace",
       note: "The lamps lead all the way up. From the mushroom one sees the whole town turn gold.",
       requiresNight: "dusk",
       sound: "chime",

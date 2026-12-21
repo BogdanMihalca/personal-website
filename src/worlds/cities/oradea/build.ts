@@ -9,8 +9,15 @@ import {
 } from "three";
 import type { World } from "../../engine/world";
 import { matrix, paint } from "../../engine/clay";
+import { treeShapes } from "../../engine/trees";
 import { person } from "../../engine/shapes";
-import { republicii, townhouses, unirii, willows } from "./assets/houses";
+import {
+  republicii,
+  suburbs,
+  townhouses,
+  unirii,
+  willows,
+} from "./assets/houses";
 import {
   CLOCK,
   clockHand,
@@ -19,6 +26,7 @@ import {
   kayak,
   MOON,
   moonBall,
+  toadstool,
   tramCar,
 } from "./assets/landmarks";
 import { describeMoon, moonPhase } from "./moon";
@@ -39,6 +47,7 @@ export async function build(world: World) {
   townhouses(world);
   await world.breathe();
   willows(world);
+  suburbs(world);
   unirii(world);
   republicii(world);
   square(world);
@@ -208,9 +217,9 @@ function tram(world: World) {
   const track = path(TRAM, 0.02);
   const mover = crowd({
     name: "omr-tram",
-    layers: [[tramCar(), kit.materials.landmark]],
+    layers: [[tramCar(), kit.materials.life]],
     path: track,
-    count: 1,
+    count: 2,
     cars: 3,
     gap: 0.47, // back and forth: every step counts twice
     speed: 0.4,
@@ -231,8 +240,8 @@ function tram(world: World) {
   // The wires, and the masts that hold them
   const masts: Matrix4[] = [];
   for (const side of [-0.18, 0.18]) {
-    const points = track.getSpacedPoints(60).map((point, i, all) => {
-      const ahead = all[Math.min(60, i + 1)]
+    const points = track.getSpacedPoints(90).map((point, i, all) => {
+      const ahead = all[Math.min(90, i + 1)]
         .clone()
         .sub(all[Math.max(0, i - 1)]);
       const off = side / ahead.length();
@@ -241,8 +250,8 @@ function tram(world: World) {
     const wire = new CatmullRomCurve3(points);
     add(
       "tram-wire",
-      new TubeGeometry(wire, 140, 0.007, 4),
-      kit.materials.dark,
+      new TubeGeometry(wire, 200, 0.007, 4),
+      kit.materials.iron,
       [0, 0, 0],
       { shadow: false }
     );
@@ -253,7 +262,7 @@ function tram(world: World) {
   scatter(
     "tram-masts",
     new SphereGeometry(0.014, 6, 4).scale(1, 23, 1).translate(0, 0.32, 0),
-    kit.materials.dark,
+    kit.materials.iron,
     masts
   );
 
@@ -332,7 +341,8 @@ function fortress({ kit, mesh, egg, fx }: World) {
 }
 
 /** Lanterns along the path up the hill */
-function lookout({ path, ground, kit, scatter, egg, fx, mesh }: World) {
+function lookout(world: World) {
+  const { path, ground, kit, scatter, egg, fx, mesh, add, target } = world;
   const lamps = path(ZIGZAG)
     .getSpacedPoints(34)
     .map(({ x, z }) => new Vector3(x, ground(x, z) + 0.12, z));
@@ -346,6 +356,44 @@ function lookout({ path, ground, kit, scatter, egg, fx, mesh }: World) {
     undefined,
     false
   ) as InstancedMesh;
+  // A secret beyond the ten: half behind a bush, where nobody looks
+  const [bx, bz] = [-14.75, -10.35];
+  add(
+    "omr-toadstool",
+    toadstool(),
+    kit.materials.landmark,
+    [bx, ground(bx, bz) - 0.01, bz],
+    { scale: 0.12, turn: 0.4 }
+  );
+  scatter(
+    "omr-toadstool-bush",
+    treeShapes(world.scene.palette.tree).round,
+    kit.materials.tree,
+    [matrix([bx + 0.1, ground(bx, bz) - 0.15, bz + 0.09], 0.5)]
+  );
+  target({
+    name: "Is that a…?",
+    quip: "Small, red and very proud.",
+    mesh: "omr-toadstool",
+    reach: 0.22,
+    label: (into) => into.set(bx, ground(bx, bz) + 0.4, bz),
+    hover: (into) => into.set(bx, ground(bx, bz) + 0.08, bz),
+  });
+  egg("omr-toadstool", ({ at }) => {
+    fx.burst({
+      at,
+      count: 14,
+      colors: ["#c23a26", "#fffaf0"],
+      up: 0.6,
+      out: 0.3,
+      gravity: 1,
+      life: 1.2,
+      size: 0.025,
+      spread: 0.03,
+    });
+    return "Ciuperca means mushroom. This is the only one left up here.";
+  });
+
   const place = new Matrix4();
   egg("ciuperca-sunset", ({ at }) => {
     let reached = -1;
@@ -378,7 +426,7 @@ function lookout({ path, ground, kit, scatter, egg, fx, mesh }: World) {
         spread: 0.05,
       });
     });
-    const pavilion = mesh("omr-ciuperca");
+    const pavilion = mesh("omr-ciuperca-terrace");
     if (pavilion) {
       fx.beam({ at: at.clone(), color: "#ffb469", height: 5, life: 8 });
     }
@@ -434,8 +482,8 @@ function code({ root, kit, egg, fx }: World) {
 function onTheRiver(world: World) {
   const { crowd, kit, egg, fx, target } = world;
   const water = new CatmullRomCurve3(
-    Array.from({ length: 40 }, (_, i) => {
-      const x = -24.4 + (i / 39) * 39.8;
+    Array.from({ length: 60 }, (_, i) => {
+      const x = -36 + (i / 59) * 64;
       return new Vector3(x, -0.13, river(x));
     })
   );
@@ -443,7 +491,7 @@ function onTheRiver(world: World) {
     name: "omr-ducks",
     layers: [[duck(), kit.materials.life]],
     path: water,
-    count: 14,
+    count: 22,
     speed: 0.12,
     spread: 1.1,
     size: 1.25,
@@ -453,7 +501,7 @@ function onTheRiver(world: World) {
     name: "omr-kayaks",
     layers: [[kayak(), kit.materials.life]],
     path: water,
-    count: 4,
+    count: 6,
     speed: 0.34,
     spread: 0.7,
     size: 1.1,

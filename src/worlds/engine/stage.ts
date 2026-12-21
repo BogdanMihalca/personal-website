@@ -149,6 +149,11 @@ export async function createStage(
     ({ position: [x, y, z] }) => new Vector3(x, world.ground(x, z) + y, z)
   );
 
+  /** The ground under each pin, for the stem it stands on */
+  const pinFeet = pinSpots.map(
+    ({ x, z }) => new Vector3(x, world.ground(x, z), z)
+  );
+
   const run = (id: string, at: Vector3): Discovery | null => {
     const egg = city.easterEggs.find((item) => item.id === id);
     if (!egg) return null;
@@ -404,7 +409,10 @@ export async function createStage(
           hover,
         };
       }),
-      pins: pinSpots.map((spot) => project(point.copy(spot), 8)),
+      pins: pinSpots.map((spot, i) => ({
+        ...project(point.copy(spot), 8),
+        foot: project(point.copy(pinFeet[i]), 8),
+      })),
       zoom: view.zoom(),
       float: floating(),
     }),

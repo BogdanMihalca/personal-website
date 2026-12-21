@@ -59,7 +59,7 @@ export function createCamera(
   /** A little of the view follows the pointer: -1 to 1, across and down */
   const glance = { x: 0, y: 0, toX: 0, toY: 0 };
   const size = { width: 1, height: 1 };
-  /** A model on a plinth is shown whole, one that melts away is cropped */
+  /** A valley is shown with all its outskirts, a coast is cropped */
   const whole = framing === "river-valley";
 
   /** Opens the lens from the hero's frame to the whole screen. */

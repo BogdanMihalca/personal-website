@@ -16,7 +16,10 @@ import {
   LOOP,
   MAHANAKHON,
   PALACE,
-  PLINTH,
+  EAST,
+  EDGE,
+  SOUTH_RAMP,
+  WEST,
   RIVER_WIDTH,
   SKYTRAIN,
   SOUTH_ROAD,
@@ -30,10 +33,10 @@ import {
 export const bangkok: CityScene = {
   coast: () => 60,
   sea: false,
-  plinth: PLINTH,
+  edge: EDGE,
   beach: [0, 0],
-  river: { spots: along(PLINTH.x[0], PLINTH.x[1], 0), width: RIVER_WIDTH },
-  walk: along(-24.4, 15.4, RIVER_WIDTH / 2 + 0.5),
+  river: { spots: along(WEST, EAST, 0, 64), width: RIVER_WIDTH },
+  walk: along(-36, 28, RIVER_WIDTH / 2 + 0.5, 64),
   palette: {
     ground: "#ddd5c2",
     walls: [
@@ -64,6 +67,7 @@ export const bangkok: CityScene = {
     { spots: TUKTUK_ROAD, width: 0.56, traffic: "tuktuks" },
     { spots: SOUTH_ROAD, width: 0.56, traffic: "tuktuks" },
     { spots: BRIDGE_ROAD.slice(2), width: 0.62 },
+    { spots: SOUTH_RAMP, width: 0.62, traffic: null },
     { spots: [...LOOP, LOOP[0]], width: 0.36, traffic: null },
   ],
   hills: [],

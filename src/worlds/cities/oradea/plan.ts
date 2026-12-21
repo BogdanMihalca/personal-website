@@ -2,16 +2,15 @@ import type { Spot } from "../../core/types";
 
 // Where things are in Oradea. The scene, its houses and its easter eggs share this.
 
-export const PLINTH = {
-  x: [-25, 16] as [number, number],
-  z: [-14, 9] as [number, number],
-};
+/** The valley, and where it is lost in the mist */
+export const EDGE = { at: [-4.5, -2.5] as Spot, size: [32, 18.5] as Spot };
+/** The river, the roads and the rails run on until nobody sees them */
+export const WEST = -38;
+export const EAST = 30;
 
-/** The Crișul Repede. It runs straight where the model is cut. */
-export const river = (at: number) => {
-  const x = Math.min(14.6, Math.max(-23.6, at));
-  return 1.3 * Math.sin(0.16 * x + 0.4) + 0.5 * Math.sin(0.31 * x);
-};
+/** The Crișul Repede */
+export const river = (x: number) =>
+  1.3 * Math.sin(0.16 * x + 0.4) + 0.5 * Math.sin(0.31 * x);
 export const RIVER_WIDTH = 2;
 
 /** A line along the river. South is positive. */
@@ -34,6 +33,8 @@ export const PAVILION: Spot = [-13, -11.9];
 export const BRIDGE = { weir: -14, tram: -3.4, walkers: 3.6 };
 
 export const TRAM: Spot[] = [
+  [-3.6, -21.5],
+  [-2.8, -17.5],
   [-2.2, -14],
   [-2.5, -9],
   [-2.9, -4.5],
@@ -45,6 +46,8 @@ export const TRAM: Spot[] = [
   [1.5, 8],
   [8, 8.45],
   [16, 8.5],
+  [23, 8.2],
+  [30, 8.6],
 ];
 export const REPUBLICII: Spot[] = [
   [-8.6, -3],
@@ -53,6 +56,8 @@ export const REPUBLICII: Spot[] = [
   [-7.1, -10],
 ];
 export const NORTH_ROAD: Spot[] = [
+  [-38, -4.9],
+  [-31, -4.5],
   [-25, -4.7],
   [-18, -5.4],
   [-11, -6.3],
@@ -60,6 +65,8 @@ export const NORTH_ROAD: Spot[] = [
   [4, -6.9],
   [10, -7.1],
   [16, -7],
+  [23, -6.6],
+  [30, -7],
 ];
 export const WEST_ROAD: Spot[] = [
   [-14, -5.8],
@@ -67,8 +74,10 @@ export const WEST_ROAD: Spot[] = [
   [-14, 3.2],
   [-13.6, 6],
   [-13.2, 9],
+  [-13.5, 13],
+  [-13, 17.5],
 ];
-/** Up the hill in hairpins, to the mushroom */
+/** Up the hill in hairpins, to the terrace */
 export const ZIGZAG: Spot[] = [
   [-10.6, -7.6],
   [-13.4, -8.1],

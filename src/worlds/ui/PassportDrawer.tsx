@@ -6,7 +6,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { countFound, foundOnServer, foundSoFar, onFind } from "../core/finds";
-import { cities, isReady } from "../core/registry";
+import { cities, findCity, isReady, kmBetween } from "../core/registry";
 import type { CityChapter, CityConfig, LiveWeather } from "../core/types";
 import { conditionNames, getWeather } from "../core/weatherService";
 import { Icon, StampMark, WeatherIcon } from "./icons";
@@ -172,6 +172,7 @@ export function PassportDrawer({ current, onGo, onClose }: Props) {
                 city={city}
                 weather={weather[city.id]}
                 found={countFound(found, city)}
+                from={city.id === current ? undefined : findCity(current)}
                 here={city.id === current}
                 onGo={() => onGo(city.id)}
               />
@@ -192,12 +193,15 @@ function Ticket({
   city,
   weather,
   found,
+  from,
   here,
   onGo,
 }: {
   city: CityConfig;
   weather: LiveWeather | null | undefined;
   found: number;
+  /** The city one would leave from */
+  from?: CityConfig;
   here: boolean;
   onGo: () => void;
 }) {
@@ -213,6 +217,8 @@ function Ticket({
       aria-current={here ? "location" : undefined}
       onClick={onGo}
     >
+      <span className="ticket-notch" aria-hidden />
+      <span className="ticket-notch" aria-hidden />
       <span className="ticket-main">
         <span className="flex items-start justify-between gap-2">
           <span className="ticket-code num">{city.iataCode}</span>
@@ -243,6 +249,11 @@ function Ticket({
               {Math.round(weather.temperatureC)}°C
             </span>
           )}
+        </span>
+        <span className="ticket-way num">
+          {from
+            ? `${from.iataCode} → ${city.iataCode} · ${Math.round(kmBetween(from, city)).toLocaleString("en-GB")} km`
+            : "You are here"}
         </span>
       </span>
       <span className="ticket-stub" data-done={done || undefined}>

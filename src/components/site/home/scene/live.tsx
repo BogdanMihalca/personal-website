@@ -115,7 +115,7 @@ export interface Travel {
   landed: boolean;
 }
 export interface WorldFrame {
-  pins: Anchor[];
+  pins: (Anchor & { foot: Anchor })[];
   zoom: number;
   night: number;
 }

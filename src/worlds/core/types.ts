@@ -188,10 +188,10 @@ export interface CityScene {
   /** Where the land ends, for every x between -38 and 30 */
   coast: (x: number) => number;
   /**
-   * The model ends in a clean cut on a plinth instead of melting into the page.
-   * The river runs in and out through the cut.
+   * Where the model has melted into the page: a soft oval around `at`. Every
+   * city uses the same fade, see engine/edge.ts. By default the one of a coast.
    */
-  plinth?: { x: [from: number, to: number]; z: [from: number, to: number] };
+  edge?: { at: Spot; size: Spot };
   /** False for a city far from the sea. Then `coast` only marks the front. */
   sea?: boolean;
   /** A river through the city, as a line of spots from west to east */

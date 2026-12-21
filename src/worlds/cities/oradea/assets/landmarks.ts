@@ -4,6 +4,7 @@ import {
   CylinderGeometry,
   Euler,
   Float32BufferAttribute,
+  LatheGeometry,
   SphereGeometry,
   TorusGeometry,
   Vector2,
@@ -706,60 +707,150 @@ export function steelBridge() {
   return paint(parts);
 }
 
-/** The mushroom on the hill: a shelter with a bench all around */
-export const mushroom = () =>
-  paint([
+/** A curved band with a flat top, open towards the back: `span` in radians */
+const arc = (inner: number, outer: number, height: number, span: number) =>
+  new LatheGeometry(
+    [
+      [inner, 0],
+      [outer, 0],
+      [outer, 0],
+      [outer, height],
+      [outer, height],
+      [inner, height],
+      [inner, height],
+      [inner, 0],
+    ].map(([radius, y]) => new Vector2(radius, y)),
+    36,
+    -span / 2,
+    span
+  );
+
+/**
+ * The lookout on Ciuperca Hill: a white crescent of concrete that reaches out
+ * over the slope, a glass rail around it and a glazed room under a thin roof.
+ */
+export function lookout() {
+  const WHITE = "#f7f5ef";
+  const GLASS = "#b9d8dd";
+  const WARM = "#ffc27a";
+  const parts: Part[] = [
+    // The foot of it, dug into the hilltop
     {
-      geometry: new CylinderGeometry(0.62, 0.7, 0.1, 24),
-      color: "#d8ccb4",
-      at: [0, 0.03, 0],
+      geometry: arc(0.02, 0.66, 0.6, 6.28),
+      color: "#ddd6c8",
+      at: [0, -0.3, 0],
+    },
+    // Main terrace and the broad step above it
+    { geometry: arc(0.3, 1.22, 0.075, 2.7), color: WHITE, at: [0, 0.3, 0] },
+    { geometry: arc(0.02, 0.72, 0.06, 6.28), color: WHITE, at: [0, 0.36, 0] },
+    // Glass: the rail and the room
+    {
+      geometry: arc(1.185, 1.2, 0.12, 2.66),
+      color: GLASS,
+      at: [0, 0.375, 0],
+      lamp: 0.35,
     },
     {
+      geometry: arc(0.4, 0.44, 0.3, 4.2),
+      color: "#f6dfb4",
+      at: [0, 0.42, -0.06],
+      lamp: 0.85,
+    },
+    // Handrail, and the light under the lip of the terrace
+    {
+      geometry: arc(1.18, 1.21, 0.014, 2.68),
+      color: "#8b9296",
+      at: [0, 0.495, 0],
+    },
+    {
+      geometry: arc(1.16, 1.225, 0.022, 2.66),
+      color: WARM,
+      at: [0, 0.282, 0],
+      lamp: 1.15,
+    },
+    // The roof reaches further out in front than behind
+    { geometry: arc(0.02, 0.74, 0.04, 6.28), color: WHITE, at: [0, 0.72, 0.1] },
+    {
+      geometry: arc(0.1, 0.6, 0.02, 6.28),
+      color: WARM,
+      at: [0, 0.705, 0.06],
+      lamp: 1,
+    },
+  ];
+  for (let i = 0; i < 7; i += 1) {
+    const angle = -1.14 + i * 0.38;
+    const at = (radius: number, y: number): Triple => [
+      Math.sin(angle) * radius,
+      y,
+      Math.cos(angle) * radius,
+    ];
+    // Slim legs down to the slope, posts in the glass, uplights at their feet
+    parts.push(
+      { geometry: rod(0.022, 0.95), color: "#e8e4da", at: at(1.02, -0.16) },
+      { geometry: rod(0.008, 0.13), color: "#8b9296", at: at(1.193, 0.435) },
+      {
+        geometry: new SphereGeometry(0.022, 8, 6),
+        color: WARM,
+        at: at(1.12, 0.385),
+        lamp: 1.3,
+      }
+    );
+  }
+  for (const side of [-1, 1]) {
+    parts.push({
+      geometry: rod(0.012, 0.32),
+      color: "#8b9296",
+      at: [side * 0.5, 0.57, 0.42],
+    });
+    // Steps up from the path on both ends
+    for (let i = 0; i < 4; i += 1) {
+      parts.push({
+        geometry: box(0.3, 0.07 * (i + 1), 0.08, 0.008),
+        color: "#ebe6da",
+        at: [side * 0.86, 0.02, -0.02 - (3 - i) * 0.08],
+      });
+    }
+  }
+  return paint(parts);
+}
+
+/** What the hill is named after, as small as they grow */
+export const toadstool = () =>
+  paint([
+    {
       geometry: turned([
-        [0.16, 0],
-        [0.1, 0.3],
-        [0.12, 0.62],
-        [0.001, 0.62],
+        [0.2, 0],
+        [0.13, 0.35],
+        [0.16, 0.66],
+        [0.001, 0.66],
       ]),
       color: "#f3ead6",
-      at: [0, 0.06, 0],
-      lamp: 0.5,
     },
     {
       geometry: turned(
         [
           [0.001, 0],
-          [0.6, 0.0],
+          [0.6, 0],
           [0.64, 0.06],
-          [0.52, 0.22],
-          [0.3, 0.36],
-          [0.001, 0.42],
+          [0.52, 0.24],
+          [0.3, 0.38],
+          [0.001, 0.44],
         ],
-        26
+        22
       ),
-      color: "#b8452f",
+      color: "#c23a26",
       at: [0, 0.6, 0],
       lamp: 0.25,
     },
-    ...Array.from({ length: 9 }, (_, i): Part => {
-      const ring = i < 6 ? 0.45 : 0.24;
-      const angle = i * 1.05 + (i < 6 ? 0 : 0.5);
+    ...Array.from({ length: 7 }, (_, i): Part => {
+      const angle = i * 1.05;
+      const out = i < 6 ? 0.42 : 0;
       return {
-        geometry: new SphereGeometry(0.065, 8, 6).scale(1, 0.45, 1),
-        color: "#fbf3e2",
-        at: [
-          Math.cos(angle) * ring,
-          i < 6 ? 0.865 : 0.985,
-          Math.sin(angle) * ring,
-        ],
-        lamp: 0.9,
+        geometry: new SphereGeometry(0.09, 8, 6).scale(1, 0.5, 1),
+        color: "#fffaf0",
+        at: [Math.cos(angle) * out, i < 6 ? 0.9 : 1.04, Math.sin(angle) * out],
       };
     }),
-    {
-      geometry: new TorusGeometry(0.3, 0.035, 6, 20).rotateX(Math.PI / 2),
-      color: "#8a6a4a",
-      at: [0, 0.2, 0],
-    },
   ]);
 
 /** The campus, where kids learned to code: a block from Scratch on the lawn */
