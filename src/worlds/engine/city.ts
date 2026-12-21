@@ -215,14 +215,20 @@ export async function buildCity(world: World) {
     pine,
     pack.hills.length ? Math.round(560 * share) : 0,
     () => {
-      const { at, size } = pick(pack.hills);
+      const { at, size, cone } = pick(pack.hills);
       const angle = random() * Math.PI * 2;
       const away = Math.sqrt(random()) * 0.86;
       const x = at[0] + Math.cos(angle) * size[0] * away;
       const z = at[1] + Math.sin(angle) * size[2] * away;
       // In groves, with meadows between them
       const thick = Math.sin(x * 1.1 + z * 0.6) + Math.sin(z * 1.7 - x * 0.5);
-      return thick > -0.15 && land(x, z) > 0.3 && !onLandmark(x, z)
+      // Rice fields stay open, the volcano has jungle up to its rocks
+      const open = pack.terraces && !cone ? 1.2 : -0.15;
+      const height = land(x, z);
+      return thick > open &&
+        height > 0.3 &&
+        !(cone && height > 4) &&
+        !onLandmark(x, z)
         ? [x, z]
         : null;
     },

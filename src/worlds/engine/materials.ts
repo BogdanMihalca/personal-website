@@ -170,7 +170,9 @@ export function createMaterials(
             vec3 hue = 0.55 + 0.45 * cos(6.283 * (floor(column * 7.0) / 7.0
               + vec3(0.0, 0.36, 0.62)));
             totalEmissiveRadiance += mix(vec3(1.0, 0.68, 0.34), hue, ${NEON})
-              * puddle * ripple * uNight * smoothstep(0.35, 0.75, column) * 0.55;
+              * puddle * ripple * uNight * smoothstep(0.35, 0.75, column) * ${LIGHTS}
+              // Hills have no windows to mirror
+              * (1.0 - smoothstep(0.15, 0.5, vPlace.y));
           }`
         );
       }
@@ -195,6 +197,8 @@ export function createMaterials(
 
   /** How much the water shows of the city lights at night */
   const GLOW = (palette.glow ?? 0.35).toFixed(2);
+  /** And how much of them a wet street mirrors */
+  const LIGHTS = (0.55 * Math.min(1, (palette.glow ?? 0.35) / 0.35)).toFixed(2);
   const NEON = (palette.neon ?? 0.15).toFixed(2);
 
   const clay = (
@@ -233,9 +237,10 @@ export function createMaterials(
       {
         melts: true,
         wets: true,
-        vertexHead: "attribute float shore; varying float vShore;",
-        vertex: "vShore = shore;",
-        head: `varying float vShore;
+        vertexHead: `attribute float shore; varying float vShore;
+          ${terraces ? "attribute float rung; varying float vRung;" : ""}`,
+        vertex: `vShore = shore; ${terraces ? "vRung = rung;" : ""}`,
+        head: `varying float vShore; ${terraces ? "varying float vRung;" : ""}
           uniform vec3 uGround; uniform vec3 uHill; uniform vec3 uSand;
           uniform vec3 uCliff; uniform vec2 uBeach; uniform float uGleam; float paddy = 0.0;`,
         color: `float patches = noise(vPlace.xz * 0.9) - 0.5;
@@ -253,21 +258,31 @@ export function createMaterials(
           ${
             terraces
               ? `// Flooded fields between low walls of earth, step by step
-          float rung = vPlace.y / ${terraces.toFixed(3)};
-          float onHill = smoothstep(0.3, 0.5, vPlace.y)
-            * (1.0 - smoothstep(3.2, 3.5, vPlace.y));
-          float level_ = smoothstep(0.86, 0.97, up_.y);
-          float field = noise(vec2(floor(rung + 0.2) * 7.3,
+          float onHill = smoothstep(0.85, 1.1, vRung);
+          float share = fract(vRung);
+          float soft = fwidth(vRung) * 0.7 + 0.01;
+          float level_ = smoothstep(0.0, soft, share)
+            * (1.0 - smoothstep(0.74 - soft, 0.74 + soft, share));
+          float bund = level_ * smoothstep(0.62 - soft, 0.62 + soft, share);
+          float story = floor(vRung);
+          float field = noise(vec2(story * 7.3,
             floor(vPlace.x * 0.45 + sin(vPlace.z) * 0.5)));
-          paddy = onHill * level_ * step(0.42, field);
+          paddy = onHill * level_ * (1.0 - bund) * step(0.4, field);
           vec3 rice = mix(vec3(0.33, 0.62, 0.16), vec3(0.56, 0.75, 0.2),
-            hash(vec2(floor(rung + 0.2), 3.0)));
+            hash(vec2(story, 3.0)));
           rice *= 0.92 + 0.14 * sin(vPlace.x * 34.0) * sin(vPlace.z * 34.0);
           diffuseColor.rgb = mix(diffuseColor.rgb, rice, onHill * level_);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.42, 0.16),
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.26, 0.42, 0.14),
             onHill * (1.0 - level_));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.62, 0.6),
-            paddy * 0.8);`
+            paddy * 0.8);
+          // Young plants stand in the water
+          diffuseColor.rgb = mix(diffuseColor.rgb, rice, paddy
+            * smoothstep(0.5, 0.9, sin(vPlace.x * 30.0) * sin(vPlace.z * 30.0)));
+          // Jungle ends below the bare rim of the volcano
+          float bare = smoothstep(4.5, 5.3, vPlace.y + patches * 0.9);
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.36, 0.31, 0.27),
+            vec3(0.55, 0.47, 0.4), noise(vec2(vPlace.x * 5.0, vPlace.y * 2.0))), bare);`
               : ""
           }
           ${

@@ -53,29 +53,39 @@ const sandy = ([from, to]: CityScene["beach"], x: number) =>
   MathUtils.smoothstep(x, from, from + 0.8) *
   (1 - MathUtils.smoothstep(x, to - 0.8, to));
 
+/** The round hills before anything is cut into them */
+const roundHill = (hills: CityScene["hills"], x: number, z: number) => {
+  let sum = 0;
+  for (const { at, size, cone, mesa } of hills) {
+    if (cone || mesa) continue;
+    const away = ((x - at[0]) / size[0]) ** 2 + ((z - at[1]) / size[2]) ** 2;
+    if (away < 1) sum += (size[1] * (1 - away) ** 2 * (1 + away)) ** 2.4;
+  }
+  return sum ** (1 / 2.4);
+};
+
 /** Height of the land. Hills flow into each other, beaches run into the sea. */
 export function landOf(pack: CityScene) {
   const { hills, beach, terraces } = pack;
   const shore = shoreOf(pack);
   return (x: number, z: number) => {
-    let sum = 0;
     let cone = 0;
     let table = 0;
     for (const { at, size, cone: isCone, mesa } of hills) {
       const away = ((x - at[0]) / size[0]) ** 2 + ((z - at[1]) / size[2]) ** 2;
-      if (away >= 1) continue;
+      if (away >= 1 || !(isCone || mesa)) continue;
       if (mesa) {
         table = Math.max(
           table,
           size[1] * (1 - MathUtils.smoothstep(Math.sqrt(away), 0.62, 1))
         );
-      } else if (isCone) {
+      } else {
         const r = Math.sqrt(away);
         const crater = Math.max(0, 1 - r / 0.1) ** 2 * 0.18;
         cone = Math.max(cone, size[1] * ((1 - r) ** 1.25 - crater));
-      } else sum += (size[1] * (1 - away) ** 2 * (1 + away)) ** 2.4;
+      }
     }
-    let hill = sum ** (1 / 2.4);
+    let hill = roundHill(hills, x, z);
     if (terraces) {
       // Flat steps with a soft edge, so the light catches every terrace
       const step = hill / terraces;
@@ -328,6 +338,17 @@ export function buildGround(
     "land"
   );
   terrain.name = "terrain";
+  if (pack.terraces) {
+    // On which terrace a point is. Smooth, so the edges of the fields are too.
+    const { position } = terrain.geometry.attributes;
+    const rungs = new Float32Array(position.count);
+    for (let i = 0; i < position.count; i += 1) {
+      const hill = roundHill(pack.hills, position.getX(i), position.getZ(i));
+      const isField = position.getY(i) < hill + 0.1;
+      rungs[i] = isField ? hill / pack.terraces : 0;
+    }
+    terrain.geometry.setAttribute("rung", new Float32BufferAttribute(rungs, 1));
+  }
   terrain.renderOrder = -3; // below everything else that fades
   if (river) {
     const water = place(
@@ -405,7 +426,8 @@ export function buildGround(
     stone.position.set((from[0] + to[0]) / 2, -0.4, (from[1] + to[1]) / 2);
     stone.rotation.y = Math.atan2(to[0] - from[0], to[1] - from[1]);
   };
-  for (let x = WEST; x < beach[0]; x += 1.5) {
+  // Cliffs need no quay
+  for (let x = WEST; x < beach[0] && !pack.palette.cliff; x += 1.5) {
     const next = Math.min(x + 1.5, beach[0] + 0.4);
     const middle = (x + next) / 2;
     if (basin && middle > basin.x[0] - 0.2 && middle < basin.x[1] + 0.2)

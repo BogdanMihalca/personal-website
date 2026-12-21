@@ -11,16 +11,7 @@ import {
 import type { Mover as MoverKind, Traffic } from "../core/types";
 import { paint, rectangle, slab } from "./clay";
 import { curveOf, hasBeach, promenade, sands } from "./ground";
-import {
-  boat,
-  car,
-  fan,
-  monkey,
-  person,
-  scooter,
-  surfer,
-  tuktuk,
-} from "./shapes";
+import { boat, car, fan, person, scooter, tuktuk } from "./shapes";
 import type { Mover, World } from "./world";
 
 /** What moves in more than one city: people, cars, boats, cabins. */
@@ -105,7 +96,7 @@ export async function createLife(world: World) {
     if (!traffic) continue;
     const path = curveOf(spots, land, 0.015);
     for (const speed of [0.75, -0.68]) {
-      const locate = crowd({
+      crowd({
         name: "traffic",
         layers: [
           [vehicles[traffic], materials.life],
@@ -129,7 +120,6 @@ export async function createLife(world: World) {
                 "#e9e2d3",
               ],
       });
-      if (traffic === "scooters") movers.scooter ??= locate;
     }
   }
 
@@ -137,7 +127,7 @@ export async function createLife(world: World) {
   const boatShape = boat();
   const wake = fan(0.06, 0.34, -1.5).translate(0, 0.02, -0.3);
   const laps: [x: number, out: number, width: number, depth: number][] =
-    pack.sea === false
+    pack.sea === false || pack.sailboats === false
       ? []
       : [
           [4, 4, 8.5, 1],
@@ -171,44 +161,6 @@ export async function createLife(world: World) {
   });
 
   await breathe();
-
-  // Out past the breakers
-  if (pack.surf) {
-    const [from, to] = pack.surf;
-    movers.surfer = crowd({
-      name: "surfers",
-      layers: [[surfer(), materials.life]],
-      path: new CatmullRomCurve3(
-        [from, (from + to) / 2, to].map(
-          (x) => new Vector3(x, -0.1, pack.coast(x) + 1.6)
-        )
-      ),
-      count: some(8),
-      speed: 0.05,
-      spread: 0.9,
-      size: 1.3,
-      bob: [0.05, 1.8],
-      returns: true,
-    });
-  }
-  if (pack.monkey) {
-    const [x, z] = pack.monkey;
-    const y = Math.max(0, land(x, z));
-    movers.monkey = crowd({
-      name: "monkey",
-      layers: [[monkey(), materials.life]],
-      path: new CatmullRomCurve3([
-        new Vector3(x - 0.5, y, z),
-        new Vector3(x, y, z + 0.3),
-        new Vector3(x + 0.5, y, z),
-      ]),
-      count: 1,
-      speed: 0.25,
-      size: 1.6,
-      bob: [0.14, 5],
-      returns: true,
-    });
-  }
 
   // ---- the red cable car: beach, harbour, Montjuïc
   if (pack.cableCar) {

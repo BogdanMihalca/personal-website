@@ -278,25 +278,3 @@ export const surfer = () =>
       at: [0, 0.15, 0],
     },
   ]);
-
-/** A small monkey with a curled tail */
-export const monkey = () =>
-  paint([
-    {
-      geometry: new SphereGeometry(0.07, 10, 8),
-      color: "#8a6a4a",
-      at: [0, 0.08, 0],
-      size: [1, 0.85, 1.15],
-    },
-    {
-      geometry: new SphereGeometry(0.05, 10, 8),
-      color: "#a5835f",
-      at: [0, 0.17, 0.06],
-    },
-    {
-      geometry: new CapsuleGeometry(0.012, 0.12, 3, 5),
-      color: "#8a6a4a",
-      at: [0, 0.16, -0.09],
-      turn: [-0.5, 0, 0],
-    },
-  ]);

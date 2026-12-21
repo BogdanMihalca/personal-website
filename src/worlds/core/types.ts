@@ -159,7 +159,7 @@ export interface Landmark {
   hover?: number;
 }
 
-export type Mover = "runner" | "cabin" | "scooter" | "surfer" | "monkey";
+export type Mover = "runner" | "cabin";
 
 export type Traffic = "cars" | "tuktuks" | "scooters";
 
@@ -200,10 +200,8 @@ export interface CityScene {
   terraces?: number;
   /** Where people walk and run, when it is not along a beach */
   walk?: Spot[];
-  /** Surfers wait for waves between these two x */
-  surf?: [from: number, to: number];
-  /** A monkey plays here */
-  monkey?: Spot;
+  /** False when the city brings boats of its own */
+  sailboats?: boolean;
   /** Landmark shapes only this city has, under the name used as `kind` */
   shapes?: Record<string, () => BufferGeometry>;
   /** The part of the coast with sand. The rest has quays. Empty for none. */
