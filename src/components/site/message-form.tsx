@@ -193,6 +193,9 @@ export function MessageForm({
   const byEmailRef = useRef(false);
 
   const fallbackToEmail = () => {
+    // Before its element goes, or Turnstile complains that it lost the widget
+    if (widgetId.current) getTurnstile()?.remove(widgetId.current);
+    widgetId.current = undefined;
     byEmailRef.current = true;
     setByEmail(true);
   };

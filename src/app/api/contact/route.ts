@@ -55,7 +55,10 @@ async function passesTurnstile(token: unknown, ip: string): Promise<boolean> {
     }
     return true;
   }
-  if (typeof token !== "string" || !token) return false;
+  if (typeof token !== "string" || !token) {
+    console.warn("Turnstile: the form sent no token");
+    return false;
+  }
 
   try {
     const response = await fetch(
@@ -69,8 +72,13 @@ async function passesTurnstile(token: unknown, ip: string): Promise<boolean> {
     const data = (await response.json()) as {
       success?: boolean;
       hostname?: string;
+      "error-codes"?: string[];
     };
-    if (data.success !== true) return false;
+    if (data.success !== true) {
+      // "invalid-input-secret" is a wrong key here, not a bot
+      console.warn("Turnstile said no:", data["error-codes"]);
+      return false;
+    }
     if (isProd && data.hostname) {
       const expected = new URL(siteUrl).hostname.replace(/^www\./, "");
       const got = data.hostname.replace(/^www\./, "");
