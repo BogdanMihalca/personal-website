@@ -19,6 +19,9 @@ const description = `${person.name} is a full-stack product engineer in ${home.c
 const HOME_PRODUCTS = 2;
 const HOME_CASES = 1;
 
+// The build runs where the database can't be reached, so this waits for a visit
+export const dynamic = "force-dynamic";
+
 export const metadata = pageMetadata({
   path: "/",
   title,

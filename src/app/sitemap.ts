@@ -5,8 +5,8 @@ import { getNoteCategories, publishedPostWhere } from "@/lib/data/notes";
 import { prisma } from "@/lib/prisma";
 import { siteUrl } from "@/site.config";
 
-// Also refreshed whenever a post changes; see refreshNotes
-export const revalidate = 3600;
+// The build runs where the database can't be reached, so this waits for a visit
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, categories] = await Promise.all([

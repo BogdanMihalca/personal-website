@@ -341,10 +341,6 @@ export function refreshNotes(...slugs: (string | undefined)[]) {
   revalidatePath("/");
   revalidatePath("/blog");
   revalidatePath("/(site)/blog/category/[slug]", "page");
-  revalidatePath("/sitemap.xml");
-  revalidatePath("/blog/rss.xml");
-  revalidatePath("/blog/notes.json");
-  revalidatePath("/llms.txt");
   // Every note, because each one links to the next
   revalidatePath("/(site)/blog/[slug]", "page");
   for (const slug of new Set(slugs)) {

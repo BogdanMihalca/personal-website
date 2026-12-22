@@ -1,6 +1,7 @@
 import { getNoteTitles } from "@/lib/data/notes";
 
-export const revalidate = 3600;
+// The build runs where the database can't be reached, so this waits for a visit
+export const dynamic = "force-dynamic";
 
 /** Every published note, for the command palette. */
 export async function GET() {

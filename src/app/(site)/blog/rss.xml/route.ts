@@ -3,7 +3,8 @@ import { pages } from "@/content/pages";
 import { shareImage } from "@/lib/seo";
 import { person, siteUrl } from "@/site.config";
 
-export const revalidate = 3600;
+// The build runs where the database can't be reached, so this waits for a visit
+export const dynamic = "force-dynamic";
 
 const escapeXml = (text: string) =>
   text

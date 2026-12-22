@@ -2,8 +2,8 @@ import { products } from "@/content/work";
 import { getFeedNotes } from "@/lib/data/notes";
 import { home, person, siteUrl } from "@/site.config";
 
-/** A short bio with the key pages, for AI assistants. See https://llmstxt.org */
-export const revalidate = 3600;
+// The build runs where the database can't be reached, so this waits for a visit
+export const dynamic = "force-dynamic";
 
 const escapeLinkText = (text: string) =>
   text
@@ -11,6 +11,7 @@ const escapeLinkText = (text: string) =>
     .replace(/\]/g, "\\]")
     .trim();
 
+/** A short bio with the key pages, for AI assistants. See https://llmstxt.org */
 export async function GET() {
   // The summary still helps without the notes
   const notes = await getFeedNotes().catch(() => []);
