@@ -20,7 +20,7 @@ export function Notes({ lead, notes, total }: HomeNotes) {
           <span className="rise">Writing</span>
         </h2>
         <p className="text-muted max-md:hidden">
-          Software, AI and security, {total} notes so far
+          Code, coffee, places and passing thoughts, {total} notes so far
         </p>
       </header>
 

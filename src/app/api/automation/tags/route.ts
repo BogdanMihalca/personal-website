@@ -1,9 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getAllTags } from '@/lib/data/taxonomy';
+import { limitCalls } from '@/lib/automation-guard';
 import { isAuthorized } from '@/lib/auth-guards';
 
 export async function GET(request: NextRequest) {
     try {
+        const limited = limitCalls(request, 'tags');
+        if (limited) return limited;
         if (!await isAuthorized(request)) {
             return NextResponse.json(
                 { error: 'Unauthorized' },

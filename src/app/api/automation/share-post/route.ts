@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { limitCalls, readJson } from "@/lib/automation-guard";
 import { getCurrentUser, isAuthorized, isStaff } from "@/lib/auth-guards";
 
 export async function POST(request: NextRequest) {
   try {
+    const limited = limitCalls(request, "share", 20);
+    if (limited) return limited;
     // Called by the automation (API key) and by the dashboard (staff session)
     if (!(await isAuthorized(request)) && !isStaff(await getCurrentUser())) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -15,7 +18,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
+    const raw = await readJson(request, 100_000);
+    if ("refused" in raw) return raw.refused;
+    const body = (raw.data ?? {}) as Record<string, unknown>;
 
     // Extract post data
     const { title, content, url, imageUrl, tags } = body;

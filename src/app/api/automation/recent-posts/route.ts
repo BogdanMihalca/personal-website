@@ -1,10 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { limitCalls } from "@/lib/automation-guard";
 import { isAuthorized } from "@/lib/auth-guards";
 import { getDashboardPosts } from "@/lib/data/posts";
 
 // returns an array of recent posts titles
 export async function GET(request: NextRequest) {
   try {
+    const limited = limitCalls(request, "recent-posts");
+    if (limited) return limited;
     if (!(await isAuthorized(request))) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }

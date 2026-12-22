@@ -279,6 +279,12 @@ export default async function NotePage({ params }: NotePageProps) {
           </div>
 
           <footer className="mt-12 max-w-[68ch] pt-2">
+            {note._count.runs > 0 && (
+              <p className="mb-6 text-[14px] text-muted">
+                Researched and drafted with my own pipeline; facts checked,
+                opinions kept, and edited by me.
+              </p>
+            )}
             {note.tags.length > 0 && (
               <ul
                 aria-label="Tags"

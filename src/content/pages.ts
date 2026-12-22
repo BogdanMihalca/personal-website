@@ -12,7 +12,7 @@ export const pages = {
     label: "Notes",
     title: "Notes",
     description:
-      "Notes on software, AI and security by Bogdan Mihalca, full-stack product engineer.",
+      "Personal notes on code, AI, coffee, places and life by Bogdan Mihalca, full-stack product engineer.",
   },
   "/about": {
     label: "About",

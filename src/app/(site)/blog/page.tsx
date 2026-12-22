@@ -57,7 +57,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
         tone="notes"
         title="Notes"
         model="mast"
-        intro={`Software, AI and security — ${count} notes so far.`}
+        intro={`Code, coffee, places and passing thoughts. ${count} notes so far.`}
       />
       {start.length > 0 && <StartHere notes={start} />}
       <ScrollSatellite />

@@ -26,7 +26,7 @@ ${products.map((item) => `- [${escapeLinkText(item.name)}](${siteUrl}/work/${ite
 ## Pages
 
 - [Work](${siteUrl}/work): products and case studies
-- [Notes](${siteUrl}/blog): articles on software, AI and security ([RSS](${siteUrl}/blog/rss.xml))
+- [Notes](${siteUrl}/blog): personal notes on code, AI, coffee, places and life ([RSS](${siteUrl}/blog/rss.xml))
 - [About](${siteUrl}/about): background, timeline and education
 - [CV](${siteUrl}/cv.pdf): PDF
 - [Contact](${siteUrl}/contact): ${person.email}

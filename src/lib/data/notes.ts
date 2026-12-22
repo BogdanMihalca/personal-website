@@ -239,6 +239,8 @@ export const getNote = cache(async (slug: string) =>
       category: { select: { name: true, slug: true } },
       tags: { select: { tag: { select: { name: true, slug: true } } } },
       seo: true,
+      // More than none: the blog workflow drafted it
+      _count: { select: { runs: true } },
     },
   })
 );

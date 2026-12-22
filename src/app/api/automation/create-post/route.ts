@@ -5,7 +5,7 @@ import { PostStatus } from '@prisma/client';
 import { createPost } from '@/lib/data/posts';
 import { getCategoryBySlug } from '@/lib/data/taxonomy';
 import { isAuthorized } from '@/lib/auth-guards';
-import { clientIp, isRateLimited, tooManyRequests } from '@/lib/rate-limit';
+import { limitCalls, readJson } from '@/lib/automation-guard';
 
 const safeHttpsUrl = z
     .string()
@@ -47,9 +47,8 @@ const createPostBodySchema = z.object({
 
 export async function POST(request: NextRequest) {
     try {
-        if (isRateLimited(`automation:create:${clientIp(request.headers)}`, 20, 60_000)) {
-            return tooManyRequests();
-        }
+        const limited = limitCalls(request, 'create', 20);
+        if (limited) return limited;
         if (!await isAuthorized(request)) {
             return NextResponse.json(
                 { error: 'Unauthorized' },
@@ -57,8 +56,9 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const raw = await request.json().catch(() => null);
-        const parsed = createPostBodySchema.safeParse(raw);
+        const raw = await readJson(request, 500_000);
+        if ('refused' in raw) return raw.refused;
+        const parsed = createPostBodySchema.safeParse(raw.data);
         if (!parsed.success) {
             return NextResponse.json(
                 { error: 'Invalid post payload' },

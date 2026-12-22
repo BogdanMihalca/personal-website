@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { UserRole } from "@prisma/client";
+import { BehindDraft } from "@/components/dashboard/behind-draft";
 import { PostEditor } from "@/components/dashboard/post-editor";
 import { getCurrentUser, isStaff } from "@/lib/auth-guards";
+import { getRunForPost } from "@/lib/data/ideas";
 import { getPostById } from "@/lib/data/posts";
 import { getAllCategories, getAllTags } from "@/lib/data/taxonomy";
 
@@ -41,41 +43,45 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
     );
   }
 
-  const [{ categories }, { tags }] = await Promise.all([
+  const [{ categories }, { tags }, run] = await Promise.all([
     getAllCategories({ returnAll: true }),
     getAllTags({ returnAll: true }),
+    getRunForPost(post.id),
   ]);
   const { seo } = post;
 
   return (
-    <PostEditor
-      key={post.id}
-      categories={categories}
-      tags={tags}
-      post={{
-        id: post.id,
-        title: post.title,
-        slug: post.slug,
-        shortDesc: post.shortDesc ?? "",
-        mainImage: post.mainImage ?? "",
-        featured: post.featured,
-        status: post.status,
-        categoryId: post.categoryId,
-        tags: post.tags.map(({ tagId }) => tagId),
-        content:
-          typeof post.content === "string"
-            ? post.content
-            : JSON.stringify(post.content ?? {}),
-        seo: {
-          metaTitle: seo?.metaTitle ?? "",
-          metaDesc: seo?.metaDesc ?? "",
-          ogTitle: seo?.ogTitle ?? "",
-          ogDesc: seo?.ogDesc ?? "",
-          ogImage: seo?.ogImage ?? "",
-          keywords: seo?.keywords ?? "",
-          canonicalUrl: seo?.canonicalUrl ?? "",
-        },
-      }}
-    />
+    <>
+      {run && <BehindDraft idea={run.idea.text} report={run.report} />}
+      <PostEditor
+        key={post.id}
+        categories={categories}
+        tags={tags}
+        post={{
+          id: post.id,
+          title: post.title,
+          slug: post.slug,
+          shortDesc: post.shortDesc ?? "",
+          mainImage: post.mainImage ?? "",
+          featured: post.featured,
+          status: post.status,
+          categoryId: post.categoryId,
+          tags: post.tags.map(({ tagId }) => tagId),
+          content:
+            typeof post.content === "string"
+              ? post.content
+              : JSON.stringify(post.content ?? {}),
+          seo: {
+            metaTitle: seo?.metaTitle ?? "",
+            metaDesc: seo?.metaDesc ?? "",
+            ogTitle: seo?.ogTitle ?? "",
+            ogDesc: seo?.ogDesc ?? "",
+            ogImage: seo?.ogImage ?? "",
+            keywords: seo?.keywords ?? "",
+            canonicalUrl: seo?.canonicalUrl ?? "",
+          },
+        }}
+      />
+    </>
   );
 }

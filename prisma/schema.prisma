@@ -31,6 +31,7 @@ model Post {
   seo         PostSEO?
   views       PostView[]
   tags        TagsOnPosts[]
+  runs        BlogRun[]
 }
 
 model PostView {
@@ -236,4 +237,58 @@ model OrbitData {
   fetchedAt   DateTime
   /// The next refresh may start after this. Moving it forward is also the lock.
   nextCheckAt DateTime
+}
+
+/// Something to write about. The idea box on the dashboard.
+model Idea {
+  id        Int       @id @default(autoincrement())
+  text      String
+  /// What only the author knows or felt
+  know      String?
+  links     String[]
+  /// Category slug; empty lets the workflow choose
+  shelf     String?
+  state     IdeaState @default(SAVED)
+  /// [{ question, answer }]
+  questions Json      @default("[]")
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  runs      BlogRun[]
+
+  @@index([state, createdAt])
+}
+
+/// One attempt by the n8n workflow to write an idea.
+model BlogRun {
+  id        String    @id @default(cuid())
+  ideaId    Int
+  /// "manual" or "weekly"
+  trigger   String
+  step      String
+  /// Why it stopped, in words for the dashboard
+  error     String?
+  /// Plan, facts, checks, share text and the original draft
+  report    Json?
+  postId    Int?
+  startedAt DateTime  @default(now())
+  /// Last sign of life
+  updatedAt DateTime  @updatedAt
+  endedAt   DateTime?
+  idea      Idea      @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  post      Post?     @relation(fields: [postId], references: [id], onDelete: SetNull)
+
+  @@index([ideaId, startedAt])
+  @@index([postId])
+  @@index([startedAt])
+}
+
+enum IdeaState {
+  SAVED
+  SUGGESTED
+  QUEUED
+  NEEDS_ANSWERS
+  WRITING
+  DRAFT_READY
+  STOPPED
+  DISMISSED
 }
