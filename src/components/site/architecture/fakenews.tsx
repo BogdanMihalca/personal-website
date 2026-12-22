@@ -31,7 +31,7 @@ export function FakeNewsArchitecture() {
             "Clean and balance · fastText, oversampling",
             "Fine-tune · PyTorch",
             "Benchmark five models",
-            "Export · quantized ONNX",
+            "Export · quantised ONNX",
           ]}
         />
         <div className="mt-3 grid gap-3 md:grid-cols-[1.3fr_1fr]">

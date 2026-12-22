@@ -22,7 +22,11 @@ function followChapters() {
       ({ heading }) => heading.getBoundingClientRect().top
     );
     const end = body.getBoundingClientRect().bottom;
-    const current = tops.findLastIndex((top) => top <= line);
+    const atBottom =
+      scrollY + innerHeight >= document.documentElement.scrollHeight - 4;
+    const current = atBottom
+      ? chapters.length - 1
+      : tops.findLastIndex((top) => top <= line);
     chapters.forEach(({ item, link }, i) => {
       const bottom = tops[i + 1] ?? end;
       const span = Math.max(1, bottom - tops[i]);

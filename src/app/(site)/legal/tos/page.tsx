@@ -210,10 +210,9 @@ export default function TermsOfService() {
       <h2>12. Governing Law</h2>
       <p>
         These Terms shall be governed and construed in accordance with the laws
-        of [Your Jurisdiction], without regard to its conflict of law
-        provisions. Any dispute arising from or relating to these Terms shall be
-        subject to the exclusive jurisdiction of the courts in [Your
-        Jurisdiction].
+        of Spain, without regard to its conflict of law provisions. Any dispute
+        arising from or relating to these Terms shall be subject to the
+        exclusive jurisdiction of the courts in Spain.
       </p>
       <h2>13. Changes to Terms</h2>
       <p>
@@ -238,8 +237,11 @@ export default function TermsOfService() {
       </p>
       <h2>16. Contact Information</h2>
       <p>
-        If you have any questions about these Terms, please contact me at
-        [contact@bogdanmihalca.com].
+        If you have any questions about these Terms, please contact me at{" "}
+        <a href="mailto:contact@bogdanmihalca.com" className="text-link">
+          contact@bogdanmihalca.com
+        </a>
+        .
       </p>
     </LegalPage>
   );

@@ -490,7 +490,7 @@ export const talaiaBasket = () =>
     },
   ]);
 
-export interface Terrace {
+interface Terrace {
   /** Its middle, and its size */
   at: [x: number, z: number];
   size: [x: number, z: number];

@@ -49,10 +49,12 @@ const COUNT = 900; // milliseconds
 /** Counts [data-count] figures up once, when they come into view. */
 function countUp() {
   const frames = new Set<number>();
+  const originals = new Map<Element, string>();
   const run = (element: Element) => {
     const text = element.textContent ?? "";
     const goal = Number(text.replaceAll(",", ""));
     if (!Number.isInteger(goal)) return;
+    originals.set(element, text);
     // A year starts near itself, a distance like 1,689 at nothing
     const from = goal > 1000 && !text.includes(",") ? goal - 21 : 0;
     const start = performance.now();
@@ -66,6 +68,7 @@ function countUp() {
             : String(Math.round(value))
           : text;
       if (share < 1) frames.add(requestAnimationFrame(step));
+      else originals.delete(element);
     };
     step(start);
   };
@@ -82,6 +85,10 @@ function countUp() {
   return () => {
     observer.disconnect();
     frames.forEach(cancelAnimationFrame);
+    originals.forEach((text, element) => {
+      element.textContent = text;
+    });
+    originals.clear();
   };
 }
 

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import { publishedPostWhere } from "./notes";
 
 const commentFields = {
   id: true,
@@ -11,11 +12,11 @@ const commentFields = {
   _count: { select: { likes: true } },
 };
 
-/** Counts and approved comments of one note. Never includes email addresses. */
-export async function getEngagement(postId: number) {
+/** Counts and approved comments of one note. Never includes emails or raw user IDs. */
+export async function getEngagement(postId: number, viewerId?: string) {
   const [post, comments] = await Promise.all([
     prisma.post.findUnique({
-      where: { id: postId, published: true },
+      where: { id: postId, ...publishedPostWhere },
       select: {
         shareCount: true,
         _count: { select: { views: true, likes: true } },
@@ -41,7 +42,7 @@ export async function getEngagement(postId: number) {
     id: row.id,
     content: row.content,
     date: row.createdAt.toISOString(),
-    authorId: row.authorId,
+    isOwn: !!viewerId && viewerId === row.authorId,
     author: row.author.name ?? "Someone",
     likes: row._count.likes,
   });

@@ -3,18 +3,18 @@ import type { Occasion, Season } from "@/content/seasons";
 
 const BULBS = ["#ffcf85", "#e5764f", "#7fb2ff", "#8fcf9f"];
 
-/** Strings of lights from roof to roof */
+/** Strings of lights clamped across the house row (x = 210..1350) */
 function Lights() {
-  const spans = Array.from({ length: 9 }, (_, i) => ({
-    x: 20 + i * 158,
-    sag: 20 + ((i * 7) % 3) * 5,
+  const spans = Array.from({ length: 7 }, (_, i) => ({
+    x: 210 + i * 162,
+    sag: 18 + ((i * 7) % 3) * 5,
   }));
   return (
     <>
       {spans.map(({ x, sag }) => (
         <g key={x}>
           <path
-            d={`M${x} -80q79 ${sag * 2} 158 0`}
+            d={`M${x} -66q81 ${sag * 2} 162 0`}
             fill="none"
             stroke="var(--wire)"
             strokeWidth="1.2"
@@ -25,8 +25,8 @@ function Lights() {
               <circle
                 key={i}
                 className="bulb"
-                cx={(x + t * 158).toFixed(1)}
-                cy={(-77.5 + 4 * sag * t * (1 - t)).toFixed(1)}
+                cx={(x + t * 162).toFixed(1)}
+                cy={(-64 + 4 * sag * t * (1 - t)).toFixed(1)}
                 r="2.5"
                 fill={BULBS[i % BULBS.length]}
               />
@@ -222,11 +222,11 @@ export const seasonAir: Record<Season, ReactNode> = {
       ))}
     </g>
   ),
-  // Smoke from a few chimneys
+  // Smoke anchored to the house roof heights (42–65px)
   winter: (
     <g fill="var(--smoke)">
       {[246, 577, 762, 1018, 1129].map((x, i) => (
-        <g key={x} transform={`translate(${x} ${-70 - (i % 2) * 6})`}>
+        <g key={x} transform={`translate(${x} ${-48 - (i % 2) * 14})`}>
           {[0, 1, 2].map((puff) => (
             <circle
               key={puff}

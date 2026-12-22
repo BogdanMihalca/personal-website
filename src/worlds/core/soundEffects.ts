@@ -6,7 +6,7 @@ interface ToneOptions {
   to?: number;
 }
 /** What the effects are made of: see audioManager.ts */
-export interface Instruments {
+interface Instruments {
   tone(
     pitch: number,
     loud: number,

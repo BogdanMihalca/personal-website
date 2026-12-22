@@ -25,6 +25,7 @@ export function CitySwitcherPill(props: Props) {
       className="pill-part"
       disabled={ready.length < 2}
       aria-label={`Fly to ${step(by).name}`}
+      title={`Fly to ${step(by).name}`}
       onClick={() => onGo(step(by).id)}
     >
       <Icon name={by > 0 ? "right" : "left"} />

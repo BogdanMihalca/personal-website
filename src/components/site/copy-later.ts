@@ -25,16 +25,22 @@ async function read(path: string) {
 }
 
 /** The summary for assistants, with every note at its end */
-export async function siteAsMarkdown() {
-  const [summary, notes] = await Promise.all([
+export async function siteAsMarkdown(
+  prefetched?: { slug: string; title: string }[]
+) {
+  const [summary, list] = await Promise.all([
     read("/llms.txt"),
-    read("/blog/notes.json"),
+    prefetched
+      ? Promise.resolve(prefetched)
+      : read("/blog/notes.json").then(
+          (raw) => JSON.parse(raw) as { slug: string; title: string }[]
+        ),
   ]);
-  const list = (JSON.parse(notes) as { slug: string; title: string }[]).map(
+  const lines = list.map(
     ({ slug, title }) => `- [${title}](${location.origin}/blog/${slug}.md)`
   );
   const head = summary.split("\n## Newest notes")[0].trim();
-  return `${head}\n\n## All notes\n\n${list.join("\n")}\n`;
+  return `${head}\n\n## All notes\n\n${lines.join("\n")}\n`;
 }
 
 export const noteAsMarkdown = (path: string) => read(`${path}.md`);

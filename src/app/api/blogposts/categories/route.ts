@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { publishedPostWhere } from '@/lib/data/notes';
 import { prisma } from '@/lib/prisma';
 
 
@@ -6,11 +7,11 @@ export async function GET() {
     try {
         const categories = await prisma.category.findMany({
             where: {
-                posts: { some: { published: true } }
+                posts: { some: publishedPostWhere }
             },
             include: {
                 _count: {
-                    select: { posts: { where: { published: true } } }
+                    select: { posts: { where: publishedPostWhere } }
                 }
             },
             orderBy: {

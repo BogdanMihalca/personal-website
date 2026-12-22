@@ -134,10 +134,12 @@ function start() {
     if (
       !onScreen ||
       original.closest("dialog, [aria-hidden=true]") ||
-      !original.checkVisibility({
-        opacityProperty: true,
-        visibilityProperty: true,
-      }) ||
+      !(
+        original.checkVisibility?.({
+          opacityProperty: true,
+          visibilityProperty: true,
+        }) ?? true
+      ) ||
       bodies.some((body) => body.original.contains(original))
     ) {
       continue;
@@ -179,7 +181,10 @@ function start() {
   addEventListener(
     "keydown",
     (event) => {
-      if (event.key === "Escape") stop?.();
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        stop?.();
+      }
     },
     { signal }
   );

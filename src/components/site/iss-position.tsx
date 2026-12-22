@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-const side = (value: number, positive: string, negative: string) =>
-  `${Math.abs(value).toFixed(1)}°${value >= 0 ? positive : negative}`;
+import { formatCoords } from "@/lib/time";
 
 /** Where the ISS is right now, for the 404 page. */
 export function IssPosition() {
@@ -20,13 +18,15 @@ export function IssPosition() {
         const at = locate(new Date());
         setText(
           at
-            ? `${side(at.lat, "N", "S")} ${side(at.lon, "E", "W")}, ${Math.round(at.altitudeKm)} km up`
+            ? `${formatCoords(at.lat, at.lon, 1)}, ${Math.round(at.altitudeKm)} km up`
             : "data is resting. Back soon."
         );
       };
       update();
       timer = setInterval(update, 1000);
-    })().catch(() => setText("data is resting. Back soon."));
+    })().catch(() => {
+      if (!gone) setText("data is resting. Back soon.");
+    });
     return () => {
       gone = true;
       clearInterval(timer);

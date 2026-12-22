@@ -43,7 +43,7 @@ export function PageHeader({
       data-overlap={overlap || undefined}
       data-model={model}
     >
-      <div className="wrap grid-12 relative items-end pt-9 pb-[calc(var(--hills)+20px)] md:pt-16 md:pb-[calc(var(--hills)+28px)]">
+      <div className="wrap grid-12 relative items-end pt-9 pb-[calc(var(--hills)+32px)] md:pt-16 md:pb-[calc(var(--hills)+44px)]">
         {art && (
           <div className="small-art col-span-3 max-lg:mb-5 lg:self-start">
             {art}

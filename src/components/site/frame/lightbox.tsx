@@ -11,22 +11,24 @@ export interface Picture {
 /** The whole picture above the page. A modal dialog keeps the focus inside. */
 export function Lightbox({
   picture: { src, alt, caption },
+  opener,
   onClose,
 }: {
   picture: Picture;
+  opener?: HTMLElement | null;
   onClose: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   useLayoutEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
+    const returnTo = opener ?? (document.activeElement as HTMLElement | null);
     const element = dialog.current;
     element?.showModal();
     return () => {
       element?.close();
-      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      if (returnTo?.isConnected) returnTo.focus({ preventScroll: true });
     };
-  }, []);
+  }, [opener]);
 
   return (
     <dialog

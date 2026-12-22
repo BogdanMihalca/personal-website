@@ -138,9 +138,9 @@ function blend(into: Look, a: Look, b: Look, t: number) {
 const SWEEP = 1.6; // seconds
 
 /** The interface is light glass by day and dark glass once the city lights up. */
-export type Glass = "light" | "dark";
+type Glass = "light" | "dark";
 export const glassFor = (night: number): Glass =>
-  night > 0.45 ? "dark" : "light";
+  night > 0.35 ? "dark" : "light";
 
 /** What the weather does to the light: 0 to 1 each */
 export interface Veil {
@@ -233,6 +233,9 @@ export function createLight(
     },
     sun,
     sky: () => ({ haze, zenith }),
-    dispose: () => sun.shadow.dispose(),
+    dispose: () => {
+      sun.dispose();
+      sky.dispose();
+    },
   };
 }

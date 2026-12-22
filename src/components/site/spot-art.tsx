@@ -535,14 +535,14 @@ const glyphs: [RegExp, string, () => ReactNode][] = [
   [/space|science|future/i, "--gold", Iss],
   [/transport|mobility|travel|auto/i, "--roof", Rail],
   [
-    /software|program|develop|code|web|mobile|tech|hardware/i,
-    "--hill",
-    Terminal,
-  ],
-  [
     /sustain|climate|energy|business|startup|product|career|work/i,
     "--hill",
     Sprout,
+  ],
+  [
+    /software|program|develop|code|web|mobile|tech|hardware/i,
+    "--hill",
+    Terminal,
   ],
 ];
 

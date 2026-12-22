@@ -17,15 +17,13 @@ export async function GET(request: NextRequest) {
     return Response.json({ error: "Invalid post" }, { status: 400 });
   }
 
-  const [engagement, session] = await Promise.all([
-    getEngagement(postId),
-    auth(),
-  ]);
+  const session = await auth();
+  const user = session?.user;
+  const engagement = await getEngagement(postId, user?.id);
   if (!engagement) {
     return Response.json({ error: "Post not found" }, { status: 404 });
   }
 
-  const user = session?.user;
   const reader: Reader | null = user?.id
     ? {
         id: user.id,

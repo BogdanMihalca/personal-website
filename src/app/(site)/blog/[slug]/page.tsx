@@ -40,10 +40,20 @@ interface NotePageProps {
  */
 const ownShareImage = (
   note: NonNullable<Awaited<ReturnType<typeof getNote>>>
-) =>
-  note.seo?.ogImage && note.seo.ogImage !== note.mainImage
-    ? note.seo.ogImage
-    : undefined;
+) => {
+  const raw = note.seo?.ogImage?.trim();
+  return raw && raw !== note.mainImage && isPicture(raw) ? raw : undefined;
+};
+
+const safeCanonical = (raw: string | null | undefined, fallback: string) => {
+  const trimmed = raw?.trim();
+  if (!trimmed) return fallback;
+  try {
+    return new URL(trimmed).protocol === "https:" ? trimmed : fallback;
+  } catch {
+    return fallback;
+  }
+};
 
 // Each note is rendered on its first visit, then cached for an hour. Publishing
 // or editing in the dashboard refreshes it at once.
@@ -81,7 +91,7 @@ export async function generateMetadata({
     authors: [{ name: person.name, url: siteUrl }],
     alternates: {
       ...metadata.alternates,
-      canonical: note.seo?.canonicalUrl || path,
+      canonical: safeCanonical(note.seo?.canonicalUrl, path),
       types: {
         ...metadata.alternates?.types,
         "text/markdown": `${path}.md`,
@@ -222,6 +232,22 @@ export default async function NotePage({ params }: NotePageProps) {
           </aside>
         )}
         <div className="note-column col-span-9 col-start-4 text-[17px] leading-[1.65] md:text-[18px]">
+          {sections.length >= 3 && (
+            <details className="mobile-chapters mb-6 rounded-lg border border-line bg-surface px-4 py-3 lg:hidden">
+              <summary className="label cursor-pointer text-muted">
+                Chapters ({sections.length})
+              </summary>
+              <ol className="mt-3 space-y-2 text-[15px]">
+                {sections.map(({ id, text }) => (
+                  <li key={id}>
+                    <a href={`#${id}`} className="text-link">
+                      {text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
           {summary.length > 0 && (
             <aside aria-labelledby="summary-title" className="summary plate">
               <h2 id="summary-title" className="label text-muted">

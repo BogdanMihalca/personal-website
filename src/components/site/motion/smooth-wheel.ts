@@ -3,7 +3,9 @@
  * scrolling is never touched. Its loop runs only while the page moves.
  */
 export function smoothWheel() {
-  if (!matchMedia("(pointer: fine)").matches) return () => {};
+  if (!matchMedia("(pointer: fine)").matches || navigator.webdriver) {
+    return () => {};
+  }
   let stop = () => {};
   let left = false;
 

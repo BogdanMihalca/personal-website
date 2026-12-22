@@ -76,6 +76,7 @@ export const personRef = {
   "@id": personId,
   name: person.name,
   url: siteUrl,
+  ...(person.portrait && { image: siteUrl + person.portrait.src }),
 };
 
 export const personLd = {

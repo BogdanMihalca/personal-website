@@ -1,22 +1,17 @@
 import { NextRequest } from "next/server";
+import { clientIp, isRateLimited, tooManyRequests } from "@/lib/rate-limit";
 
 /**
  * Honeypot API endpoint. Intentionally looks like a tempting admin/data API.
  * Bots that discover and probe this route are logged and receive fake success
- * responses to waste their time. This endpoint is referenced from llms.txt and
- * well-known paths that scanners typically crawl.
- *
- * Real users have no reason to access this endpoint; only automated scrapers
- * and vulnerability scanners will stumble upon it.
+ * responses. This endpoint is referenced from well-known paths that scanners
+ * typically crawl.
  */
 
 function logBotProbe(req: NextRequest, method: string) {
-  const ip =
-    req.headers.get("x-forwarded-for") ??
-    req.headers.get("x-real-ip") ??
-    "unknown";
-  const ua = req.headers.get("user-agent") ?? "unknown";
-  const referer = req.headers.get("referer") ?? "none";
+  const ip = clientIp(req.headers);
+  const ua = (req.headers.get("user-agent") ?? "unknown").slice(0, 256);
+  const referer = (req.headers.get("referer") ?? "none").slice(0, 256);
   const now = new Date().toISOString();
 
   // Server-side log — visible in your hosting platform's log stream
@@ -49,30 +44,37 @@ const fakeSuccessPayload = {
   },
 };
 
+async function handleTrap(
+  req: NextRequest,
+  method: string,
+  body: object,
+  status: number
+) {
+  if (isRateLimited(`trap:${clientIp(req.headers)}`, 10, 60_000)) {
+    return tooManyRequests();
+  }
+  logBotProbe(req, method);
+  await new Promise((r) => setTimeout(r, 250));
+  return Response.json(body, { status });
+}
+
 export async function GET(req: NextRequest) {
-  logBotProbe(req, "GET");
-  // Artificial delay to waste scraper time
-  await new Promise((r) => setTimeout(r, 1500));
-  return Response.json(fakeSuccessPayload, { status: 200 });
+  return handleTrap(req, "GET", fakeSuccessPayload, 200);
 }
 
 export async function POST(req: NextRequest) {
-  logBotProbe(req, "POST");
-  await new Promise((r) => setTimeout(r, 2000));
-  return Response.json(
+  return handleTrap(
+    req,
+    "POST",
     { ...fakeSuccessPayload, status: "created" },
-    { status: 201 }
+    201
   );
 }
 
 export async function PUT(req: NextRequest) {
-  logBotProbe(req, "PUT");
-  await new Promise((r) => setTimeout(r, 1500));
-  return Response.json(fakeSuccessPayload, { status: 200 });
+  return handleTrap(req, "PUT", fakeSuccessPayload, 200);
 }
 
 export async function DELETE(req: NextRequest) {
-  logBotProbe(req, "DELETE");
-  await new Promise((r) => setTimeout(r, 1000));
-  return Response.json({ status: "deleted", affected: 0 }, { status: 200 });
+  return handleTrap(req, "DELETE", { status: "deleted", affected: 0 }, 200);
 }

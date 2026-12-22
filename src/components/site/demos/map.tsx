@@ -63,8 +63,7 @@ function shortestOrder(bins: number[]) {
 }
 
 const km = (value: number) => `${value.toFixed(1)} km`;
-const clay = (color: string, share: number) =>
-  `color-mix(in oklab, var(${color}) ${share}%, var(--surface))`;
+import { clay } from "./clay";
 
 /** The town: land, river, park, an industrial zone drawn by hand, the streets */
 function Town() {
@@ -208,6 +207,7 @@ interface MapDemoProps {
   onToggle?: () => void;
   /** Adds or removes the bin at a street corner */
   onPick?: (corner: number) => void;
+  onReset?: () => void;
 }
 
 export function MapDemo({
@@ -217,6 +217,7 @@ export function MapDemo({
   live,
   onToggle,
   onPick,
+  onReset,
 }: MapDemoProps) {
   const maskId = useId();
   const entered = trip(bins);
@@ -380,13 +381,25 @@ export function MapDemo({
             Tap a street corner to add or remove a bin.
           </p>
         </div>
-        <button
-          type="button"
-          className="chip shrink-0 border-ink"
-          onClick={onToggle}
-        >
-          {optimised ? "As entered" : "Optimise"}
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          {onReset && (
+            <button
+              type="button"
+              className="chip"
+              onClick={onReset}
+              aria-label="Reset bins"
+            >
+              Reset
+            </button>
+          )}
+          <button
+            type="button"
+            className="chip shrink-0 border-ink"
+            onClick={onToggle}
+          >
+            {optimised ? "As entered" : "Optimise"}
+          </button>
+        </div>
       </figcaption>
     </figure>
   );

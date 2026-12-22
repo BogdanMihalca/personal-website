@@ -1,10 +1,14 @@
 "use server"
 
-import { CommentStatus } from "@prisma/client";
+import { CommentStatus, UserRole } from "@prisma/client";
+import { z } from "zod";
 import { prisma } from "../prisma";
-import { requireStaff, requireUser } from "../auth-guards";
+import { requirePostAccess, requireStaff, requireUser } from "../auth-guards";
 import { isRateLimited } from "../rate-limit";
-import { refreshNote } from "../data/notes";
+import { publishedPostWhere, refreshNote } from "../data/notes";
+
+const idSchema = z.number().int().positive().max(2_147_483_647);
+const commentStatusSchema = z.nativeEnum(CommentStatus);
 
 async function getAllComments({
     skip = 0,
@@ -18,16 +22,18 @@ async function getAllComments({
     searchQuery?: string;
 } = {}) {
     await requireStaff();
+    const safeTake = Math.min(100, Math.max(1, Math.trunc(take) || 10));
+    const safeSkip = Math.max(0, Math.trunc(skip) || 0);
 
     try {
         // Build the where clause based on filters
         const where: Record<string, unknown> = {
-            ...(status ? { status } : {}),
+            ...(status && commentStatusSchema.safeParse(status).success ? { status } : {}),
             ...(searchQuery
                 ? {
                     OR: [
-                        { content: { contains: searchQuery, mode: "insensitive" } },
-                        { author: { name: { contains: searchQuery, mode: "insensitive" } } },
+                        { content: { contains: searchQuery.slice(0, 100), mode: "insensitive" } },
+                        { author: { name: { contains: searchQuery.slice(0, 100), mode: "insensitive" } } },
                     ],
                 }
                 : {}),
@@ -36,11 +42,11 @@ async function getAllComments({
         // Get total count for pagination
         const totalComments = await prisma.comment.count({ where });
 
-        // Get paginated comments
+        // Get paginated comments (never expose commenter emails to staff views)
         const comments = await prisma.comment.findMany({
             where,
-            skip,
-            take,
+            skip: safeSkip,
+            take: safeTake,
             select: {
                 id: true,
                 content: true,
@@ -54,7 +60,6 @@ async function getAllComments({
                     select: {
                         id: true,
                         name: true,
-                        email: true,
                         image: true,
                     },
                 },
@@ -91,7 +96,9 @@ async function getAllComments({
 }
 
 export async function updateCommentStatus(commentId: number, status: CommentStatus) {
-    await requireStaff();
+    idSchema.parse(commentId);
+    commentStatusSchema.parse(status);
+    const user = await requireStaff();
 
     try {
         const comment = await prisma.comment.findUnique({
@@ -100,6 +107,9 @@ export async function updateCommentStatus(commentId: number, status: CommentStat
 
         if (!comment) {
             throw new Error("Comment not found");
+        }
+        if (user.role !== UserRole.ADMIN && user.role !== UserRole.EDITOR) {
+            await requirePostAccess(comment.postId);
         }
 
         const updatedComment = await prisma.comment.update({
@@ -119,9 +129,20 @@ export async function updateCommentStatus(commentId: number, status: CommentStat
 }
 
 async function deleteComment(commentId: number) {
-    await requireStaff();
+    idSchema.parse(commentId);
+    const user = await requireStaff();
 
     try {
+        const existing = await prisma.comment.findUnique({
+            where: { id: commentId },
+            select: { postId: true },
+        });
+        if (!existing) {
+            throw new Error("Comment not found");
+        }
+        if (user.role !== UserRole.ADMIN && user.role !== UserRole.EDITOR) {
+            await requirePostAccess(existing.postId);
+        }
         // Replies first: once their parent is gone they can't be found.
         // Likes go with their comment (onDelete: Cascade).
         const [, deletedComment] = await prisma.$transaction([
@@ -141,18 +162,21 @@ async function deleteComment(commentId: number) {
 }
 
 async function toggleCommentLike(commentId: number) {
+    idSchema.parse(commentId);
     const { id: userId } = await requireUser();
+    if (isRateLimited(`comment-like:${userId}`, 30, 60_000)) {
+        throw new Error("Too many requests");
+    }
 
     try {
-        const comment = await prisma.comment.findUnique({
-            where: { id: commentId, status: "APPROVED" },
+        const comment = await prisma.comment.findFirst({
+            where: { id: commentId, status: "APPROVED", post: publishedPostWhere },
             include: { post: { select: { slug: true } } },
         });
 
         if (!comment) {
             throw new Error("Comment not found");
         }
-        refreshNote(comment.post.slug);
 
         const existingLike = await prisma.commentLike.findUnique({
             where: {
@@ -163,6 +187,7 @@ async function toggleCommentLike(commentId: number) {
             },
         });
 
+        let action: "liked" | "unliked";
         if (existingLike) {
             await prisma.commentLike.delete({
                 where: {
@@ -172,9 +197,7 @@ async function toggleCommentLike(commentId: number) {
                     }
                 },
             });
-
-            return { action: "unliked" };
-
+            action = "unliked";
         } else {
             await prisma.commentLike.create({
                 data: {
@@ -182,9 +205,10 @@ async function toggleCommentLike(commentId: number) {
                     userId,
                 },
             });
-
-            return { action: "liked" };
+            action = "liked";
         }
+        refreshNote(comment.post.slug);
+        return { action };
     } catch (error) {
         console.error("Error toggling comment like:", error);
         throw error;
@@ -199,26 +223,21 @@ async function createComment(formData: FormData) {
     const content = String(formData.get("content") ?? "").trim();
     const postId = Number(formData.get("postId"));
     const parentIdValue = formData.get("parentId");
-
-    // Only parse parentId if it exists and is a valid number
     const parentId = parentIdValue ? Number(parentIdValue) : null;
 
-    if (!content || !postId) {
-        throw new Error("Missing required fields");
+    if (!content || !idSchema.safeParse(postId).success) {
+        throw new Error("Invalid post ID or missing content");
     }
     if (content.length < 1 || content.length > 500) {
         throw new Error("Comment content must be between 1 and 500 characters");
     }
-    if (parentId && isNaN(parentId)) {
+    if (parentId !== null && !idSchema.safeParse(parentId).success) {
         throw new Error("Invalid parent comment ID");
-    }
-    if (isNaN(postId)) {
-        throw new Error("Invalid post ID");
     }
 
     try {
         const post = await prisma.post.findUnique({
-            where: { id: postId, published: true },
+            where: { id: postId, ...publishedPostWhere },
         });
 
         if (!post) {
@@ -227,8 +246,8 @@ async function createComment(formData: FormData) {
 
         let threadId = parentId;
         if (parentId) {
-            const parentComment = await prisma.comment.findUnique({
-                where: { id: parentId, postId },
+            const parentComment = await prisma.comment.findFirst({
+                where: { id: parentId, postId, status: "APPROVED" },
             });
 
             if (!parentComment) {
@@ -266,16 +285,13 @@ async function createComment(formData: FormData) {
 
 async function editComment(formData: FormData) {
     const { id: userId } = await requireUser();
+    if (isRateLimited(`comment-edit:${userId}`, 15, 60_000)) {
+        throw new Error("Too many edits, please wait a minute");
+    }
     const content = String(formData.get("content") ?? "").trim();
     const commentId = Number(formData.get("commentId"));
-    if (!content || !commentId) {
+    if (!content || !idSchema.safeParse(commentId).success) {
         throw new Error("Missing required fields");
-    }
-    if (content.length < 1 || content.length > 500) {
-        throw new Error("Comment content must be between 1 and 500 characters");
-    }
-    if (isNaN(commentId)) {
-        throw new Error("Invalid comment ID");
     }
     if (content.length < 1 || content.length > 500) {
         throw new Error("Comment content must be between 1 and 500 characters");
@@ -307,6 +323,7 @@ async function editComment(formData: FormData) {
 
 
 async function deleteCommentByAuthor(commentId: number) {
+    idSchema.parse(commentId);
     const { id: authorId } = await requireUser();
 
     try {

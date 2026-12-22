@@ -67,7 +67,7 @@ const budgetLines: {
 
 const holdings = [
   { ticker: "VWCE", meta: "All-World ETF", euros: 17920, gain: "+12.4%" },
-  { ticker: "3% TD", meta: "Term deposit", euros: 6080, gain: "+€182" },
+  { ticker: "3% TD", meta: "Term deposit", euros: 6080, gainEuros: 182 },
   { ticker: "IWDA", meta: "MSCI World", euros: 2700, gain: "+9.1%" },
   { ticker: "AGGH", meta: "Global Bond", euros: 1720, gain: "+1.8%" },
 ];
@@ -146,7 +146,7 @@ export function parseQuickExpense(
   };
 }
 
-export interface WealthDashDemoProps {
+interface WealthDashDemoProps {
   currency?: Currency;
   tab?: WealthDashTab;
   calmMode?: boolean;
@@ -193,7 +193,6 @@ export function WealthDashDemo({
   const rate = rates[currency];
 
   const addedSpend = addedTransactions.reduce((sum, tx) => sum + tx.euros, 0);
-  const totalGoalBoost = goalBoosts.emergency + goalBoosts.trip;
   const baseTotal = baseAccounts.reduce((sum, acc) => sum + acc.euros, 0);
   const netWorth = Math.max(0, baseTotal - addedSpend);
   const monthlyExpenses = baseExpenses + addedSpend;
@@ -216,7 +215,7 @@ export function WealthDashDemo({
     if (index === 0) {
       return {
         ...account,
-        euros: Math.max(0, account.euros - addedSpend - totalGoalBoost),
+        euros: Math.max(0, account.euros - addedSpend - goalBoosts.emergency),
       };
     }
     if (index === 1) {
@@ -435,7 +434,7 @@ export function WealthDashDemo({
             disabled={!hasChanges}
             aria-hidden={!hasChanges || undefined}
             aria-label="Reset demo entries"
-            className="h-7 cursor-pointer disabled:invisible rounded-lg border border-[var(--wdc-line)] bg-[var(--wdc-well)] px-2 text-[11px] font-medium text-[var(--wdc-muted)] hover:text-[var(--ink)]"
+            className="min-h-8 min-w-8 cursor-pointer disabled:invisible rounded-lg border border-[var(--wdc-line)] bg-[var(--wdc-well)] px-2 text-[11px] font-medium text-[var(--wdc-muted)] hover:text-[var(--ink)] max-md:min-h-11 max-md:min-w-11"
           >
             ↺
           </button>
@@ -594,7 +593,7 @@ export function WealthDashDemo({
                 </p>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--wdc-track)]">
                   <span
-                    className="block h-full rounded-full bg-[var(--wdc-brand)] transition-[width] duration-300"
+                    className="block h-full rounded-full bg-[var(--wdc-brand)] transition-[width] duration-300 motion-reduce:transition-none"
                     style={{ width: `${emergencyPct}%` }}
                   />
                 </div>
@@ -622,7 +621,7 @@ export function WealthDashDemo({
                 </p>
                 <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[var(--wdc-track)]">
                   <span
-                    className="block h-full rounded-full bg-[var(--sea)] transition-[width] duration-300"
+                    className="block h-full rounded-full bg-[var(--sea)] transition-[width] duration-300 motion-reduce:transition-none"
                     style={{ width: `${tripPct}%` }}
                   />
                 </div>
@@ -654,8 +653,11 @@ export function WealthDashDemo({
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-semibold tabular-nums">
                   {format(28420, whole)}{" "}
+                  <span className="text-[11px] font-normal text-[var(--wdc-muted)]">
+                    invested portfolio
+                  </span>{" "}
                   <span className="text-[11px] font-semibold text-[var(--wdc-brand-ink)]">
-                    +7.6% return
+                    +7.6%
                   </span>
                 </span>
                 <span className="text-[11px] text-[var(--wdc-muted)]">
@@ -688,7 +690,9 @@ export function WealthDashDemo({
                         {holding.ticker}
                       </strong>{" "}
                       <span className="text-[var(--wdc-brand-ink)] tabular-nums">
-                        {holding.gain}
+                        {"gainEuros" in holding && holding.gainEuros !== undefined
+                          ? `+${format(holding.gainEuros, whole)}`
+                          : holding.gain}
                       </span>
                     </span>
                     <span className="font-semibold tabular-nums">

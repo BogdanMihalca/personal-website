@@ -29,14 +29,13 @@ export default function WorkPage() {
               Something of yours to launch?
             </h2>
             <p className="mt-4">
-              <Link href="/contact" prefetch={false} className="text-link">
+              <Link href="/contact?topic=b2b" prefetch={false} className="text-link">
                 Tell me about it
                 <Arrow />
               </Link>
             </p>
             <div
               data-landing
-              data-ready
               className="clay-model"
               aria-hidden="true"
             />

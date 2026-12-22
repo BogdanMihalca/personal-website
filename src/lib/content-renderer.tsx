@@ -12,9 +12,10 @@ export interface ContentNode {
   marks?: { type: string; attrs?: Record<string, unknown> }[];
 }
 
-// Only allow web, mail and same-site links; anything else (javascript:, data:) is dropped.
+// Only allow web, mail and same-site links; anything else (javascript:, data:, control chars) is dropped.
 export function safeHref(href: unknown): string {
   if (typeof href !== "string") return "#";
+  if (/[\u0000-\u001f\u007f]/.test(href)) return "#";
   const url = href.trim();
   return /^(https?:|mailto:|tel:|#|\/(?![/\\]))/i.test(url) ? url : "#";
 }

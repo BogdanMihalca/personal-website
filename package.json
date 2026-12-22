@@ -9,6 +9,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "test": "node --test scripts/test-unit.mjs",
     "render-posters": "node scripts/render-posters.mjs",
     "check-city": "node scripts/check-city.mjs",
     "test-city": "node scripts/test-city.mjs"
@@ -63,7 +64,6 @@
     "postcss": "^8",
     "prisma": "^6.6.0",
     "puppeteer-core": "^26.3.0",
-    "sass": "^1.86.3",
     "sharp": "^0.35.6",
     "tailwindcss": "^4.3.5",
     "typescript": "^5"

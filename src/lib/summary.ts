@@ -35,9 +35,10 @@ export function summarise(content: unknown, title: string) {
 
   const written = under(WRITTEN);
   if (doc && written >= 0 && written < 3) {
+    const all = bullets(nodes[written + 1]);
     return {
-      lines: bullets(nodes[written + 1]).slice(0, 3),
-      content: { ...doc, content: nodes.toSpliced(written, 2) },
+      lines: all.slice(0, 6),
+      content: all.length <= 6 ? { ...doc, content: nodes.toSpliced(written, 2) } : content,
     };
   }
   const practical = under(PRACTICAL);

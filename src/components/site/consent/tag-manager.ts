@@ -30,13 +30,13 @@ function loadTagManager() {
   document.head.append(script);
 }
 
-/** Removes Google Analytics cookies after a visitor takes the yes back. */
-function removeAnalyticsCookies() {
+/** Removes Google cookies matching `pattern` after a visitor withdraws consent. */
+function removeCookies(pattern: RegExp) {
   const parts = location.hostname.split(".");
   const domains = parts.map((_, i) => parts.slice(i).join("."));
   for (const cookie of document.cookie.split("; ")) {
     const name = cookie.split("=")[0];
-    if (!/^_g(a|id|at|cl)/.test(name)) continue;
+    if (!pattern.test(name)) continue;
     document.cookie = `${name}=; path=/; max-age=0`;
     for (const domain of domains) {
       document.cookie = `${name}=; path=/; domain=${domain}; max-age=0`;
@@ -53,5 +53,6 @@ export function applyChoice(choice: Choice) {
     loadTagManager();
   }
   gtag("consent", "update", states(choice));
-  if (!choice.analytics) removeAnalyticsCookies();
+  if (!choice.analytics) removeCookies(/^_g(a|id|at)/);
+  if (!choice.ads) removeCookies(/^_gcl/);
 }

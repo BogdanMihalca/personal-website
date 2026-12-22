@@ -9,6 +9,7 @@ import {
 import { Arrow } from "./arrow";
 import { Horizon } from "./horizon";
 import { CategoryDot, NoteRows } from "./note-rows";
+import { TopicsMenu } from "./topics-menu";
 
 const TOP_CATEGORIES = 5;
 
@@ -95,6 +96,10 @@ export async function NoteIndex({
     return params.size ? `${path}?${params}` : path;
   };
 
+  const selectedCategory =
+    activeCategory ??
+    (filter.categories?.length === 1 ? filter.categories[0] : undefined);
+
   const categoryLink = (
     { name, slug, count }: (typeof categories)[number],
     className = ""
@@ -104,7 +109,7 @@ export async function NoteIndex({
         href={`/blog/category/${slug}`}
         title={shortNames[slug] && name}
         prefetch={false}
-        aria-current={slug === activeCategory ? "page" : undefined}
+        aria-current={slug === selectedCategory ? "page" : undefined}
         className="chip max-w-full whitespace-nowrap aria-[current]:border-ink aria-[current]:font-medium"
       >
         <CategoryDot category={name} />
@@ -159,8 +164,19 @@ export async function NoteIndex({
           <form
             action={path}
             role="search"
-            className="relative flex flex-none gap-2 max-lg:order-first"
+            className="flex flex-none gap-2 max-lg:order-first"
           >
+            {length && <input type="hidden" name="time" value={length} />}
+            {tags?.length ? (
+              <input type="hidden" name="tags" value={tags.join(",")} />
+            ) : null}
+            {!activeCategory && filter.categories?.length ? (
+              <input
+                type="hidden"
+                name="categories"
+                value={filter.categories.join(",")}
+              />
+            ) : null}
             <input
               type="search"
               name="q"
@@ -168,15 +184,8 @@ export async function NoteIndex({
               maxLength={100}
               aria-label="Search notes"
               placeholder="Search notes"
-              className="input h-[34px] w-full min-w-0 pr-12 lg:w-[220px]"
+              className="input h-[34px] w-full min-w-0 lg:w-[220px]"
             />
-            {/* The palette searches every note from anywhere */}
-            <kbd
-              className="num pointer-events-none absolute top-1/2 right-[84px] -translate-y-1/2 rounded border border-line px-1 text-[11px] text-muted max-lg:hidden"
-              aria-hidden
-            >
-              ⌘K
-            </kbd>
             <button type="submit" className="chip">
               Search
             </button>
@@ -205,14 +214,9 @@ export async function NoteIndex({
                 .map((category) => categoryLink(category, "lg:hidden"))}
               {rest.length > 0 && (
                 <li className="flex-none max-lg:hidden">
-                  <details className="relative">
-                    <summary className="chip list-none whitespace-nowrap">
-                      + {rest.length} more topics
-                    </summary>
-                    <ul className="absolute top-full right-0 z-10 mt-2 flex w-[440px] flex-wrap gap-2 rounded-[10px] border border-line bg-surface p-3 shadow-lg">
-                      {rest.map((category) => categoryLink(category))}
-                    </ul>
-                  </details>
+                  <TopicsMenu label={`+ ${rest.length} more topics`}>
+                    {rest.map((category) => categoryLink(category))}
+                  </TopicsMenu>
                 </li>
               )}
             </ul>
@@ -239,7 +243,11 @@ export async function NoteIndex({
           {result.notes.length > 0 ? (
             <NoteRows notes={result.notes} heading="h2" preview />
           ) : (
-            <p className="py-10 text-muted">Nothing here. Try another word.</p>
+            <p className="py-10 text-muted">
+              {query
+                ? "Nothing here. Try another word."
+                : "No notes match those filters."}
+            </p>
           )}
         </div>
 
@@ -265,15 +273,28 @@ export async function NoteIndex({
                 Page {result.page} of {result.pageCount}
               </span>
               <span className="route-nodes">
-                {Array.from({ length: result.pageCount }, (_, i) => (
-                  <Link
-                    key={i}
-                    href={pageHref(i + 1)}
-                    prefetch={false}
-                    aria-label={`Page ${i + 1}`}
-                    aria-current={i + 1 === result.page ? "page" : undefined}
-                  />
-                ))}
+                {(() => {
+                  const total = result.pageCount;
+                  const maxDots = 10;
+                  let start = 1;
+                  let end = total;
+                  if (total > maxDots) {
+                    start = Math.max(1, Math.min(result.page - 4, total - maxDots + 1));
+                    end = Math.min(total, start + maxDots - 1);
+                  }
+                  return Array.from({ length: end - start + 1 }, (_, i) => {
+                    const p = start + i;
+                    return (
+                      <Link
+                        key={p}
+                        href={pageHref(p)}
+                        prefetch={false}
+                        aria-label={`Page ${p}`}
+                        aria-current={p === result.page ? "page" : undefined}
+                      />
+                    );
+                  });
+                })()}
               </span>
             </span>
             {result.page < result.pageCount ? (

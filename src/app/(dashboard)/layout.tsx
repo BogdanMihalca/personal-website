@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Toaster } from "sonner";
 import { display, mono, sans } from "@/app/fonts";
 import { signOut } from "@/auth";
 import { ThemeScript } from "@/components/site/theme-script";
 import { ThemeToggle } from "@/components/site/theme-toggle";
-import { getCurrentUser } from "@/lib/auth-guards";
+import { getCurrentUser, isStaff } from "@/lib/auth-guards";
 import { person } from "@/site.config";
 import "./dashboard.css";
 
@@ -24,6 +25,8 @@ export default async function DashboardRootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const user = await getCurrentUser();
+  if (!user) redirect("/signin");
+  if (!isStaff(user)) redirect("/blog");
 
   return (
     <html

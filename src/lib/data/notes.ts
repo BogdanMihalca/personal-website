@@ -2,11 +2,17 @@ import "server-only";
 
 import { cache } from "react";
 import { revalidatePath } from "next/cache";
-import type { Prisma } from "@prisma/client";
+import { PostStatus, type Prisma } from "@prisma/client";
 import { opening } from "@/lib/content-renderer";
 import { isPicture } from "@/lib/picture";
 import { prisma } from "@/lib/prisma";
 import { leadNote } from "@/site.config";
+
+/** Canonical filter for publicly visible notes across site, feeds, and stats. */
+export const publishedPostWhere = {
+  published: true,
+  status: PostStatus.PUBLISHED,
+} satisfies Prisma.PostWhereInput;
 
 export interface Note {
   slug: string;
@@ -88,16 +94,16 @@ export async function getHomeNotes(): Promise<HomeNotes> {
   const select = withStandfirst;
   const [chosen, featured, total] = await Promise.all([
     prisma.post.findUnique({
-      where: { slug: leadNote, published: true },
+      where: { slug: leadNote, ...publishedPostWhere },
       select,
     }),
     prisma.post.findMany({
-      where: { published: true, featured: true },
+      where: { ...publishedPostWhere, featured: true },
       orderBy: newestFirst,
       take: ROWS_ON_HOME + 1,
       select,
     }),
-    prisma.post.count({ where: { published: true } }),
+    prisma.post.count({ where: publishedPostWhere }),
   ]);
   const lead = chosen ?? featured.at(0);
   return {
@@ -112,7 +118,7 @@ export async function getHomeNotes(): Promise<HomeNotes> {
 
 /** How many notes are published */
 export const getNoteCount = () =>
-  prisma.post.count({ where: { published: true } });
+  prisma.post.count({ where: publishedPostWhere });
 
 /**
  * Up to three notes to start with, picked by hand: the lead note from the site
@@ -122,11 +128,11 @@ export async function getStartHere(): Promise<StartNote[]> {
   const select = withStandfirst;
   const [chosen, featured] = await Promise.all([
     prisma.post.findUnique({
-      where: { slug: leadNote, published: true },
+      where: { slug: leadNote, ...publishedPostWhere },
       select,
     }),
     prisma.post.findMany({
-      where: { published: true, featured: true },
+      where: { ...publishedPostWhere, featured: true },
       orderBy: newestFirst,
       take: 3,
       select,
@@ -162,7 +168,7 @@ export async function getNotes({
   page = 1,
 }: NoteFilter) {
   const where: Prisma.PostWhereInput = {
-    published: true,
+    ...publishedPostWhere,
     ...(query && {
       OR: [
         { title: { contains: query, mode: "insensitive" } },
@@ -189,7 +195,7 @@ export async function getNotes({
 
 /** The address of any published note */
 export async function getAnyNote() {
-  const where = { published: true };
+  const where = publishedPostWhere;
   const count = await prisma.post.count({ where });
   const note = await prisma.post.findFirst({
     where,
@@ -203,11 +209,11 @@ export async function getAnyNote() {
 /** Categories that have published posts, the fullest first. */
 export async function getNoteCategories() {
   const categories = await prisma.category.findMany({
-    where: { posts: { some: { published: true } } },
+    where: { posts: { some: publishedPostWhere } },
     select: {
       name: true,
       slug: true,
-      _count: { select: { posts: { where: { published: true } } } },
+      _count: { select: { posts: { where: publishedPostWhere } } },
     },
   });
   return categories
@@ -218,7 +224,7 @@ export async function getNoteCategories() {
 /** One published note. Cached per request: page, metadata and share image use it. */
 export const getNote = cache(async (slug: string) =>
   prisma.post.findUnique({
-    where: { slug, published: true },
+    where: { slug, ...publishedPostWhere },
     select: {
       id: true,
       slug: true,
@@ -253,7 +259,7 @@ export interface NoteTitle {
 /** Every published note, newest first, for the command palette. */
 export async function getNoteTitles(): Promise<NoteTitle[]> {
   const posts = await prisma.post.findMany({
-    where: { published: true },
+    where: publishedPostWhere,
     orderBy: newestFirst,
     select: noteFields,
   });
@@ -266,7 +272,7 @@ export async function getNoteTitles(): Promise<NoteTitle[]> {
 
 /** The note to read after this one: the next older one, or else the newest. */
 export async function getNextNote(slug: string, date: Date) {
-  const others = { published: true, slug: { not: slug } };
+  const others = { ...publishedPostWhere, slug: { not: slug } };
   const next =
     (await prisma.post.findFirst({
       where: { ...others, publishedAt: { lt: date } },
@@ -292,7 +298,7 @@ export async function getRelatedNotes(
 ): Promise<Note[]> {
   const tags = note.tags.map(({ tag }) => tag.slug);
   const base = {
-    published: true,
+    ...publishedPostWhere,
     slug: { notIn: [note.slug, ...(except ? [except] : [])] },
   } satisfies Prisma.PostWhereInput;
   const find = (where: Prisma.PostWhereInput) =>
@@ -317,10 +323,14 @@ export async function getRelatedNotes(
 /** Posts for the feed, newest first. */
 export const getFeedNotes = () =>
   prisma.post.findMany({
-    where: { published: true },
+    where: publishedPostWhere,
     orderBy: newestFirst,
     take: 30,
-    select: { ...noteFields, shortDesc: true },
+    select: {
+      ...noteFields,
+      shortDesc: true,
+      seo: { select: { metaDesc: true } },
+    },
   });
 
 /** After a like, share or comment: only that note's own page changes. */

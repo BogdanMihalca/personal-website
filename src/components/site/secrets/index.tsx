@@ -38,6 +38,9 @@ export function Secrets() {
     const onKey = (event: KeyboardEvent) => {
       // Autofill sends key events that name no key
       if (!event.key) return;
+      // Do not hijack shortcuts inside the full-screen 3D world
+      const inWorld = !!document.querySelector("[data-world] .hud");
+      if (inWorld) return;
       keys = [...keys.slice(-9), event.key.toLowerCase()];
       if (keys.join(" ") === KONAMI && !isTyping(event.target)) {
         import("./zero-g")
@@ -53,10 +56,12 @@ export function Secrets() {
       }
       const command = event.metaKey || event.ctrlKey;
       if (command && event.key.toLowerCase() === "k") {
-        // In the full-screen city this opens its flight log instead
-        if (document.querySelector("[data-world] .hud")) return;
         event.preventDefault();
-        open("palette");
+        setCurrent((openNow) => {
+          if (openNow?.path === path) return undefined;
+          open("palette");
+          return openNow;
+        });
       } else if (
         !command &&
         !event.altKey &&
@@ -105,6 +110,19 @@ export function Secrets() {
 
   useEffect(() => {
     import("./greeting").catch(() => {});
+  }, []);
+  useEffect(() => {
+    let stop: (() => void) | undefined;
+    let gone = false;
+    import("./presence")
+      .then(({ startPresence }) => {
+        if (!gone) stop = startPresence();
+      })
+      .catch(() => {});
+    return () => {
+      gone = true;
+      stop?.();
+    };
   }, []);
   // Next.js may put its own icon back with a new page
   useEffect(() => {

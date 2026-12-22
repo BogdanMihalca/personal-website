@@ -1,24 +1,12 @@
-import { getTimes } from "suncalc";
 import { getPassBook } from "@/lib/iss";
 import { daylight } from "@/lib/daylight";
 import { coordinates, home, station } from "@/site.config";
 import { IssSignal } from "./iss-signal";
 import { LocalTime } from "./local-time";
 
-function sunset(): string | null {
-  const time = getTimes(new Date(), home.lat, home.lon).sunset;
-  if (!time || Number.isNaN(time.getTime())) return null; // polar day or night
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: home.timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(time);
-}
-
 export async function StatusBar() {
   const book = await getPassBook();
-  const { sunrise, sunset: dusk } = daylight();
-  const sunsetTime = sunset();
+  const { sunrise, sunset: dusk, sunsetLabel: sunsetTime } = daylight();
 
   return (
     // The hours of light choose the day or the night icon, see presence.ts

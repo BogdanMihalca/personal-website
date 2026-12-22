@@ -3,6 +3,7 @@ import type { WorkItem } from "@/content/work";
 import { FakeNewsArchitecture } from "./fakenews";
 import { PlanFlipArchitecture } from "./planflip";
 import { WealthDashArchitecture } from "./wealthdash";
+import { ArchitectureZoom } from "./zoom";
 
 /** Each product draws its own system: no two are put together alike */
 const diagrams: Record<string, () => ReactNode> = {
@@ -23,15 +24,18 @@ export function Architecture({
   return (
     <>
       {Diagram && (
-        <figure className="arch overflow-hidden rounded-xl border border-line bg-surface">
+        <figure className="arch overflow-x-clip rounded-xl border border-line bg-surface">
           <div
             role="img"
             aria-label={`${caption}. Each part is described below.`}
           >
             <Diagram />
           </div>
-          <figcaption className="meta border-t border-line px-5 py-2.5 text-muted">
-            {caption}
+          <figcaption className="meta flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-2.5 text-muted">
+            <span>{caption}</span>
+            <ArchitectureZoom caption={caption}>
+              <Diagram />
+            </ArchitectureZoom>
           </figcaption>
         </figure>
       )}

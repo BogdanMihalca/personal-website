@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Architecture } from "@/components/site/architecture";
 import { Arrow } from "@/components/site/arrow";
@@ -37,6 +38,8 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
   const item = findWork((await params).slug);
   if (!item) notFound();
 
+  const itemIndex = work.findIndex((entry) => entry.slug === item.slug);
+  const nextItem = work[(itemIndex + 1) % work.length];
   const isProduct = item.kind === "product";
   const path = `/work/${item.slug}`;
   const meta = isProduct
@@ -90,7 +93,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
       </PageHeader>
 
       <div>
-        <div className="wrap grid-12 py-9 md:py-14">
+        <div className="wrap grid-12 pt-9 pb-[calc(var(--hills)+36px)] md:pt-14 md:pb-[calc(var(--hills)+44px)]">
           <div className="col-span-9 col-start-4">
             <div className="max-w-[680px]">{demos[item.slug]}</div>
             {item.highlights && (
@@ -186,6 +189,27 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
           </p>
         </Section>
       )}
+
+      <nav
+        aria-label="More projects"
+        className="border-t border-line bg-page"
+      >
+        <div className="wrap flex flex-wrap items-center justify-between gap-4 py-8 md:py-10">
+          <Link href="/work" prefetch={false} className="text-link">
+            ← All work
+          </Link>
+          {nextItem && (
+            <Link
+              href={`/work/${nextItem.slug}`}
+              prefetch={false}
+              className="text-link"
+            >
+              Next project: {nextItem.name}
+              <Arrow />
+            </Link>
+          )}
+        </div>
+      </nav>
     </article>
   );
 }

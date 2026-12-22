@@ -1,19 +1,5 @@
-import { useSyncExternalStore } from "react";
-
-const subscribe = (onChange: () => void) => {
-  const timer = setInterval(onChange, 1000);
-  return () => clearInterval(timer);
-};
+import { useClock as useSiteClock } from "@/components/site/use-clock";
 
 /** The time in a city, such as 14:05 */
 export const useClock = (timeZone: string) =>
-  useSyncExternalStore(
-    subscribe,
-    () =>
-      new Intl.DateTimeFormat("en-GB", {
-        timeZone,
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(),
-    () => "--:--"
-  );
+  useSiteClock(timeZone, { intervalMs: 1000 });

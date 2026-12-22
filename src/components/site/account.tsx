@@ -35,14 +35,23 @@ export function AccountMenu() {
 
   useEffect(() => {
     if (!here) return;
-    const request = new AbortController();
-    fetch("/api/auth/session", { signal: request.signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((session: { user?: Account } | null) =>
-        setAccount(session?.user ?? null)
-      )
-      .catch(() => {}); // the way to sign in stays
-    return () => request.abort();
+    let request = new AbortController();
+    const sync = () => {
+      request.abort();
+      request = new AbortController();
+      fetch("/api/auth/session", { signal: request.signal })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((session: { user?: Account } | null) =>
+          setAccount(session?.user ?? null)
+        )
+        .catch(() => {}); // the way to sign in stays
+    };
+    sync();
+    window.addEventListener("station:auth-change", sync);
+    return () => {
+      request.abort();
+      window.removeEventListener("station:auth-change", sync);
+    };
   }, [here]);
 
   useEffect(() => {

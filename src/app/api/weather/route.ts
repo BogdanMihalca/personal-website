@@ -14,15 +14,32 @@ export async function GET(req: Request) {
   }
 
   const { searchParams } = new URL(req.url);
-  const lat = searchParams.get("lat");
-  const lon = searchParams.get("lon");
+  const latRaw = searchParams.get("lat");
+  const lonRaw = searchParams.get("lon");
   const unit = searchParams.get("unit") ?? "";
+
+  let locationParams: Record<string, string>;
+  if (latRaw !== null || lonRaw !== null) {
+    const lat = Number(latRaw);
+    const lon = Number(lonRaw);
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lon) ||
+      lat < -90 ||
+      lat > 90 ||
+      lon < -180 ||
+      lon > 180
+    ) {
+      return Response.json({ error: "Invalid coordinates" }, { status: 400 });
+    }
+    locationParams = { lat: String(lat), lon: String(lon) };
+  } else {
+    locationParams = { q: (searchParams.get("q") ?? "").trim().slice(0, 100) || home.city };
+  }
 
   // Built with URLSearchParams so input cannot add or override parameters
   const params = new URLSearchParams({
-    ...(lat && lon
-      ? { lat, lon }
-      : { q: searchParams.get("q")?.slice(0, 100) || home.city }),
+    ...locationParams,
     units: UNITS.includes(unit) ? unit : "metric",
     appid: apiKey,
   });
@@ -30,7 +47,7 @@ export async function GET(req: Request) {
   try {
     const response = await fetch(
       `https://api.openweathermap.org/data/2.5/weather?${params}`,
-      { signal: AbortSignal.timeout(5000) }
+      { cache: "no-store", signal: AbortSignal.timeout(5000) }
     );
     if (!response.ok) {
       // An unknown city is the visitor's typo, anything else is our problem

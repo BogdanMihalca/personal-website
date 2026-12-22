@@ -14,6 +14,7 @@ import {
   twoline2satrec,
 } from "satellite.js";
 import { home } from "@/site.config";
+import { EARTH_RADIUS_KM } from "./distance";
 
 // Orbit maths for the server and the browser. No data access here.
 
@@ -25,13 +26,6 @@ interface Vector {
   z: number;
 }
 
-const observer = {
-  latitude: degreesToRadians(home.lat),
-  longitude: degreesToRadians(home.lon),
-  height: 0,
-};
-const homeEcf = geodeticToEcf(observer);
-
 const dot = (a: Vector, b: Vector) => a.x * b.x + a.y * b.y + a.z * b.z;
 const cross = (a: Vector, b: Vector): Vector => ({
   x: a.y * b.z - a.z * b.y,
@@ -40,8 +34,17 @@ const cross = (a: Vector, b: Vector): Vector => ({
 });
 
 /** Returns a function that says where the satellite is at a given time. */
-export function trackSatellite(tle: Tle) {
+export function trackSatellite(
+  tle: Tle,
+  place: { lat: number; lon: number } = home
+) {
   const satellite = twoline2satrec(...tle);
+  const site = {
+    latitude: degreesToRadians(place.lat),
+    longitude: degreesToRadians(place.lon),
+    height: 0,
+  };
+  const siteEcf = geodeticToEcf(site);
 
   return (date: Date) => {
     const state = propagate(satellite, date);
@@ -49,11 +52,11 @@ export function trackSatellite(tle: Tle) {
     const { position, velocity } = state;
     const sidereal = gstime(date);
     const ground = eciToGeodetic(position, sidereal);
-    const look = ecfToLookAngles(observer, eciToEcf(position, sidereal));
+    const look = ecfToLookAngles(site, eciToEcf(position, sidereal));
 
     // How far along its lap, measured from the point closest to home:
     // -PI to 0 while approaching, 0 to PI while leaving
-    const homeEci = ecfToEci(homeEcf, sidereal);
+    const homeEci = ecfToEci(siteEcf, sidereal);
     const normal = cross(position, velocity);
     const ahead = cross(normal, position);
     const lap = -Math.atan2(
@@ -75,8 +78,6 @@ export function trackSatellite(tle: Tle) {
     };
   };
 }
-
-const EARTH_RADIUS_KM = 6371;
 
 /** False while the satellite is in the Earth's shadow, where nobody sees it. */
 export function isSunlit(position: Vector, date: Date) {

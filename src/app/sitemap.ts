@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { pages } from "@/content/pages";
 import { work } from "@/content/work";
-import { getNoteCategories } from "@/lib/data/notes";
+import { getNoteCategories, publishedPostWhere } from "@/lib/data/notes";
 import { prisma } from "@/lib/prisma";
 import { siteUrl } from "@/site.config";
 
@@ -11,7 +11,7 @@ export const revalidate = 3600;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [posts, categories] = await Promise.all([
     prisma.post.findMany({
-      where: { published: true },
+      where: publishedPostWhere,
       select: { slug: true, updatedAt: true },
       orderBy: { publishedAt: "desc" },
     }),

@@ -18,7 +18,13 @@ export function isRateLimited(key: string, limit: number, windowMs: number): boo
 
   if (hits.size >= MAX_KEYS) {
     for (const [k, v] of hits) if (v.resetAt <= now) hits.delete(k);
-    if (hits.size >= MAX_KEYS) hits.clear();
+    if (hits.size >= MAX_KEYS) {
+      let dropped = 0;
+      for (const k of hits.keys()) {
+        hits.delete(k);
+        if (++dropped >= 1000) break;
+      }
+    }
   }
   hits.set(key, { count: 1, resetAt: now + windowMs });
   return false;

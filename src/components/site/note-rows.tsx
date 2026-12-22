@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import type { Note } from "@/lib/data/notes";
 import { formatDate } from "@/lib/format-date";
@@ -64,52 +65,69 @@ export function NoteRows({
 }: NoteRowsProps) {
   const rows = (
     <ul>
-      {notes.map((note) => (
-        <li
-          key={note.slug}
-          data-reveal
-          data-preview={
-            preview && note.image ? small(note.image, 384) : undefined
-          }
-          data-minutes={(preview && note.readingTime) || undefined}
-          data-color={preview ? categoryColor(note.category ?? "") : undefined}
-          className="note-row group grid-12 relative items-baseline border-t border-line py-3.5 md:py-4"
-        >
-          <p className="label text-muted max-lg:inline lg:col-span-2">
-            <time dateTime={note.date.toISOString()}>
-              {formatDate(note.date)}
-            </time>
-          </p>
-          {note.category && (
-            <p className="meta text-muted max-lg:ml-4 max-lg:inline lg:col-span-2 lg:pr-2">
-              <CategoryGlyph category={note.category} />
-              {note.category}
-            </p>
-          )}
-          <Heading className="text-lg leading-snug font-medium tracking-[-0.01em] transition-transform duration-200 max-lg:mt-1 motion-safe:group-hover:translate-x-1.5 md:text-xl lg:col-span-6 lg:col-start-5">
-            <Link
-              href={`/blog/${note.slug}`}
-              prefetch={false}
-              className="after:absolute after:inset-0"
+      {notes.map((note, index) => {
+        const year = note.date.getUTCFullYear();
+        const prevYear =
+          index > 0 ? notes[index - 1].date.getUTCFullYear() : year;
+        const showYear = preview && index > 0 && year !== prevYear;
+        return (
+          <Fragment key={note.slug}>
+            {showYear && (
+              <li
+                aria-hidden
+                className="label border-t border-line pt-6 pb-2 text-muted"
+              >
+                {year}
+              </li>
+            )}
+            <li
+              data-reveal
+              data-preview={
+                preview && note.image ? small(note.image, 384) : undefined
+              }
+              data-minutes={(preview && note.readingTime) || undefined}
+              data-color={
+                preview ? categoryColor(note.category ?? "") : undefined
+              }
+              className="note-row group grid-12 relative items-baseline border-t border-line py-3.5 md:py-4"
             >
-              {note.title}
-            </Link>
-            <span className="inline-block opacity-0 transition duration-200 group-focus-within:opacity-100 group-hover:opacity-100 motion-safe:-translate-x-2 motion-safe:group-hover:translate-x-0">
-              <Arrow />
-            </span>
-          </Heading>
-          {art && (
-            <span className="row-art" aria-hidden>
-              <CategoryArt category={note.category} size={56} />
-            </span>
-          )}
-          {note.readingTime ? (
-            <p className="meta col-start-12 text-right text-muted tabular-nums max-lg:hidden">
-              {note.readingTime} min
-            </p>
-          ) : null}
-        </li>
-      ))}
+              <p className="label text-muted max-lg:inline lg:col-span-2">
+                <time dateTime={note.date.toISOString()}>
+                  {formatDate(note.date)}
+                </time>
+              </p>
+              {note.category && (
+                <p className="meta text-muted max-lg:ml-4 max-lg:inline lg:col-span-2 lg:pr-2">
+                  <CategoryGlyph category={note.category} />
+                  {note.category}
+                </p>
+              )}
+              <Heading className="text-lg leading-snug font-medium tracking-[-0.01em] transition-transform duration-200 max-lg:mt-1 motion-safe:group-hover:translate-x-1.5 md:text-xl lg:col-span-6 lg:col-start-5">
+                <Link
+                  href={`/blog/${note.slug}`}
+                  prefetch={false}
+                  className="after:absolute after:inset-0"
+                >
+                  {note.title}
+                </Link>
+                <span className="inline-block opacity-0 transition duration-200 group-focus-within:opacity-100 group-hover:opacity-100 motion-safe:-translate-x-2 motion-safe:group-hover:translate-x-0">
+                  <Arrow />
+                </span>
+              </Heading>
+              {art && (
+                <span className="row-art" aria-hidden>
+                  <CategoryArt category={note.category} size={56} />
+                </span>
+              )}
+              {note.readingTime ? (
+                <p className="meta col-start-12 text-right text-muted tabular-nums max-lg:hidden">
+                  {note.readingTime} min
+                </p>
+              ) : null}
+            </li>
+          </Fragment>
+        );
+      })}
     </ul>
   );
   if (!preview) return rows;

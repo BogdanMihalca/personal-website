@@ -15,7 +15,7 @@ interface SeatVote {
   seat: "top-left" | "top-right" | "right" | "bottom-left";
 }
 
-export interface SprintTicket {
+interface SprintTicket {
   id: string;
   key: string;
   title: string;
@@ -286,7 +286,7 @@ const seatPosition: Record<SeatVote["seat"], string> = {
   "bottom-left": "left-[18%] -bottom-3 -translate-x-1/2 translate-y-1/2",
 };
 
-export interface PlanFlipDemoProps {
+interface PlanFlipDemoProps {
   ticketIndex?: number;
   picked?: number | null;
   persona?: BotPersona;

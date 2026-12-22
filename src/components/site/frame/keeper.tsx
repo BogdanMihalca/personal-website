@@ -3,14 +3,22 @@
 import { useEffect, useState, type ComponentType } from "react";
 import type { Picture } from "./lightbox";
 
-type View = ComponentType<{ picture: Picture; onClose: () => void }>;
+type View = ComponentType<{
+  picture: Picture;
+  opener: HTMLElement | null;
+  onClose: () => void;
+}>;
 
 /**
  * Looks after every frame on the page, which are plain HTML: a picture that does
  * not load takes its frame away, and a link in a caption opens the lightbox.
  */
 export function FrameKeeper() {
-  const [open, setOpen] = useState<{ picture: Picture; View: View }>();
+  const [open, setOpen] = useState<{
+    picture: Picture;
+    opener: HTMLElement | null;
+    View: View;
+  }>();
 
   useEffect(() => {
     const drop = (image: EventTarget | null) => {
@@ -49,7 +57,7 @@ export function FrameKeeper() {
         caption: frame.querySelector("[data-caption]")?.textContent ?? "",
       };
       import("./lightbox").then(
-        ({ Lightbox }) => setOpen({ picture, View: Lightbox }),
+        ({ Lightbox }) => setOpen({ picture, opener: link, View: Lightbox }),
         () => location.assign(link.href) // offline
       );
     };
@@ -66,7 +74,11 @@ export function FrameKeeper() {
 
   return (
     open && (
-      <open.View picture={open.picture} onClose={() => setOpen(undefined)} />
+      <open.View
+        picture={open.picture}
+        opener={open.opener}
+        onClose={() => setOpen(undefined)}
+      />
     )
   );
 }

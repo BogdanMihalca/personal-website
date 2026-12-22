@@ -17,6 +17,7 @@ export async function GET() {
   const notes = await getFeedNotes();
   const items = notes.map((note) => {
     const url = escapeXml(`${siteUrl}/blog/${note.slug}`);
+    const desc = note.shortDesc?.trim() || note.seo?.metaDesc?.trim();
     return `    <item>
       <title>${escapeXml(note.title)}</title>
       <link>${url}</link>
@@ -26,16 +27,14 @@ export async function GET() {
           ? `\n      <category>${escapeXml(note.category.name)}</category>`
           : ""
       }${
-        note.shortDesc
-          ? `\n      <description>${escapeXml(note.shortDesc)}</description>`
-          : ""
+        desc ? `\n      <description>${escapeXml(desc)}</description>` : ""
       }
-      <enclosure url="${escapeXml(siteUrl + shareImage(`/blog/${note.slug}`))}" type="image/png" length="0"/>
+      <media:content url="${escapeXml(siteUrl + shareImage(`/blog/${note.slug}`))}" medium="image" type="image/png" width="1200" height="630"/>
     </item>`;
   });
 
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
   <channel>
     <title>${escapeXml(`${person.name} · Notes`)}</title>
     <link>${siteUrl}/blog</link>

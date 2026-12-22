@@ -50,7 +50,7 @@ export default function SiteLayout({
           <StatusBar />
           <Nav />
         </header>
-        <main id="main" className="grow">
+        <main id="main" tabIndex={-1} className="grow focus:outline-none">
           {children}
         </main>
         <SiteFooter />

@@ -27,13 +27,18 @@ export function setSound(on: boolean) {
 }
 export function onSound(listener: () => void) {
   listeners.add(listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === KEY) listener();
+  };
+  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
   };
 }
 
 /** Where the listener is */
-export interface Ear {
+interface Ear {
   x: number;
   z: number;
   zoom: number;
@@ -43,7 +48,7 @@ export interface Ear {
 }
 
 /** What the sound knows of the scene, and what it shows there */
-export interface Place {
+interface Place {
   /** Where an object is right now */
   find: (mesh: string) => { x: number; z: number } | null;
   /** Lets this many notes rise from a spot */
@@ -545,7 +550,13 @@ export function createAudio(
       master.gain.cancelScheduledValues(audio.currentTime);
       master.gain.setTargetAtTime(0, audio.currentTime, FADE / 4);
       setTimeout(() => {
-        running.forEach((source) => source.stop());
+        running.forEach((source) => {
+          try {
+            source.stop();
+          } catch {
+            // already stopped
+          }
+        });
         void audio.close();
       }, FADE * 1000);
     },

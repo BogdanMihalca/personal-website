@@ -735,6 +735,7 @@ export function mountLostDish(
         }
       });
       renderer.dispose();
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     },
   };

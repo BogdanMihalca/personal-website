@@ -21,7 +21,7 @@ export interface Anchor {
 }
 
 /** Something the camera drives along behind */
-export interface Lead {
+interface Lead {
   at: Vector3;
   /** Where it is heading, along the ground */
   heading: Vector3;

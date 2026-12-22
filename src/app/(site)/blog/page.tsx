@@ -21,16 +21,18 @@ export async function generateMetadata({
   const { query, categories, tags, length, page } =
     await readFilter(searchParams);
   const metadata = fixedPageMetadata("/blog");
-  // Search and filter results are not pages of their own
-  if (query || categories.length || tags.length || length) {
+  const total = await getNoteCount();
+  const pageCount = Math.max(1, Math.ceil(total / 20));
+  // Search, filters and out-of-range pages stay out of the index
+  if (query || categories.length || tags.length || length || page > pageCount) {
     return { ...metadata, robots: { index: false, follow: true } };
   }
   if (page > 1) {
-    metadata.title = `Notes, page ${page}`;
-    metadata.alternates = {
-      ...metadata.alternates,
-      canonical: `/blog?page=${page}`,
-    };
+    const title = `Notes, page ${page}`;
+    const canonical = `/blog?page=${page}`;
+    metadata.title = title;
+    metadata.alternates = { ...metadata.alternates, canonical };
+    metadata.openGraph = { ...metadata.openGraph, title, url: canonical };
   }
   return metadata;
 }
@@ -55,7 +57,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
         tone="notes"
         title="Notes"
         model="mast"
-        intro={`Software, AI and security - ${count} transmissions so far.`}
+        intro={`Software, AI and security — ${count} notes so far.`}
       />
       {start.length > 0 && <StartHere notes={start} />}
       <ScrollSatellite />

@@ -41,7 +41,7 @@ type StageCity = Pick<
   "airspace" | "defaultCamera" | "framing" | "pins" | "easterEggs"
 >;
 
-export interface StageOptions {
+interface StageOptions {
   pack: CityScene;
   city: StageCity;
   /** Theme of the page. The light in the scene is separate, see setLight. */
@@ -100,10 +100,39 @@ export async function createStage(
   const atmosphere = createAtmosphere(scene, kit, phone, veil);
   const fx = createEffects(scene, kit.wind.value);
 
+  const disposeScene = () => {
+    fx.dispose();
+    [...Object.values(materials), ...kit.own].forEach((material) =>
+      material.dispose()
+    );
+    scene.traverse((object) => {
+      if (
+        !(
+          object instanceof Mesh ||
+          object instanceof Line ||
+          object instanceof Points
+        )
+      )
+        return;
+      if (object instanceof InstancedMesh) object.dispose();
+      object.geometry.dispose();
+      const used: Material | Material[] = object.material;
+      [used].flat().forEach((material) => {
+        if ("map" in material && material.map && typeof material.map === "object" && "dispose" in material.map) {
+          (material.map as { dispose: () => void }).dispose();
+        }
+        material.dispose();
+      });
+    });
+    scene.clear();
+    light.dispose();
+    renderer.dispose();
+  };
+
   const breathe = async () => {
     await new Promise((resolve) => setTimeout(resolve));
     if (!signal?.aborted) return;
-    renderer.dispose();
+    disposeScene();
     renderer.forceContextLoss();
     signal.throwIfAborted();
   };
@@ -612,26 +641,8 @@ export async function createStage(
 
     dispose() {
       stage.setBlueprint(false);
-      fx.dispose();
       airspace.dispose();
-      [...Object.values(materials), ...kit.own].forEach((material) =>
-        material.dispose()
-      );
-      scene.traverse((object) => {
-        if (!(
-          object instanceof Mesh ||
-          object instanceof Line ||
-          object instanceof Points
-        ))
-          return;
-        if (object instanceof InstancedMesh) object.dispose();
-        object.geometry.dispose();
-        const used: Material | Material[] = object.material;
-        [used].flat().forEach((material) => material.dispose());
-      });
-      scene.clear();
-      light.dispose();
-      renderer.dispose();
+      disposeScene();
       const left = { ...renderer.info.memory };
       renderer.forceContextLoss();
       return left;

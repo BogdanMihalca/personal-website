@@ -21,7 +21,7 @@ function SceneLabels({ size }: { size: "phone" | "desktop" }) {
           key={text}
           className="label absolute -translate-x-1/2 rounded-sm border border-line bg-surface px-1.5 py-[3px] text-[9px] leading-none whitespace-nowrap text-accent md:text-[10px]"
           style={{
-            left: `calc(50% + ${x}px)`,
+            left: `clamp(28px, calc(50% + ${x}px), calc(100% - 28px))`,
             top: y + (below ? 14 : size === "phone" ? -50 : -66),
           }}
         >

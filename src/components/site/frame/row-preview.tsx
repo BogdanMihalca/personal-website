@@ -19,8 +19,9 @@ export function RowPreview() {
     const image = frame?.querySelector("img");
     const time = frame?.querySelector("b");
     if (!frame || !list || !image || !time) return;
-    // Only where it clears the longest titles
-    if (!matchMedia("(hover: hover) and (width >= 80rem)").matches) return;
+    // Only where it clears the longest titles, and react when resized across breakpoint
+    const mq = matchMedia("(hover: hover) and (width >= 73.75rem)");
+    let active = false;
 
     // A sweep down the list shows nothing: the pointer has to rest on a row
     let waiting = 0;
@@ -57,20 +58,36 @@ export function RowPreview() {
         frame.dataset.on = "";
     };
 
-    list.addEventListener("pointerover", later);
-    list.addEventListener("focusin", show);
-    list.addEventListener("pointerleave", hide);
-    list.addEventListener("focusout", hide);
-    image.addEventListener("load", ready);
-    image.addEventListener("error", hide);
-    return () => {
-      clearTimeout(waiting);
+    const attach = () => {
+      if (active) return;
+      active = true;
+      list.addEventListener("pointerover", later);
+      list.addEventListener("focusin", show);
+      list.addEventListener("pointerleave", hide);
+      list.addEventListener("focusout", hide);
+      image.addEventListener("load", ready);
+      image.addEventListener("error", hide);
+    };
+    const detach = () => {
+      if (!active) return;
+      active = false;
+      hide();
       list.removeEventListener("pointerover", later);
       list.removeEventListener("focusin", show);
       list.removeEventListener("pointerleave", hide);
       list.removeEventListener("focusout", hide);
       image.removeEventListener("load", ready);
       image.removeEventListener("error", hide);
+    };
+    const sync = () => {
+      if (mq.matches) attach();
+      else detach();
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => {
+      mq.removeEventListener("change", sync);
+      detach();
     };
   }, []);
 

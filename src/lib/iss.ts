@@ -61,7 +61,7 @@ export async function getOrbit({ fresh = false } = {}): Promise<Tle | null> {
   const orbits: Tle[] = [bundled];
   if (stored) orbits.push([stored.line1, stored.line2]);
   const newest = orbits.sort((a, b) => +epochOf(b) - +epochOf(a))[0];
-  return Date.now() - +epochOf(newest) < 14 * DAY ? newest : null;
+  return Math.abs(Date.now() - +epochOf(newest)) < 14 * DAY ? newest : null;
 }
 
 let inflight: Promise<void> | null = null;

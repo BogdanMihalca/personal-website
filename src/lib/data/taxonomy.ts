@@ -55,10 +55,12 @@ export async function getAllCategories({
         }
 
         // Get paginated categories
+        const safeTake = Math.min(100, Math.max(1, Math.trunc(take) || 10));
+        const safeSkip = Math.max(0, Math.trunc(skip) || 0);
         const categories = await prisma.category.findMany({
             where,
-            skip,
-            take,
+            skip: safeSkip,
+            take: safeTake,
             select: {
                 id: true,
                 name: true,
@@ -149,10 +151,12 @@ export async function getAllTags({
         }
 
         // Get paginated tags
+        const safeTake = Math.min(100, Math.max(1, Math.trunc(take) || 10));
+        const safeSkip = Math.max(0, Math.trunc(skip) || 0);
         const tags = await prisma.tag.findMany({
             where,
-            skip,
-            take,
+            skip: safeSkip,
+            take: safeTake,
             select: {
                 id: true,
                 name: true,

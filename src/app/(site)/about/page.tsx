@@ -125,8 +125,8 @@ export default async function AboutPage() {
             <p>
               I&apos;ve been shipping software since {person.shippingSince}. By
               day that means production work for clients, much of it in fintech.
-              Around it I build and run two products of my own, WealthDash and
-              PlanFlip.
+              Around it I build and run my own apps: WealthDash, PlanFlip and a
+              Romanian fake-news detector.
             </p>
             <p>
               Running your own product changes how you write code for other

@@ -1,6 +1,7 @@
 import { distanceKm } from "@/lib/distance";
 import { miniatures } from "@/scenes/skyline";
 import { worldHref } from "@/worlds/core/address";
+import { hasRouteCity } from "@/worlds/route/list";
 import { home } from "@/site.config";
 import { Arrow } from "./arrow";
 import { RouteModel } from "./route";
@@ -27,9 +28,9 @@ export function Trajectory() {
     .slice(1)
     .reduce((sum, stop, i) => sum + distanceKm(stops[i], stop), 0);
 
-  // Only cities that exist as a miniature, see route/cities.ts
+  // Only cities that exist as a miniature, see src/worlds/route/cities.ts
   const ends = stops.map(({ city }) => city.toLowerCase());
-  const modelled = ends.join() === "oradea,barcelona";
+  const modelled = ends.length === 2 && ends.every(hasRouteCity);
   const drawing = (
     <svg
       viewBox={`0 0 ${WIDTH} 165`}
@@ -116,6 +117,11 @@ export function Trajectory() {
                 {city}
               </span>
             ))}
+            {home.scene.pack && (
+              <span className="ml-3 text-[13px] text-muted">
+                · Click to open {home.city} in 3D →
+              </span>
+            )}
           </span>
           <span className="text-right">
             <span className="block font-display text-[32px] leading-none font-semibold tracking-[-0.02em] text-ink tabular-nums md:text-[40px]">

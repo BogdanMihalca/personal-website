@@ -38,7 +38,7 @@ interface Place {
   lng: number;
 }
 
-export interface FlightOptions {
+interface FlightOptions {
   from: Place;
   to: Place;
   phone: boolean;

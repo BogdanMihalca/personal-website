@@ -93,7 +93,7 @@ body:has(.journey) {
     position: relative;
     background: var(--page);
     /* room for the hills of the next section to rise into */
-    padding-bottom: calc(var(--hills) * 0.45);
+    padding-bottom: var(--hills);
   }
 
   > section:nth-of-type(odd) {
@@ -271,6 +271,10 @@ body:has(.tint-archive) .footer-horizon {
 }
 
 /* A small 3D model stands on that ridge, on the right */
+body:has(.work-detail) .footer-horizon {
+  margin-top: 0;
+}
+
 .clay-model {
   position: absolute;
   right: 0;
@@ -283,7 +287,7 @@ body:has(.tint-archive) .footer-horizon {
   transition: opacity 500ms var(--ease-out);
 
   @variant lg {
-    width: 288px;
+    width: clamp(190px, 21vw, 288px);
   }
 
   &[data-ready] {
@@ -335,6 +339,11 @@ body:has(.tint-archive) .footer-horizon {
     @variant lg {
       min-height: 330px;
       padding-block: 96px;
+    }
+
+    &:not(:has([data-landing][data-ready])) {
+      min-height: 0;
+      padding-block: clamp(28px, 4vw, 56px);
     }
   }
 
@@ -866,11 +875,11 @@ main {
     .spine>li>* {
       animation: step-in linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 70%;
+      animation-range: entry 0% entry 35%;
     }
 
     .spine>li>:last-child {
-      animation-range: entry 10% entry 80%;
+      animation-range: entry 0% entry 35%;
     }
   }
 }
@@ -887,8 +896,8 @@ main {
 
 @keyframes step-in {
   from {
-    opacity: 0;
-    transform: translateX(-14px);
+    opacity: 0.65;
+    transform: translateX(-10px);
   }
 
   to {
@@ -1339,8 +1348,14 @@ main {
   touch-action: manipulation;
 
   @media (pointer: coarse) {
-    min-height: 32px;
+    min-height: 36px;
     padding-inline: 12px;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
   }
   border: 1px solid
     light-dark(var(--line), rgb(234 231 222 / 0.18));
@@ -1635,7 +1650,7 @@ body:has(:is(.reading-thread, .filter-bar))>header {
 .rail-column {
   display: none;
 
-  @media (width >=80rem) {
+  @media (width >=64rem) {
     display: block;
   }
 }
@@ -1804,6 +1819,7 @@ body:has(:is(.reading-thread, .filter-bar))>header {
 
   :is(body > header,
     .rail-column,
+    .reading-thread,
     .note-tools > :not(.focus-toggle),
     .note-eyebrow,
     .footer-horizon,
@@ -2214,39 +2230,6 @@ html:has(dialog:modal) {
   }
 }
 
-.draw-route {
-  stroke-dashoffset: 0;
-  animation: draw-route 1100ms ease-in-out backwards;
-}
-
-@keyframes draw-route {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-
-.packet {
-  opacity: 0;
-  animation: packet 650ms ease-in;
-}
-
-@keyframes packet {
-  from {
-    opacity: 1;
-    transform: translateX(150px);
-  }
-
-  85% {
-    opacity: 1;
-    transform: none;
-  }
-
-  to {
-    opacity: 0;
-    transform: scale(2.4);
-  }
-}
-
 .flash {
   animation: flash 700ms 520ms ease-out backwards;
 }
@@ -2278,8 +2261,6 @@ html:has(dialog:modal) {
   .fill-in,
   .deal-in,
   .late,
-  .draw-route,
-  .packet,
   .flash {
     animation: none;
   }
@@ -2463,8 +2444,8 @@ html[data-world-open] {
 /* The controls are frosted glass: light by day, dark at night, whatever the theme
    of the page. The city says which (data-glass). */
 [data-world] {
-  --glass: rgb(255 255 255 / 0.84);
-  --glass-solid: #fdfcf9;
+  --glass: light-dark(rgb(255 255 255 / 0.84), rgb(9 24 38 / 0.82));
+  --glass-solid: light-dark(#fdfcf9, #0d2031);
 
   &[data-glass="light"] {
     color-scheme: light;
@@ -2744,13 +2725,7 @@ html[data-world-open] {
   gap: 8px;
 }
 
-.hud-chip.hud-view {
-  @variant md {
-    display: none;
-  }
-}
-
-/* On a phone the pins, the sun and the weather wait behind "View" */
+/* Pins, sun and weather wait behind "View" on phones and desktop */
 .hud-controls {
   display: none;
   gap: 8px;
@@ -2762,7 +2737,6 @@ html[data-world-open] {
   }
 
   @variant md {
-    display: grid;
     width: 360px;
   }
 }
@@ -2808,10 +2782,10 @@ html[data-world-open] {
 /* A coloured dot from afar; photos open into thumbnails close up or on hover */
 .hud-pin {
   position: absolute;
-  top: -14px;
-  left: -14px;
-  width: 28px;
-  height: 28px;
+  top: -11px;
+  left: -11px;
+  width: 22px;
+  height: 22px;
   visibility: hidden;
   --pin: #2456e6;
 
@@ -2834,15 +2808,15 @@ html[data-world-open] {
   &::after {
     content: "";
     position: absolute;
-    inset: -8px;
+    inset: -11px;
   }
 }
 
 /* The pin stands on the ground: a thin stem, and its shadow where it touches */
 .pin-stem {
   position: absolute;
-  top: 14px;
-  left: 14px;
+  top: 11px;
+  left: 11px;
   width: 0;
   height: var(--fall, 0);
   pointer-events: none;
@@ -2852,9 +2826,9 @@ html[data-world-open] {
   &::before {
     content: "";
     position: absolute;
-    inset: 0 auto 0 -0.75px;
-    width: 1.5px;
-    background: linear-gradient(#fff, rgb(255 255 255 / 0.75));
+    inset: 0 auto 0 -0.5px;
+    width: 1px;
+    background: linear-gradient(#fff, rgb(255 255 255 / 0.7));
     box-shadow: 0 0 2px rgb(7 21 33 / 0.5);
   }
 
@@ -2865,7 +2839,7 @@ html[data-world-open] {
     left: -5px;
     width: 10px;
     height: 5px;
-    border: 1px solid rgb(255 255 255 / 0.85);
+    border: 1px solid rgb(255 255 255 / 0.75);
     border-radius: 50%;
     background: rgb(7 21 33 / 0.5);
   }
@@ -2911,11 +2885,11 @@ html[data-world-open] {
   left: 50%;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   overflow: hidden;
   border: 1.5px solid #fff;
-  border-radius: 14px;
+  border-radius: 11px;
   background: var(--pin);
   color: #fff;
   box-shadow: 0 2px 8px rgb(7 21 33 / 0.32);
@@ -2927,8 +2901,8 @@ html[data-world-open] {
     height 200ms var(--ease-out);
 
   >svg {
-    width: 15px;
-    height: 15px;
+    width: 13px;
+    height: 13px;
   }
 
   >img {
@@ -2942,7 +2916,15 @@ html[data-world-open] {
   }
 }
 
-[data-near="true"] .hud-pin,
+[data-world][data-glass="dark"] .pin-mark {
+  border-color: rgb(234 231 222 / 0.65);
+}
+
+[data-world][data-glass="dark"] .pin-stem::before {
+  background: linear-gradient(rgb(234 231 222 / 0.72), rgb(234 231 222 / 0.4));
+}
+
+[data-near="true"] .hud-pin[data-expanded],
 .hud-pin:is(:hover, :focus-visible, [aria-pressed="true"]) {
   .pin-mark:has(img) {
     width: 56px;
@@ -2972,7 +2954,7 @@ html[data-world-open] {
 }
 
 /* Above the picture, once a photo pin has opened into one */
-[data-near="true"] .hud-pin:has(img) .pin-name,
+[data-near="true"] .hud-pin[data-expanded]:has(img) .pin-name,
 .hud-pin:has(img):is(:hover, :focus-visible, [aria-pressed="true"]) .pin-name {
   bottom: calc(100% + 45px);
 }
@@ -3754,7 +3736,9 @@ html[data-world-open] {
     inset: 0;
     background: var(--accent);
     transform-origin: left;
-    animation: fly-line 2.9s cubic-bezier(0.45, 0, 0.25, 1) backwards;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: fly-line 2.9s cubic-bezier(0.45, 0, 0.25, 1) backwards;
+    }
   }
 }
 
@@ -3856,17 +3840,16 @@ html[data-world-open] {
   }
 }
 
-/* The two classes outweigh the size the font's own class leaves alone */
 .desk-aside {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-top: 14px;
   color: light-dark(#1b4b66, #a5d0dc);
-  font-size: 25px;
-  line-height: 1.1;
-  rotate: -2deg;
-  max-width: 8.8em;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+  max-width: 14em;
 
   /* two lines beside the dish */
   @variant md {
@@ -4028,11 +4011,15 @@ html[data-world-open] {
     text-transform: none;
 
     &:focus {
-      outline: none;
       background-size:
         100% 3px,
         100% 1px,
         auto;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
 
     &[aria-invalid] {
@@ -4289,6 +4276,16 @@ html[data-world-open] {
   }
 
   .comms:is([data-status="sending"], [data-status="sent"]) {
+    .dish-beam {
+      animation: beam 2.6s ease-out both;
+
+      >path {
+        animation: packets-up 0.5s linear infinite;
+      }
+    }
+  }
+
+  .comms[data-status="sent"] {
     .outbound {
       offset-path: path("M40 0C140 -190 330 -240 480 -90S760 140 860 460");
       offset-rotate: auto 18deg;
@@ -4299,20 +4296,10 @@ html[data-world-open] {
       }
     }
 
-    .dish-beam {
-      animation: beam 2.6s ease-out both;
-
-      >path {
-        animation: packets-up 0.5s linear infinite;
-      }
-    }
-
     .beam-iss {
       animation: iss-over 2.6s linear both;
     }
-  }
 
-  .comms[data-status="sent"] {
     .dish-scan {
       animation: nod 0.5s var(--ease-out) 2;
     }
@@ -4567,8 +4554,9 @@ body:has(.comms) .footer-horizon {
     /* smaller makes iOS zoom in */
     caret-color: var(--accent);
 
-    &:focus {
-      outline: none;
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
   }
 }
@@ -4587,6 +4575,18 @@ body:has(.comms) .footer-horizon {
     --muted: #555 !important;
     --line: #ccc !important;
     --accent: #1a3d8f !important;
+  }
+
+  .work-detail {
+    --project-band: #fff !important;
+  }
+
+  .arch-code,
+  .arch-widget,
+  .arch-agent {
+    background: #f5f5f5 !important;
+    color: #000 !important;
+    border: 1px solid #ccc !important;
   }
 
   html,
@@ -4701,6 +4701,11 @@ body:has(.comms) .footer-horizon {
   --tone-frame: light-dark(#faf8f2, #0e2233);
 }
 
+/* Bare cover cards hide the fallback glyph while the image is healthy */
+.card-picture:has(.frame:not([data-lost])) > .card-glyph[data-bare] {
+  display: none;
+}
+
 .frame-view {
   display: block;
   position: relative;
@@ -4720,7 +4725,10 @@ body:has(.comms) .footer-horizon {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: scale 500ms var(--ease-out);
+    filter: saturate(0.9) contrast(0.96) sepia(0.05);
+    transition:
+      scale 500ms var(--ease-out),
+      filter 320ms var(--ease-out);
   }
 
   /* At rest every picture leans a little towards the site's own colours,
@@ -4741,7 +4749,12 @@ body:has(.comms) .footer-horizon {
 }
 
 @media (hover: hover) {
-  :is(.frame, .group):hover .frame-view {
+  :is(.frame, .group):hover /* Bare cover cards hide the fallback glyph while the image is healthy */
+.card-picture:has(.frame:not([data-lost])) > .card-glyph[data-bare] {
+  display: none;
+}
+
+.frame-view {
     &::after {
       opacity: 0;
     }
@@ -4852,7 +4865,12 @@ body:has(.comms) .footer-horizon {
     border-radius: 13px;
   }
 
-  .frame-view {
+  /* Bare cover cards hide the fallback glyph while the image is healthy */
+.card-picture:has(.frame:not([data-lost])) > .card-glyph[data-bare] {
+  display: none;
+}
+
+.frame-view {
     border-radius: 8px;
   }
 
@@ -4881,13 +4899,13 @@ body:has(.comms) .footer-horizon {
   display: none;
 
   /* Only where it clears the longest titles, see row-preview.tsx */
-  @media (hover: hover) and (width >=80rem) {
+  @media (hover: hover) and (width >=73.75rem) {
     display: flex;
     position: absolute;
     top: 0;
     right: 0;
     z-index: 2;
-    width: 194px;
+    width: clamp(160px, 14vw, 194px);
     padding: 5px;
     border-radius: 13px;
     pointer-events: none;
@@ -4897,7 +4915,12 @@ body:has(.comms) .footer-horizon {
       transform var(--dur-med) var(--spring),
       opacity 160ms;
 
-    .frame-view {
+    /* Bare cover cards hide the fallback glyph while the image is healthy */
+.card-picture:has(.frame:not([data-lost])) > .card-glyph[data-bare] {
+  display: none;
+}
+
+.frame-view {
       border-radius: 8px;
 
       &::after {
@@ -5138,7 +5161,7 @@ body:has(.comms) .footer-horizon {
   }
 
   .wrap {
-    padding-bottom: var(--chapter);
+    padding-bottom: calc(var(--chapter) + var(--hills));
   }
 }
 
@@ -5392,6 +5415,8 @@ body:has(.comms) .footer-horizon {
   --sky-body: light-dark(#2b3a54, #cfd6da);
   --sky-muted: light-dark(#44546e, #a5b9c9);
   --sky-accent: light-dark(#2456e6, #8fabff);
+  --sky-accent-soft: light-dark(rgb(36 86 230 / 0.09), rgb(143 171 255 / 0.18));
+  --sky-sea: light-dark(#1f7a8c, #4fa3b5);
   --sky-roof: light-dark(#c65d3b, #d9785a);
 }
 
@@ -5409,6 +5434,19 @@ body:has(.comms) .footer-horizon {
   --page: var(--sky-page);
   position: relative;
   transition: background-color 1.2s;
+
+  >.horizon {
+    transition: fill 1.2s;
+  }
+
+  >.wrap {
+    position: relative;
+    border-top: 1px solid var(--line);
+    background: light-dark(
+      color-mix(in oklab, var(--sky-low) 65%, #e8e2d4),
+      color-mix(in oklab, var(--sky-page) 80%, #071521)
+    );
+  }
 }
 
 [data-sky="day"] .sky {
@@ -5419,7 +5457,13 @@ body:has(.comms) .footer-horizon {
   --body: var(--sky-body);
   --muted: var(--sky-muted);
   --accent: var(--sky-accent);
+  --accent-soft: var(--sky-accent-soft);
+  --sea: var(--sky-sea);
   --roof: var(--sky-roof);
+
+  >.wrap {
+    background: light-dark(#e8e2d4, #0a1e2e);
+  }
 }
 
 [data-sky="dawn"] .sky,
@@ -5762,9 +5806,9 @@ body:has(.comms) .footer-horizon {
       }
     }
 
-    /* A satellite drifts down the margin of the archive, where there is one.
-       Over the frosted search bar, under the site's own header. */
-    @media (width >=80rem) {
+    /* A satellite drifts down the margin of the archive, where there is true
+       outer space past the content wrap. */
+    @media (width >=92rem) {
       .scroll-satellite {
         display: block;
         position: fixed;
@@ -5851,8 +5895,8 @@ body:has(.comms) .footer-horizon {
 
 @keyframes tilt-in {
   from {
-    opacity: 0.4;
-    transform: perspective(1100px) translateY(36px) rotateX(9deg) scale(0.965);
+    opacity: 1;
+    transform: perspective(1100px) translateY(18px) scale(0.985);
   }
 
   to {
@@ -5863,13 +5907,13 @@ body:has(.comms) .footer-horizon {
 
 @keyframes sink {
   to {
-    transform: translateY(56px);
+    transform: translateY(20px);
   }
 }
 
 @keyframes hills-rise {
   to {
-    transform: scaleY(1.45);
+    transform: scaleY(1.15);
   }
 }
 
@@ -5993,6 +6037,7 @@ body:has(.comms) .footer-horizon {
   position: absolute;
   top: -9px;
   left: 14px;
+  max-width: calc(100% - 28px);
   padding: 0 6px;
   background: var(--surface);
   font-family: var(--font-mono, ui-monospace, monospace);
@@ -6000,6 +6045,14 @@ body:has(.comms) .footer-horizon {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
+
+  @media (width < 480px) {
+    position: static;
+    max-width: none;
+    margin-bottom: 10px;
+    padding: 0;
+    background: none;
+  }
 
   &.static {
     position: static;
@@ -6036,7 +6089,10 @@ body:has(.comms) .footer-horizon {
 /* ---- wires: a line with dots running along it */
 .arch-wire {
   position: relative;
-  height: 52px;
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding-block: 8px;
 
   &::before {
     content: "";
@@ -6048,13 +6104,10 @@ body:has(.comms) .footer-horizon {
 }
 
 .arch-wire-label {
-  position: absolute;
-  top: 50%;
-  left: calc(50% + 14px);
-  right: 0;
-  transform: translateY(-50%);
-  font-size: 12px;
-  line-height: 1.25;
+  position: relative;
+  padding-left: calc(50% + 14px);
+  font-size: 13px;
+  line-height: 1.3;
   color: var(--muted);
 }
 
@@ -6309,9 +6362,10 @@ body:has(.comms) .footer-horizon {
   gap: 6px;
   width: 112px;
   aspect-ratio: 1;
+  border: 1px solid #22394d;
   border-radius: 18px;
-  background: var(--ink);
-  color: var(--page);
+  background: #071521;
+  color: #eae7de;
   padding: 11px;
   font-size: 11px;
 }
@@ -6346,9 +6400,11 @@ body:has(.comms) .footer-horizon {
 
 .arch-code {
   margin: 0;
+  overflow-x: auto;
+  border: 1px solid #22394d;
   border-radius: 8px;
-  background: var(--ink);
-  color: color-mix(in oklab, var(--page) 88%, var(--wd));
+  background: #071521;
+  color: color-mix(in oklab, #eae7de 88%, var(--wd));
   padding: 10px 12px;
   font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 12px;
@@ -6584,7 +6640,7 @@ body:has(.comms) .footer-horizon {
     display: grid;
     place-items: center;
     background: #fff;
-    color: var(--ink);
+    color: #16233b;
     font-size: 15px;
     animation-name: arch-flip-back;
   }
@@ -6627,9 +6683,10 @@ body:has(.comms) .footer-horizon {
   display: flex;
   align-items: center;
   gap: 8px;
+  border: 1px solid #22394d;
   border-radius: 8px;
-  background: var(--ink);
-  color: var(--page);
+  background: #071521;
+  color: #eae7de;
   padding: 8px 10px;
   font-size: 12px;
 

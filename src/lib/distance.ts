@@ -3,7 +3,7 @@ interface Place {
   lon: number;
 }
 
-const EARTH_RADIUS_KM = 6371;
+export const EARTH_RADIUS_KM = 6371;
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
 /** The shortest way over the surface of the Earth (haversine formula). */

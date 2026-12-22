@@ -72,11 +72,9 @@ export function CardPicture({
           sizes={sizes}
         />
       )}
-      {!(bare && note.image) && (
-        <span className="card-glyph">
-          <CategoryArt category={note.category} size={64} />
-        </span>
-      )}
+      <span className="card-glyph" data-bare={bare && note.image ? "" : undefined}>
+        <CategoryArt category={note.category} size={64} />
+      </span>
     </span>
   );
 }

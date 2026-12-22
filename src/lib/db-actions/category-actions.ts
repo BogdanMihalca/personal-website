@@ -14,7 +14,22 @@ const categorySchema = z.object({
         message: "Slug must contain only lowercase letters, numbers, and hyphens"
     }),
     description: z.string().max(200).optional().nullable(),
-    image: z.string().url().optional().nullable().or(z.string().length(0))
+    image: z
+        .string()
+        .refine(
+            (val) => {
+                if (!val) return true;
+                if (/^\/(?![/\\])/.test(val)) return true;
+                try {
+                    return new URL(val).protocol === "https:";
+                } catch {
+                    return false;
+                }
+            },
+            { message: "Image must be an https URL or relative path" }
+        )
+        .optional()
+        .nullable()
 })
 
 

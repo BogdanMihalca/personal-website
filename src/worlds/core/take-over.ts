@@ -1,10 +1,17 @@
+import { lastWorldTrigger } from "./link-listener";
+
 /**
  * Lifts an element above the whole page without moving it in the document, so
  * its canvas keeps running. The rest of the page stays where it is, but can't
  * be scrolled or reached. Returns a function that puts everything back.
  */
 export function takeOver(frame: HTMLElement) {
-  const opener = document.activeElement as HTMLElement | null;
+  const active = document.activeElement as HTMLElement | null;
+  const opener =
+    active && active !== document.body
+      ? active
+      : (lastWorldTrigger() ??
+        document.querySelector<HTMLElement>(".explore"));
   const others: Element[] = [];
   for (
     let element: Element = frame;

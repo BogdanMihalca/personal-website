@@ -46,8 +46,10 @@ export default function PrivacyPolicy() {
       <p>
         We use the Device Information that we collect to help us screen for
         potential risk and fraud (in particular, your IP address), and more
-        generally to improve and optimize our Site (for example, by generating
-        analytics about how our visitors browse and interact with the Site).
+        generally to improve and optimise our Site (for example, by generating
+        privacy-preserving first-party article view counts using a daily
+        salted hash rather than storing raw IP addresses, and optional analytics
+        only when you allow cookies).
       </p>
       <p>
         We may share your Personal Information to comply with applicable laws

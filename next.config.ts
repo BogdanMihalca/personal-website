@@ -4,6 +4,23 @@ import { imageHosts } from "./src/lib/image-hosts";
 /** Files in public/ have no hash in their names, so they may change in place */
 const publicCache = "public, max-age=86400, stale-while-revalidate=604800";
 
+const isDev = process.env.NODE_ENV !== "production";
+
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://challenges.cloudflare.com https://www.googletagmanager.com`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://res.cloudinary.com https://widgets.astronomyapi.com https://www.googletagmanager.com https://www.google-analytics.com https://lh3.googleusercontent.com https://avatars.githubusercontent.com",
+  "font-src 'self'",
+  "connect-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com",
+  "frame-src https://challenges.cloudflare.com",
+  "worker-src 'self' blob:",
+  "form-action 'self' https://accounts.google.com https://github.com mailto:",
+  "base-uri 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
   // No need to tell everyone what the site runs on
   poweredByHeader: false,
@@ -12,6 +29,17 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     // Cloudinary addresses carry a version, so a picture never changes in place
     minimumCacheTTL: 60 * 60 * 24 * 31,
+  },
+  async redirects() {
+    return [
+      { source: "/notes", destination: "/blog", permanent: true },
+      { source: "/notes/:slug", destination: "/blog/:slug", permanent: true },
+      { source: "/projects", destination: "/work", permanent: true },
+      { source: "/rss.xml", destination: "/blog/rss.xml", permanent: true },
+      { source: "/feed.xml", destination: "/blog/rss.xml", permanent: true },
+      { source: "/blog/category", destination: "/blog", permanent: true },
+      { source: "/resume", destination: "/cv.pdf", permanent: true },
+    ];
   },
   async rewrites() {
     // Until the new CV arrives, /cv.pdf serves the current one
@@ -26,10 +54,7 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [
           { key: "X-Frame-Options", value: "DENY" },
-          {
-            key: "Content-Security-Policy",
-            value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'",
-          },
+          { key: "Content-Security-Policy", value: csp },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           // Nothing here uses them

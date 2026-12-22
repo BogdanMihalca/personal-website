@@ -7,6 +7,7 @@ import { home } from "@/site.config";
 /** Undefined while asking, null without an answer */
 let report: SkyReport | null | undefined;
 let asked = 0;
+let timer: ReturnType<typeof setInterval> | undefined;
 const listeners = new Set<() => void>();
 
 async function refresh() {
@@ -14,22 +15,30 @@ async function refresh() {
   asked = Date.now();
   try {
     const response = await fetch("/api/sky");
-    report = response.ok ? await response.json() : null;
+    if (!response.ok) throw new Error("Sky fetch failed");
+    report = await response.json();
+    if (!report) asked = Date.now() - 9 * 60_000;
   } catch {
     report = null;
+    asked = Date.now() - 9 * 60_000;
   }
   listeners.forEach((tell) => tell());
 }
 
 const subscribe = (tell: () => void) => {
   listeners.add(tell);
-  refresh();
-  const timer = setInterval(refresh, 60_000);
-  document.addEventListener("visibilitychange", refresh);
+  if (listeners.size === 1) {
+    void refresh();
+    timer = setInterval(refresh, 60_000);
+    document.addEventListener("visibilitychange", refresh);
+  }
   return () => {
     listeners.delete(tell);
-    clearInterval(timer);
-    document.removeEventListener("visibilitychange", refresh);
+    if (listeners.size === 0) {
+      clearInterval(timer);
+      timer = undefined;
+      document.removeEventListener("visibilitychange", refresh);
+    }
   };
 };
 
@@ -126,9 +135,12 @@ const HOUR = 3_600_000;
 
 /** Whether clouds will be in the way. Past the forecast, what to look for. */
 export function PassOdds({ start }: { start: number }) {
-  const nearest = useReport()?.clouds.reduce((best, next) =>
-    Math.abs(next[0] - start) < Math.abs(best[0] - start) ? next : best
-  );
+  const clouds = useReport()?.clouds;
+  const nearest = clouds?.length
+    ? clouds.reduce((best, next) =>
+        Math.abs(next[0] - start) < Math.abs(best[0] - start) ? next : best
+      )
+    : undefined;
   if (!nearest || Math.abs(nearest[0] - start) > 2 * HOUR) {
     return "A bright dot that moves and never blinks.";
   }

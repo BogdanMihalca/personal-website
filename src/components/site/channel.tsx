@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { Arrow } from "./arrow";
 import { Horizon, type HorizonShape } from "./horizon";
@@ -116,11 +117,11 @@ export function WorkCopy({
         </ul>
       )}
       {status && <p className="label mb-3 text-muted">{status}</p>}
-      <a href={link.href} className="text-link">
+      <Link href={link.href} prefetch={false} className="text-link">
         {link.label}
         <Arrow />
         <span className="sr-only">: {title}</span>
-      </a>
+      </Link>
     </>
   );
 }

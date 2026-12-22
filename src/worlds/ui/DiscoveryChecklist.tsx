@@ -45,6 +45,7 @@ export function DiscoveryChecklist({
         className="hud-chip"
         aria-expanded={open}
         aria-label={`Secrets: ${count} of ${easterEggs.length} found`}
+        title="Secrets checklist"
         onClick={() => onOpen(!open)}
       >
         <span key={bumps} className="hud-star text-gold" aria-hidden>

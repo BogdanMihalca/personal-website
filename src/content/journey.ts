@@ -6,7 +6,7 @@ import { home } from "@/site.config";
  * The cities of the journey as the pages outside the 3D world need them. They
  * come from the city configs in src/worlds/cities: change them there.
  */
-export interface Stop {
+interface Stop {
   id: string;
   city: string;
   lat: number;

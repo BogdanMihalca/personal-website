@@ -27,7 +27,7 @@ import { boat } from "@/worlds/engine/shapes";
 import { createStudio } from "../clay/studio";
 import { isDark } from "../theme";
 import { createAirliner } from "./airliner";
-import { cities } from "./cities";
+import { cities } from "@/worlds/route/cities";
 
 const { clamp, damp, lerp, smoothstep } = MathUtils;
 

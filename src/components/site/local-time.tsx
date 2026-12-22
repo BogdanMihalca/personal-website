@@ -1,23 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-
-const subscribe = (onChange: () => void) => {
-  const timer = setInterval(onChange, 1000);
-  return () => clearInterval(timer);
-};
+import { useClock } from "./use-clock";
 
 export function LocalTime({ timeZone }: { timeZone: string }) {
-  const time = useSyncExternalStore(
-    subscribe,
-    () =>
-      new Intl.DateTimeFormat("en-GB", {
-        timeZone,
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZoneName: "short",
-      }).format(),
-    () => "--:--"
-  );
+  const time = useClock(timeZone, { zone: true, intervalMs: 1000 });
   return <span>{time}</span>;
 }

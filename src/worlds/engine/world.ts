@@ -23,7 +23,7 @@ const UP = new Vector3(0, 1, 0);
 const ACROSS = new Vector3(1, 0, 0);
 const SAMPLES = 240;
 
-export interface Crowd {
+interface Crowd {
   /** The object's name in the scene */
   name: string;
   /** What each member is made of. The first layer takes the colours. */
@@ -66,7 +66,7 @@ export interface Mover {
 }
 
 /** Words that hang in the air over something for a while */
-export interface Float {
+interface Float {
   /** Changes along the way, from 0 to 1 */
   text: (share: number) => string;
   at: (into: Vector3) => Vector3;
@@ -92,7 +92,7 @@ export interface Vehicle {
 }
 
 /** Something in the air one can poke. It has no label and hides no egg. */
-export interface Handle {
+interface Handle {
   at: (into: Vector3) => Vector3;
   reach: number;
   poke: () => void;
@@ -103,7 +103,7 @@ export interface Handle {
 }
 
 /** A piece of ground or water that answers a click */
-export interface Patch {
+interface Patch {
   holds: (x: number, z: number, night: number) => boolean;
   poke: (at: Vector3) => void;
 }
@@ -112,7 +112,7 @@ export interface Patch {
  * What a click on something sets off. The text it returns goes on the card. A
  * thing without an easter egg can have one too, under the name of its object.
  */
-export type EggRun = (context: {
+type EggRun = (context: {
   time: number;
   at: Vector3;
   night: number;

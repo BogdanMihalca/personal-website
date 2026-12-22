@@ -16,7 +16,7 @@ import {
   type Object3D,
 } from "three";
 
-export interface Burst {
+interface Burst {
   at: Vector3;
   count: number;
   colors: string[];

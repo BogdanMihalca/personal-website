@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     } catch (error) {
         console.error('Error fetching tags:', error);
         return NextResponse.json(
-            { error: 'Failed to fetch tags', details: (error as Error).message },
+            { error: 'Internal server error' },
             { status: 500 }
         );
     }

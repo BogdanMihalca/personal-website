@@ -7,7 +7,7 @@ import {
 } from "@/components/site/note-index";
 import { PageHeader } from "@/components/site/page-header";
 import { CategoryArt } from "@/components/site/spot-art";
-import { getCategory } from "@/lib/data/notes";
+import { getCategory, getNoteCategories, getNotes } from "@/lib/data/notes";
 import { Breadcrumbs, pageMetadata } from "@/lib/seo";
 
 interface CategoryPageProps {
@@ -19,24 +19,30 @@ export async function generateMetadata({
   params,
   searchParams,
 }: CategoryPageProps): Promise<Metadata> {
-  const category = await getCategory((await params).slug);
-  if (!category) return {};
+  const slug = (await params).slug;
+  const [category, categories] = await Promise.all([
+    getCategory(slug),
+    getNoteCategories(),
+  ]);
+  const live = categories.find((c) => c.slug === slug);
+  if (!category || !live) return {};
   const { query, tags, length, page } = await readFilter(searchParams);
   const path = `/blog/category/${category.slug}`;
+  const pageCount = Math.max(1, Math.ceil(live.count / 20));
+  const clamped = Math.min(page, pageCount);
+  const title =
+    clamped > 1 ? `${category.name} notes, page ${clamped}` : `${category.name} notes`;
+  const canonical = clamped > 1 ? `${path}?page=${clamped}` : path;
   const metadata = pageMetadata({
     path,
-    title: `${category.name} notes`,
+    title,
     description: category.description || `Notes about ${category.name}.`,
   });
-  if (query || tags.length || length) {
+  if (query || tags.length || length || page > pageCount) {
     return { ...metadata, robots: { index: false, follow: true } };
   }
-  if (page > 1) {
-    metadata.alternates = {
-      ...metadata.alternates,
-      canonical: `${path}?page=${page}`,
-    };
-  }
+  metadata.alternates = { ...metadata.alternates, canonical };
+  metadata.openGraph = { ...metadata.openGraph, title, url: canonical };
   return metadata;
 }
 
@@ -44,8 +50,12 @@ export default async function CategoryPage({
   params,
   searchParams,
 }: CategoryPageProps) {
-  const category = await getCategory((await params).slug);
-  if (!category) notFound();
+  const slug = (await params).slug;
+  const [category, probe] = await Promise.all([
+    getCategory(slug),
+    getNotes({ categories: [slug], page: 1 }),
+  ]);
+  if (!category || probe.total === 0) notFound();
 
   const path = `/blog/category/${category.slug}`;
   const { query, tags, length, page } = await readFilter(searchParams);

@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { clientIp, isRateLimited, tooManyRequests } from "@/lib/rate-limit";
+import { siteUrl } from "@/site.config";
 
 /**
  * Contact form API route.
@@ -7,26 +8,24 @@ import { clientIp, isRateLimited, tooManyRequests } from "@/lib/rate-limit";
  * Bot-protection layers applied:
  *  1. Honeypot field — bots fill ALL fields; a hidden `_hp` field being
  *     non-empty means the submitter is almost certainly a bot.
- *  2. Timing check — legitimate users take at least a few seconds to fill a
+ *  2. Timing check — legitimate users take at least a moment to fill a
  *     form. Submissions faster than MIN_FORM_MS are silently "succeeded"
  *     (fake 200) but never delivered.
  *  3. Rate limit per visitor.
- *  4. Basic field validation.
- *  5. Cloudflare Turnstile, enforced once TURNSTILE_SECRET_KEY is set.
+ *  4. Strict field validation.
+ *  5. Cloudflare Turnstile (fails closed in production if secret missing).
  */
 
-const MIN_FORM_MS = 3000; // 3 seconds — humans are slower than bots
+const MIN_FORM_MS = 1500;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function logSuspiciousSubmission(
   req: NextRequest,
   reason: string,
   fields: object
 ) {
-  const ip =
-    req.headers.get("x-forwarded-for") ??
-    req.headers.get("x-real-ip") ??
-    "unknown";
-  const ua = req.headers.get("user-agent") ?? "unknown";
+  const ip = clientIp(req.headers);
+  const ua = (req.headers.get("user-agent") ?? "unknown").slice(0, 256);
   console.warn(
     JSON.stringify({
       event: "SUSPICIOUS_CONTACT_SUBMISSION",
@@ -44,11 +43,18 @@ const fakeOk = () => new Response("Message sent", { status: 200 });
 
 async function passesTurnstile(token: unknown, ip: string): Promise<boolean> {
   // In development the pair of the form's test key, which always passes
+  const isProd = process.env.NODE_ENV === "production";
   const secret =
     process.env.NODE_ENV === "development"
       ? "1x0000000000000000000000000000000AA"
       : process.env.TURNSTILE_SECRET_KEY;
-  if (!secret) return true;
+  if (!secret) {
+    if (isProd) {
+      console.error("TURNSTILE_SECRET_KEY is not configured in production");
+      return false;
+    }
+    return true;
+  }
   if (typeof token !== "string" || !token) return false;
 
   try {
@@ -57,9 +63,23 @@ async function passesTurnstile(token: unknown, ip: string): Promise<boolean> {
       {
         method: "POST",
         body: new URLSearchParams({ secret, response: token, remoteip: ip }),
+        signal: AbortSignal.timeout(5000),
       }
     );
-    return (await response.json()).success === true;
+    const data = (await response.json()) as {
+      success?: boolean;
+      hostname?: string;
+    };
+    if (data.success !== true) return false;
+    if (isProd && data.hostname) {
+      const expected = new URL(siteUrl).hostname.replace(/^www\./, "");
+      const got = data.hostname.replace(/^www\./, "");
+      if (got !== expected) {
+        console.warn("Turnstile hostname mismatch:", { got, expected });
+        return false;
+      }
+    }
+    return true;
   } catch (error) {
     console.error("Turnstile check failed:", error);
     return false;
@@ -68,7 +88,6 @@ async function passesTurnstile(token: unknown, ip: string): Promise<boolean> {
 
 export async function POST(req: NextRequest) {
   const ip = clientIp(req.headers);
-  if (isRateLimited(`contact:${ip}`, 5, 10 * 60_000)) return tooManyRequests();
 
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object") {
@@ -93,21 +112,15 @@ export async function POST(req: NextRequest) {
     return fakeOk(); // Silent fake success
   }
 
-  // ── 2. Timing check ───────────────────────────────────────────────────────
-  if (typeof _t === "number" && _t < MIN_FORM_MS) {
-    logSuspiciousSubmission(req, "too_fast", { email, elapsed_ms: _t });
-    return fakeOk(); // Silent fake success
-  }
-
-  // ── 3. Field validation ───────────────────────────────────────────────────
+  // ── 2. Field validation ───────────────────────────────────────────────────
   const isText = (value: unknown, max: number): value is string =>
     typeof value === "string" && value.trim().length > 0 && value.length <= max;
 
-  if (!isText(email, 254) || !email.includes("@")) {
+  if (!isText(email, 254) || !EMAIL_RE.test(email.trim())) {
     return new Response("Invalid email", { status: 400 });
   }
 
-  if (!isText(message, 5000)) {
+  if (!isText(message, 5000) || message.trim().length < 10) {
     return new Response("Invalid message", { status: 400 });
   }
 
@@ -115,7 +128,16 @@ export async function POST(req: NextRequest) {
     return new Response("Invalid name", { status: 400 });
   }
 
-  // ── 4. Turnstile ──────────────────────────────────────────────────────────
+  // ── 3. Rate limit per visitor ─────────────────────────────────────────────
+  if (isRateLimited(`contact:${ip}`, 5, 10 * 60_000)) return tooManyRequests();
+
+  // ── 4. Timing check ───────────────────────────────────────────────────────
+  if (typeof _t === "number" && Number.isFinite(_t) && _t < MIN_FORM_MS) {
+    logSuspiciousSubmission(req, "too_fast", { email, elapsed_ms: _t });
+    return fakeOk(); // Silent fake success
+  }
+
+  // ── 5. Turnstile ──────────────────────────────────────────────────────────
   if (!(await passesTurnstile(turnstileToken, ip))) {
     return new Response("Verification failed", { status: 403 });
   }

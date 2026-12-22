@@ -3,7 +3,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { parseContent, type ContentNode } from "./content-renderer";
 
-export interface Size {
+interface Size {
   width: number;
   height: number;
 }

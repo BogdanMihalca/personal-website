@@ -136,6 +136,7 @@ export function PinDetailCard({
             type="button"
             className="hud-chip hud-icon"
             aria-label="Previous pin"
+            title="Previous pin"
             onClick={() => onStep(-1)}
           >
             <Icon name="left" />
@@ -144,6 +145,7 @@ export function PinDetailCard({
             type="button"
             className="hud-chip hud-icon"
             aria-label="Next pin"
+            title="Next pin"
             onClick={() => onStep(1)}
           >
             <Icon name="right" />

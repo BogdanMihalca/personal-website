@@ -22,7 +22,7 @@ const item =
 
 export function SiteFooter() {
   return (
-    <footer className="dusk sky footer-horizon relative mt-[6vw]">
+    <footer className="dusk sky footer-horizon relative mt-[max(6vw,var(--hills))]">
       <Horizon shape="wide" />
       {home.scene.pack && (
         <div className="sky-view">

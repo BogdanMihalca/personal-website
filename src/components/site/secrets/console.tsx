@@ -8,8 +8,10 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import { journey } from "@/content/journey";
+import { getMoonIllumination } from "suncalc";
+import { isOpen, journey } from "@/content/journey";
 import { work } from "@/content/work";
+import { formatClock } from "@/lib/time";
 import { currentBook } from "../use-pass";
 import { home, person, station } from "@/site.config";
 import { toggleTheme } from "../theme-toggle";
@@ -55,13 +57,18 @@ const help: [string, string][] = [
 ];
 
 const time = (at: Date | number, withDay = false) =>
-  new Intl.DateTimeFormat("en-GB", {
-    timeZone: home.timeZone,
-    weekday: withDay ? "short" : undefined,
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZoneName: withDay ? undefined : "short",
-  }).format(at);
+  formatClock(home.timeZone, at, { zone: !withDay, weekday: withDay });
+
+function moonPhaseName(phase: number): string {
+  if (phase < 0.0625 || phase >= 0.9375) return "New moon";
+  if (phase < 0.1875) return "Waxing crescent";
+  if (phase < 0.3125) return "First quarter";
+  if (phase < 0.4375) return "Waxing gibbous";
+  if (phase < 0.5625) return "Full moon";
+  if (phase < 0.6875) return "Waning gibbous";
+  if (phase < 0.8125) return "Last quarter";
+  return "Waning crescent";
+}
 
 /** The passes the page already knows, so nothing is fetched */
 const passes = () =>
@@ -140,20 +147,19 @@ export function Console({ onClose }: { onClose: () => void }) {
           });
         return say(
           ...next.map(({ start, direction, peak }) => ({
-            text: `${time(start, true)}  rises ${direction}, up to ${peak}°`,
+            text: `${time(start, true)}  look ${direction}, up to ${peak}°`,
           }))
         );
       }
       case "weather": {
         say({ text: "Asking the weather service…", kind: "dim" });
         try {
-          const response = await fetch(
-            `/api/weather?q=${encodeURIComponent(home.city)}`
-          );
+          const response = await fetch("/api/sky");
           if (!response.ok) throw new Error();
           const data = await response.json();
+          if (!data) throw new Error();
           return say({
-            text: `${Math.round(data.main.temp)}°C, ${data.weather?.[0]?.description ?? "no description"}, wind ${Math.round(data.wind?.speed ?? 0)} m/s`,
+            text: `${data.temp}°C, ${data.text}, wind ${data.wind} km/h`,
           });
         } catch {
           return say({
@@ -163,19 +169,10 @@ export function Console({ onClose }: { onClose: () => void }) {
         }
       }
       case "moon": {
-        try {
-          const response = await fetch(
-            `/api/moon-phase?lat=${home.lat}&lon=${home.lon}`
-          );
-          if (!response.ok) throw new Error();
-          const { data } = await response.json();
-          return say({ text: data?.phase ?? "Phase unknown tonight." });
-        } catch {
-          return say({
-            text: "The moon service did not answer.",
-            kind: "warn",
-          });
-        }
+        const { phase, fraction } = getMoonIllumination(new Date());
+        return say({
+          text: `${moonPhaseName(phase)}, ${Math.round(fraction * 100)}% lit tonight.`,
+        });
       }
       case "notes": {
         try {
@@ -231,7 +228,9 @@ export function Console({ onClose }: { onClose: () => void }) {
         return leave(path);
       }
       case "world": {
-        const city = journey.find(({ id }) => id === (arg || home.scene.pack));
+        const city = journey
+          .filter(isOpen)
+          .find(({ id }) => id === (arg || home.scene.pack));
         if (!city)
           return say({ text: "No such city on the route.", kind: "dim" });
         handedOff.current = true;

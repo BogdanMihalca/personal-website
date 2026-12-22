@@ -1,24 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { hourIn } from "@/lib/time";
+import { useClock } from "../use-clock";
 
 const subscribe = (onChange: () => void) => {
   const timer = setInterval(onChange, 15_000);
   return () => clearInterval(timer);
-};
-
-/** The hour in the station's time zone, as a number like 14.5 */
-const hourIn = (timeZone: string) => {
-  const [hours, minutes] = new Intl.DateTimeFormat("en-GB", {
-    timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  })
-    .format()
-    .split(":")
-    .map(Number);
-  return hours + minutes / 60;
 };
 
 /** A short note on what the day there probably looks like */
@@ -67,17 +55,7 @@ export function StationClock({
     () => hourIn(timeZone), // moves once a minute
     () => null
   );
-  const time = useSyncExternalStore(
-    subscribe,
-    () =>
-      new Intl.DateTimeFormat("en-GB", {
-        timeZone,
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZoneName: "short",
-      }).format(),
-    () => "--:--"
-  );
+  const time = useClock(timeZone, { zone: true, intervalMs: 15_000 });
 
   const day = hour !== null && hour >= sunrise && hour < sunset;
   // Day: from sunrise to sunset. Night: from sunset over midnight to sunrise.

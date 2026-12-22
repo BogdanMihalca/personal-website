@@ -113,6 +113,7 @@ export function FindIt({
           type="button"
           className="pill-part -my-2 -mr-2"
           aria-label="Stop the game"
+          title="Close (Esc)"
           onClick={onClose}
         >
           <Icon name="close" />

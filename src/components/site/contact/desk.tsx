@@ -30,18 +30,21 @@ export function useSignal() {
   return signal;
 }
 
-/** From here on a message says enough to be worth answering */
+/** 10 matches MessageForm's minimum; 20 reads as a strong signal */
+const MIN_MSG = 10;
 const ENOUGH = 20;
 
 function measure(form: HTMLFormElement): number {
   const data = new FormData(form);
   const value = (name: string) => String(data.get(name) ?? "").trim();
+  const msgLen = value("message").length;
   const done = [
     value("name").length > 0,
     looksLikeEmail(value("email")),
-    value("message").length >= ENOUGH,
+    msgLen >= MIN_MSG,
   ].filter(Boolean).length;
-  return done === 3 ? 4 : done;
+  if (done < 3) return done;
+  return msgLen >= ENOUGH ? 4 : 3;
 }
 
 const isField = (target: EventTarget) =>
@@ -52,6 +55,7 @@ const isField = (target: EventTarget) =>
  * attributes, and the dish, the route and the stamp follow them (site.css).
  */
 export function Desk({ children }: { children: ReactNode }) {
+  const sectionRef = useRef<HTMLElement>(null);
   const [topic, setTopic] = useState(0);
   const [bars, setBars] = useState(0);
   const [status, setStatus] = useState<FormStatus>("idle");
@@ -59,12 +63,26 @@ export function Desk({ children }: { children: ReactNode }) {
   const [aimed, setAimed] = useState(false);
   const quiet = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  useEffect(() => () => clearTimeout(quiet.current), []);
+  useEffect(() => {
+    const param = new URLSearchParams(window.location.search).get("topic");
+    if (param) {
+      const idx = topics.findIndex((t) => t.id === param);
+      if (idx >= 0) setTopic(idx);
+    }
+    const form = sectionRef.current?.querySelector("form");
+    if (form) setBars(measure(form));
+    return () => clearTimeout(quiet.current);
+  }, []);
 
   const updateStatus = useCallback((next: FormStatus) => {
     setStatus(next);
     if (next === "sent") setBars(0); // the fields are empty again
   }, []);
+
+  const syncBars = (target: EventTarget) => {
+    const { form } = target as HTMLInputElement;
+    if (form && isField(target)) setBars(measure(form));
+  };
 
   return (
     <SignalContext
@@ -77,18 +95,22 @@ export function Desk({ children }: { children: ReactNode }) {
       }}
     >
       <section
+        ref={sectionRef}
         className="comms"
         aria-labelledby="contact-title"
         data-topic={topics[topic].id}
         data-status={status}
         data-typing={typing || undefined}
         data-aimed={aimed || undefined}
-        onFocus={({ target }) => setAimed(isField(target))}
+        onFocus={({ target }) => {
+          setAimed(isField(target));
+          syncBars(target);
+        }}
         onBlur={() => setAimed(false)}
+        onChange={({ target }) => syncBars(target)}
         onInput={({ target }) => {
-          const { form } = target as HTMLInputElement;
-          if (!form || !isField(target)) return;
-          setBars(measure(form));
+          if (!isField(target)) return;
+          syncBars(target);
           setTyping(true);
           clearTimeout(quiet.current);
           quiet.current = setTimeout(() => setTyping(false), 900);
@@ -100,10 +122,11 @@ export function Desk({ children }: { children: ReactNode }) {
   );
 }
 
-const strength = ["searching", "weak", "fair", "good", "strong"];
+const strength = ["standby", "weak", "fair", "good", "strong"];
 const news: Partial<Record<FormStatus, string>> = {
   sending: "Transmitting",
   sent: "Received",
+  invalid: "Check fields",
   failed: "Signal lost",
   limited: "Channel busy",
   email: "By email today",
@@ -122,7 +145,10 @@ export function Readout() {
         ))}
       </span>
       <span>Freq · {topics[topic].frequency}</span>
-      <span>{news[status] ?? `Signal ${strength[activeBars]}`}</span>
+      <span>
+        {news[status] ??
+          (activeBars === 0 ? "Standby" : `Signal ${strength[activeBars]}`)}
+      </span>
     </p>
   );
 }

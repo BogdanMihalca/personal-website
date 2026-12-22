@@ -80,7 +80,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
       const list: NoteTitle[] = response.ok ? await response.json() : [];
       if (closed) return;
       setNotes(list);
-      const text = await siteAsMarkdown();
+      const text = await siteAsMarkdown(list);
       if (!closed) setMarkdown(text);
     })().catch(() => {}); // offline: pages and actions still work
     return () => {

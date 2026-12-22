@@ -7,7 +7,6 @@ import { Languages } from "./languages";
 export function NumbersStrip({ notesWritten }: { notesWritten: number }) {
   const numbers: [string, ReactNode][] = [
     ["Shipping since", person.shippingSince],
-    // Two products say little as a number, so until then it is the client work
     products.length >= minProductsShown
       ? ["Products live", products.length]
       : ["Case studies", caseStudies.length],

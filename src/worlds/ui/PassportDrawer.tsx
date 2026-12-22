@@ -135,6 +135,7 @@ export function PassportDrawer({ current, onGo, onClose }: Props) {
               type="button"
               className="hud-chip hud-icon ml-auto"
               aria-label="Close the flight log"
+              title="Close (Esc)"
               onClick={onClose}
             >
               <Icon name="close" />

@@ -1,4 +1,3 @@
-import localFont from "next/font/local";
 import { Desk, Readout } from "@/components/site/contact/desk";
 import { DeskForm } from "@/components/site/contact/desk-form";
 import { NextPass } from "@/components/site/contact/next-pass";
@@ -13,15 +12,6 @@ import { Breadcrumbs, fixedPageMetadata } from "@/lib/seo";
 import { home, person, station } from "@/site.config";
 
 export const metadata = fixedPageMetadata("/contact");
-
-// Holds only the letters of the aside below, so other words need a new file
-const hand = localFont({
-  src: "../../../assets/fonts/Caveat-aside.woff2",
-  weight: "600",
-  display: "swap",
-  adjustFontFallback: false,
-  fallback: ["cursive"],
-});
 
 const channels = [
   { name: "LinkedIn", href: person.linkedin },
@@ -70,7 +60,7 @@ export default async function ContactPage() {
                 {person.email}
               </a>
             </p>
-            <p className={`desk-aside ${hand.className}`}>
+            <p className="desk-aside">
               <StationArt name="plane" size={44} />I read everything myself.
             </p>
           </div>

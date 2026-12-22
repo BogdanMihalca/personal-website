@@ -43,7 +43,7 @@ export const currentBook = (): PassBook =>
 const nextIn = (passes: Pass[] | null | undefined, at = Date.now()) =>
   passes?.find(({ end }) => end > at);
 
-export interface NextPass {
+interface NextPass {
   /** Undefined when there is none this week, or no orbit data */
   pass?: Pass;
   known: boolean;
@@ -78,6 +78,7 @@ export function useNextPass(initial?: PassBook): NextPass {
 const format = (at: number, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en-GB", {
     timeZone: home.timeZone,
+    hourCycle: "h23",
     ...options,
   }).format(at);
 

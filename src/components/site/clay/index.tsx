@@ -13,21 +13,31 @@ export function ClayModel({ name }: { name: ModelName }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    setReady(false);
     const { connection } = navigator as Navigator & {
       connection?: { saveData?: boolean };
     };
-    if (connection?.saveData) return;
+    if (
+      connection?.saveData ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
     let gone = false;
     let stop: (() => void) | undefined;
+    const cancelIdle =
+      window.cancelIdleCallback ?? ((id: number) => clearTimeout(id));
     // Safari has no idle callback
-    const idle = window.requestIdleCallback ?? ((run) => setTimeout(run, 200));
-    const start = () =>
+    const idleId = (
+      window.requestIdleCallback ?? ((run) => window.setTimeout(run, 200))
+    )(() => {
+      if (gone) return;
       (name === "rocket"
         ? import("./launch").then(({ mountLaunch }) => mountLaunch)
         : import("./stage").then(
             ({ mountClay }) =>
-              (host: HTMLElement) =>
-                mountClay(host, name)
+              (hostEl: HTMLElement) =>
+                mountClay(hostEl, name)
           )
       )
         .then((mount) => {
@@ -36,9 +46,10 @@ export function ClayModel({ name }: { name: ModelName }) {
           setReady(true);
         })
         .catch(() => {}); // no WebGL: the header does without
-    idle(() => !gone && start());
+    });
     return () => {
       gone = true;
+      cancelIdle(idleId);
       stop?.();
     };
   }, [name]);

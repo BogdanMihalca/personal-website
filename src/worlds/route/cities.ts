@@ -40,7 +40,7 @@ interface Landmark {
   room: number;
 }
 
-export interface MiniCity {
+interface MiniCity {
   landmarks: Landmark[];
   /** Everything between them, as one piece */
   streets: (room: (x: number, z: number) => boolean) => BufferGeometry;

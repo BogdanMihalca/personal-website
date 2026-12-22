@@ -306,7 +306,7 @@ export const products: WorkItem[] = [
       },
       {
         title: "Fine-tuning BERT",
-        text: "bert-base-multilingual-cased, fine-tuned for five epochs on texts of up to 128 tokens, on the Mac's GPU through Metal. It returns a probability for each of the five labels, and went to Hugging Face as a quantized ONNX model.",
+        text: "bert-base-multilingual-cased, fine-tuned for five epochs on texts of up to 128 tokens, on the Mac's GPU through Metal. It returns a probability for each of the five labels, and went to Hugging Face as a quantised ONNX model.",
       },
       {
         title: "Five models, side by side",
@@ -326,7 +326,7 @@ export const products: WorkItem[] = [
         },
         {
           name: "In the browser",
-          text: "Transformers.js runs in a dedicated Web Worker, behind one shared pipeline and a React hook. The quantized model is downloaded and cached once, the softmax over its logits gives the five probabilities, and Recharts and shadcn/ui draw them. The page never waits on the model.",
+          text: "Transformers.js runs in a dedicated Web Worker, behind one shared pipeline and a React hook. The quantised model is downloaded and cached once, the softmax over its logits gives the five probabilities, and Recharts and shadcn/ui draw them. The page never waits on the model.",
         },
         {
           name: "Only for web addresses",

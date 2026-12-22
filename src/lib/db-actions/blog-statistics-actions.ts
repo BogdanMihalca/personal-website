@@ -2,6 +2,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { PostStatus } from "@prisma/client";
+import { publishedPostWhere } from "@/lib/data/notes";
 
 export async function getBlogSummaryStats() {
   const [
@@ -16,7 +17,7 @@ export async function getBlogSummaryStats() {
   ] = await Promise.all([
     prisma.post.count(),
     prisma.post.count({
-      where: { status: PostStatus.PUBLISHED },
+      where: publishedPostWhere,
     }),
     prisma.post.count({
       where: { status: PostStatus.SCHEDULED },
@@ -83,9 +84,7 @@ export async function getAuthorStats(authorId: string) {
 
 export async function getMostViewedPosts(limit = 5) {
   return prisma.post.findMany({
-    where: {
-      status: PostStatus.PUBLISHED,
-    },
+    where: publishedPostWhere,
     select: {
       id: true,
       title: true,
@@ -107,9 +106,7 @@ export async function getMostViewedPosts(limit = 5) {
 
 export async function getMostLikedPosts(limit = 5) {
   return prisma.post.findMany({
-    where: {
-      status: PostStatus.PUBLISHED,
-    },
+    where: publishedPostWhere,
     select: {
       id: true,
       title: true,
@@ -131,9 +128,7 @@ export async function getMostLikedPosts(limit = 5) {
 
 export async function getMostCommentedPosts(limit = 5) {
   return prisma.post.findMany({
-    where: {
-      status: PostStatus.PUBLISHED,
-    },
+    where: publishedPostWhere,
     select: {
       id: true,
       title: true,

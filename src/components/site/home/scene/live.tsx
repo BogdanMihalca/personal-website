@@ -10,6 +10,7 @@ import {
 } from "react";
 import { openCity } from "@/content/journey";
 import { watchIss } from "@/lib/iss-live";
+import { hourIn } from "@/lib/time";
 import { home } from "@/site.config";
 import {
   leaveWorld,
@@ -17,16 +18,11 @@ import {
   worldCity,
   worldHref,
 } from "@/worlds/core/address";
-import {
-  countFound,
-  find,
-  foundOnServer,
-  foundSoFar,
-  onFind,
-} from "@/worlds/core/finds";
+import { find, foundSoFar } from "@/worlds/core/finds";
 import { findCity, loadScene } from "@/worlds/core/registry";
 import { takeOver } from "@/worlds/core/take-over";
 import {
+  glassFor,
   lightFor,
   still,
   type Daytime,
@@ -69,17 +65,7 @@ interface Place {
 }
 
 /** The hour of the day in a city, with minutes as a fraction */
-export function hourNow(timeZone = home.timeZone) {
-  const [hour, minute] = new Intl.DateTimeFormat("en-GB", {
-    timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-  })
-    .format(new Date())
-    .split(":")
-    .map(Number);
-  return hour + minute / 60;
-}
+const hourNow = (timeZone = home.timeZone) => hourIn(timeZone);
 
 /**
  * The light for a choice. Live follows the real sun over the city, and a
@@ -244,7 +230,6 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
   const [activeLandmark, setActiveLandmark] = useState<string | null>(null);
   const [weather, setWeather] = useState<LiveWeather | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
-  const found = useSyncExternalStore(onFind, foundSoFar, foundOnServer);
 
   useEffect(() => {
     const frame = root.current!;
@@ -349,18 +334,20 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         if (anchors.station) {
           // Above the station, or below it when it flies close to the top
           const above = phone ? -50 : -66;
-          const fits = anchors.station.y + above > 4;
-          place(
+          const fits = anchors.station.y + above > 8;
+          placeInsideOrAvoidHud(
             stationLabel.current,
             anchors.station,
-            fits ? above : -above - 14
+            frame,
+            fits ? above : -above - 14,
+            away.share > 0
           );
         } else if (stationLabel.current) hide(stationLabel.current);
         if (floatLabel.current) {
           const { float } = anchors;
           if (float) {
             floatLabel.current.textContent = float.text;
-            place(floatLabel.current, float, -44);
+            placeInsideOrAvoidHud(floatLabel.current, float, frame, -44, false);
           } else hide(floatLabel.current);
         }
         anchors.targets.forEach((item, index) => {
@@ -433,6 +420,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
               : box
           );
           away.release = takeOver(frame);
+          frame.dataset.glass = glassFor(scene.night());
           scene.expand(0.0001);
           fit();
         }
@@ -566,7 +554,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
             };
             update();
             trackTimer = setInterval(() => {
-              if (visible && !document.hidden) update();
+              if ((visible || away.release) && !document.hidden) update();
             }, 1000);
           })
           .catch(() => {}); // no data: the station rests where the poster has it
@@ -779,7 +767,17 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
           scene.hear(listener && listener.play);
           noted = listener && listener.note;
         },
-        follow: (listener) => (follower.current = listener),
+        follow: (listener) => {
+          follower.current = listener;
+          if (listener) {
+            listener({
+              pins: anchors.pins,
+              zoom: anchors.zoom,
+              night: scene.night(),
+              riding: scene.riding(),
+            });
+          }
+        },
       });
       void askWeather();
       if (arriving) {
@@ -851,10 +849,9 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
       }
     }
 
-    start().catch((error) => {
+    start().catch(() => {
       if (signal.aborted) return;
       // No WebGL, for example. The poster stays.
-      console.info("The 3D scene is off:", error);
     });
     return () => {
       stop.abort();
@@ -999,33 +996,25 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
                 setChoice(name);
                 relight.current(name);
               }}
-              className="relative min-h-6 cursor-pointer rounded-full px-2.5 text-muted uppercase after:absolute after:inset-x-0 after:-inset-y-2.5 aria-pressed:bg-ink aria-pressed:text-page"
+              className="relative min-h-8 min-w-[44px] cursor-pointer rounded-full px-3 text-muted uppercase after:absolute after:inset-x-0 after:-inset-y-2 max-md:min-h-11 aria-pressed:bg-ink aria-pressed:text-page"
             >
               {name}
             </button>
           ))}
         </div>
         {city && (
-          <>
-            <p className="label ml-auto rounded-full bg-page px-2 text-[10px] text-muted max-md:sr-only">
-              Secrets:{" "}
-              <span className="tabular-nums">
-                {countFound(found, city)}/{city.easterEggs.length}
-              </span>
-            </p>
-            <a
-              href={worldHref(city.id)}
-              aria-label="Explore world"
-              onPointerEnter={loadHud}
-              onFocus={loadHud}
-              className="explore pointer-events-auto"
-            >
-              Explore<span className="max-md:hidden">&nbsp;world</span>
-              <svg viewBox="0 0 12 12" aria-hidden>
-                <path d="M3 9l6-6M4 3h5v5" />
-              </svg>
-            </a>
-          </>
+          <a
+            href={worldHref(city.id)}
+            aria-label="Explore world"
+            onPointerEnter={loadHud}
+            onFocus={loadHud}
+            className="explore pointer-events-auto ml-auto"
+          >
+            Explore<span className="max-md:hidden">&nbsp;world</span>
+            <svg viewBox="0 0 12 12" aria-hidden>
+              <path d="M3 9l6-6M4 3h5v5" />
+            </svg>
+          </a>
         )}
       </div>
       {full && city && controls && Hud && (
@@ -1051,6 +1040,51 @@ function place(
   if (!label) return;
   label.style.transform = `translate(calc(${x.toFixed(1)}px - 50%), ${(y + dy).toFixed(1)}px)`;
   label.style.opacity = onScreen ? "1" : "0";
+}
+
+/** Clamps floating ISS/plane pills inside the frame and avoids HUD cards when fullscreen. */
+function placeInsideOrAvoidHud(
+  label: HTMLElement | null,
+  anchor: Anchor,
+  frame: HTMLElement,
+  dy: number,
+  avoidHud: boolean
+) {
+  if (!label) return;
+  const w = label.offsetWidth || 72;
+  const h = label.offsetHeight || 22;
+  const half = Math.min(w / 2 + 12, frame.clientWidth / 2);
+  const clampedX = Math.min(
+    Math.max(anchor.x, half),
+    Math.max(half, frame.clientWidth - half)
+  );
+  const clampedY = Math.min(
+    Math.max(anchor.y + dy, 12),
+    Math.max(12, frame.clientHeight - h - 56)
+  );
+  let visible = anchor.onScreen;
+  if (visible && avoidHud) {
+    const rect = {
+      left: clampedX - w / 2,
+      right: clampedX + w / 2,
+      top: clampedY,
+      bottom: clampedY + h,
+    };
+    const hudEls = frame.querySelectorAll<HTMLElement>(".hud-place, .hud-side");
+    for (const el of hudEls) {
+      const box = el.getBoundingClientRect();
+      if (
+        rect.right > box.left - 8 &&
+        rect.left < box.right + 8 &&
+        rect.bottom > box.top - 8 &&
+        rect.top < box.bottom + 8
+      ) {
+        visible = false;
+        break;
+      }
+    }
+  }
+  place(label, { ...anchor, x: clampedX, y: clampedY, onScreen: visible }, 0);
 }
 
 /** The same, above the point and never cut off at the sides or bottom controls. */

@@ -48,8 +48,9 @@ export async function canManageTaxonomy(): Promise<boolean> {
 /** Checks the automation API key sent as "Authorization: Bearer <key>". */
 export async function isAuthorized(request: Request): Promise<boolean> {
   const expected = process.env.AUTOMATION_API_KEY;
-  const [type, key] = (request.headers.get("Authorization") ?? "").split(" ");
-  if (!expected || type !== "Bearer" || !key) return false;
+  const match = /^Bearer (\S+)$/.exec(request.headers.get("Authorization") ?? "");
+  const key = match?.[1];
+  if (!expected || !key) return false;
 
   const digest = (value: string) => createHash("sha256").update(value).digest();
   return timingSafeEqual(digest(key), digest(expected));

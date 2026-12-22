@@ -517,7 +517,7 @@ export function InteractivePortrait({
           onClick={handleToggleClick}
         >
           {mode === "clay" ? <ApertureIcon /> : <ClaySparkIcon />}
-          <span>{mode === "clay" ? "IRL" : "CLAY"}</span>
+          <span>{mode === "clay" ? "Real photo" : "3D clay"}</span>
         </button>
       </div>
 

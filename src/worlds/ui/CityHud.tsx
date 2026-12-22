@@ -16,7 +16,7 @@ import type {
   WorldControls,
   WorldFrame,
 } from "@/components/site/home/scene/live";
-import { hourNow } from "@/components/site/home/scene/live";
+import { formatCoords, hourIn } from "@/lib/time";
 import { enterWorld, leaveWorld } from "../core/address";
 import {
   createAudio,
@@ -75,10 +75,8 @@ const DAY = 12;
 /** Secrets one needs before the drawing of the city gets its button */
 const DRAFTSMAN = 5;
 
-const axis = (value: number, positive: string, negative: string) =>
-  `${Math.abs(value).toFixed(2)}°${value >= 0 ? positive : negative}`;
 const placeOf = ({ coordinates: { lat, lng } }: CityConfig) =>
-  `${axis(lat, "N", "S")} ${axis(lng, "E", "W")}`;
+  formatCoords(lat, lng, 2);
 
 function clock(hour: number) {
   const minutes = Math.round(hour * 60) % 1440;
@@ -210,6 +208,40 @@ function Panel(props: PanelProps) {
       if (root.current && root.current.dataset.near !== near) {
         root.current.dataset.near = near;
       }
+      // Screen-space decluttering: hide overlapping unselected pins in dense views & cap near-zoom photo expansions
+      const kept: { x: number; y: number }[] = [];
+      let expandedPhotos = 0;
+      const MIN_GAP = filter === "all" ? 34 : 26;
+      places.forEach(({ x, y, onScreen }, i) => {
+        const pin = city.pins[i];
+        if (!pin) return;
+        const button = pins.current.get(pin.id);
+        if (!button) return;
+        if (!onScreen) {
+          delete button.dataset.expanded;
+          return;
+        }
+        const isChosen = chosen === pin.id;
+        if (isChosen) {
+          button.style.visibility = "visible";
+          button.dataset.expanded = "";
+          kept.push({ x, y });
+          return;
+        }
+        const crowded = kept.some((p) => Math.hypot(p.x - x, p.y - y) < MIN_GAP);
+        if (crowded) {
+          button.style.visibility = "hidden";
+          delete button.dataset.expanded;
+          return;
+        }
+        kept.push({ x, y });
+        if (zoom > NEAR && pin.thumbnailUrl && expandedPhotos < 3) {
+          expandedPhotos += 1;
+          button.dataset.expanded = "";
+        } else {
+          delete button.dataset.expanded;
+        }
+      });
       const glass = blueprint ? "dark" : glassFor(night);
       if (world && world.dataset.glass !== glass) world.dataset.glass = glass;
       glow.current?.(blueprint ? 0 : night);
@@ -218,7 +250,7 @@ function Panel(props: PanelProps) {
       follow(null);
       delete world?.dataset.glass;
     };
-  }, [follow, city, blueprint]);
+  }, [follow, city, blueprint, filter, chosen]);
 
   // The day in fast motion: the light on every frame, the clock now and then
   const from = useRef(0);
@@ -295,7 +327,7 @@ function Panel(props: PanelProps) {
       else if (findsOpen) setFindsOpen(false);
       else if (round) setRound(null);
       else if (skyOpen) setSkyOpen(false);
-      else return;
+      else leaveWorld();
       event.preventDefault();
       event.stopPropagation();
     };
@@ -312,6 +344,17 @@ function Panel(props: PanelProps) {
     riding,
     controls,
   ]);
+
+  useEffect(() => {
+    if (!skyOpen) return;
+    const onDown = (event: PointerEvent) => {
+      if (!(event.target as Element)?.closest?.(".hud-side")) {
+        setSkyOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [skyOpen]);
 
   useEffect(() => {
     if (!notice) return;
@@ -423,6 +466,7 @@ function Panel(props: PanelProps) {
             type="button"
             className="hud-chip hud-icon"
             aria-label={`Take a postcard of ${city.name}`}
+            title="Take a postcard"
             onClick={takePostcard}
           >
             <Icon name="camera" />
@@ -449,14 +493,19 @@ function Panel(props: PanelProps) {
             type="button"
             className="hud-chip hud-view"
             aria-expanded={skyOpen}
+            title="Pins, time & weather"
             onClick={() => setSkyOpen(!skyOpen)}
           >
             View
+            {(filter !== "all" || hour !== null || sky !== "live") && (
+              <i className="ml-1 inline-block size-1.5 rounded-full bg-accent" aria-hidden />
+            )}
           </button>
           <button
             type="button"
             className="hud-chip"
             aria-label="Close the city"
+            title="Close city (Esc)"
             onClick={leaveWorld}
           >
             <span className="max-md:hidden">Close</span>
@@ -478,11 +527,11 @@ function Panel(props: PanelProps) {
           />
           <SkyControls
             hour={hour}
-            now={hour ?? hourNow(city.timezone)}
+            now={hour ?? hourIn(city.timezone)}
             sky={sky}
             playing={playing}
             onPlay={() => {
-              from.current = hour ?? hourNow(city.timezone);
+              from.current = hour ?? hourIn(city.timezone);
               setPlaying(!playing);
             }}
             onHour={time}
@@ -611,18 +660,20 @@ function PlaceCard({ city, now, hour, sky, weather }: PlaceCardProps) {
         <p className="mt-1.5 text-[14px] leading-snug">
           {skyNames[sky]}, chosen by you
         </p>
+      ) : weather ? (
+        <p className="mt-1.5 flex items-center gap-1.5 text-[14px] leading-snug tabular-nums">
+          <WeatherIcon condition={weather.condition} isDay={weather.isDay} />
+          {Math.round(weather.temperatureC)}°C ·{" "}
+          {conditionNames[weather.condition]}
+          <span className="max-md:hidden">
+            · {Math.round(weather.windSpeedKmh)} km/h{" "}
+            {compass(weather.windDirectionDeg)}
+          </span>
+        </p>
       ) : (
-        weather && (
-          <p className="mt-1.5 flex items-center gap-1.5 text-[14px] leading-snug tabular-nums">
-            <WeatherIcon condition={weather.condition} isDay={weather.isDay} />
-            {Math.round(weather.temperatureC)}°C ·{" "}
-            {conditionNames[weather.condition]}
-            <span className="max-md:hidden">
-              · {Math.round(weather.windSpeedKmh)} km/h{" "}
-              {compass(weather.windDirectionDeg)}
-            </span>
-          </p>
-        )
+        <p className="mt-1.5 text-[14px] leading-snug text-muted">
+          Weather unavailable · sky simulated
+        </p>
       )}
       <p className="hud-tagline mt-2 max-w-[34ch] text-[15px] leading-snug text-body max-md:hidden">
         {city.tagline}
@@ -784,6 +835,7 @@ function SoundButton({
       className="hud-chip hud-icon"
       aria-pressed={on}
       aria-label="Sound of the city"
+      title={on ? "Mute city sound" : "Turn on city sound"}
       onClick={() => setSound(!on)}
     >
       {on ? (
@@ -820,6 +872,7 @@ function Toast({ notice, onClose }: { notice: Notice; onClose: () => void }) {
         type="button"
         className="pill-part"
         aria-label="Dismiss"
+        title="Dismiss"
         onClick={onClose}
       >
         <Icon name="close" />

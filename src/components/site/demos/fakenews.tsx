@@ -27,8 +27,7 @@ const MODELS = [
 export type FakeNewsView = "detector" | "models";
 export type TrainingData = "fakerom" | "improved";
 
-const clay = (color: string, share: number) =>
-  `color-mix(in oklab, var(${color}) ${share}%, var(--surface))`;
+import { clay } from "./clay";
 
 const percent = (value: number) => `${value.toFixed(2)}%`;
 
@@ -125,7 +124,38 @@ export function FakeNewsDemo({
       className="demo-frame bg-surface"
     >
       <div className="p-5" style={{ background: clay("--roof", 9) }}>
-        <div role="tablist" aria-label="View" className="mb-4 flex gap-2">
+        <div
+          role="tablist"
+          aria-label="View"
+          className="mb-4 flex gap-2"
+          onKeyDown={
+            onView &&
+            ((event) => {
+              const order = ["detector", "models"] as const;
+              const i = order.indexOf(view);
+              if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+                event.preventDefault();
+                const nextIdx = (i + 1) % order.length;
+                onView(order[nextIdx]);
+                event.currentTarget
+                  .querySelectorAll<HTMLButtonElement>('[role="tab"]')
+                  [nextIdx]?.focus();
+              } else if (event.key === "Home") {
+                event.preventDefault();
+                onView(order[0]);
+                event.currentTarget
+                  .querySelectorAll<HTMLButtonElement>('[role="tab"]')[0]
+                  ?.focus();
+              } else if (event.key === "End") {
+                event.preventDefault();
+                onView(order[1]);
+                event.currentTarget
+                  .querySelectorAll<HTMLButtonElement>('[role="tab"]')[1]
+                  ?.focus();
+              }
+            })
+          }
+        >
           {(
             [
               ["detector", "Detector"],
@@ -137,6 +167,7 @@ export function FakeNewsDemo({
               type="button"
               role="tab"
               aria-selected={view === id}
+              tabIndex={view === id ? 0 : -1}
               className={`chip ${view === id ? "border-ink text-ink" : "text-muted"}`}
               onClick={onView && (() => onView(id))}
             >
@@ -176,7 +207,7 @@ export function FakeNewsDemo({
                       style={{ background: clay("--ink", 10) }}
                     >
                       <span
-                        className="block h-full rounded-full transition-[width] duration-700"
+                        className="block h-full rounded-full transition-[width] duration-700 motion-reduce:transition-none"
                         style={{
                           width: `${scores[i]}%`,
                           background:
@@ -202,6 +233,38 @@ export function FakeNewsDemo({
                 role="radiogroup"
                 aria-label="Trained on"
                 className="flex gap-1.5"
+                onKeyDown={
+                  onData &&
+                  ((event) => {
+                    const order = ["fakerom", "improved"] as const;
+                    const i = order.indexOf(data);
+                    if (
+                      event.key === "ArrowRight" ||
+                      event.key === "ArrowLeft" ||
+                      event.key === "ArrowDown" ||
+                      event.key === "ArrowUp"
+                    ) {
+                      event.preventDefault();
+                      const nextIdx = (i + 1) % order.length;
+                      onData(order[nextIdx]);
+                      event.currentTarget
+                        .querySelectorAll<HTMLButtonElement>('[role="radio"]')
+                        [nextIdx]?.focus();
+                    } else if (event.key === "Home") {
+                      event.preventDefault();
+                      onData(order[0]);
+                      event.currentTarget
+                        .querySelectorAll<HTMLButtonElement>('[role="radio"]')[0]
+                        ?.focus();
+                    } else if (event.key === "End") {
+                      event.preventDefault();
+                      onData(order[1]);
+                      event.currentTarget
+                        .querySelectorAll<HTMLButtonElement>('[role="radio"]')[1]
+                        ?.focus();
+                    }
+                  })
+                }
               >
                 {(
                   [
@@ -214,6 +277,7 @@ export function FakeNewsDemo({
                     type="button"
                     role="radio"
                     aria-checked={data === id}
+                    tabIndex={data === id ? 0 : -1}
                     className={`chip ${data === id ? "border-ink text-ink" : "text-muted"}`}
                     onClick={onData && (() => onData(id))}
                   >
@@ -234,7 +298,7 @@ export function FakeNewsDemo({
                     style={{ background: clay("--ink", 10) }}
                   >
                     <span
-                      className="block h-full rounded-full transition-[width] duration-700"
+                      className="block h-full rounded-full transition-[width] duration-700 motion-reduce:transition-none"
                       style={{
                         width: `${model[data]}%`,
                         background:

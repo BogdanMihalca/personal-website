@@ -91,6 +91,8 @@ export function LiveWealthDash() {
           setGoalBoosts({ emergency: 0, trip: 0 });
           setDraft("");
           setCalmMode(false);
+          setCurrency("EUR");
+          setTab("overview");
         }}
       />
     </div>
@@ -212,6 +214,10 @@ export function LiveMap() {
           drawing={drawing}
           live={live}
           onToggle={() => setOptimised(!optimised)}
+          onReset={() => {
+            setBins(firstBins);
+            setOptimised(false);
+          }}
           onPick={(corner) =>
             setBins((now) =>
               now.includes(corner)
@@ -268,7 +274,12 @@ export function LivePlatform() {
 
   return (
     <div ref={root}>
-      <PlatformDemo attempts={attempts} live={live} onInject={inject} />
+      <PlatformDemo
+        attempts={attempts}
+        live={live}
+        onInject={inject}
+        onReset={() => setAttempts(0)}
+      />
     </div>
   );
 }

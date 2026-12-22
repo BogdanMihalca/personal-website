@@ -70,6 +70,7 @@ function loadTurnstile(onReady: () => void, onBlocked: () => void) {
   const timeout = setTimeout(() => {
     if (settled) return;
     settled = true;
+    if (script) script.dataset.failed = "1";
     cleanup();
     onBlocked();
   }, PATIENCE);
@@ -90,6 +91,7 @@ const PATIENCE = 8000;
 export type FormStatus =
   | "idle"
   | "invalid"
+  | "verify"
   | "sending"
   | "sent"
   | "failed"
@@ -99,6 +101,7 @@ export type FormStatus =
 
 const messages: Partial<Record<FormStatus, string>> = {
   sent: "Sent. I'll get back to you soon.",
+  verify: "Please complete the quick check above, then try again.",
   failed: "That didn't go through, but your text is still here. Try again, or",
   limited: "That's a lot of messages. Give it ten minutes, or",
 };
@@ -292,6 +295,9 @@ export function MessageForm({
       setOwnStatus("idle");
       return;
     }
+    if (SITE_KEY && !token.current) {
+      return setStatus("verify");
+    }
 
     try {
       const response = await fetch("/api/contact", {
@@ -346,8 +352,12 @@ export function MessageForm({
     onInput: ({ currentTarget }: FormEvent<Field>) => {
       const problem = problemWith(currentTarget);
       currentTarget.setCustomValidity(currentTarget.value ? problem : "");
-      if (errors[name] && !problem)
-        setErrors((all) => ({ ...all, [name]: undefined }));
+      if (errors[name]) {
+        setErrors((all) => ({
+          ...all,
+          [name]: currentTarget.value ? problem || undefined : undefined,
+        }));
+      }
       if (status !== "idle" && status !== "sending") setStatus("idle");
     },
     // An empty field one only passed through is no mistake yet

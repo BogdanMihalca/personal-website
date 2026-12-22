@@ -13,7 +13,7 @@ import { JsonLd, pageMetadata, personLd, personRef } from "@/lib/seo";
 import { home, person, siteUrl } from "@/site.config";
 
 const title = `${person.name} · Full-stack Product Engineer in ${home.city}`;
-const description = `${person.name} is a full-stack product engineer in ${home.city}. Production fintech for clients, plus his own apps: WealthDash and PlanFlip.`;
+const description = `${person.name} is a full-stack product engineer in ${home.city}. Production fintech for clients, plus his own apps: WealthDash, PlanFlip and Fake News Detector.`;
 
 /** The home page shows the two live apps and one case study; /work has them all */
 const HOME_PRODUCTS = 2;

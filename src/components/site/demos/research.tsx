@@ -7,8 +7,7 @@ const CHECKS = [
   "Fits a phone",
 ];
 
-const clay = (color: string, share: number) =>
-  `color-mix(in oklab, var(${color}) ${share}%, var(--surface))`;
+import { clay } from "./clay";
 
 interface ResearchDemoProps {
   /** How far the entry has travelled: 0 is a draft, 4 is live */
@@ -55,7 +54,7 @@ export function ResearchDemo({
             return (
               <li
                 key={name}
-                className="flex items-center gap-3 rounded-lg border px-3 py-2 transition-colors duration-300"
+                className="flex items-center gap-3 rounded-lg border px-3 py-2 transition-colors duration-300 motion-reduce:transition-none"
                 style={{
                   borderColor: done ? "var(--accent)" : "var(--line)",
                   background: done ? "var(--accent-soft)" : "var(--surface)",

@@ -1,8 +1,15 @@
 import "server-only";
 
-import { refreshNote, refreshNotes } from "@/lib/data/notes";
+import { createHmac } from "node:crypto";
+import { publishedPostWhere, refreshNote, refreshNotes } from "@/lib/data/notes";
 import { prisma } from "@/lib/prisma";
 import { PostStatus } from "@prisma/client";
+
+function hashViewerIp(ip: string): string {
+    const day = new Date().toISOString().slice(0, 10);
+    const secret = process.env.AUTH_SECRET || "local-view-salt";
+    return createHmac("sha256", secret).update(`${day}:${ip}`).digest("hex").slice(0, 32);
+}
 
 
 
@@ -36,10 +43,12 @@ async function getDashboardPosts({
             : {}),
     };
 
+    const safeTake = Math.min(100, Math.max(1, Math.trunc(take) || 10));
+    const safeSkip = Math.max(0, Math.trunc(skip) || 0);
     const posts = await prisma.post.findMany({
         where,
-        skip,
-        take,
+        skip: safeSkip,
+        take: safeTake,
         orderBy: {
             updatedAt: "desc",
         },
@@ -134,16 +143,16 @@ async function deletePost(postId: number) {
 async function createPostView(postId: number, { ip, userAgent, referrer }: { ip: string, userAgent: string, referrer?: string }) {
     try {
         const post = await prisma.post.findUnique({
-            where: { id: postId, published: true },
+            where: { id: postId, ...publishedPostWhere },
         });
         if (!post) {
             throw new Error("Post not found");
         }
+        const hashedIp = hashViewerIp(ip);
         const existingView = await prisma.postView.findFirst({
             where: {
                 postId,
-                ipAddress: ip,
-                userAgent,
+                ipAddress: hashedIp,
             },
         });
         if (existingView) {
@@ -152,9 +161,9 @@ async function createPostView(postId: number, { ip, userAgent, referrer }: { ip:
         const newView = await prisma.postView.create({
             data: {
                 postId,
-                ipAddress: ip,
-                userAgent,
-                referrer,
+                ipAddress: hashedIp,
+                userAgent: userAgent.slice(0, 256),
+                referrer: referrer?.slice(0, 500),
             },
         });
 
@@ -168,7 +177,7 @@ async function createPostView(postId: number, { ip, userAgent, referrer }: { ip:
 async function togglePostLike(postId: number, userId: string) {
     try {
         const post = await prisma.post.findUnique({
-            where: { id: postId, published: true },
+            where: { id: postId, ...publishedPostWhere },
         });
 
         if (!post) {
@@ -215,7 +224,7 @@ async function togglePostLike(postId: number, userId: string) {
 async function incrementShareCount(postId: number) {
     try {
         const post = await prisma.post.findUnique({
-            where: { id: postId, published: true },
+            where: { id: postId, ...publishedPostWhere },
         });
 
         if (!post) {

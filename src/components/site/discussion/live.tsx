@@ -86,7 +86,7 @@ export function LiveDiscussion({ postId, path, initial }: LiveDiscussionProps) {
     comment: NoteComment & { replies?: NoteComment[] }
   ) => {
     const { id, replies } = comment;
-    const own = reader?.id === comment.authorId;
+    const own = comment.isOwn;
     const liked = !!reader?.likes.comments.includes(id);
     const action =
       "inline-flex min-h-[24px] cursor-pointer items-center gap-1.5 underline-offset-4 hover:underline disabled:opacity-60";
@@ -231,7 +231,11 @@ export function LiveDiscussion({ postId, path, initial }: LiveDiscussionProps) {
               type="button"
               className="cursor-pointer underline underline-offset-4"
               disabled={busy}
-              onClick={() => change(signOutHere)}
+              onClick={async () => {
+                if (await change(signOutHere)) {
+                  window.dispatchEvent(new Event("station:auth-change"));
+                }
+              }}
             >
               Sign out
             </button>

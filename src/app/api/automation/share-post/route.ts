@@ -8,6 +8,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    if (!(request.headers.get("content-type") ?? "").includes("application/json")) {
+      return NextResponse.json(
+        { error: "Expected application/json" },
+        { status: 415 }
+      );
+    }
+
     const body = await request.json();
 
     // Extract post data
@@ -34,9 +41,10 @@ export async function POST(request: NextRequest) {
     // Call n8n webhook - replace with your actual webhook URL
     const webhookUrl = process.env.SHARE_HOOK_URL;
 
-    if (!webhookUrl) {
+    const apiKey = process.env.AUTOMATION_API_KEY;
+    if (!webhookUrl || !apiKey) {
       return NextResponse.json(
-        { error: "Webhook URL not configured" },
+        { error: "Webhook not configured" },
         { status: 500 }
       );
     }
@@ -45,9 +53,10 @@ export async function POST(request: NextRequest) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: "Bearer " + process.env.AUTOMATION_API_KEY,
+        Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify(webhookData),
+      signal: AbortSignal.timeout(15_000),
     });
 
     if (!response.ok) {

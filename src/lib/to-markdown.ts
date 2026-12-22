@@ -1,4 +1,5 @@
 import { parseContent, safeHref, type ContentNode } from "./content-renderer";
+import { isPicture } from "./picture";
 
 type Mark = NonNullable<ContentNode["marks"]>[number];
 
@@ -77,8 +78,8 @@ function block(node: ContentNode, shift: number): string {
     case "horizontalRule":
       return "---";
     case "image":
-      return typeof node.attrs?.src === "string"
-        ? `![${String(node.attrs.alt ?? "")}](${node.attrs.src})`
+      return isPicture(node.attrs?.src)
+        ? `![${String(node.attrs?.alt ?? "")}](${String(node.attrs.src).trim()})`
         : "";
     case "paragraph":
       return inline(node.content);

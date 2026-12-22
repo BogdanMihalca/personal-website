@@ -6,7 +6,7 @@ export const pages = {
     label: "Work",
     title: "Work",
     description:
-      "Products I built and run, WealthDash and PlanFlip, and client work described without names.",
+      "Products I built and run, WealthDash, PlanFlip and Fake News Detector, and client work described without names.",
   },
   "/blog": {
     label: "Notes",

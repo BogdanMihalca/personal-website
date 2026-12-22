@@ -5,8 +5,7 @@ const modules = [
   { name: "Partner pages", x: 362, color: "--roof", version: 21 },
 ];
 
-const clay = (color: string, share: number) =>
-  `color-mix(in oklab, var(${color}) ${share}%, var(--surface))`;
+import { clay } from "./clay";
 
 /** A block of clay: its side below, its top above */
 function Slab(props: { x: number; y: number; width: number; color: string }) {
@@ -32,12 +31,14 @@ interface PlatformDemoProps {
   /** "off" keeps screen readers quiet while the demo plays by itself */
   live?: "off" | "polite";
   onInject?: () => void;
+  onReset?: () => void;
 }
 
 export function PlatformDemo({
   attempts = 0,
   live,
   onInject,
+  onReset,
 }: PlatformDemoProps) {
   const { versions, last } = deployState(attempts);
   const shipped = last >= 0 ? modules[last] : null;
@@ -118,13 +119,25 @@ export function PlatformDemo({
             Simulated · {attempts} {attempts === 1 ? "deploy" : "deploys"} · 0
             downtime
           </p>
-          <button
-            type="button"
-            className="chip shrink-0 border-ink"
-            onClick={onInject}
-          >
-            Deploy next module
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            {onReset && attempts > 0 && (
+              <button
+                type="button"
+                className="chip"
+                onClick={onReset}
+                aria-label="Reset deploys"
+              >
+                Reset
+              </button>
+            )}
+            <button
+              type="button"
+              className="chip shrink-0 border-ink"
+              onClick={onInject}
+            >
+              Deploy next module
+            </button>
+          </div>
         </div>
         <div
           role="log"

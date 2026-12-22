@@ -92,11 +92,11 @@ export function PostEditor({ post, categories, tags }: PostEditorProps) {
         ? await updatePost({
             ...fields,
             id: post.id,
-            content: JSON.stringify(content),
+            content,
           })
         : await createPost({
             ...fields,
-            content,
+            content: content ? JSON.parse(content) : null,
             categoryId: fields.categoryId ?? undefined,
           });
       if ("error" in saved) {

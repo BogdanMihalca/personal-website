@@ -99,8 +99,9 @@ export default function CookiePolicy() {
       </p>
       <h2>Local Storage Data</h2>
       <p>
-        In addition to cookies, we store two preferences locally in your
-        browser.
+        In addition to cookies, we store a few functional preferences locally in
+        your browser. None of these are used for advertising or cross-site
+        tracking.
       </p>
       <h3>theme</h3>
       <p className="meta text-muted">Preference</p>
@@ -121,6 +122,25 @@ export default function CookiePolicy() {
       </p>
       <p>
         <strong>Duration:</strong> Persistent (until manually cleared)
+      </p>
+      <h3>sound &amp; world-sound</h3>
+      <p className="meta text-muted">Preference</p>
+      <p>
+        <strong>Purpose:</strong> Remembers if you explicitly toggled interface
+        or 3D world audio on (off by default)
+      </p>
+      <p>
+        <strong>Duration:</strong> Persistent (until manually cleared)
+      </p>
+      <h3>3D world discovery progress &amp; weather cache</h3>
+      <p className="meta text-muted">Functional</p>
+      <p>
+        <strong>Purpose:</strong> Remembers discovered city landmarks in{" "}
+        <code>localStorage</code> and briefly caches live weather in{" "}
+        <code>sessionStorage</code> to avoid repeated API calls
+      </p>
+      <p>
+        <strong>Duration:</strong> Persistent / current tab session
       </p>
       <h2>Legal Basis</h2>
       <h3>Strictly Necessary Cookies</h3>
