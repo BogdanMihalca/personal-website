@@ -81,6 +81,14 @@ export default function CookiePolicy() {
       <p>
         <strong>Provider:</strong> Google
       </p>
+      <h2>Visit Counts Without Cookies</h2>
+      <p>
+        Cloudflare, which delivers this site, also counts page views and
+        measures how fast pages load. Its script, Cloudflare Web Analytics, runs
+        on every visit, whatever you choose above. Cloudflare says it uses no
+        cookies or local storage for this and does not track people across
+        sites.
+      </p>
       <h2>Security &amp; Protection Cookies</h2>
       <p>
         These cookies provide additional security layers and protection against
@@ -177,7 +185,8 @@ export default function CookiePolicy() {
       </p>
       <h3>Cloudflare</h3>
       <p>
-        Content delivery network and security services.
+        Content delivery network, security services and cookie-free visit
+        counts.
         <br />
         <a
           href="https://www.cloudflare.com/privacypolicy/"
