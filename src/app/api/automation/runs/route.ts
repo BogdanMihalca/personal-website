@@ -4,6 +4,7 @@ import { limitCalls, readJson } from "@/lib/automation-guard";
 import {
   addSuggestions,
   answerFromChat,
+  isWeeklyRun,
   reportDraft,
   reportQuestions,
   reportStep,
@@ -20,6 +21,10 @@ const run_id = z.string().regex(/^[a-z0-9]{10,40}$/);
 const link = z.url({ protocol: /^https$/ }).max(1000);
 // A category slug. A strange one is no reason to lose a finished article
 const shelf = z.string().max(120).optional().catch(undefined);
+
+// Extras for search engines: a bad one is dropped, the article is kept
+const searchText = (max: number) =>
+  z.string().trim().max(max).optional().catch(undefined);
 
 const messageSchema = z.discriminatedUnion("event", [
   z.object({ event: z.literal("step"), run_id, step: text(80) }),
@@ -46,6 +51,8 @@ const messageSchema = z.discriminatedUnion("event", [
       body_md: text(60_000),
       extra_title: z.string().max(200).nullish(),
       extra_md: z.string().max(20_000).nullish(),
+      search_title: searchText(120),
+      search_desc: searchText(300),
       tags: z
         .array(text(30))
         .catch([])
@@ -126,6 +133,7 @@ export async function POST(request: Request) {
               ok: true,
               title: post.title,
               link: `${siteUrl}/blog/dashboard/edit/${id}`,
+              weekly: await isWeeklyRun(message.run_id),
             })
           : answer({ error: "This run has already ended" }, 409);
       }
@@ -137,7 +145,11 @@ export async function POST(request: Request) {
               ? await reportQuestions(message.run_id, message.questions)
               : await reportStopped(message.run_id, message.reason);
         return known
-          ? answer({ ok: true, link: `${siteUrl}/blog/dashboard?tab=ideas` })
+          ? answer({
+              ok: true,
+              link: `${siteUrl}/blog/dashboard?tab=ideas`,
+              weekly: await isWeeklyRun(message.run_id),
+            })
           : answer({ error: "This run has already ended" }, 409);
       }
     }

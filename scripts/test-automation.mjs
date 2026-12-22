@@ -78,6 +78,8 @@ const draft = {
     extra_md: "| Place | Score |\n| --- | --- |\n| Primate | 9 |\n",
     tags: ["Coffee", "coffee", "New Tag"],
     share_text: "Read this",
+    search_title: "Stripe webhooks marked delivered but lost",
+    search_desc: "x".repeat(301),
   },
   report: { plan: { format: "verdict" }, facts: [] },
 };
@@ -151,13 +153,20 @@ test("runs: a draft is saved once, unpublished, and linked", async () => {
   const { run_id, ideaId } = await newRun();
   const first = await report({ ...draft, run_id });
   assert.equal(first.status, 200, JSON.stringify(first.data));
+  assert.equal(first.data.weekly, false);
   assert.equal((await report({ ...draft, run_id })).status, 409);
 
   const run = await db.blogRun.findUnique({
     where: { id: run_id },
     include: {
       idea: true,
-      post: { include: { category: true, tags: { include: { tag: true } } } },
+      post: {
+        include: {
+          category: true,
+          seo: true,
+          tags: { include: { tag: true } },
+        },
+      },
     },
   });
   assert.equal(run.idea.state, "DRAFT_READY");
@@ -167,6 +176,9 @@ test("runs: a draft is saved once, unpublished, and linked", async () => {
   assert.equal(run.post.published, false);
   assert.equal(run.post.publishedAt, null);
   assert.equal(run.post.category.slug, "software");
+  assert.equal(run.post.seo.metaTitle, draft.post.search_title);
+  // Too long: left out, without losing the article
+  assert.equal(run.post.seo.metaDesc, null);
   assert.equal(run.post.tags.length, 2);
   assert.equal(run.report.plan.format, "verdict");
   const types = run.post.content.content.map(({ type }) => type);
@@ -179,6 +191,12 @@ test("runs: a draft is saved once, unpublished, and linked", async () => {
     "bulletList",
   ]);
   assert.match(JSON.stringify(run.post.content), /Primate/);
+});
+
+test("runs: the reply says when a run was started by Sunday", async () => {
+  const { run_id } = await newRun({}, { trigger: "weekly" });
+  const { data } = await report({ event: "stopped", run_id, reason: "Test" });
+  assert.equal(data.weekly, true);
 });
 
 test("runs: a second draft with the same title gets its own address", async () => {

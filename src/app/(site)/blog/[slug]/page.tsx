@@ -78,8 +78,9 @@ export async function generateMetadata({
     description,
   });
   const share = {
-    title: note.seo?.ogTitle || title,
-    description: note.seo?.ogDesc || description,
+    // A shared link shows the note's own title, not the plain one for search
+    title: note.seo?.ogTitle || note.title,
+    description: note.seo?.ogDesc || note.shortDesc || description,
     ...(ownShareImage(note) && {
       images: [{ url: ownShareImage(note)!, alt: title }],
     }),

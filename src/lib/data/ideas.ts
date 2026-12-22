@@ -301,6 +301,10 @@ const openRun = (id: string) =>
     select: { id: true, ideaId: true },
   });
 
+/** Sunday's own runs also get an email, the ones started by hand don't. */
+export const isWeeklyRun = async (id: string) =>
+  (await prisma.blogRun.count({ where: { id, trigger: "weekly" } })) > 0;
+
 export async function reportStep(runId: string, step: string) {
   const { count } = await prisma.blogRun.updateMany({
     where: { id: runId, endedAt: null },
@@ -414,6 +418,9 @@ export interface Draft {
     body_md: string;
     extra_title?: string;
     extra_md?: string;
+    /** Plain words for a results page; the title itself may be playful */
+    search_title?: string;
+    search_desc?: string;
     tags: string[];
   } & Record<string, unknown>;
   report: Record<string, unknown>;
@@ -443,6 +450,12 @@ export async function reportDraft(
     authorId,
     categoryId: category?.id,
     tags: await tagIds(post.tags),
+    ...((post.search_title || post.search_desc) && {
+      seo: {
+        metaTitle: post.search_title || undefined,
+        metaDesc: post.search_desc || undefined,
+      },
+    }),
   });
   await prisma.$transaction([
     prisma.blogRun.update({
