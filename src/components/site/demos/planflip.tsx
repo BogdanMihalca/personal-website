@@ -677,7 +677,7 @@ export function PlanFlipDemo({
         </div>
       </div>
       <figcaption className="demo-strip">
-        <p className="label text-muted">Simulated · the team, the votes and the Jira sync</p>
+        <p className="meta text-muted">Simulated · the team, the votes and the Jira sync</p>
       </figcaption>
     </figure>
   );

@@ -1,4 +1,5 @@
 import { person } from "@/site.config";
+import { track } from "@/lib/track";
 
 /** Marks the chapter one is in, and how far into it, on the rail */
 function followChapters() {
@@ -152,8 +153,30 @@ function quoteSelection() {
   };
 }
 
+/** Under this it was a scroll to the comments, not a read */
+const READ = 30; // seconds
+
+/** Tells the statistics once that somebody got to the end */
+function noticeEnd() {
+  const body = document.querySelector(".reading-text");
+  if (!body) return () => {};
+  const since = performance.now();
+  const check = () => {
+    if (body.getBoundingClientRect().bottom > innerHeight) return;
+    const seconds = Math.round((performance.now() - since) / 1000);
+    if (seconds < READ) return;
+    removeEventListener("scroll", check);
+    track("article_read", {
+      article: location.pathname.split("/").pop() ?? "",
+      seconds,
+    });
+  };
+  addEventListener("scroll", check, { passive: true });
+  return () => removeEventListener("scroll", check);
+}
+
 /** Everything that helps while reading a note. Returns a function that ends it. */
 export function startReader() {
-  const stops = [followChapters(), quoteSelection()];
+  const stops = [followChapters(), quoteSelection(), noticeEnd()];
   return () => stops.forEach((stop) => stop());
 }

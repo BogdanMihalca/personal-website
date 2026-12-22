@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { StationArt } from "../spot-art";
 import {
   groups,
   nothing,
@@ -31,17 +32,25 @@ export function ConsentCard({ onClose }: { onClose: () => void }) {
   return (
     <section
       aria-label="Cookies"
-      className="fixed right-4 bottom-4 left-4 z-40 rounded-xl border border-line bg-surface p-5 shadow-[0_8px_24px_rgba(13,15,18,0.14)] md:left-auto md:w-[380px]"
+      className="consent-card fixed right-4 bottom-4 left-4 z-40 rounded-2xl border border-line bg-surface p-4 shadow-[0_8px_24px_rgba(13,15,18,0.14)] md:left-auto md:w-[400px] md:p-5"
     >
-      <p className="text-[15px] leading-normal text-body">
-        The site works without optional cookies. Say yes and Google counts your
-        visit.{" "}
+      <div className="flex items-center gap-3">
+        <StationArt name="dish" size={52} />
+        <h2 className="text-[19px] leading-tight font-semibold tracking-[-0.012em]">
+          Can I count your visit?
+        </h2>
+      </div>
+      <p className="mt-2.5 text-[15px] leading-normal text-body">
+        It&apos;s just me here, and it shows me which pages, demos and hidden
+        things are worth making more of. Google Analytics does the counting.
+        &ldquo;Allow all&rdquo; also covers Google&apos;s ad and personalisation
+        cookies. Nothing breaks if you say no.{" "}
         <Link
           href="/legal/cookies"
           prefetch={false}
           className="underline underline-offset-4"
         >
-          What they do
+          The details
         </Link>
       </p>
 
@@ -69,28 +78,29 @@ export function ConsentCard({ onClose }: { onClose: () => void }) {
         </ul>
       )}
 
-      {/* Yes and no look the same on purpose */}
-      <div className="mt-4 flex flex-wrap gap-2">
+      {/* Yes and no look the same and take one click each: that is the law here,
+          and a yes only counts if a no was as easy */}
+      <div className="mt-4 grid grid-cols-2 gap-2">
         <button
           type="button"
-          className="chip border-ink"
+          className="btn w-full justify-center"
           onClick={() => decide(nothing)}
         >
           No thanks
         </button>
         <button
           type="button"
-          className="chip border-ink"
+          className="btn w-full justify-center"
           onClick={() => decide(everything)}
         >
           Allow all
         </button>
         <button
           type="button"
-          className="chip"
+          className="col-span-2 min-h-9 cursor-pointer text-[14px] text-muted underline-offset-4 hover:text-ink hover:underline"
           onClick={() => (details ? decide(choice) : setDetails(true))}
         >
-          {details ? "Save my choice" : "Choose"}
+          {details ? "Save my choice" : "Let me choose"}
         </button>
       </div>
     </section>

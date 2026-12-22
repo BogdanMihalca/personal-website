@@ -10,6 +10,7 @@ import {
 } from "react";
 import { openCity } from "@/content/journey";
 import { watchIss } from "@/lib/iss-live";
+import { hourOf, skyAt } from "@/lib/sun-path";
 import { hourIn } from "@/lib/time";
 import { home } from "@/site.config";
 import {
@@ -24,7 +25,6 @@ import { takeOver } from "@/worlds/core/take-over";
 import {
   glassFor,
   lightFor,
-  still,
   type Daytime,
   type Light,
 } from "@/worlds/core/timeOfDay";
@@ -48,6 +48,7 @@ import {
   type Stage,
 } from "@/worlds/engine/stage";
 import type { CityHudProps } from "@/worlds/ui/CityHud";
+import { onSkyHour, setSkyHour, skyHour, useSkyHour } from "../../sky/hour";
 import { useScreen } from "./use-screen";
 
 const MINUTE = 60_000;
@@ -64,6 +65,12 @@ interface Place {
   timeZone: string;
 }
 
+/** Sunrise and sunset, from the script in the head of the page */
+const sunTimes = () => {
+  const [sunrise, sunset] = window.skySun ?? [7, 19];
+  return { sunrise, sunset };
+};
+
 /** The hour of the day in a city, with minutes as a fraction */
 const hourNow = (timeZone = home.timeZone) => hourIn(timeZone);
 
@@ -71,8 +78,7 @@ const hourNow = (timeZone = home.timeZone) => hourIn(timeZone);
  * The light for a choice. Live follows the real sun over the city, and a
  * number is an hour of today there.
  */
-function lightOf(choice: Choice | number, place: Place): Light {
-  if (typeof choice === "string" && choice !== "live") return still(choice);
+function lightOf(choice: "live" | number, place: Place): Light {
   const altitude = (date: Date) =>
     getPosition(date, place.lat, place.lon).altitude;
   const ahead =
@@ -85,7 +91,7 @@ function lightOf(choice: Choice | number, place: Place): Light {
 /** What the full-screen view can do with the scene */
 export interface WorldControls {
   canvas: HTMLCanvasElement;
-  light(choice: Choice | number): void;
+  light(choice: "live" | number): void;
   /** One step of a sweep through the day: no easing on top of it */
   sweep(hour: number): void;
   /** Tells the city which pins are shown */
@@ -195,7 +201,7 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
   const landmarkButtons = useRef<(HTMLButtonElement | null)[]>([]);
   const selectLandmark = useRef<(name: string | null) => void>(() => {});
   const clickLandmark = useRef<(name: string) => void>(() => {});
-  const relight = useRef<(choice: Choice | number) => void>(() => {});
+  const relight = useRef<(choice: "live" | number) => void>(() => {});
   const setWorld = useRef<(open: boolean, atOnce: boolean) => void>(() => {});
   /** The full screen outlives the scene of one city, so it lives here */
   const world = useRef({
@@ -224,7 +230,8 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
   const [built, setBuilt] = useState(() => wanted ?? pack);
   const [travel, setTravel] = useState<Travel | null>(null);
   const city = openCity(built);
-  const [choice, setChoice] = useState<Choice>("live");
+  // The same hour as the arcs on Contact and About, and the sky in the footer
+  const shownHour = useSkyHour();
   const [live, setLive] = useState(false);
   const [spots, setSpots] = useState<{ name: string; quip?: string }[]>([]);
   const [activeLandmark, setActiveLandmark] = useState<string | null>(null);
@@ -278,7 +285,9 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
           Math.min(devicePixelRatio, phone ? 1.5 : 1.75)
         );
       fit();
-      let light: Choice | number = "live";
+      let light: "live" | number = away.wanted
+        ? "live"
+        : (skyHour() ?? "live");
       scene.setLight(lightOf(light, here), true);
 
       // ---- weather: the real one, until somebody asks for another
@@ -401,9 +410,9 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         if (open === away.wanted) return;
         away.wanted = open;
         show(null);
-        // The full screen has its own controls, and both start from the real sky
-        setChoice("live");
-        relight.current("live");
+        // The full screen has its own controls and starts from the real sky; the
+        // page gets back the hour it was showing
+        relight.current(open ? "live" : (skyHour() ?? "live"));
         weatherChoice = "live";
         applyWeather();
         if (!open) scene.visit(null);
@@ -529,6 +538,10 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
         scene.setLight(lightOf(light, here), reducedMotion);
         redraw();
       };
+      const stopSky = onSkyHour(() => {
+        if (!away.wanted) relight.current(skyHour() ?? "live");
+      });
+      signal.addEventListener("abort", stopSky);
       slowTimer = setInterval(() => {
         if (light === "live") relight.current(light);
         void askWeather();
@@ -991,11 +1004,13 @@ function Scene({ pack, dark, phone, reducedMotion }: SceneProps) {
             <button
               key={name}
               type="button"
-              aria-pressed={name === choice}
-              onClick={() => {
-                setChoice(name);
-                relight.current(name);
-              }}
+              aria-pressed={
+                name ===
+                (shownHour === null ? "live" : skyAt(shownHour, sunTimes()))
+              }
+              onClick={() =>
+                setSkyHour(name === "live" ? null : hourOf(name, sunTimes()))
+              }
               className="relative min-h-8 min-w-[44px] cursor-pointer rounded-full px-3 text-muted uppercase after:absolute after:inset-x-0 after:-inset-y-2 max-md:min-h-11 aria-pressed:bg-ink aria-pressed:text-page"
             >
               {name}

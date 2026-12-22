@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { incrementShareCount } from "@/lib/db-actions/post-actions";
+import { track } from "@/lib/track";
 
 /** The phone's share sheet where there is one, otherwise the link is copied */
 export function ShareLink({
@@ -38,6 +39,11 @@ export function ShareLink({
       }
       return;
     }
+    track("share", {
+      method: typeof navigator.share === "function" ? "share sheet" : "link",
+      content_type: "article",
+      item_id: path.split("/").pop() ?? path,
+    });
     incrementShareCount(postId).catch(() => {});
   }
 

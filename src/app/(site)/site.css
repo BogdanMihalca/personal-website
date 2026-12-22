@@ -702,23 +702,20 @@ main {
   padding: 14px 14px 20px;
 }
 
-/* The topics stay right under the header, frosted from edge to edge */
-.filter-bar {
-  position: sticky;
-  top: 60px;
-  z-index: 20;
+/* Search, length and topics: one block over the list. It scrolls away with the
+   page, so it never lies over a row. */
+.filter-block {
+  --plate: color-mix(in oklab, var(--page), var(--surface) 45%);
+  position: relative;
+  /* The menu with more topics opens over the rows */
+  z-index: 2;
+  display: grid;
+  gap: 14px;
+  border-radius: 16px;
+  padding: 14px;
 
   @variant md {
-    top: 76px;
-  }
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0 calc(50% - 50vw);
-    z-index: -1;
-    background: color-mix(in srgb, var(--page) 86%, transparent);
-    backdrop-filter: blur(10px);
+    padding: 16px 18px;
   }
 }
 
@@ -802,14 +799,15 @@ main {
   padding: 18px;
 
   /* The clock stacks: the time, then its sun arc */
-  .flex {
+  .station-clock {
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
   }
 
-  .flex svg {
-    width: 120px;
+  .sun-arc {
+    width: min(100%, 200px);
+    margin-top: 2px;
   }
 
   .num {
@@ -896,12 +894,10 @@ main {
 
 @keyframes step-in {
   from {
-    opacity: 0.65;
     transform: translateX(-10px);
   }
 
   to {
-    opacity: 1;
     transform: none;
   }
 }
@@ -956,56 +952,28 @@ main {
   }
 }
 
-/* Bogdan's dual-layer 2.5D clay bust + real photo portrait */
+/* The clay bust stands on the page itself, without a frame. The photo brings its
+   own frame along when it opens. Both are as large, so nothing moves. */
 .portrait-frame {
   --night-elev: #0d2031;
   --night-text: #eae7de;
   --live: var(--accent);
-  --bust-shadow: light-dark(rgb(22 35 59 / 0.24), rgb(2 8 15 / 0.72));
+  --mat: 6px;
 
   position: relative;
-  padding: 6px;
-  border: 1px solid
-    light-dark(
-      color-mix(in oklab, var(--ink) 15%, var(--sea) 10%),
-      rgb(234 231 222 / 0.14)
-    );
-  border-radius: 18px;
-  background: light-dark(#faf5e9, var(--night-elev));
-  box-shadow:
-    inset 0 1px light-dark(rgb(255 255 255 / 0.78), rgb(255 255 255 / 0.06)),
-    0 1px 2px rgb(7 21 33 / 0.07),
-    0 16px 34px -18px light-dark(rgb(22 35 59 / 0.24), rgb(0 0 0 / 0.68));
+  padding: calc(var(--mat) + 1px);
   user-select: none;
   -webkit-user-select: none;
 
-  @media (hover: hover) and (pointer: fine) {
-    transition:
-      border-color 260ms var(--ease-out),
-      box-shadow 300ms var(--ease-out);
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    &[data-mode="photo"] {
+      transform: perspective(900px) rotateX(var(--photo-rx, 0deg))
+        rotateY(var(--photo-ry, 0deg));
+      transition: transform 520ms var(--spring);
 
-    &:hover {
-      border-color: light-dark(
-        color-mix(in oklab, var(--ink) 26%, var(--sea) 18%),
-        rgb(234 231 222 / 0.24)
-      );
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      &[data-mode="photo"] {
-        transform: perspective(900px) rotateX(var(--photo-rx, 0deg))
-          rotateY(var(--photo-ry, 0deg));
-        transition:
-          transform 520ms var(--spring),
-          border-color 260ms var(--ease-out),
-          box-shadow 300ms var(--ease-out);
-
-        &[data-photo-tilt="active"] {
-          transition:
-            transform 180ms var(--ease-out),
-            border-color 260ms var(--ease-out),
-            box-shadow 300ms var(--ease-out);
-        }
+      &[data-photo-tilt="active"] {
+        transition-duration: 180ms;
+        transition-timing-function: var(--ease-out);
       }
     }
   }
@@ -1015,55 +983,72 @@ main {
   position: relative;
   aspect-ratio: 4 / 5;
   width: 100%;
-  overflow: hidden;
   border-radius: 12px;
-  background: light-dark(#f4ecdc, #0a1926);
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 14;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px
-      light-dark(rgb(22 35 59 / 0.08), rgb(255 255 255 / 0.08));
-    pointer-events: none;
-  }
 }
 
 .clay-stage {
   position: absolute;
   inset: 0;
-  background: light-dark(
-    radial-gradient(
-      circle at 50% 42%,
-      rgb(217 164 65 / 0.24) 0%,
-      rgb(243 233 212 / 0.78) 54%,
-      #f2e8d5 100%
-    ),
-    linear-gradient(180deg, #10263a 0%, #091724 100%)
-  );
+  transition: opacity 200ms linear;
+
+  /* Gone once the photo covers it, so no shoulder looks out from behind */
+  [data-mode="photo"] & {
+    opacity: 0;
+    transition-delay: 380ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-delay: 0ms !important;
+  }
 }
 
-/* Soft backlight rim-halo so the matte-black clay jacket separates cleanly in Obsidian dark mode */
+/* A light behind the shoulders, so the black jacket never sinks into the night */
 .clay-halo {
   position: absolute;
-  inset: 0;
+  inset: 4% -14% -2%;
   pointer-events: none;
   background: light-dark(
     radial-gradient(
-      ellipse 70% 56% at 50% 56%,
-      rgb(255 252 244 / 0.85) 0%,
-      rgb(217 164 65 / 0.16) 52%,
-      transparent 78%
+      ellipse 50% 46% at 50% 52%,
+      rgb(255 250 238 / 0.9),
+      rgb(217 164 65 / 0.1) 62%,
+      transparent
     ),
     radial-gradient(
-      ellipse 74% 60% at 50% 58%,
-      rgb(122 186 226 / 0.34) 0%,
-      rgb(217 164 65 / 0.14) 48%,
-      transparent 78%
-    )
+        ellipse 44% 26% at 50% 70%,
+        rgb(150 205 240 / 0.5),
+        rgb(122 186 226 / 0.16) 62%,
+        transparent
+      ),
+      radial-gradient(
+        ellipse 50% 46% at 50% 54%,
+        rgb(122 186 226 / 0.2),
+        rgb(217 164 65 / 0.09) 58%,
+        transparent
+      )
   );
+}
+
+/* Where it touches the ground: a small dark contact and a wide soft shadow, a
+   little to the right, as the light comes from the left */
+.clay-floor {
+  position: absolute;
+  right: 0;
+  bottom: 13%;
+  left: 5%;
+  height: 11%;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 32% 26% at 48% 42%,
+      light-dark(rgb(22 35 59 / 0.42), rgb(0 5 10 / 0.85)),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 50% 50% at 50% 50%,
+      light-dark(rgb(22 35 59 / 0.2), rgb(0 5 10 / 0.6)),
+      transparent
+    );
 }
 
 /* Warm reddish ambient heat behind head during angry P0 flash & meltdown */
@@ -1087,7 +1072,18 @@ main {
 .clay-tilt {
   position: absolute;
   inset: 0;
-  filter: drop-shadow(0 14px 20px var(--bust-shadow));
+  transform-origin: 50% 82%;
+
+  /* A thin cool edge along the jacket and the hair */
+  [data-theme="dark"] & {
+    filter: drop-shadow(0 -1px 1px rgb(160 210 240 / 0.45));
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) & {
+      filter: drop-shadow(0 -1px 1px rgb(160 210 240 / 0.45));
+    }
+  }
 }
 
 .clay-motion {
@@ -1203,9 +1199,20 @@ main {
 /* Real photo reveal layer via GPU circular iris clip-path */
 .photo-layer {
   position: absolute;
-  inset: 0;
+  inset: calc(-1px - var(--mat));
   z-index: 10;
-  clip-path: circle(0% at 88% 92%);
+  padding: var(--mat);
+  border: 1px solid
+    light-dark(
+      color-mix(in oklab, var(--ink) 15%, var(--sea) 10%),
+      rgb(234 231 222 / 0.14)
+    );
+  border-radius: 18px;
+  background: light-dark(#faf5e9, var(--night-elev));
+  box-shadow:
+    0 1px 2px rgb(7 21 33 / 0.07),
+    0 16px 34px -18px light-dark(rgb(22 35 59 / 0.3), rgb(0 0 0 / 0.68));
+  clip-path: circle(0% at 86% 93%);
   pointer-events: none;
   transition: clip-path 520ms cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -1217,12 +1224,20 @@ main {
 }
 
 .portrait-frame[data-mode="photo"] .photo-layer {
-  clip-path: circle(150% at 88% 92%);
+  clip-path: circle(150% at 86% 93%);
   pointer-events: auto;
 
   @media (prefers-reduced-motion: reduce) {
     opacity: 1;
   }
+}
+
+.photo-view {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 12px;
 }
 
 .portrait-real-img {
@@ -1298,8 +1313,8 @@ main {
 /* Quiet first-visit micro-hint */
 .portrait-hint {
   position: absolute;
-  left: 10px;
-  right: 78px;
+  left: 4px;
+  right: 124px; /* the toggle */
   bottom: 10px;
   z-index: 20;
   display: flex;
@@ -1311,8 +1326,7 @@ main {
   line-height: 1.25;
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  color: light-dark(rgb(22 35 59 / 0.68), rgb(234 231 222 / 0.72));
-  text-shadow: 0 1px 2px light-dark(rgb(255 255 255 / 0.7), rgb(7 21 33 / 0.8));
+  color: var(--muted);
   opacity: 1;
   transition: opacity 240ms var(--ease-out);
 
@@ -1368,12 +1382,9 @@ main {
   -webkit-backdrop-filter: blur(8px);
   box-shadow: 0 2px 8px rgb(7 21 33 / 0.14);
   color: light-dark(var(--ink), var(--night-text));
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   cursor: pointer;
   transition:
     border-color 180ms var(--ease-out),
@@ -2277,14 +2288,11 @@ html:has(dialog:modal) {
    only: a printed page never scrolls. */
 @media screen and (prefers-reduced-motion: no-preference) {
   [data-reveal="wait"] {
-    opacity: 0;
     transform: translateY(14px);
   }
 
   [data-reveal="in"] {
-    transition:
-      opacity var(--dur-fast) var(--ease-out),
-      transform var(--dur-med) var(--spring);
+    transition: transform var(--dur-med) var(--spring);
     transition-delay: var(--reveal-delay, 0ms);
   }
 
@@ -2444,7 +2452,7 @@ html[data-world-open] {
 /* The controls are frosted glass: light by day, dark at night, whatever the theme
    of the page. The city says which (data-glass). */
 [data-world] {
-  --glass: light-dark(rgb(255 255 255 / 0.84), rgb(9 24 38 / 0.82));
+  --glass: light-dark(rgb(255 255 255 / 0.84), rgb(9 24 38 / 0.9));
   --glass-solid: light-dark(#fdfcf9, #0d2031);
 
   &[data-glass="light"] {
@@ -2462,7 +2470,7 @@ html[data-world-open] {
 
   &[data-glass="dark"] {
     color-scheme: dark;
-    --glass: rgb(9 24 38 / 0.8);
+    --glass: rgb(9 24 38 / 0.9);
     --glass-solid: #0d2031;
     --surface: #0d2031;
     --page: #071521;
@@ -2720,9 +2728,44 @@ html[data-world-open] {
   }
 }
 
+/* One pill with everything in it. Its parts carry no frames of their own. */
 .hud-tools {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--glass);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 6px 24px rgb(7 21 33 / 0.14);
+
+  .hud-chip {
+    border-color: transparent;
+    background: none;
+    backdrop-filter: none;
+    padding-inline: 11px;
+
+    &:hover {
+      background: color-mix(in srgb, var(--ink) 9%, transparent);
+    }
+
+    &:is([aria-pressed="true"], [aria-expanded="true"]) {
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+    }
+
+    &.hud-icon {
+      padding: 0;
+    }
+  }
+
+  @variant max-md {
+    gap: 0;
+
+    .hud-chip {
+      padding-inline: 8px;
+    }
+  }
 }
 
 /* Pins, sun and weather wait behind "View" on phones and desktop */
@@ -2734,10 +2777,23 @@ html[data-world-open] {
 
   &[data-open] {
     display: grid;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 8px;
+    background: var(--glass);
+    backdrop-filter: blur(14px) saturate(1.3);
+    box-shadow: 0 6px 24px rgb(7 21 33 / 0.14);
+  }
+
+  > .hud-card {
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+    box-shadow: none;
   }
 
   @variant md {
-    width: 360px;
+    width: 376px;
   }
 }
 
@@ -2777,6 +2833,53 @@ html[data-world-open] {
   @media (width < 45rem) {
     right: -108px;
   }
+}
+
+/* From afar the pins of a district stand together under its name */
+.hud-beacon {
+  position: absolute;
+  top: -17px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 13px 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--glass);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  visibility: hidden;
+  translate: -50% 0;
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 4px 16px rgb(7 21 33 / 0.2);
+
+  /* As tall as a finger */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+
+  .hud:is([data-riding], [data-hunting]) & {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.beacon-count {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--glass-solid);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* A coloured dot from afar; photos open into thumbnails close up or on hover */
@@ -3667,6 +3770,10 @@ html[data-world-open] {
     animation: late 350ms ease-out backwards;
   }
 
+  .consent-card {
+    animation: card-in 420ms var(--ease-out) backwards;
+  }
+
   .hud-photo {
     animation: card-in var(--dur-med) var(--ease-out) backwards;
   }
@@ -3766,21 +3873,54 @@ html[data-world-open] {
 .comms {
   --hill-near: light-dark(#7f9b72, #24453f);
   --hill-shade: light-dark(#64825a, #1a3530);
-  --clay-1: light-dark(#eef0f0, #dcd6c8);
-  --clay-2: light-dark(#d9dfe2, #b3b1aa);
-  --clay-3: light-dark(#c3ccd2, #8f98a0);
-  --clay-4: light-dark(#8f9aa4, #66757f);
   position: relative;
   isolation: isolate;
   overflow: clip;
   padding-bottom: calc(var(--hills) + 40px);
-  background: linear-gradient(light-dark(#f7f1e6, #071521),
-      light-dark(#dfecf1, #0a2236) 24%,
-      light-dark(#9fc4d5, #0e3049) 58%,
-      light-dark(#6d9fb8, #0d2c44) 82%,
-      color-mix(in oklab,
-        light-dark(#6d9fb8, #0d2c44),
-        var(--sky-page, #071521) 65%));
+  background:
+    /* The glow stands where the sun or the moon of the footer does */
+    radial-gradient(ellipse 46% 34% at calc(8% + 84% * var(--way, 0.5)) 100%,
+      var(--desk-glow), transparent),
+    linear-gradient(var(--desk-1),
+      var(--desk-2) 24%,
+      var(--desk-3) 58%,
+      var(--desk-4) 82%,
+      color-mix(in oklab, var(--desk-4), var(--sky-page) 65%));
+}
+
+/* The clay takes the light of the theme, on the hill and on the cards */
+.comms,
+.comms .sheet {
+  --clay-1: light-dark(#eef0f0, #dcd6c8);
+  --clay-2: light-dark(#d9dfe2, #b3b1aa);
+  --clay-3: light-dark(#c3ccd2, #8f98a0);
+  --clay-4: light-dark(#8f9aa4, #66757f);
+}
+
+/* At night the open sky is dark in the light theme too, so what is written on
+   it turns pale. The cards keep to the theme. */
+:root[data-sky="night"] .comms,
+:root:not([data-sky]) .comms {
+  color-scheme: dark;
+
+  .desk-intro {
+    --ink: #eae7de;
+    --body: #c6cbcf;
+    --muted: #a3b4c6;
+    --accent: #8fabff;
+    --roof: #d9785a;
+    color: var(--ink);
+  }
+}
+
+:root[data-theme="light"] .comms .sheet {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .comms .sheet {
+    color-scheme: light;
+  }
 }
 
 [data-topic="b2b"] {
@@ -3809,7 +3949,9 @@ html[data-world-open] {
   z-index: -1;
   width: 100%;
   height: 100%;
-  fill: light-dark(transparent, rgb(234 231 222 / 0.5));
+  fill: rgb(234 231 222 / 0.9);
+  opacity: var(--stars);
+  transition: opacity 600ms;
   pointer-events: none;
 }
 
@@ -3866,8 +4008,8 @@ html[data-world-open] {
   --paper: light-dark(#fcf5e8, #14293a);
   --surface: light-dark(#fffaf0, #1b3346);
   --ink: light-dark(#16233b, #f4ebdb);
-  --body: light-dark(#2b3a54, #ddd3c2);
-  --muted: light-dark(#4c5a70, #b3ada0);
+  --body: light-dark(#25334c, #ddd3c2);
+  --muted: light-dark(#455267, #b3ada0);
   --line: light-dark(rgb(22 35 59 / 0.16), rgb(244 235 219 / 0.18));
   z-index: 1;
   padding: clamp(20px, 3.2vw, 36px);
@@ -3990,14 +4132,11 @@ html[data-world-open] {
   }
 }
 
-/* Fields: mono names and an underline that draws in the topic's colour */
+/* Fields: quiet names and an underline that draws in the topic's colour */
 .desk-form .field {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--body);
 
   > :is(input, textarea) {
     border: 0;
@@ -4006,9 +4145,7 @@ html[data-world-open] {
       linear-gradient(var(--topic), var(--topic)) 0 100% / 0 3px no-repeat,
       linear-gradient(var(--muted), var(--muted)) 0 100% / 100% 1px no-repeat,
       color-mix(in srgb, var(--ink) 6%, transparent);
-    font-family: var(--font-sans);
-    letter-spacing: 0;
-    text-transform: none;
+    font-weight: 400;
 
     &:focus {
       background-size:
@@ -4091,6 +4228,13 @@ html[data-world-open] {
     width: 100%;
     margin: 0 0 -4px;
   }
+}
+
+.dish-rim {
+  fill: none;
+  stroke: var(--rim);
+  stroke-width: 2.4;
+  stroke-linecap: round;
 }
 
 .signal-rings {
@@ -4577,6 +4721,10 @@ body:has(.comms) .footer-horizon {
     --accent: #1a3d8f !important;
   }
 
+  [data-scrub] > span {
+    opacity: 1 !important;
+  }
+
   .work-detail {
     --project-band: #fff !important;
   }
@@ -4749,12 +4897,7 @@ body:has(.comms) .footer-horizon {
 }
 
 @media (hover: hover) {
-  :is(.frame, .group):hover /* Bare cover cards hide the fallback glyph while the image is healthy */
-.card-picture:has(.frame:not([data-lost])) > .card-glyph[data-bare] {
-  display: none;
-}
-
-.frame-view {
+  :is(.frame, .group):hover .frame-view {
     &::after {
       opacity: 0;
     }
@@ -4865,12 +5008,7 @@ body:has(.comms) .footer-horizon {
     border-radius: 13px;
   }
 
-  /* Bare cover cards hide the fallback glyph while the image is healthy */
-.card-picture:has(.frame:not([data-lost])) > .card-glyph[data-bare] {
-  display: none;
-}
-
-.frame-view {
+  .frame-view {
     border-radius: 8px;
   }
 
@@ -4915,12 +5053,7 @@ body:has(.comms) .footer-horizon {
       transform var(--dur-med) var(--spring),
       opacity 160ms;
 
-    /* Bare cover cards hide the fallback glyph while the image is healthy */
-.card-picture:has(.frame:not([data-lost])) > .card-glyph[data-bare] {
-  display: none;
-}
-
-.frame-view {
+    .frame-view {
       border-radius: 8px;
 
       &::after {
@@ -5083,6 +5216,107 @@ body:has(.comms) .footer-horizon {
 
 .pacer {
   offset-distance: 47%;
+}
+
+/* The sun's way through the day. One drags the sun, or presses anywhere on it. */
+.sun-arc {
+  position: relative;
+  /* Over the button that reaches across the card on /about */
+  z-index: 1;
+  flex: none;
+  width: 132px;
+  /* Sideways it is ours, up and down it still scrolls the page */
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+
+  @variant md {
+    width: 190px;
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  /* As tall as a finger, also where the drawing is small */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -8px -6px;
+  }
+
+  > svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  &:focus-visible {
+    outline-offset: 8px;
+  }
+}
+
+.arc-night,
+.arc-day,
+.arc-horizon {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 34%, transparent);
+  stroke-linecap: round;
+}
+
+.arc-night {
+  stroke-width: 1.6;
+  stroke-dasharray: 0.1 5;
+}
+
+.arc-day {
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.arc-horizon {
+  stroke-width: 1;
+  opacity: 0.6;
+}
+
+.arc-ring {
+  fill: var(--gold);
+  opacity: 0.16;
+  transition: scale 200ms var(--ease-out);
+
+  .sun-arc:is(:hover, :active) & {
+    scale: 1.35;
+  }
+}
+
+.live-chip {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding-inline: 9px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+  }
+
+  .dot {
+    width: 6px;
+    height: 6px;
+  }
 }
 
 /* Asked for the length of the day, the sun runs through it and stays at noon */
@@ -5344,8 +5578,16 @@ body:has(.comms) .footer-horizon {
    page wears the same sky, so there is no seam. Text always stands on the flat
    --sky-page; only the strip behind the city glows. */
 :root {
+  /* The sky over the comms desk on /contact, from the top down */
+  --desk-1: #0a1a2a;
+  --desk-2: #0a2236;
+  --desk-3: #0e3049;
+  --desk-4: #0d2c44;
+  --desk-glow: rgb(143 171 255 / 0.16);
+  --rim: #a9c4ff;
   --sky-page: #071521;
   --sky-low: #0c2233;
+  --sky-bar: color-mix(in oklab, var(--sky-page) 80%, #071521);
   --far: #122c42;
   --house-1: #0e2437;
   --house-2: #102739;
@@ -5362,6 +5604,12 @@ body:has(.comms) .footer-horizon {
 }
 
 :root[data-sky="dawn"] {
+  --desk-1: light-dark(#f8ede6, #141b33);
+  --desk-2: light-dark(#f6dfd6, #232844);
+  --desk-3: light-dark(#dcb9bf, #41385a);
+  --desk-4: light-dark(#9c8cab, #54466a);
+  --desk-glow: rgb(255 190 160 / 0.6);
+  --rim: #ffb9a0;
   --sky-page: #1c2440;
   --sky-low: #e79a86;
   --far: #5a4a68;
@@ -5378,6 +5626,12 @@ body:has(.comms) .footer-horizon {
 }
 
 :root[data-sky="golden"] {
+  --desk-1: light-dark(#fbf0dc, #17172e);
+  --desk-2: light-dark(#fae0bd, #2a2140);
+  --desk-3: light-dark(#ecb088, #50324d);
+  --desk-4: light-dark(#a97a85, #6d4558);
+  --desk-glow: rgb(255 176 96 / 0.62);
+  --rim: #ffb35c;
   --sky-page: #2a2140;
   --sky-low: #f2a25e;
   --far: #7a4a58;
@@ -5394,6 +5648,12 @@ body:has(.comms) .footer-horizon {
 }
 
 :root[data-sky="day"] {
+  --desk-1: light-dark(#f7f1e6, #0b1f30);
+  --desk-2: light-dark(#dfecf1, #0f2f47);
+  --desk-3: light-dark(#9fc4d5, #1a4763);
+  --desk-4: light-dark(#6d9fb8, #1d5070);
+  --desk-glow: light-dark(rgb(255 246 214 / 0.5), rgb(255 226 150 / 0.14));
+  --rim: #fffdf4;
   /* By day it follows the theme: a pale sky, or a deep blue one */
   --sky-page: light-dark(#d5e8f1, #0f2f47);
   --sky-low: light-dark(#f8f1e2, #3b7391);
@@ -5412,12 +5672,13 @@ body:has(.comms) .footer-horizon {
   --sky-surface: light-dark(#fff, #173c57);
   --sky-line: light-dark(rgb(22 35 59 / 0.14), rgb(234 231 222 / 0.16));
   --sky-ink: light-dark(#16233b, #eae7de);
-  --sky-body: light-dark(#2b3a54, #cfd6da);
-  --sky-muted: light-dark(#44546e, #a5b9c9);
+  --sky-body: light-dark(#25334c, #cfd6da);
+  --sky-muted: light-dark(#405069, #a5b9c9);
   --sky-accent: light-dark(#2456e6, #8fabff);
   --sky-accent-soft: light-dark(rgb(36 86 230 / 0.09), rgb(143 171 255 / 0.18));
   --sky-sea: light-dark(#1f7a8c, #4fa3b5);
   --sky-roof: light-dark(#c65d3b, #d9785a);
+  --sky-bar: light-dark(#e8e2d4, #0a1e2e);
 }
 
 :root[data-sky="day"][data-theme="dark"] {
@@ -5430,23 +5691,112 @@ body:has(.comms) .footer-horizon {
   }
 }
 
+/* While somebody drags the sun, one sky melts into the next. Registered, so the
+   browser can mix them; at rest nothing here moves. */
+@property --sky-page {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #071521;
+}
+
+@property --sky-low {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #071521;
+}
+
+@property --far {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #071521;
+}
+
+@property --house-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #071521;
+}
+
+@property --house-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #071521;
+}
+
+@property --house-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #071521;
+}
+
+@property --desk-1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #071521;
+}
+
+@property --desk-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #071521;
+}
+
+@property --desk-3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #071521;
+}
+
+@property --desk-4 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #071521;
+}
+
+@property --desk-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #071521;
+}
+
+@property --rim {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #071521;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-sky-preview] {
+    transition:
+      --sky-page 600ms,
+      --sky-low 600ms,
+      --far 600ms,
+      --house-1 600ms,
+      --house-2 600ms,
+      --house-3 600ms,
+      --desk-1 600ms,
+      --desk-2 600ms,
+      --desk-3 600ms,
+      --desk-4 600ms,
+      --desk-glow 600ms,
+      --rim 600ms;
+  }
+}
+
 .sky {
   --page: var(--sky-page);
   position: relative;
-  transition: background-color 1.2s;
-
-  >.horizon {
-    transition: fill 1.2s;
-  }
 
   >.wrap {
     position: relative;
-    border-top: 1px solid var(--line);
-    background: light-dark(
-      color-mix(in oklab, var(--sky-low) 65%, #e8e2d4),
-      color-mix(in oklab, var(--sky-page) 80%, #071521)
-    );
   }
+}
+
+/* The strip with the links, from edge to edge. Its colour is worked out on
+   :root as well: in here everything counts as dark, also by day. */
+.sky-bar {
+  border-top: 1px solid var(--line);
+  background: var(--sky-bar);
 }
 
 [data-sky="day"] .sky {
@@ -5460,10 +5810,6 @@ body:has(.comms) .footer-horizon {
   --accent-soft: var(--sky-accent-soft);
   --sea: var(--sky-sea);
   --roof: var(--sky-roof);
-
-  >.wrap {
-    background: light-dark(#e8e2d4, #0a1e2e);
-  }
 }
 
 [data-sky="dawn"] .sky,
@@ -6434,7 +6780,7 @@ body:has(.comms) .footer-horizon {
   overflow-wrap: anywhere;
 
   b {
-    color: var(--wd);
+    color: light-dark(#0c7554, var(--wd));
   }
 
   > :last-child {
@@ -6599,7 +6945,8 @@ body:has(.comms) .footer-horizon {
   justify-content: space-around;
   gap: 8px;
   border-radius: 999px;
-  background: color-mix(in oklab, var(--pf) 82%, #000);
+  /* The felt is the same green in both themes, dark enough for white */
+  background: color-mix(in oklab, var(--pf-band) 88%, #000);
   padding: 12px 16px;
 }
 
@@ -6646,7 +6993,7 @@ body:has(.comms) .footer-horizon {
   }
 
   &[data-odd] b {
-    color: var(--roof);
+    color: #9f4524; /* the card stays white in the dark */
     box-shadow: 0 0 0 2px var(--roof);
   }
 }

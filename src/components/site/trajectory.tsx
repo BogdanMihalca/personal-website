@@ -130,7 +130,7 @@ export function Trajectory() {
               </span>{" "}
               km
             </span>
-            <span className="label">in a straight line</span>
+            <span className="meta">in a straight line</span>
           </span>
         </figcaption>
       </div>

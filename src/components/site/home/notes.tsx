@@ -15,7 +15,7 @@ export function Notes({ lead, notes, total }: HomeNotes) {
       >
         <h2
           id="notes-title"
-          className="text-[40px] leading-none font-semibold tracking-[-0.025em] md:text-[52px]"
+          className="text-[40px] leading-none font-medium tracking-[-0.025em] md:text-[52px]"
         >
           <span className="rise">Writing</span>
         </h2>

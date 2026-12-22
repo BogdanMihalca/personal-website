@@ -94,7 +94,7 @@ export function PinDetailCard({
             {pin.dateTaken && ` · ${pin.dateTaken}`}
           </span>
           {placeholder && !photoUrl && (
-            <span className="label text-muted">Placeholder</span>
+            <span className="meta text-muted">Placeholder</span>
           )}
         </p>
         <h3 className="mt-2 text-[22px] leading-tight font-semibold">

@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { away } from "@/content/away";
 import type { PassBook } from "@/lib/iss-passes";
+import { clockOf } from "@/lib/sun-path";
 import { home, person } from "@/site.config";
 import { Countdown } from "../countdown";
 import { passTime, useNextPass } from "../use-pass";
 import { StationClock } from "../contact/station-clock";
+import { setSkyHour } from "../sky/hour";
 
 interface TileProps {
   title: string;
@@ -206,12 +208,6 @@ export function SpaceTile({
   );
 }
 
-const clock = (hour: number) => {
-  const minutes = Math.round(hour * 60);
-  const two = (value: number) => String(value).padStart(2, "0");
-  return `${two(Math.floor(minutes / 60))}:${two(minutes % 60)}`;
-};
-
 const hoursAndMinutes = (hours: number) => {
   const minutes = Math.round(hours * 60);
   return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
@@ -230,11 +226,14 @@ export function CityTile({
       title={`Exploring ${home.city}`}
       line={
         sun
-          ? `${hoursAndMinutes(sunset - sunrise)} of daylight: up ${clock(sunrise)}, down ${clock(sunset)}.`
-          : "The arc shows where the sun or moon stands right now."
+          ? `${hoursAndMinutes(sunset - sunrise)} of daylight: up ${clockOf(sunrise)}, down ${clockOf(sunset)}.`
+          : "Drag the sun along its day, and the sky here goes with it."
       }
       action={sun ? "Back to now" : "How long is the day?"}
-      onPress={() => setSun(!sun)}
+      onPress={() => {
+        setSkyHour(null);
+        setSun(!sun);
+      }}
     >
       <StationClock
         timeZone={home.timeZone}

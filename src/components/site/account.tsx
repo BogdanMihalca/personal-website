@@ -80,7 +80,7 @@ export function AccountMenu() {
   if (!here) return null;
   if (!account)
     return (
-      <Link href={signInPath(path)} prefetch={false} className="chip">
+      <Link href={signInPath(path)} prefetch={false} className="chip whitespace-nowrap max-md:px-2">
         Sign in
       </Link>
     );

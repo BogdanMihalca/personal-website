@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ComponentType } from "react";
+import { track } from "@/lib/track";
 
 type Overlay = ComponentType<{ onClose: () => void }>;
 
@@ -29,7 +30,10 @@ export function Secrets() {
   useEffect(() => {
     const open = (name: string) =>
       overlays[name]?.()
-        .then((View) => setCurrent({ path, View }))
+        .then((View) => {
+          setCurrent({ path, View });
+          track("tool_open", { tool: name });
+        })
         .catch(() => {}); // offline
 
     let typed = "";

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { track } from "@/lib/track";
 
 export function CopyEmail({ email }: { email: string }) {
   const [label, setLabel] = useState("Copy email");
@@ -12,6 +13,7 @@ export function CopyEmail({ email }: { email: string }) {
     try {
       await navigator.clipboard.writeText(email);
       setLabel("Copied — talk soon.");
+      track("email_copy", { place: location.pathname });
     } catch {
       setLabel("Copy failed");
     }

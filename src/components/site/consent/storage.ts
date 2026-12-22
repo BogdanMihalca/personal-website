@@ -3,7 +3,7 @@ export const groups = [
   {
     id: "analytics",
     label: "Analytics",
-    text: "Which pages get read, so I know what's worth writing.",
+    text: "Which pages get read and what gets used, so I know what's worth making.",
     keys: ["analytics_storage"],
   },
   {

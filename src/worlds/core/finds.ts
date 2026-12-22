@@ -1,3 +1,4 @@
+import { track } from "@/lib/track";
 import { keepList } from "./kept-list";
 
 /** The easter eggs a visitor has found, kept in this browser only. */
@@ -9,7 +10,11 @@ export const onFind = finds.listen;
 const keyOf = (city: string, egg: string) => `${city}:${egg}`;
 
 /** True when it is a new one */
-export const find = (city: string, egg: string) => finds.add(keyOf(city, egg));
+export function find(city: string, egg: string) {
+  const isNew = finds.add(keyOf(city, egg));
+  if (isNew) track("secret_found", { city, secret: egg });
+  return isNew;
+}
 
 export const isFound = (found: string[], city: string, egg: string) =>
   found.includes(keyOf(city, egg));

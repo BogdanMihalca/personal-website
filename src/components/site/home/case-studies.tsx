@@ -21,7 +21,7 @@ export function CaseStudies({ limit, hidden }: CaseStudiesProps) {
         >
           <h2
             id="case-studies-title"
-            className="text-[44px] leading-[0.98] font-semibold tracking-[-0.03em] md:text-[60px] lg:text-[50px]"
+            className="text-[42px] leading-[1] font-medium tracking-[-0.028em] md:text-[60px] lg:text-[50px]"
           >
             <span className="rise">Built with other teams</span>
           </h2>

@@ -10,6 +10,7 @@ import {
 } from "@/lib/db-actions/comment-actions";
 import { togglePostLike } from "@/lib/db-actions/post-actions";
 import { signOutHere } from "@/lib/db-actions/session-actions";
+import { track } from "@/lib/track";
 import { signInPath } from "@/lib/utils";
 import { Comment } from "./comment";
 import type { LiveDiscussionProps } from "./loader";
@@ -29,6 +30,7 @@ export function LiveDiscussion({ postId, path, initial }: LiveDiscussionProps) {
   const [editing, setEditing] = useState<number | null>(null);
   const [replying, setReplying] = useState<number | null>(null);
   const [deleting, setDeleting] = useState<number | null>(null);
+  const article = path.split("/").pop() ?? path;
   const signIn = signInPath(`${path}#comments`);
 
   const load = useCallback(async () => {
@@ -196,7 +198,11 @@ export function LiveDiscussion({ postId, path, initial }: LiveDiscussionProps) {
           className="chip aria-pressed:border-ink disabled:opacity-60"
           aria-pressed={!!reader?.likes.note}
           disabled={busy}
-          onClick={() => change(() => togglePostLike(postId))}
+          onClick={async () => {
+            const adding = !reader?.likes.note;
+            if ((await change(() => togglePostLike(postId))) && adding)
+              track("article_like", { article });
+          }}
         >
           {reader?.likes.note ? "Liked" : "Like"}
           <Count value={data.likes} />
@@ -223,7 +229,9 @@ export function LiveDiscussion({ postId, path, initial }: LiveDiscussionProps) {
             button="Post comment"
             hidden={{ postId }}
             busy={busy}
-            onSubmit={submit(createComment)}
+            onSubmit={submit(createComment, () =>
+              track("comment_post", { article })
+            )}
           />
           <p className="mt-3 mb-5 text-[14px] text-muted">
             Writing as {reader.name}.{" "}

@@ -24,7 +24,7 @@ export default function WorkPage() {
           <div className="wrap relative">
             <h2
               id="landing-title"
-              className="max-w-[14em] text-[30px] leading-[1.05] font-semibold tracking-[-0.02em] md:text-[44px]"
+              className="max-w-[14em] text-[30px] leading-[1.05] font-medium tracking-[-0.02em] md:text-[44px]"
             >
               Something of yours to launch?
             </h2>

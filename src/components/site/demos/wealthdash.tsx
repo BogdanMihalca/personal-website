@@ -90,7 +90,7 @@ const themeTokens = {
   "--wdc-brand-soft": "light-dark(rgba(13,122,88,0.12), rgba(52,211,153,0.16))",
   "--wdc-brand-ink": "light-dark(#0a6347, #6ee7b7)",
   "--wdc-hero-from": "light-dark(#0c7554, #0e664b)",
-  "--wdc-hero-to": "light-dark(#12946b, #148763)",
+  "--wdc-hero-to": "light-dark(#0e7f5c, #117553)",
   "--wdc-muted": "light-dark(#566963, #92aebc)",
 } as CSSProperties;
 
@@ -339,7 +339,7 @@ export function WealthDashDemo({
       <div className="border-b border-[var(--wdc-line)] px-3.5 py-2.5">
         <div className="grid grid-cols-3 gap-2">
           <div className="rounded-xl bg-[var(--wdc-hero-from)] bg-[linear-gradient(135deg,var(--wdc-hero-from),var(--wdc-hero-to))] px-3 py-2 text-[#ffffff] shadow-xs">
-            <p className="text-[11px] font-medium text-[rgb(255_255_255/0.84)]">
+            <p className="text-[11px] font-medium text-[#ffffff]">
               Total Balance
             </p>
             <p className="mt-0.5 font-display text-base leading-tight font-semibold tracking-[-0.02em] text-[#ffffff] tabular-nums @[480px]:text-lg">
@@ -706,7 +706,7 @@ export function WealthDashDemo({
         </div>
       </div>
       <figcaption className="demo-strip">
-        <p className="label text-muted">Simulated · demo money, nothing is saved</p>
+        <p className="meta text-muted">Simulated · demo money, nothing is saved</p>
       </figcaption>
     </figure>
   );

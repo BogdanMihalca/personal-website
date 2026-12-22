@@ -22,7 +22,7 @@ export function DemoLoader({ name, children }: DemoLoaderProps) {
   const root = useRef<HTMLDivElement>(null);
   const Live = useLazyComponent(root, live[name]);
   return (
-    <div ref={root} data-demo={Live ? "live" : undefined}>
+    <div ref={root} data-demo={Live ? "live" : undefined} data-demo-name={name}>
       {Live ? <Live /> : children}
     </div>
   );

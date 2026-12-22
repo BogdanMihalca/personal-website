@@ -27,7 +27,7 @@ export function Products({ limit }: { limit?: number }) {
         >
           <h2
             id="projects-title"
-            className="text-[44px] leading-[0.98] font-semibold tracking-[-0.03em] md:text-[60px] lg:text-[50px]"
+            className="text-[42px] leading-[1] font-medium tracking-[-0.028em] md:text-[60px] lg:text-[50px]"
           >
             <span className="rise">Things I built and run</span>
           </h2>

@@ -96,7 +96,7 @@ export function WealthDashArchitecture() {
         <div className="grid gap-3 md:grid-cols-3">
           <Box title="PostgreSQL" tech="Drizzle ORM · Decimal.js" tone="--hill">
             <div className="arch-sum num" aria-hidden>
-              <span className="line-through opacity-55">
+              <span className="text-muted line-through">
                 0.1 + 0.2 = 0.30000000000000004
               </span>
               <span>

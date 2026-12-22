@@ -57,7 +57,7 @@ export function DiscoveryChecklist({
       </button>
       {open && (
         <div className="hud-card hud-finds">
-          <p className="label text-muted">Secrets of {city.name}</p>
+          <p className="meta text-muted">Secrets of {city.name}</p>
           <ul className="mt-1.5">
             {easterEggs.map(({ id, label, hint, requiresNight }) => {
               const done = isFound(found, city.id, id);

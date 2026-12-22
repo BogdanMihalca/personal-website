@@ -93,7 +93,7 @@ export function FindIt({
       className="hud-card hud-hunt"
     >
       <header className="flex items-center gap-3">
-        <p className="label text-muted">Find it</p>
+        <p className="meta text-muted">Find it</p>
         <ol className="flex gap-1.5" aria-hidden>
           {clues.map(({ place }, i) => (
             <li

@@ -17,12 +17,8 @@ export function ClayModel({ name }: { name: ModelName }) {
     const { connection } = navigator as Navigator & {
       connection?: { saveData?: boolean };
     };
-    if (
-      connection?.saveData ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
+    // Without motion the model still stands there, it only never moves
+    if (connection?.saveData) return;
     let gone = false;
     let stop: (() => void) | undefined;
     const cancelIdle =

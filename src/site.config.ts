@@ -39,6 +39,8 @@ export const person = {
 
 /** Google Tag Manager. Loads only after a visitor allows it. Null: never. */
 export const gtmId: string | null = "GTM-WW7NBMHC";
+/** The Analytics property inside that container. Events have to name it. */
+export const analyticsId = "G-YKW7XKDQ0L";
 
 /** The note that leads the Writing section on the home page, by slug. */
 export const leadNote = "a-practical-social-contract-for-an-aiintensive-world";

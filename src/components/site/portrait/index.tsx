@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { preload } from "react-dom";
 import { person } from "@/site.config";
+import { track } from "@/lib/track";
 import type { Bust } from "./bust";
 
 type PortraitMode = "clay" | "photo";
@@ -126,8 +127,9 @@ function ClaySteamPuffs({ gradId }: { gradId: string }) {
 }
 
 /**
- * A clay bust that watches the pointer, and the real photo behind it. Poking
- * the bust makes it angrier and angrier, until it opens the photo itself.
+ * A clay bust that stands on the page and watches the pointer, and the real
+ * photo in its frame. Poking the bust makes it angrier and angrier, until it
+ * opens the photo itself. Both take the same room, so nothing around it moves.
  */
 export function InteractivePortrait({
   defaultMode = "clay",
@@ -356,6 +358,7 @@ export function InteractivePortrait({
       revealing.current = false;
       pokes.current = 0;
       setMode("photo");
+      track("portrait_reveal", { how: "poked" });
       triggerShutterSound();
       say("Fine. Meet the real me.", " Switched to real photo.");
       later("anim", 540, () => {
@@ -377,6 +380,7 @@ export function InteractivePortrait({
 
     const next: PortraitMode = mode === "clay" ? "photo" : "clay";
     setMode(next);
+    if (next === "photo") track("portrait_reveal", { how: "button" });
     setAnnouncement(
       next === "photo"
         ? "Revealed real photo of Bogdan Mihalca."
@@ -390,8 +394,8 @@ export function InteractivePortrait({
   const toggleLabel =
     // Starts with the word on the button, so voice control finds it
     mode === "clay"
-      ? "IRL: reveal the real photo"
-      : "Clay: switch to the interactive clay bust";
+      ? `Real photo: see what ${person.firstName} looks like`
+      : "3D clay: back to the interactive bust";
 
   const clayIsInitialLcp = priority && defaultMode === "clay";
   const photoIsInitialLcp = priority && defaultMode === "photo";
@@ -418,6 +422,7 @@ export function InteractivePortrait({
           aria-hidden={mode === "photo" || undefined}
         >
           <div className="clay-halo" aria-hidden="true" />
+          <div className="clay-floor" aria-hidden="true" />
           <div className="clay-heat" aria-hidden="true" />
 
           <div ref={tiltRef} className="clay-tilt">
@@ -456,23 +461,25 @@ export function InteractivePortrait({
 
         {/* Layer B: Real portrait with GPU Circular Iris Wipe */}
         <div className="photo-layer" aria-hidden={mode === "clay" || undefined}>
-          <Image
-            src={photoSrc}
-            alt={photoAlt}
-            fill
-            sizes="(min-width: 1024px) 300px, 240px"
-            preload={photoIsInitialLcp}
-            loading={photoIsInitialLcp ? undefined : near ? "eager" : "lazy"}
-            fetchPriority={
-              photoIsInitialLcp
-                ? "high"
-                : defaultMode === "clay"
-                  ? "low"
-                  : undefined
-            }
-            draggable={false}
-            className="portrait-real-img object-cover object-top"
-          />
+          <span className="photo-view">
+            <Image
+              src={photoSrc}
+              alt={photoAlt}
+              fill
+              sizes="(min-width: 1024px) 300px, 240px"
+              preload={photoIsInitialLcp}
+              loading={photoIsInitialLcp ? undefined : near ? "eager" : "lazy"}
+              fetchPriority={
+                photoIsInitialLcp
+                  ? "high"
+                  : defaultMode === "clay"
+                    ? "low"
+                    : undefined
+              }
+              draggable={false}
+              className="portrait-real-img object-cover object-top"
+            />
+            </span>
         </div>
 
         {/* 1. Primary Interactive Surface Trigger (sibling to toggle button) */}
@@ -503,8 +510,8 @@ export function InteractivePortrait({
             data-dismissed={interacted || undefined}
             aria-hidden="true"
           >
-            <span className="hint-desktop">POKE ME · OR SWITCH TO IRL</span>
-            <span className="hint-touch">TAP TO POKE</span>
+            <span className="hint-desktop">Poke me</span>
+            <span className="hint-touch">Tap to poke</span>
           </div>
         )}
 

@@ -14,6 +14,7 @@ import { products } from "@/content/work";
 import type { NoteTitle } from "@/lib/data/notes";
 import { enterWorld, worldHref } from "@/worlds/core/address";
 import { home, person } from "@/site.config";
+import { track } from "@/lib/track";
 import { copyLater, noteAsMarkdown, siteAsMarkdown } from "../copy-later";
 import { CategoryDot } from "../note-rows";
 import { toggleTheme } from "../theme-toggle";
@@ -122,10 +123,24 @@ export function Palette({ onClose }: { onClose: () => void }) {
           ],
         ] as [string, () => void, string][])
       : []),
-    ["Copy email", () => copy(person.email, "Copied — talk soon."), "contact"],
-    // A file, not a page
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    ["Download CV", () => location.assign("/cv.pdf"), "resume pdf"],
+    [
+      "Copy email",
+      () => {
+        copy(person.email, "Copied — talk soon.");
+        track("email_copy", { place: "palette" });
+      },
+      "contact",
+    ],
+    [
+      "Download CV",
+      () => {
+        track("cv_download", { place: "palette" });
+        // A file, not a page
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        location.assign("/cv.pdf");
+      },
+      "resume pdf",
+    ],
     ["Switch theme", toggleTheme, "dark light obsidian chalk"],
     [
       "X-ray this page",

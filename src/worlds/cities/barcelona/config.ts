@@ -25,6 +25,13 @@ export const barcelona: CityConfig = {
     position: [-12.62, 31.72, 45.69],
     target: [-4.6, 2.9, -4],
   },
+  districts: [
+    { name: "Montjuïc & the port", at: [-15.5, -1] },
+    { name: "Old town", at: [-8.5, -3] },
+    { name: "The beaches", at: [-2, 2.5] },
+    { name: "Eixample", at: [6, -4] },
+    { name: "The hills", at: [2, -11.5] },
+  ],
   pins: [
     photoPin(
       "barcelona",

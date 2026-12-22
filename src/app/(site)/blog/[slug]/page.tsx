@@ -178,7 +178,6 @@ export default async function NotePage({ params }: NotePageProps) {
               prefetch={false}
               className="note-eyebrow"
             >
-              <CategoryArt category={note.category.name} size={44} />
               {note.category.name}
             </Link>
           )
@@ -220,7 +219,7 @@ export default async function NotePage({ params }: NotePageProps) {
         {sections.length >= 3 && (
           <aside className="rail-column col-span-3">
             <nav aria-label="Chapters" className="rail">
-              <p className="label mb-3 text-muted">Chapters</p>
+              <p className="meta mb-3 text-muted">Chapters</p>
               <ol>
                 {sections.map(({ id, text }) => (
                   <li key={id}>
@@ -234,7 +233,7 @@ export default async function NotePage({ params }: NotePageProps) {
         <div className="note-column col-span-9 col-start-4 text-[17px] leading-[1.65] md:text-[18px]">
           {sections.length >= 3 && (
             <details className="mobile-chapters mb-6 rounded-lg border border-line bg-surface px-4 py-3 lg:hidden">
-              <summary className="label cursor-pointer text-muted">
+              <summary className="meta cursor-pointer text-muted">
                 Chapters ({sections.length})
               </summary>
               <ol className="mt-3 space-y-2 text-[15px]">
@@ -250,7 +249,7 @@ export default async function NotePage({ params }: NotePageProps) {
           )}
           {summary.length > 0 && (
             <aside aria-labelledby="summary-title" className="summary plate">
-              <h2 id="summary-title" className="label text-muted">
+              <h2 id="summary-title" className="meta font-sans text-muted">
                 Transmission summary
               </h2>
               <ul>

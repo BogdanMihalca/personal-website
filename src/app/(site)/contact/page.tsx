@@ -73,7 +73,7 @@ export default async function ContactPage() {
             <DeskForm
               sentMessage={
                 <>
-                  <strong className="label received">
+                  <strong className="received">
                     Transmission received
                   </strong>
                   I&apos;ll reply from {home.city} within 24h.
@@ -97,7 +97,7 @@ export default async function ContactPage() {
           </div>
 
           <aside className="sheet station-sheet" aria-label="Station">
-            <p className="label text-muted">Direct line</p>
+            <p className="meta text-muted">Direct line</p>
             <a
               href={`mailto:${person.email}`}
               className="desk-email mt-2 block font-display leading-[1.1] font-semibold tracking-[-0.025em] decoration-2 underline-offset-8 hover:underline"
@@ -110,9 +110,9 @@ export default async function ContactPage() {
             <hr className="my-6 border-line" />
             <StationClock timeZone={home.timeZone} {...daylight()} />
             <NextPass book={book} />
-            <p className="label mt-2 text-muted">Usually replies within 24h</p>
+            <p className="meta mt-2 text-muted">Usually replies within 24h</p>
             <hr className="my-6 border-line" />
-            <h2 className="label text-muted">Elsewhere</h2>
+            <h2 className="meta font-sans font-normal text-muted">Elsewhere</h2>
             <ul className="mt-3 space-y-2">
               {channels.map(({ name, href }, i) => (
                 <li key={name}>

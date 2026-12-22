@@ -25,6 +25,12 @@ export const bangkok: CityConfig = {
     position: [-12.62, 31.72, 45.69],
     target: [-4.6, 2.9, -4],
   },
+  districts: [
+    { name: "Old town", at: [-10, -2] },
+    { name: "Chinatown", at: [1.5, -2.5] },
+    { name: "The river", at: [1.5, 5] },
+    { name: "Silom & Sathorn", at: [14.5, -4] },
+  ],
   pins: [
     {
       ...photoPin(

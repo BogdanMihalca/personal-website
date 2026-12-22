@@ -31,7 +31,11 @@ const tint = (color: string, percent: number) =>
 
 function Ground() {
   return (
-    <ellipse cx="32" cy="55" rx="25" ry="4" fill="var(--ink)" opacity=".09" />
+    <g fill="light-dark(#16233b, #000)">
+      {/* Wide and soft to the right, away from the light, and dark where it stands */}
+      <ellipse cx="36" cy="55.500" rx="25" ry="4.200" opacity=".09" />
+      <ellipse cx="33" cy="55" rx="17" ry="2.600" opacity=".14" />
+    </g>
   );
 }
 

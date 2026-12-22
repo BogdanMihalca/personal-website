@@ -179,7 +179,7 @@ export function FakeNewsDemo({
         {view === "detector" ? (
           <div className="grid gap-4 md:grid-cols-[1fr_1.05fr]">
             <div className="rounded-lg border border-line bg-surface p-4 text-[13px]">
-              <p className="label text-muted">Free text · Romanian</p>
+              <p className="meta text-muted">Free text · Romanian</p>
               <p lang="ro" className="mt-2 leading-relaxed text-body">
                 {SAMPLE.text}
               </p>
@@ -226,7 +226,7 @@ export function FakeNewsDemo({
         ) : (
           <div className="rounded-lg border border-line bg-surface p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="label text-muted">
+              <p className="meta text-muted">
                 Accuracy · test data from both sets
               </p>
               <div
@@ -328,7 +328,7 @@ export function FakeNewsDemo({
             </p>
           ) : (
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="label text-muted">
+              <p className="meta text-muted">
                 {analysed
                   ? `Saved result · ${LABELS[top]} · ${percent(scores[top])}`
                   : "Saved result from the live model"}

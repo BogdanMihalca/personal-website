@@ -85,7 +85,11 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
           ))}
         </ul>
         {item.url && (
-          <a href={item.url} className="btn btn-primary mt-7">
+          <a
+            href={item.url}
+            data-product={item.slug}
+            className="btn btn-primary mt-7"
+          >
             Open {item.name}
             <Arrow />
           </a>
@@ -114,7 +118,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
 
       {!item.problem && (
         <Section title="Case study" horizon="low">
-          <p className="label">Copy pending clearance</p>
+          <p className="meta">Copy pending clearance</p>
           <p className="mt-3 max-w-[60ch] text-lg text-body md:text-xl">
             The problem, what I built and how it turned out go online once the
             text is cleared for publication.
@@ -142,7 +146,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
                 </li>
               ) : (
                 <li key={entry.title} className="border-t border-line pt-4">
-                  <h3 className="text-lg font-semibold tracking-[-0.01em]">
+                  <h3 className="text-lg font-medium tracking-[-0.01em]">
                     {entry.title}
                   </h3>
                   <p className="mt-1.5 text-body">{entry.text}</p>
@@ -164,7 +168,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
           <dl className="grid gap-x-6 gap-y-8 md:grid-cols-2">
             {item.decisions.map(({ title, text }) => (
               <div key={title}>
-                <dt className="text-lg font-semibold tracking-[-0.01em]">
+                <dt className="font-display text-lg font-medium tracking-[-0.01em]">
                   {title}
                 </dt>
                 <dd className="mt-2 text-body">{text}</dd>
@@ -192,7 +196,7 @@ export default async function WorkItemPage({ params }: WorkPageProps) {
 
       <nav
         aria-label="More projects"
-        className="border-t border-line bg-page"
+        className="border-t border-line bg-page pb-(--hills)"
       >
         <div className="wrap flex flex-wrap items-center justify-between gap-4 py-8 md:py-10">
           <Link href="/work" prefetch={false} className="text-link">

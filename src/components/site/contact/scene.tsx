@@ -14,6 +14,8 @@ function Bowl() {
       <path d="M37 92a60 60 0 0 0 120 0z" fill={clay(1)} />
       <path d="M157 92a60 60 0 0 1-77 57.500Q132 138 141 92z" fill={clay(2)} />
       <ellipse cx="97" cy="92" rx="60" ry="9" fill={clay(3)} />
+      {/* The light of the hour catches the edge */}
+      <path className="dish-rim" d="M37 92a60 9 0 0 1 120 0a60 60 0 0 1-22 46" />
       <path
         d="M97 92V52"
         stroke={clay(4)}

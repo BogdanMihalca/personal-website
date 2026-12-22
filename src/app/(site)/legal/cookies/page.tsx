@@ -59,8 +59,9 @@ export default function CookiePolicy() {
       <h3>_ga, _ga_*</h3>
       <p className="meta text-muted">Analytics, optional</p>
       <p>
-        <strong>Purpose:</strong> Google Analytics: which pages are read and how
-        visitors arrive
+        <strong>Purpose:</strong> Google Analytics: which pages are read, how
+        visitors arrive, and which buttons, demos and parts of the 3D world get
+        used. Never the messages you send me.
       </p>
       <p>
         <strong>Duration:</strong> Up to 2 years. We remove them when you turn

@@ -93,7 +93,16 @@ export interface AirspaceConfig {
   customSkyEntities?: ("kites" | "birds" | "lanterns" | "hot-air-balloons")[];
 }
 
+/** A part of the city. From afar its pins stand together under this name. */
+export interface District {
+  name: string;
+  /** Every pin belongs to the district it is nearest to */
+  at: [x: number, z: number];
+}
+
 export interface CityConfig {
+  /** Four or five of them; without any the pins always stand alone */
+  districts?: District[];
   id: CityId;
   name: string;
   country: string;

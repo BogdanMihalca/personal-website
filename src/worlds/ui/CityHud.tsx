@@ -16,7 +16,9 @@ import type {
   WorldControls,
   WorldFrame,
 } from "@/components/site/home/scene/live";
+import { isDark } from "@/components/site/theme";
 import { formatCoords, hourIn } from "@/lib/time";
+import { track } from "@/lib/track";
 import { enterWorld, leaveWorld } from "../core/address";
 import {
   createAudio,
@@ -31,6 +33,7 @@ import {
   foundSoFar,
   onFind,
 } from "../core/finds";
+import { BLOOM, groupPins } from "../core/districts";
 import { drawRound } from "../core/hunts";
 import { cities, findCity, isReady, kmBetween } from "../core/registry";
 import { glassFor } from "../core/timeOfDay";
@@ -70,6 +73,8 @@ export interface CityHudProps {
 /** From this close on, photo pins open into thumbnails */
 const NEAR = 1.7;
 const NOTICE = 9000; // ms
+/** How far the pointer may leave an opened district before it closes, in px */
+const LEAVE = 90;
 /** Seconds a whole day takes when it plays */
 const DAY = 12;
 /** Secrets one needs before the drawing of the city gets its button */
@@ -149,6 +154,8 @@ function Panel(props: PanelProps) {
   const root = useRef<HTMLDivElement>(null);
   const pins = useRef(new Map<string, HTMLButtonElement>());
   const glow = useRef<((night: number) => void) | null>(null);
+  const beacons = useRef(new Map<string, HTMLButtonElement>());
+  const zoomed = useRef(false);
 
   const [filter, setFilter] = useState<PinFilter>("all");
   const [chosen, setChosen] = useState<string | null>(null);
@@ -165,6 +172,16 @@ function Panel(props: PanelProps) {
     null
   );
 
+  useEffect(() => {
+    const since = performance.now();
+    track("world_open", { city: city.id });
+    return () =>
+      track("world_leave", {
+        city: city.id,
+        seconds: Math.round((performance.now() - since) / 1000),
+      });
+  }, [city]);
+
   // The last secret of a city is worth a party
   const { cheer } = controls;
   const count = countFound(found, city);
@@ -178,6 +195,13 @@ function Panel(props: PanelProps) {
     () => city.pins.filter(({ category }) => passes(filter, category)),
     [city, filter]
   );
+  // From afar "All" shows a handful of districts. One opens into its pins under
+  // the pointer or the keyboard, and all of them do close up.
+  const groups = useMemo(() => groupPins(city), [city]);
+  const [opened, setOpened] = useState<string | null>(null);
+  /** The district the camera flew to */
+  const [arrived, setArrived] = useState<string | null>(null);
+  const grouped = filter === "all" && groups.length > 0 && !round;
   const at = shown.findIndex(({ id }) => id === chosen);
   const pin = shown[at];
 
@@ -210,6 +234,26 @@ function Panel(props: PanelProps) {
       }
       // Screen-space decluttering: hide overlapping unselected pins in dense views & cap near-zoom photo expansions
       const kept: { x: number; y: number }[] = [];
+      const together = grouped && zoom < BLOOM;
+      zoomed.current = zoom >= BLOOM;
+      const inside = new Set<number>();
+      groups.forEach(({ name, members }) => {
+        const beacon = beacons.current.get(name);
+        if (!beacon) return;
+        const middle = { x: 0, y: 0 };
+        for (const i of members) {
+          middle.x += (places[i]?.x ?? 0) / members.length;
+          middle.y += (places[i]?.y ?? 0) / members.length;
+        }
+        const { x, y } = middle;
+        const inView =
+          x > 24 && x < innerWidth - 24 && y > 60 && y < innerHeight - 60;
+        beacon.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+        beacon.style.visibility = together && inView ? "visible" : "hidden";
+        if (!together) return;
+        if (name === opened) kept.push(middle);
+        else members.forEach((i) => inside.add(i));
+      });
       let expandedPhotos = 0;
       const MIN_GAP = filter === "all" ? 34 : 26;
       places.forEach(({ x, y, onScreen }, i) => {
@@ -217,11 +261,12 @@ function Panel(props: PanelProps) {
         if (!pin) return;
         const button = pins.current.get(pin.id);
         if (!button) return;
-        if (!onScreen) {
+        const isChosen = chosen === pin.id;
+        if (!onScreen || (inside.has(i) && !isChosen)) {
+          button.style.visibility = "hidden";
           delete button.dataset.expanded;
           return;
         }
-        const isChosen = chosen === pin.id;
         if (isChosen) {
           button.style.visibility = "visible";
           button.dataset.expanded = "";
@@ -242,7 +287,7 @@ function Panel(props: PanelProps) {
           delete button.dataset.expanded;
         }
       });
-      const glass = blueprint ? "dark" : glassFor(night);
+      const glass = blueprint || isDark() ? "dark" : glassFor(night);
       if (world && world.dataset.glass !== glass) world.dataset.glass = glass;
       glow.current?.(blueprint ? 0 : night);
     });
@@ -250,7 +295,39 @@ function Panel(props: PanelProps) {
       follow(null);
       delete world?.dataset.glass;
     };
-  }, [follow, city, blueprint, filter, chosen]);
+  }, [follow, city, blueprint, filter, chosen, groups, grouped, opened]);
+
+  // An open district closes once the pointer is well away from all of its pins
+  useEffect(() => {
+    if (!opened) return;
+    const onMove = ({ pointerType, clientX, clientY }: PointerEvent) => {
+      if (pointerType === "touch") return;
+      const members = groups.find(({ name }) => name === opened)?.members ?? [];
+      const near = [
+        beacons.current.get(opened),
+        ...members.map((i) => pins.current.get(city.pins[i].id)),
+      ].some((element) => {
+        if (!element || element.style.visibility === "hidden") return false;
+        const { left, right, top, bottom } = element.getBoundingClientRect();
+        return (
+          clientX > left - LEAVE &&
+          clientX < right + LEAVE &&
+          clientY > top - LEAVE &&
+          clientY < bottom + LEAVE
+        );
+      });
+      if (!near) setOpened(null);
+    };
+    addEventListener("pointermove", onMove);
+    return () => removeEventListener("pointermove", onMove);
+  }, [opened, groups, city]);
+  const flyTo = ({ name, heart }: (typeof groups)[number]) => {
+    setOpened(name);
+    setArrived(name);
+    visit(heart.id);
+    // The beacon goes away up close, so the keyboard moves on to its pins
+    requestAnimationFrame(() => pins.current.get(heart.id)?.focus());
+  };
 
   // The day in fast motion: the light on every frame, the clock now and then
   const from = useRef(0);
@@ -275,8 +352,14 @@ function Panel(props: PanelProps) {
       if (id === null && chosen) pins.current.get(chosen)?.focus();
       setChosen(id);
       visit(id);
-      const { egg } = city.pins.find((pin) => pin.id === id) ?? {};
-      if (egg) reveal(egg);
+      const pin = city.pins.find((pin) => pin.id === id);
+      if (!pin) return;
+      track("pin_open", {
+        city: city.id,
+        pin: pin.id,
+        pin_type: pin.category,
+      });
+      if (pin.egg) reveal(pin.egg);
     },
     [chosen, visit, reveal, city]
   );
@@ -327,7 +410,12 @@ function Panel(props: PanelProps) {
       else if (findsOpen) setFindsOpen(false);
       else if (round) setRound(null);
       else if (skyOpen) setSkyOpen(false);
-      else leaveWorld();
+      else if (arrived && zoomed.current) {
+        // Back out over the whole city, on the beacon it came from
+        setArrived(null);
+        setOpened(null);
+        visit(null);
+      } else leaveWorld();
       event.preventDefault();
       event.stopPropagation();
     };
@@ -343,6 +431,8 @@ function Panel(props: PanelProps) {
     open,
     riding,
     controls,
+    arrived,
+    visit,
   ]);
 
   useEffect(() => {
@@ -405,6 +495,33 @@ function Panel(props: PanelProps) {
     >
       <Lens canvas={controls.canvas} glow={glow} />
 
+      {grouped && (
+        <div role="group" aria-label="Districts">
+          {groups.map((group) => (
+            <button
+              key={group.name}
+              ref={(element) => {
+                if (element) beacons.current.set(group.name, element);
+                else beacons.current.delete(group.name);
+              }}
+              type="button"
+              className="hud-beacon"
+              data-open={opened === group.name || undefined}
+              aria-label={`${group.name}: ${group.members.length} pins`}
+              onPointerEnter={(event) => {
+                if (event.pointerType !== "touch") setOpened(group.name);
+              }}
+              onFocus={() => setOpened(group.name)}
+              onClick={() => flyTo(group)}
+            >
+              <span className="beacon-count" aria-hidden>
+                {group.members.length}
+              </span>
+              <span aria-hidden>{group.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <div role="group" aria-label="Pins on the map">
         {shown.map(({ id, category, title, thumbnailUrl }) => (
           <button
@@ -493,6 +610,7 @@ function Panel(props: PanelProps) {
             type="button"
             className="hud-chip hud-view"
             aria-expanded={skyOpen}
+            aria-label="View: pins, time and weather"
             title="Pins, time & weather"
             onClick={() => setSkyOpen(!skyOpen)}
           >
@@ -644,7 +762,7 @@ function PlaceCard({ city, now, hour, sky, weather }: PlaceCardProps) {
   const preview = hour !== null || sky !== "live";
   return (
     <div className="hud-card hud-place">
-      <h2 className="text-[26px] leading-none font-bold tracking-[-0.02em] md:text-[38px]">
+      <h2 className="text-[26px] leading-none font-semibold tracking-[-0.02em] md:text-[38px]">
         {city.name}
       </h2>
       <p className="label mt-2.5 flex items-center gap-2">

@@ -25,6 +25,13 @@ export const oradea: CityConfig = {
     position: [-12.62, 31.72, 45.69],
     target: [-4.6, 2.9, -4],
   },
+  districts: [
+    { name: "Old town", at: [-4, 6] },
+    { name: "Riverside", at: [1.5, 1.5] },
+    { name: "Piața Ferdinand", at: [-4, -6] },
+    { name: "Cetate", at: [9.5, 4] },
+    { name: "Rogerius", at: [-18, -7] },
+  ],
   pins: [
     photoPin(
       "oradea",

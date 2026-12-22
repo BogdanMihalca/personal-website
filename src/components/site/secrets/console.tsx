@@ -12,10 +12,12 @@ import { getMoonIllumination } from "suncalc";
 import { isOpen, journey } from "@/content/journey";
 import { work } from "@/content/work";
 import { formatClock } from "@/lib/time";
+import { setSkyHour } from "../sky/hour";
 import { currentBook } from "../use-pass";
 import { home, person, station } from "@/site.config";
 import { toggleTheme } from "../theme-toggle";
 import { enterWorld, worldHref } from "@/worlds/core/address";
+import { track } from "@/lib/track";
 
 interface Line {
   text: string;
@@ -202,6 +204,7 @@ export function Console({ onClose }: { onClose: () => void }) {
         );
       case "cv":
         say({ text: "Opening the CV.", kind: "dim" });
+        track("cv_download", { place: "terminal" });
         window.open("/cv.pdf", "_blank", "noopener");
         return;
       case "about":
@@ -245,7 +248,7 @@ export function Console({ onClose }: { onClose: () => void }) {
         const hour = arg ? Number(arg.replace(":", ".")) : undefined;
         if (hour !== undefined && !(hour >= 0 && hour < 24))
           return say({ text: "An hour from 0 to 23.", kind: "dim" });
-        window.paintSky?.(hour);
+        setSkyHour(hour ?? null);
         return say({
           text: `${document.documentElement.dataset.sky} over ${station}. Look at the foot of the page.`,
         });

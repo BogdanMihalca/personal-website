@@ -41,7 +41,7 @@ export function Nav() {
         </ul>
       </nav>
 
-      <div className="flex gap-2 max-lg:ml-auto md:gap-3">
+      <div className="flex gap-1.5 max-lg:ml-auto sm:gap-2 md:gap-3">
         {/* Opens the command palette. Without JavaScript: the notes search. */}
         <Link
           href="/blog"

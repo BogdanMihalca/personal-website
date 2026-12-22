@@ -29,7 +29,7 @@ export function About() {
             {/* Brightens word by word with the scroll, see motion/scrub.ts */}
             <p
               data-scrub
-              className="max-w-[21em] font-display text-[32px] leading-[1.14] font-semibold tracking-[-0.022em] md:text-[44px] lg:text-[58px] lg:leading-[1.08]"
+              className="max-w-[21em] font-display text-[32px] leading-[1.14] font-medium tracking-[-0.022em] md:text-[44px] lg:text-[58px] lg:leading-[1.08]"
             >
               {statement.split(" ").map((word, i) => (
                 <span key={i}>{word} </span>

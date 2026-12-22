@@ -1,13 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { hourIn } from "@/lib/time";
-import { useClock } from "../use-clock";
+import { clockOf, type SunTimes } from "@/lib/sun-path";
+import { formatClock } from "@/lib/time";
+import { setSkyHour } from "../sky/hour";
+import { SunArc, useShownHour } from "../sky/sun-arc";
 
-const subscribe = (onChange: () => void) => {
-  const timer = setInterval(onChange, 15_000);
-  return () => clearInterval(timer);
-};
+const subscribe = () => () => {};
 
 /** A short note on what the day there probably looks like */
 function note(hour: number): string {
@@ -20,28 +19,20 @@ function note(hour: number): string {
   return "Evening here. Replies tomorrow morning.";
 }
 
-interface StationClockProps {
+interface StationClockProps extends SunTimes {
   timeZone: string;
   /** The line on what the hour there looks like; on by default */
   note?: boolean;
   /** "Local time" above the clock; the tile on /about names the city instead */
   label?: string;
-  /** Sunrise and sunset there today, as hours like 8.2 and 17.4 */
-  sunrise: number;
-  sunset: number;
   /** Sends the sun once from sunrise to sunset */
   wholeDay?: boolean;
 }
 
-const W = 220;
-const H = 76;
-// Room for the whole sun or moon at both ends of the arc and at the top
-const BASE = H - 14;
-const RX = W / 2 - 18;
-const RY = BASE - 12;
-const ARC = `M${W / 2 - RX} ${BASE}A${RX} ${RY} 0 0 1 ${W / 2 + RX} ${BASE}`;
-
-/** Local time, the sun (or moon) on its arc, and a note on the hour. */
+/**
+ * Local time, the sun (or moon) on its arc, and a note on the hour. Dragging the
+ * sun previews another hour, and "Live" goes back to the real one.
+ */
 export function StationClock({
   timeZone,
   sunrise,
@@ -50,84 +41,47 @@ export function StationClock({
   label = "Local time",
   wholeDay,
 }: StationClockProps) {
-  const hour = useSyncExternalStore(
+  const { hour, preview } = useShownHour();
+  // CET or CEST, from the browser as the clock is
+  const zone = useSyncExternalStore(
     subscribe,
-    () => hourIn(timeZone), // moves once a minute
-    () => null
+    () => formatClock(timeZone, Date.now(), { zone: true }).split(" ")[1] ?? "",
+    () => ""
   );
-  const time = useClock(timeZone, { zone: true, intervalMs: 15_000 });
-
-  const day = hour !== null && hour >= sunrise && hour < sunset;
-  // Day: from sunrise to sunset. Night: from sunset over midnight to sunrise.
-  const share =
-    hour === null
-      ? 0.5
-      : day
-        ? (hour - sunrise) / (sunset - sunrise)
-        : ((hour - sunset + 24) % 24) / (24 - (sunset - sunrise));
-  // Along a half ellipse that fits the drawing, the sun's 7 px included
-  const angle = Math.PI * (1 - share);
-  const x = W / 2 + Math.cos(angle) * RX;
-  const y = BASE - Math.sin(angle) * RY;
 
   return (
     <div>
-      <div className="flex items-end justify-between gap-3 md:gap-4">
+      <div className="station-clock flex items-end justify-between gap-3 md:gap-4">
         <div className="min-w-0">
-          <p className="label text-muted">{label}</p>
+          <p className="meta flex h-6 items-center gap-2 text-muted">
+            {preview === null ? label : "Preview"}
+            {preview !== null && (
+              <button
+                type="button"
+                className="live-chip"
+                aria-label="Live: back to the time it is now"
+                onClick={() => setSkyHour(null)}
+              >
+                <i className="dot" />
+                Live
+              </button>
+            )}
+          </p>
           <p className="num mt-1 text-[23px] leading-none whitespace-nowrap text-ink md:text-[28px]">
-            {time}
+            {hour === null ? "--:--" : `${clockOf(hour)} ${zone}`}
           </p>
         </div>
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          className="w-[116px] min-w-0 shrink overflow-visible md:w-[180px]"
-          role="img"
-          aria-label={
-            hour === null ? "Sun and moon" : day ? "The sun is up" : "Night"
-          }
-        >
-          <path
-            d={ARC}
-            fill="none"
-            stroke="var(--line)"
-            strokeWidth="1.5"
-            strokeDasharray="1.5 6"
-            strokeLinecap="round"
-          />
-          <line
-            x1="0"
-            x2={W}
-            y1={BASE}
-            y2={BASE}
-            stroke="var(--line)"
-            strokeWidth="1"
-          />
-          {wholeDay && (
-            <circle
-              r="7"
-              fill="var(--gold)"
-              className="day-run"
-              style={{ offsetPath: `path("${ARC}")` }}
-            />
-          )}
-          {hour !== null &&
-            !wholeDay &&
-            (day ? (
-              <circle cx={x} cy={y} r="7" fill="var(--gold)" />
-            ) : (
-              <g fill="var(--ink)">
-                {/* The dark side, so it reads as a whole moon */}
-                <circle cx={x} cy={y} r="8" opacity="0.16" />
-                <path
-                  d={`M${x + 1} ${y - 8}A8 8 0 1 0 ${x + 7.4} ${y + 3} 6.6 6.6 0 0 1 ${x + 1} ${y - 8}z`}
-                />
-              </g>
-            ))}
-        </svg>
+        <SunArc
+          sunrise={sunrise}
+          sunset={sunset}
+          wholeDay={wholeDay}
+          zone={zone}
+        />
       </div>
       {withNote && (
-        <p className="mt-3 text-body">{hour === null ? "" : note(hour)}</p>
+        <p className="mt-3 min-h-[1.55em] text-body">
+          {hour === null ? "" : note(hour)}
+        </p>
       )}
     </div>
   );

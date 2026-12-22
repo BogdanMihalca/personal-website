@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { MessageForm } from "../message-form";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
+import { track } from "@/lib/track";
+import { MessageForm, type FormStatus } from "../message-form";
 import { useSignal } from "./desk";
 import { topics } from "./topics";
 
@@ -14,6 +15,21 @@ interface DeskFormProps {
 /** Pick a reason, and the hint, the subject and the dish follow. */
 export function DeskForm({ sentMessage, stamp }: DeskFormProps) {
   const { topic, setTopic, setStatus } = useSignal();
+  const chosen = useRef(topic);
+  useEffect(() => {
+    chosen.current = topic;
+  }, [topic]);
+  // Which topic and what came of it, never the message
+  const onStatus = useCallback(
+    (status: FormStatus) => {
+      setStatus(status);
+      if (status === "sent")
+        track("generate_lead", { topic: topics[chosen.current].id });
+      else if (status !== "idle" && status !== "sending")
+        track("contact_error", { reason: status });
+    },
+    [setStatus]
+  );
 
   return (
     <MessageForm
@@ -27,10 +43,10 @@ export function DeskForm({ sentMessage, stamp }: DeskFormProps) {
       privacy="Only used to reply. No newsletter, no sharing."
       sentMessage={sentMessage}
       stamp={stamp}
-      onStatus={setStatus}
+      onStatus={onStatus}
       before={
         <fieldset>
-          <legend className="label mb-3 text-muted">
+          <legend className="meta mb-3 text-muted">
             What it&apos;s about
           </legend>
           <div className="flex flex-wrap gap-x-2 gap-y-3">

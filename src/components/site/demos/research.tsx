@@ -34,7 +34,7 @@ export function ResearchDemo({
       >
         {/* The entry as an editor sees it */}
         <div className="rounded-lg border border-line bg-surface p-4 text-[13px]">
-          <p className="label text-muted">CMS entry</p>
+          <p className="meta text-muted">CMS entry</p>
           <p className="mt-2 font-display text-[17px] leading-snug font-semibold">
             Coastal resilience working group
           </p>
@@ -83,7 +83,7 @@ export function ResearchDemo({
       </div>
       <figcaption className="demo-strip">
         <div className="flex items-center justify-between gap-3">
-          <p className="label text-muted">
+          <p className="meta text-muted">
             Simulated · {published ? "live, static and fast" : "draft"}
           </p>
           <button

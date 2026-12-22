@@ -25,6 +25,13 @@ export const bali: CityConfig = {
     position: [-12.62, 31.72, 45.69],
     target: [-4.6, 2.9, -4],
   },
+  districts: [
+    { name: "The highlands", at: [-6, -11.5] },
+    { name: "Ubud", at: [-4.5, -3.5] },
+    { name: "West coast", at: [-15.5, 1.8] },
+    { name: "The south", at: [12.5, 2.6] },
+    { name: "Nusa Penida", at: [19.5, 4.2] },
+  ],
   pins: [
     {
       ...photoPin(

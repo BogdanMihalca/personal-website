@@ -123,104 +123,105 @@ export async function NoteIndex({
     <div className="tint tint-archive">
       <Horizon shape="low" />
       <div className="wrap pb-[calc(var(--hills)+56px)] md:pb-[calc(var(--hills)+72px)]">
-        {/* One block over the list: how long, what words, which topic. Only the
-          topics stay in view further down. */}
-        <div className="flex flex-col gap-4 pt-8 pb-1 md:pt-10 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
-          <ul aria-label="More ways to pick" className="flex flex-wrap gap-2">
-            {(Object.keys(lengthNames) as NoteLength[]).map((name) => {
-              const [label, minutes] = lengthNames[name];
-              const active = name === length;
-              return (
-                <li key={name}>
+        <div className="pt-8 pb-5 md:pt-10">
+          {/* One block over the list: how long, what words, which topic */}
+          <div className="filter-block plate">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+              <ul aria-label="More ways to pick" className="flex flex-wrap gap-2">
+                {(Object.keys(lengthNames) as NoteLength[]).map((name) => {
+                  const [label, minutes] = lengthNames[name];
+                  const active = name === length;
+                  return (
+                    <li key={name}>
+                      <Link
+                        // Pressed again, it lets go
+                        href={pageHref(1, active ? null : name)}
+                        prefetch={false}
+                        rel="nofollow"
+                        aria-current={active ? "true" : undefined}
+                        className="chip aria-[current]:border-ink aria-[current]:font-medium"
+                      >
+                        {label}
+                        <span className="num text-[11px] text-muted">
+                          {minutes}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+                <li>
+                  {/* The address answers with another note every time */}
                   <Link
-                    // Pressed again, it lets go
-                    href={pageHref(1, active ? null : name)}
+                    href="/blog/random"
                     prefetch={false}
                     rel="nofollow"
-                    aria-current={active ? "true" : undefined}
-                    className="chip aria-[current]:border-ink aria-[current]:font-medium"
+                    className="chip"
                   >
-                    {label}
-                    <span className="num text-[11px] text-muted">
-                      {minutes}
-                    </span>
+                    Surprise me
+                    <Arrow />
                   </Link>
                 </li>
-              );
-            })}
-            <li>
-              {/* The address answers with another note every time */}
-              <Link
-                href="/blog/random"
-                prefetch={false}
-                rel="nofollow"
-                className="chip"
+              </ul>
+              <form
+                action={path}
+                role="search"
+                className="flex flex-none gap-2 max-lg:order-first"
               >
-                Surprise me
-                <Arrow />
-              </Link>
-            </li>
-          </ul>
-          <form
-            action={path}
-            role="search"
-            className="flex flex-none gap-2 max-lg:order-first"
-          >
-            {length && <input type="hidden" name="time" value={length} />}
-            {tags?.length ? (
-              <input type="hidden" name="tags" value={tags.join(",")} />
-            ) : null}
-            {!activeCategory && filter.categories?.length ? (
-              <input
-                type="hidden"
-                name="categories"
-                value={filter.categories.join(",")}
-              />
-            ) : null}
-            <input
-              type="search"
-              name="q"
-              defaultValue={query}
-              maxLength={100}
-              aria-label="Search notes"
-              placeholder="Search notes"
-              className="input h-[34px] w-full min-w-0 lg:w-[220px]"
-            />
-            <button type="submit" className="chip">
-              Search
-            </button>
-          </form>
-        </div>
-        <div className="filter-bar mb-3 py-3">
-          <nav aria-label="Categories" className="min-w-0">
-            {/* One line: a strip to swipe on phones, a More menu on desktop */}
-            <ul className="flex gap-2 max-lg:-mx-5 max-lg:overflow-x-auto max-lg:px-5 max-lg:py-1 max-lg:[scrollbar-width:none] md:max-lg:-mx-12 md:max-lg:px-12">
-              <li className="flex-none">
-                <Link
-                  href="/blog"
-                  prefetch={false}
-                  aria-current={
-                    path === "/blog" && !filtered ? "page" : undefined
-                  }
-                  className="chip aria-[current]:border-ink aria-[current]:font-medium"
-                >
-                  All
-                </Link>
-              </li>
-              {activeInRest && categoryLink(activeInRest)}
-              {top.map((category) => categoryLink(category))}
-              {rest
-                .filter((category) => category !== activeInRest)
-                .map((category) => categoryLink(category, "lg:hidden"))}
-              {rest.length > 0 && (
-                <li className="flex-none max-lg:hidden">
-                  <TopicsMenu label={`+ ${rest.length} more topics`}>
-                    {rest.map((category) => categoryLink(category))}
-                  </TopicsMenu>
-                </li>
-              )}
-            </ul>
-          </nav>
+                {length && <input type="hidden" name="time" value={length} />}
+                {tags?.length ? (
+                  <input type="hidden" name="tags" value={tags.join(",")} />
+                ) : null}
+                {!activeCategory && filter.categories?.length ? (
+                  <input
+                    type="hidden"
+                    name="categories"
+                    value={filter.categories.join(",")}
+                  />
+                ) : null}
+                <input
+                  type="search"
+                  name="q"
+                  defaultValue={query}
+                  maxLength={100}
+                  aria-label="Search notes"
+                  placeholder="Search notes"
+                  className="input h-[34px] w-full min-w-0 lg:w-[220px]"
+                />
+                <button type="submit" className="chip">
+                  Search
+                </button>
+              </form>
+            </div>
+              <nav aria-label="Categories" className="min-w-0">
+                {/* One line: a strip to swipe on phones, a More menu on desktop */}
+                <ul className="flex gap-2 max-lg:-mx-3.5 max-lg:overflow-x-auto max-lg:px-3.5 max-lg:py-1 max-lg:[scrollbar-width:none]">
+                  <li className="flex-none">
+                    <Link
+                      href="/blog"
+                      prefetch={false}
+                      aria-current={
+                        path === "/blog" && !filtered ? "page" : undefined
+                      }
+                      className="chip aria-[current]:border-ink aria-[current]:font-medium"
+                    >
+                      All
+                    </Link>
+                  </li>
+                  {activeInRest && categoryLink(activeInRest)}
+                  {top.map((category) => categoryLink(category))}
+                  {rest
+                    .filter((category) => category !== activeInRest)
+                    .map((category) => categoryLink(category, "lg:hidden"))}
+                  {rest.length > 0 && (
+                    <li className="flex-none max-lg:hidden">
+                      <TopicsMenu label={`+ ${rest.length} more topics`}>
+                        {rest.map((category) => categoryLink(category))}
+                      </TopicsMenu>
+                    </li>
+                  )}
+                </ul>
+              </nav>
+          </div>
         </div>
 
         {filtered && (
