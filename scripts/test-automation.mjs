@@ -195,6 +195,57 @@ test("runs: a cover from anywhere else is refused", async () => {
   assert.equal((await report({ ...draft, run_id, cover })).status, 400);
 });
 
+test("runs: questions can be answered from the chat", async () => {
+  await reset();
+  const say = async (text, about) =>
+    (await report({ event: "answer", text, about })).data.reply;
+  const ask = async (text, questions, answers = []) =>
+    db.idea.create({
+      data: {
+        text,
+        links: [],
+        state: "NEEDS_ANSWERS",
+        questions: questions.map((question, i) => ({
+          question,
+          answer: answers[i] ?? "",
+        })),
+      },
+    });
+  const find = (id) => db.idea.findUnique({ where: { id } });
+
+  assert.match(await say("hello"), /Nothing is waiting/);
+
+  const older = await ask("Older", ["Which cafe?"]);
+  const newer = await ask("Newer", ["How cold?", "How did it feel?"]);
+  assert.match(await say("/start"), /How cold\?/);
+  assert.equal((await find(newer.id)).questions[0].answer, "");
+  assert.match(await say("skip"), /Answer at least one/);
+
+  // A reply to an older question goes to that idea, not to the newest
+  assert.match(
+    await say("Saga", "A post needs your answers\n\nWhich cafe?"),
+    /writing it now/,
+  );
+  assert.equal((await find(older.id)).state, "WRITING");
+  assert.match(
+    JSON.parse(hooked.at(-1).payload).answers,
+    /Q: Which cafe\?\nA: Saga/,
+  );
+
+  assert.match(await say("7 degrees"), /How did it feel\?/);
+  assert.equal((await find(newer.id)).state, "NEEDS_ANSWERS");
+  assert.match(await say("Skip"), /writing it now/);
+  assert.equal((await find(newer.id)).state, "WRITING");
+  assert.equal(hooked.length, 2);
+
+  // The answer survives a workflow that can't be reached
+  hookStatus = 500;
+  const third = await ask("Third", ["Why?"]);
+  assert.match(await say("Because"), /answer is saved/);
+  assert.equal((await find(third.id)).questions[0].answer, "Because");
+  assert.equal((await report({ event: "answer", text: " " })).status, 400);
+});
+
 test("runs: questions and stops reach the idea", async () => {
   const asked = await newRun();
   await report({

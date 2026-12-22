@@ -3,6 +3,7 @@ import { isAuthorized } from "@/lib/auth-guards";
 import { limitCalls, readJson } from "@/lib/automation-guard";
 import {
   addSuggestions,
+  answerFromChat,
   reportDraft,
   reportQuestions,
   reportStep,
@@ -54,6 +55,11 @@ const messageSchema = z.discriminatedUnion("event", [
   }),
   z.object({ event: z.literal("weekly") }),
   z.object({
+    event: z.literal("answer"),
+    text: text(3000),
+    about: z.string().max(5000).optional(),
+  }),
+  z.object({
     event: z.literal("suggest"),
     ideas: z
       .array(
@@ -97,6 +103,11 @@ export async function POST(request: Request) {
     switch (message.event) {
       case "weekly":
         return answer(await startWeekly());
+      case "answer":
+        return answer({
+          ok: true,
+          reply: await answerFromChat(message.text, message.about),
+        });
       case "suggest":
         return answer(await addSuggestions(message.ideas));
       case "draft": {

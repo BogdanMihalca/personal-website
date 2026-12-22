@@ -331,6 +331,52 @@ export async function reportQuestions(runId: string, questions: string[]) {
   return true;
 }
 
+/**
+ * An answer typed in the chat. `about` is the message it replies to, if any;
+ * without one it answers the oldest open question of the newest waiting idea.
+ * Returns what the chat should say next.
+ */
+export async function answerFromChat(text: string, about = "") {
+  const waiting = (
+    await prisma.idea.findMany({
+      where: { state: IdeaState.NEEDS_ANSWERS },
+      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+    })
+  ).map((idea) => ({ ...idea, questions: questionsOf(idea) }));
+  const asked = (idea: (typeof waiting)[number]) =>
+    idea.questions.findIndex(({ question }) => about.includes(question));
+  const idea = waiting.find((one) => asked(one) >= 0) ?? waiting.at(0);
+  if (!idea) return "Nothing is waiting for an answer right now.";
+
+  const open = () => idea.questions.find(({ answer }) => !answer.trim());
+  const skip = /^\/?skip$/i.test(text);
+  if (!skip) {
+    if (text.startsWith("/")) {
+      return `Just type your answer. Or send "skip" to write it with what I have.\n\n${open()?.question ?? ""}`.trim();
+    }
+    const target = idea.questions[asked(idea)] ?? open();
+    if (target) target.answer = text;
+    const { count } = await prisma.idea.updateMany({
+      where: { id: idea.id, state: IdeaState.NEEDS_ANSWERS },
+      data: {
+        questions: idea.questions as unknown as Prisma.InputJsonArray,
+      },
+    });
+    if (!count) return "That one is already being written.";
+    const next = open();
+    if (next) {
+      return `Got it. Next one, or send "skip":\n\n${next.question}`;
+    }
+  }
+  const result = await startIdea(idea.id, "manual");
+  if (result.ok) {
+    return "Thanks, writing it now. I'll message you when the draft is ready.";
+  }
+  return skip
+    ? result.message
+    : `Your answer is saved, but I couldn't start. ${result.message}`;
+}
+
 /** Reuses a tag with this slug or name, so "Coffee" and "coffee" stay one tag. */
 async function tagIds(names: string[]) {
   const ids = new Set<number>();
