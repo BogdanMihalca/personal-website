@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export const PAGE_SIZE = 10;
 
@@ -56,6 +56,8 @@ export function useList<T>(
     };
   }, [fetchPage, page, query, version]);
 
+  const reload = useCallback(() => setVersion((value) => value + 1), []);
+
   return {
     items,
     total,
@@ -67,7 +69,7 @@ export function useList<T>(
       setQuery(text);
       setPage(1);
     },
-    reload: () => setVersion((value) => value + 1),
+    reload,
   };
 }
 

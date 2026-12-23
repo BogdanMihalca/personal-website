@@ -42,3 +42,6 @@ next-env.d.ts
 
 # editor swap files
 *.swp
+
+# private planning notes
+/docs/blog-workflow-v2-plan.md

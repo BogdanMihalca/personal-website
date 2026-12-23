@@ -15,7 +15,12 @@ import { CardPicture } from "@/components/site/start-here";
 import { CategoryArt, categoryColor } from "@/components/site/spot-art";
 import { ContentRenderer, noteSections } from "@/lib/content-renderer";
 import { getEngagement } from "@/lib/data/engagement";
-import { getNextNote, getNote, getRelatedNotes } from "@/lib/data/notes";
+import {
+  disclosure,
+  getNextNote,
+  getNote,
+  getRelatedNotes,
+} from "@/lib/data/notes";
 import { formatDate } from "@/lib/format-date";
 import { isPicture } from "@/lib/picture";
 import { pictureSizes } from "@/lib/picture-size";
@@ -282,8 +287,7 @@ export default async function NotePage({ params }: NotePageProps) {
           <footer className="mt-12 max-w-[68ch] pt-2">
             {note._count.runs > 0 && (
               <p className="mb-6 text-[14px] text-muted">
-                Researched and drafted with my own pipeline; facts checked,
-                opinions kept, and edited by me.
+                {disclosure}
               </p>
             )}
             {note.tags.length > 0 && (

@@ -1,5 +1,5 @@
 import { prepare } from "@/lib/content-renderer";
-import { getNote } from "@/lib/data/notes";
+import { disclosure, getNote } from "@/lib/data/notes";
 import { toMarkdown } from "@/lib/to-markdown";
 import { person, siteUrl } from "@/site.config";
 
@@ -22,6 +22,7 @@ export async function GET(
     note.shortDesc && `> ${note.shortDesc.trim().replace(/\n+/g, " ")}`,
     `${about.join(" · ")}  \n${siteUrl}/blog/${note.slug}`,
     ready && toMarkdown(ready.body, ready.shift),
+    note._count.runs > 0 && `*${disclosure}*`,
   ];
   return new Response(`${text.filter(Boolean).join("\n\n")}\n`, {
     headers: {

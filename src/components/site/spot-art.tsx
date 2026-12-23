@@ -515,6 +515,30 @@ function CableCar() {
   );
 }
 
+/** An espresso on its saucer */
+function Espresso() {
+  return (
+    <>
+      <Ground />
+      <g className="steam" stroke="var(--muted)" strokeWidth="1.8">
+        <path d="M24 19q-4-4 0-7t0-7" />
+        <path d="M32 18q-4-4 0-7t0-7" />
+        <path d="M40 19q-4-4 0-7t0-7" />
+      </g>
+      <ellipse cx="32" cy="52" rx="22" ry="4.5" fill={tint("--gold", 62)} />
+      <path
+        d="M46 29h4a6 6 0 0 1 0 13h-6"
+        stroke={tint("--roof", 12)}
+        strokeWidth="4"
+      />
+      <path d="M15 25h34v9q0 17-17 17T15 34z" fill="var(--roof)" />
+      <path d="M37 25h12v9q0 17-17 17 8-6 5-26z" fill={shade("--roof", 14)} />
+      <ellipse cx="32" cy="25" rx="17" ry="4.5" fill={tint("--roof", 45)} />
+      <ellipse cx="32" cy="25.5" rx="13.5" ry="3" fill="#5a3422" />
+    </>
+  );
+}
+
 const named = { iss: Iss, dish: Dish, plane: Plane, cable: CableCar };
 
 /** One of the station's own drawings, by name */
@@ -535,6 +559,9 @@ export function StationArt({
 const glyphs: [RegExp, string, () => ReactNode][] = [
   [/\bai\b|artificial|machine|data/i, "--sea", Neural],
   [/secur|privacy/i, "--roof", LockShield],
+  [/food|coffee|cook/i, "--roof", Espresso],
+  [/place|cities|barcelona/i, "--accent", MapPin],
+  [/\blife\b/i, "--wd", Sprout],
   [/cloud|devops|infra/i, "--sea", Cloud],
   [/space|science|future/i, "--gold", Iss],
   [/transport|mobility|travel|auto/i, "--roof", Rail],
@@ -574,22 +601,7 @@ export function CategoryArt({
 export function CoffeeArt({ size = 64 }: { size?: number }) {
   return (
     <Art size={size} className="coffee">
-      <Ground />
-      <g className="steam" stroke="var(--muted)" strokeWidth="1.8">
-        <path d="M24 19q-4-4 0-7t0-7" />
-        <path d="M32 18q-4-4 0-7t0-7" />
-        <path d="M40 19q-4-4 0-7t0-7" />
-      </g>
-      <ellipse cx="32" cy="52" rx="22" ry="4.5" fill={tint("--gold", 62)} />
-      <path
-        d="M46 29h4a6 6 0 0 1 0 13h-6"
-        stroke={tint("--roof", 12)}
-        strokeWidth="4"
-      />
-      <path d="M15 25h34v9q0 17-17 17T15 34z" fill="var(--roof)" />
-      <path d="M37 25h12v9q0 17-17 17 8-6 5-26z" fill={shade("--roof", 14)} />
-      <ellipse cx="32" cy="25" rx="17" ry="4.5" fill={tint("--roof", 45)} />
-      <ellipse cx="32" cy="25.5" rx="13.5" ry="3" fill="#5a3422" />
+      <Espresso />
     </Art>
   );
 }

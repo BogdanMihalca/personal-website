@@ -12,6 +12,8 @@ import { slugify } from "@/lib/utils";
 const RUNS_PER_DAY = 8;
 const SILENT_AFTER_MS = 20 * 60_000;
 const DAY_MS = 86_400_000;
+/** The step of a run that never reached the workflow: it cost nothing. */
+const NOT_STARTED = "Not started";
 
 export interface Question {
   question: string;
@@ -142,22 +144,26 @@ export async function startIdea(
   if (isWaiting(idea)) return no("Answer at least one of its questions first.");
   const answers = answered(questionsOf(idea));
   const today = await prisma.blogRun.count({
-    where: { startedAt: { gt: new Date(Date.now() - DAY_MS) } },
+    where: {
+      step: { not: NOT_STARTED },
+      startedAt: { gt: new Date(Date.now() - DAY_MS) },
+    },
   });
   if (today >= RUNS_PER_DAY) {
     return no(`That's ${RUNS_PER_DAY} runs in a day. Try again tomorrow.`);
   }
 
   // Two clicks at once: only the first finds the idea not yet writing
-  const claimed = await prisma.idea.updateMany({
-    where: { id: ideaId, state: { not: IdeaState.WRITING } },
-    data: { state: IdeaState.WRITING },
+  const run = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.idea.updateMany({
+      where: { id: ideaId, state: { not: IdeaState.WRITING } },
+      data: { state: IdeaState.WRITING },
+    });
+    if (!count) return null;
+    return tx.blogRun.create({ data: { ideaId, trigger, step: "Starting" } });
   });
-  if (!claimed.count) return no("It is already being written.");
+  if (!run) return no("It is already being written.");
 
-  const run = await prisma.blogRun.create({
-    data: { ideaId, trigger, step: "Starting" },
-  });
   try {
     const [posts, tags, past, shelves] = await Promise.all([
       prisma.post.findMany({
@@ -208,6 +214,13 @@ export async function startIdea(
     return { ok: true };
   } catch (error) {
     console.error("Blog workflow did not start:", error);
+    // After a timeout it may have started anyway, so that one still counts
+    if (!(error instanceof Error && error.name === "TimeoutError")) {
+      await prisma.blogRun.updateMany({
+        where: { id: run.id, endedAt: null },
+        data: { step: NOT_STARTED },
+      });
+    }
     await stopRuns({ id: run.id }, "The workflow could not be reached.");
     return no("The workflow could not be reached. Nothing was spent.");
   }
@@ -218,6 +231,7 @@ export async function startWeekly() {
   const recent = await prisma.blogRun.count({
     where: {
       trigger: "weekly",
+      step: { not: NOT_STARTED },
       startedAt: { gt: new Date(Date.now() - 5 * DAY_MS) },
     },
   });
@@ -295,10 +309,21 @@ export async function addSuggestions(suggestions: Suggestion[]) {
   return { added, started };
 }
 
-const openRun = (id: string) =>
-  prisma.blogRun.findFirst({
-    where: { id, endedAt: null },
-    select: { id: true, ideaId: true },
+/** Ends a run and moves its idea on, unless something else ended it first. */
+const finishRun = (
+  id: string,
+  run: Prisma.BlogRunUncheckedUpdateManyInput,
+  idea: Prisma.IdeaUpdateInput,
+) =>
+  prisma.$transaction(async (tx) => {
+    const { count } = await tx.blogRun.updateMany({
+      where: { id, endedAt: null },
+      data: { ...run, endedAt: new Date() },
+    });
+    if (!count) return false;
+    const { ideaId } = await tx.blogRun.findUniqueOrThrow({ where: { id } });
+    await tx.idea.update({ where: { id: ideaId }, data: idea });
+    return true;
   });
 
 /** Sunday's own runs also get an email, the ones started by hand don't. */
@@ -316,24 +341,15 @@ export async function reportStep(runId: string, step: string) {
 export const reportStopped = async (runId: string, reason: string) =>
   (await stopRuns({ id: runId }, reason)) > 0;
 
-export async function reportQuestions(runId: string, questions: string[]) {
-  const run = await openRun(runId);
-  if (!run) return false;
-  await prisma.$transaction([
-    prisma.blogRun.update({
-      where: { id: runId },
-      data: { endedAt: new Date(), step: "Asked questions" },
-    }),
-    prisma.idea.update({
-      where: { id: run.ideaId },
-      data: {
-        state: IdeaState.NEEDS_ANSWERS,
-        questions: questions.map((question) => ({ question, answer: "" })),
-      },
-    }),
-  ]);
-  return true;
-}
+export const reportQuestions = (runId: string, questions: string[]) =>
+  finishRun(
+    runId,
+    { step: "Asked questions" },
+    {
+      state: IdeaState.NEEDS_ANSWERS,
+      questions: questions.map((question) => ({ question, answer: "" })),
+    },
+  );
 
 /**
  * An answer typed in the chat. `about` is the message it replies to, if any;
@@ -347,18 +363,27 @@ export async function answerFromChat(text: string, about = "") {
       orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
     })
   ).map((idea) => ({ ...idea, questions: questionsOf(idea) }));
-  const asked = (idea: (typeof waiting)[number]) =>
-    idea.questions.findIndex(({ question }) => about.includes(question));
-  const idea = waiting.find((one) => asked(one) >= 0) ?? waiting.at(0);
+  type Waiting = (typeof waiting)[number];
+  const nextOpen = ({ questions }: Waiting) =>
+    questions.find(({ answer }) => !answer.trim());
+  // One message can hold several questions: take the first without an answer
+  const asked = ({ questions }: Waiting) => {
+    const inMessage = questions.filter(({ question }) =>
+      about.includes(question),
+    );
+    return inMessage.find(({ answer }) => !answer.trim()) ?? inMessage.at(0);
+  };
+  const idea = waiting.find(asked) ?? waiting.find(nextOpen) ?? waiting.at(0);
   if (!idea) return "Nothing is waiting for an answer right now.";
 
-  const open = () => idea.questions.find(({ answer }) => !answer.trim());
-  const skip = /^\/?skip$/i.test(text);
+  const open = () => nextOpen(idea);
+  // All answered, but it could not start before: any message tries again
+  const skip = /^\/?skip$/i.test(text) || !(asked(idea) ?? open());
   if (!skip) {
     if (text.startsWith("/")) {
       return `Just type your answer. Or send "skip" to write it with what I have.\n\n${open()?.question ?? ""}`.trim();
     }
-    const target = idea.questions[asked(idea)] ?? open();
+    const target = asked(idea) ?? open();
     if (target) target.answer = text;
     const { count } = await prisma.idea.updateMany({
       where: { id: idea.id, state: IdeaState.NEEDS_ANSWERS },
@@ -426,13 +451,23 @@ export interface Draft {
   report: Record<string, unknown>;
 }
 
-/** Saves the finished article. Always as a draft: publishing is done by hand. */
+const runEnd = (id: string) =>
+  prisma.blogRun.findUnique({
+    where: { id },
+    select: { endedAt: true, postId: true },
+  });
+
+/**
+ * Saves the finished article. Always as a draft: publishing is done by hand.
+ * Sent twice, it answers with the draft that is already there.
+ */
 export async function reportDraft(
   runId: string,
   { shelf, cover, post, report }: Draft,
 ) {
-  const run = await openRun(runId);
+  const run = await runEnd(runId);
   if (!run) return null;
+  if (run.endedAt) return run.postId;
   const authorId = process.env.AUTOMATED_AUTHOR_ID;
   if (!authorId) throw new Error("AUTOMATED_AUTHOR_ID is not configured");
 
@@ -457,22 +492,19 @@ export async function reportDraft(
       },
     }),
   });
-  await prisma.$transaction([
-    prisma.blogRun.update({
-      where: { id: runId },
-      data: {
-        endedAt: new Date(),
-        step: "Draft ready",
-        postId: saved.id,
-        report: { ...report, post } as Prisma.InputJsonObject,
-      },
-    }),
-    prisma.idea.update({
-      where: { id: run.ideaId },
-      data: { state: IdeaState.DRAFT_READY },
-    }),
-  ]);
-  return saved.id;
+  const finished = await finishRun(
+    runId,
+    {
+      step: "Draft ready",
+      postId: saved.id,
+      report: { ...report, post } as Prisma.InputJsonObject,
+    },
+    { state: IdeaState.DRAFT_READY },
+  );
+  if (finished) return saved.id;
+  // The run ended while this was being saved, so this copy belongs to nothing
+  await prisma.post.delete({ where: { id: saved.id } });
+  return (await runEnd(runId))?.postId ?? null;
 }
 
 /** What the workflow recorded while writing a note. */

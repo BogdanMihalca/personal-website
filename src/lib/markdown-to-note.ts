@@ -66,6 +66,15 @@ const tablesToLists = (markdown: string) =>
     },
   );
 
+/** Tables inside a code block stay as they are: every second part is a block. */
+const outsideCode = (markdown: string, change: (text: string) => string) =>
+  markdown
+    .split(/(^(?:```|~~~)[^\n]*\n[\s\S]*?^(?:```|~~~)[ \t]*$)/m)
+    .map((part, i) => (i % 2 ? part : change(part)))
+    .join("");
+
 /** The workflow writes Markdown; notes are stored as editor JSON. */
 export const markdownToNote = (markdown: string): JSONContent =>
-  parser.parse(tablesToLists(markdown.replace(/\r\n/g, "\n"))).toJSON();
+  parser
+    .parse(outsideCode(markdown.replace(/\r\n/g, "\n"), tablesToLists))
+    .toJSON();

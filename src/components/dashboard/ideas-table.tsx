@@ -40,9 +40,6 @@ const date = new Intl.DateTimeFormat("en-GB", {
   month: "short",
 });
 
-const isLocked = ({ state }: Idea) =>
-  state === IdeaState.WRITING || state === IdeaState.DRAFT_READY;
-
 const isWaiting = ({ questions }: Idea) =>
   questions.length > 0 && !questions.some(({ answer }) => answer);
 
@@ -80,7 +77,7 @@ export function IdeasTable({ shelves }: { shelves: Shelf[] }) {
       if (!document.hidden) reload();
     }, 15_000);
     return () => clearInterval(timer);
-  });
+  }, [writing, reload]);
 
   async function move(idea: Idea, next: Next | "dismiss") {
     setBusy(true);
@@ -137,9 +134,7 @@ export function IdeasTable({ shelves }: { shelves: Shelf[] }) {
               onSelect: () => void move(idea, "save"),
             },
           ]),
-      ...(!isLocked(idea)
-        ? [{ label: "Edit", onSelect: () => setEditing(idea) }]
-        : []),
+      { label: "Edit", onSelect: () => setEditing(idea) },
       ...(idea.state === IdeaState.SUGGESTED
         ? [
             {

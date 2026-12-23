@@ -34,11 +34,13 @@ export type IdeaInput = z.infer<typeof ideaSchema>;
 
 const NEXT_STATE = { queue: IdeaState.QUEUED, save: IdeaState.SAVED };
 
-/** An idea can change at any time, except while it is being written. */
+/** An idea can change unless it is being written or has a note. */
 const editable = (id: number) => ({
   id,
-  state: { notIn: [IdeaState.WRITING, IdeaState.DRAFT_READY] },
+  state: { not: IdeaState.WRITING },
+  runs: { none: { postId: { not: null } } },
 });
+const LOCKED = { ok: false as const, message: "It can't be changed now." };
 
 export async function getIdeas(params: {
   skip: number;
@@ -57,17 +59,17 @@ export async function getIdeas(params: {
 
 async function proceed(id: number, next: Next): Promise<ideas.StartResult> {
   if (next === "write") return ideas.startIdea(id, "manual");
-  if (next === "queue") {
-    const idea = await prisma.idea.findUnique({ where: { id } });
-    if (idea && ideas.isWaiting(idea)) {
-      return { ok: false, message: "Answer at least one question first." };
-    }
+  const idea = await prisma.idea.findUnique({ where: { id } });
+  const waiting = idea && ideas.isWaiting(idea);
+  if (waiting && next === "queue") {
+    return { ok: false, message: "Answer at least one question first." };
   }
-  await prisma.idea.updateMany({
+  const { count } = await prisma.idea.updateMany({
     where: editable(id),
-    data: { state: NEXT_STATE[next] },
+    // Kept with open questions, it still has to show that it needs answers
+    data: { state: waiting ? IdeaState.NEEDS_ANSWERS : NEXT_STATE[next] },
   });
-  return { ok: true };
+  return count ? { ok: true } : LOCKED;
 }
 
 /** Adds an idea, or changes one, and then writes, queues or just keeps it. */
@@ -105,7 +107,7 @@ export async function saveIdea(
       data,
     });
     if (!count) {
-      return { ok: false, saved: false, message: "It can't be changed now." };
+      return { ...LOCKED, saved: false };
     }
   }
   return { ...(await proceed(ideaId, next)), saved: true };
@@ -121,7 +123,7 @@ export async function answerIdea(
   nextSchema.parse(next);
   const given = z.array(z.string().trim().max(3000)).max(3).parse(answers);
   const idea = await prisma.idea.findFirst({ where: editable(id) });
-  if (!idea) return { ok: false, message: "It can't be changed now." };
+  if (!idea) return LOCKED;
   if (next !== "save" && !given.some(Boolean)) {
     return { ok: false, message: "Answer at least one question first." };
   }
@@ -144,11 +146,11 @@ export async function moveIdea(
   await requireAdmin();
   idSchema.parse(id);
   if (next !== "dismiss") return proceed(id, nextSchema.parse(next));
-  await prisma.idea.updateMany({
+  const { count } = await prisma.idea.updateMany({
     where: editable(id),
     data: { state: IdeaState.DISMISSED },
   });
-  return { ok: true };
+  return count ? { ok: true } : LOCKED;
 }
 
 /** An idea that became a note stays: it holds the note's sources and history. */

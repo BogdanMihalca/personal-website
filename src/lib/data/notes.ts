@@ -335,6 +335,10 @@ export const getFeedNotes = () =>
     },
   });
 
+/** Under every note that came out of the blog workflow. */
+export const disclosure =
+  "Researched and drafted with my own pipeline; facts checked, opinions kept, and edited by me.";
+
 /** After a like, share or comment: only that note's own page changes. */
 export const refreshNote = (slug: string) => revalidatePath(`/blog/${slug}`);
 

@@ -346,7 +346,8 @@ async function createPost({
             });
         }
 
-        refreshNotes(post.slug);
+        // Nobody can see a draft, so the public pages stay cached
+        if (isPublished) refreshNotes(post.slug);
         return post;
     } catch (error) {
         console.error("Error creating post:", error);

@@ -44,6 +44,7 @@ const messageSchema = z.discriminatedUnion("event", [
     shelf,
     cover: z
       .url({ protocol: /^https$/, hostname: /^res\.cloudinary\.com$/ })
+      .or(z.literal(""))
       .nullish(),
     post: z.looseObject({
       title: text(200),
@@ -121,7 +122,7 @@ export async function POST(request: Request) {
         const { post, cover, ...rest } = message;
         const id = await reportDraft(message.run_id, {
           ...rest,
-          cover: cover ?? undefined,
+          cover: cover || undefined,
           post: {
             ...post,
             extra_title: post.extra_title ?? undefined,

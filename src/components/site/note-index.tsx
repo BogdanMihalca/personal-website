@@ -11,7 +11,7 @@ import { Horizon } from "./horizon";
 import { CategoryDot, NoteRows } from "./note-rows";
 import { TopicsMenu } from "./topics-menu";
 
-const TOP_CATEGORIES = 5;
+const TOP_CATEGORIES = 6;
 
 const lengthNames: Record<NoteLength, [name: string, minutes: string]> = {
   short: ["Coffee read", "≤ 5 min"],
@@ -21,12 +21,10 @@ const lengthNames: Record<NoteLength, [name: string, minutes: string]> = {
 /** Filters have to fit in one row, so long names get a short form there. */
 const shortNames: Record<string, string> = {
   ai: "AI",
-  "business-tech": "Business",
-  cybersecurity: "Security",
-  "health-tech": "Health",
+  "food-training": "Food & Training",
+  life: "Life",
   software: "Software",
-  "sustainability-tech": "Sustainability",
-  "web-dev": "Web",
+  space: "Space",
 };
 
 export type SearchParams = Promise<

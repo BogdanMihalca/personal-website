@@ -1,13 +1,20 @@
-interface Report {
-  plan?: { format?: string; reader_gets?: string };
-  facts?: { claim?: string; quote?: string; url?: string }[];
-  dropped_facts?: { claim?: string }[];
-  checks?: { bad_links?: unknown[]; unknown_numbers?: unknown[] };
-  post?: { share_text?: string; share_community?: string; share_why?: string };
-}
+/** The report comes from a language model, so nothing in it is certain. */
+type Loose = Record<string, unknown>;
 
-const list = <T,>(value: T[] | undefined) =>
-  Array.isArray(value) ? value : [];
+const object = (value: unknown): Loose =>
+  value && typeof value === "object" ? (value as Loose) : {};
+const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+const text = (value: unknown) =>
+  typeof value === "string" || typeof value === "number" ? String(value) : "";
+
+function webAddress(value: unknown) {
+  try {
+    const url = new URL(text(value));
+    return /^https?:$/.test(url.protocol) ? url : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Where a drafted note came from, for checking it before it goes out. */
 export function BehindDraft({
@@ -17,13 +24,16 @@ export function BehindDraft({
   idea: string;
   report: unknown;
 }) {
-  const { plan, facts, dropped_facts, checks, post } = (report ?? {}) as Report;
+  const { plan, facts, dropped_facts, checks, post } = object(report);
+  const readerGets = text(object(plan).reader_gets);
+  const { unknown_numbers, bad_links } = object(checks);
+  const { share_text, share_community, share_why } = object(post);
   const toCheck = [
-    ...list(checks?.unknown_numbers).map(
-      (value) => `Number without a source: ${value}`,
+    ...list(unknown_numbers).map(
+      (value) => `Number without a source: ${text(value)}`,
     ),
-    ...list(checks?.bad_links).map(
-      (value) => `Link not among the sources: ${value}`,
+    ...list(bad_links).map(
+      (value) => `Link not among the sources: ${text(value)}`,
     ),
   ];
 
@@ -39,49 +49,53 @@ export function BehindDraft({
       <div className="mt-5 max-w-[72ch] space-y-7 text-[15px]">
         <Part title="The idea">
           <p className="text-body">{idea}</p>
-          {plan?.reader_gets && (
-            <p className="mt-2 text-muted">
-              For the reader: {plan.reader_gets}
-            </p>
+          {readerGets && (
+            <p className="mt-2 text-muted">For the reader: {readerGets}</p>
           )}
         </Part>
         {toCheck.length > 0 && (
           <Part title="Check these yourself">
             <ul className="list-disc space-y-1 pl-5 text-danger">
-              {toCheck.map((line) => (
-                <li key={line}>{line}</li>
+              {toCheck.map((line, i) => (
+                <li key={i}>{line}</li>
               ))}
             </ul>
           </Part>
         )}
-        {post?.share_text && (
+        {text(share_text) && (
           <Part title="To share by hand">
-            <p className="whitespace-pre-line text-body">{post.share_text}</p>
-            {post.share_community && (
+            <p className="whitespace-pre-line text-body">{text(share_text)}</p>
+            {text(share_community) && (
               <p className="mt-2 text-muted">
-                A place for it: {post.share_community}. {post.share_why}
+                A place for it: {text(share_community)}. {text(share_why)}
               </p>
             )}
           </Part>
         )}
         <Part title="Facts and where they are from">
           <ol className="list-decimal space-y-3 pl-5">
-            {list(facts).map(({ claim, quote, url }, i) => (
-              <li key={i}>
-                {claim}
-                {quote && <span className="block text-muted">“{quote}”</span>}
-                {url && /^https?:\/\//.test(url) && (
-                  <a
-                    href={url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-link [overflow-wrap:anywhere]"
-                  >
-                    {new URL(url).hostname}
-                  </a>
-                )}
-              </li>
-            ))}
+            {list(facts).map((fact, i) => {
+              const { claim, quote, url } = object(fact);
+              const source = webAddress(url);
+              return (
+                <li key={i}>
+                  {text(claim)}
+                  {text(quote) && (
+                    <span className="block text-muted">“{text(quote)}”</span>
+                  )}
+                  {source && (
+                    <a
+                      href={source.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-link [overflow-wrap:anywhere]"
+                    >
+                      {source.hostname}
+                    </a>
+                  )}
+                </li>
+              );
+            })}
           </ol>
           {list(dropped_facts).length > 0 && (
             <p className="mt-3 text-muted">

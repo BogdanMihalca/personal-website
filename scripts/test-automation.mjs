@@ -154,7 +154,12 @@ test("runs: a draft is saved once, unpublished, and linked", async () => {
   const first = await report({ ...draft, run_id });
   assert.equal(first.status, 200, JSON.stringify(first.data));
   assert.equal(first.data.weekly, false);
-  assert.equal((await report({ ...draft, run_id })).status, 409);
+  // Sent again after a lost reply: the same draft, not a second one
+  const drafts = await db.post.count();
+  const again = await report({ ...draft, run_id });
+  assert.equal(again.status, 200);
+  assert.equal(again.data.link, first.data.link);
+  assert.equal(await db.post.count(), drafts);
 
   const run = await db.blogRun.findUnique({
     where: { id: run_id },
@@ -213,6 +218,27 @@ test("runs: a cover from anywhere else is refused", async () => {
   assert.equal((await report({ ...draft, run_id, cover })).status, 400);
 });
 
+test("runs: a draft without a cover is kept, tables in code too", async () => {
+  const { run_id } = await newRun();
+  const table = "| a | b |\n| --- | --- |\n| 1 | 2 |";
+  const post = { ...draft.post, body_md: `Text\n\n\`\`\`\n${table}\n\`\`\`\n` };
+  const { status, data } = await report({ ...draft, run_id, cover: "", post });
+  assert.equal(status, 200, JSON.stringify(data));
+  const id = Number(data.link.split("/").pop());
+  const saved = await db.post.findUnique({ where: { id } });
+  assert.equal(saved.mainImage, null);
+  assert.equal(saved.content.content[1].content[0].text, table);
+});
+
+test("runs: the same draft sent at once leaves one post", async () => {
+  const { run_id } = await newRun();
+  const title = `Twice ${run_id}`;
+  const sent = { ...draft, run_id, post: { ...draft.post, title } };
+  await Promise.all([report(sent), report(sent), report(sent)]);
+  assert.equal((await report(sent)).status, 200);
+  assert.equal(await db.post.count({ where: { title } }), 1);
+});
+
 test("runs: questions can be answered from the chat", async () => {
   await reset();
   const say = async (text, about) =>
@@ -255,6 +281,23 @@ test("runs: questions can be answered from the chat", async () => {
   assert.match(await say("Skip"), /writing it now/);
   assert.equal((await find(newer.id)).state, "WRITING");
   assert.equal(hooked.length, 2);
+
+  // A reply to one message with both questions fills them in turn
+  const both = await ask("Both", ["First thing?", "Second thing?"]);
+  const about = "First thing?\n\nSecond thing?";
+  assert.match(await say("One", about), /Second thing\?/);
+  assert.match(await say("Two", about), /writing it now/);
+  assert.deepEqual(
+    (await find(both.id)).questions.map(({ answer }) => answer),
+    ["One", "Two"],
+  );
+
+  // An answered idea that could not start does not swallow other answers
+  const open = await ask("Open", ["Where?"]);
+  await ask("Answered", ["When?"], ["Today"]);
+  assert.match(await say("Here"), /writing it now/);
+  assert.equal((await find(open.id)).questions[0].answer, "Here");
+  assert.match(await say("go"), /writing it now/);
 
   // The answer survives a workflow that can't be reached
   hookStatus = 500;
@@ -346,6 +389,11 @@ test("weekly: a workflow that is down stops the run with a reason", async () => 
   const idea = await db.idea.findFirst({ include: { runs: true } });
   assert.equal(idea.state, "STOPPED");
   assert.match(idea.runs[0].error, /could not be reached/);
+
+  // It never started, so it does not use up this week
+  hookStatus = 200;
+  await db.idea.update({ where: { id: idea.id }, data: { state: "QUEUED" } });
+  assert.equal((await report({ event: "weekly" })).data.started, true);
 });
 
 test("daily limit: no more than eight runs in a day", async () => {
