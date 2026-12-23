@@ -1,8 +1,8 @@
 "use client";
 
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { MoreHorizontal, RefreshCw } from "lucide-react";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { Check, MoreHorizontal, RefreshCw } from "lucide-react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { statusName } from "./status-name";
 import { PAGE_SIZE, type List } from "./use-list";
 
@@ -36,15 +36,7 @@ export function ListFrame<T>({
           aria-label={`Search ${noun}`}
           className="input h-[34px] min-w-0 grow md:max-w-[300px]"
         />
-        <button
-          type="button"
-          onClick={list.reload}
-          aria-label="Reload"
-          title="Reload"
-          className="chip w-[34px] px-0"
-        >
-          <RefreshCw size={15} aria-hidden />
-        </button>
+        <ReloadButton list={list} />
         <div className="flex gap-2 md:ml-auto">{tools}</div>
       </div>
 
@@ -67,7 +59,14 @@ export function ListFrame<T>({
                   : `No ${noun} here yet.`}
               </p>
             )
-          : children(items)}
+          : (
+              <div
+                aria-busy={list.outdated}
+                className={`transition-opacity ${list.outdated ? "opacity-50 delay-150" : ""}`}
+              >
+                {children(items)}
+              </div>
+            )}
 
       {total > 0 && (
         <div className="label flex min-h-[60px] items-center justify-between gap-4 border-t border-line text-muted">
@@ -101,6 +100,52 @@ export function ListFrame<T>({
         </div>
       )}
     </section>
+  );
+}
+
+/** Turns while it loads, then shows a tick for a moment. */
+function ReloadButton<T>({ list }: { list: List<T> }) {
+  const { loading, failed, reload } = list;
+  // Only a press shows it: the ideas list also reloads by itself
+  const [pressed, setPressed] = useState(false);
+  useEffect(() => {
+    if (!pressed || loading) return;
+    const timer = setTimeout(() => setPressed(false), 1500);
+    return () => clearTimeout(timer);
+  }, [pressed, loading]);
+
+  const busy = pressed && loading;
+  const done = pressed && !loading && !failed;
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setPressed(true);
+          reload();
+        }}
+        aria-label="Reload"
+        title="Reload"
+        className="chip w-[34px] px-0"
+      >
+        {done ? (
+          <Check size={16} className="text-accent" aria-hidden />
+        ) : (
+          <RefreshCw
+            size={15}
+            className={
+              busy
+                ? "animate-spin text-accent motion-reduce:animate-none"
+                : undefined
+            }
+            aria-hidden
+          />
+        )}
+      </button>
+      <span role="status" className="sr-only">
+        {busy ? "Reloading" : done ? "Up to date" : ""}
+      </span>
+    </>
   );
 }
 

@@ -51,12 +51,13 @@ export function PostsTable() {
 
   async function run(task: () => Promise<unknown>, done: string) {
     setBusy(true);
+    const id = toast.loading("One moment…");
     try {
       await task();
-      toast.success(done);
+      toast.success(done, { id });
       list.reload();
     } catch {
-      toast.error("That didn't work. Try again.");
+      toast.error("That didn't work. Try again.", { id });
     } finally {
       setBusy(false);
       setDeleting(null);

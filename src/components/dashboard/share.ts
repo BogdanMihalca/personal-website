@@ -7,6 +7,9 @@ interface SharedPost {
   image?: string;
 }
 
+/** Notes on their way: a second click would post the same note twice. */
+const sending = new Set<string>();
+
 /** Sends a published post to the social media automation. */
 export async function shareToSocial({
   title,
@@ -14,6 +17,9 @@ export async function shareToSocial({
   summary,
   image,
 }: SharedPost) {
+  if (sending.has(slug)) return;
+  sending.add(slug);
+  const id = toast.loading("Sending to social media…");
   try {
     const response = await fetch("/api/automation/share-post", {
       method: "POST",
@@ -27,8 +33,10 @@ export async function shareToSocial({
       }),
     });
     if (!response.ok) throw new Error(String(response.status));
-    toast.success("Sent to social media");
+    toast.success("Sent to social media", { id });
   } catch {
-    toast.error("Couldn't share it. Check the share webhook.");
+    toast.error("Couldn't share it. Check the share webhook.", { id });
+  } finally {
+    sending.delete(slug);
   }
 }

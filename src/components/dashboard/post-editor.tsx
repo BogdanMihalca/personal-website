@@ -85,6 +85,7 @@ export function PostEditor({
   const [ownSlug, setOwnSlug] = useState(!!post);
   const [view, setView] = useState<"write" | "preview">("write");
   const [busy, setBusy] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [slugTaken, setSlugTaken] = useState(false);
 
   const set = (change: Partial<typeof values>) =>
@@ -154,16 +155,19 @@ export function PostEditor({
           <button
             type="button"
             className="btn"
-            onClick={() =>
-              shareToSocial({
+            disabled={sharing}
+            onClick={async () => {
+              setSharing(true);
+              await shareToSocial({
                 title: values.title,
                 slug: post.slug,
                 summary: values.shortDesc,
                 image: values.mainImage,
-              })
-            }
+              });
+              setSharing(false);
+            }}
           >
-            Share
+            {sharing ? "Sharing…" : "Share"}
           </button>
         )}
         <button type="submit" className="btn btn-primary" disabled={busy}>

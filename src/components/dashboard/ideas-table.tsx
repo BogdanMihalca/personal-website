@@ -81,12 +81,13 @@ export function IdeasTable({ shelves }: { shelves: Shelf[] }) {
 
   async function move(idea: Idea, next: Next | "dismiss") {
     setBusy(true);
+    const id = toast.loading("One moment…");
     const result = await moveIdea(idea.id, next).catch(() => failed);
     setBusy(false);
     if (result.ok) {
-      toast.success(next === "dismiss" ? "Dismissed" : done[next]);
+      toast.success(next === "dismiss" ? "Dismissed" : done[next], { id });
     } else {
-      toast.error(result.message);
+      toast.error(result.message, { id });
     }
     list.reload();
   }
