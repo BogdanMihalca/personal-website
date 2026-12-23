@@ -4,7 +4,7 @@ import { Arrow } from "./arrow";
 import { Frame } from "./frame";
 import { CategoryArt } from "./spot-art";
 
-/** A few notes picked by hand, as cards above the archive */
+/** The newest notes, as cards above the archive */
 export function StartHere({ notes }: { notes: StartNote[] }) {
   return (
     <section aria-labelledby="start-title" className="wrap pt-8 pb-[calc(var(--hills)+24px)] md:pt-12">

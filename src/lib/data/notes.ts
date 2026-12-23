@@ -6,7 +6,6 @@ import { PostStatus, type Prisma } from "@prisma/client";
 import { opening } from "@/lib/content-renderer";
 import { isPicture } from "@/lib/picture";
 import { prisma } from "@/lib/prisma";
-import { leadNote } from "@/site.config";
 
 /** Canonical filter for publicly visible notes across site, feeds, and stats. */
 export const publishedPostWhere = {
@@ -86,32 +85,20 @@ export interface HomeNotes {
 
 const ROWS_ON_HOME = 4;
 
-/**
- * Notes chosen by hand: the lead note from the site config and the newest posts
- * with the featured flag. Without that lead, the newest featured post leads.
- */
+/** The newest posts with the featured flag. The first of them leads. */
 export async function getHomeNotes(): Promise<HomeNotes> {
-  const select = withStandfirst;
-  const [chosen, featured, total] = await Promise.all([
-    prisma.post.findUnique({
-      where: { slug: leadNote, ...publishedPostWhere },
-      select,
-    }),
+  const [[lead, ...rest], total] = await Promise.all([
     prisma.post.findMany({
       where: { ...publishedPostWhere, featured: true },
       orderBy: newestFirst,
       take: ROWS_ON_HOME + 1,
-      select,
+      select: withStandfirst,
     }),
     prisma.post.count({ where: publishedPostWhere }),
   ]);
-  const lead = chosen ?? featured.at(0);
   return {
     lead: lead ? await introduce(lead) : null,
-    notes: featured
-      .filter(({ slug }) => slug !== lead?.slug)
-      .slice(0, ROWS_ON_HOME)
-      .map(toNote),
+    notes: rest.map(toNote),
     total,
   };
 }
@@ -120,28 +107,15 @@ export async function getHomeNotes(): Promise<HomeNotes> {
 export const getNoteCount = () =>
   prisma.post.count({ where: publishedPostWhere });
 
-/**
- * Up to three notes to start with, picked by hand: the lead note from the site
- * config first, then the newest with the featured flag.
- */
+/** The three newest notes, for the top of the blog page. */
 export async function getStartHere(): Promise<StartNote[]> {
-  const select = withStandfirst;
-  const [chosen, featured] = await Promise.all([
-    prisma.post.findUnique({
-      where: { slug: leadNote, ...publishedPostWhere },
-      select,
-    }),
-    prisma.post.findMany({
-      where: { ...publishedPostWhere, featured: true },
-      orderBy: newestFirst,
-      take: 3,
-      select,
-    }),
-  ]);
-  const rest = featured.filter(({ slug }) => slug !== chosen?.slug);
-  return Promise.all(
-    [...(chosen ? [chosen] : []), ...rest].slice(0, 3).map(introduce)
-  );
+  const newest = await prisma.post.findMany({
+    where: publishedPostWhere,
+    orderBy: newestFirst,
+    take: 3,
+    select: withStandfirst,
+  });
+  return Promise.all(newest.map(introduce));
 }
 
 /** Reading times to pick from, in minutes; both ends count */

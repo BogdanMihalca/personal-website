@@ -42,9 +42,6 @@ export const gtmId: string | null = "GTM-WW7NBMHC";
 /** The Analytics property inside that container. Events have to name it. */
 export const analyticsId = "G-YKW7XKDQ0L";
 
-/** The note that leads the Writing section on the home page, by slug. */
-export const leadNote = "the-agent-is-not-the-product-trust-is";
-
 /** Views are shown on a note once there are this many. */
 export const minViewsShown = 25;
 

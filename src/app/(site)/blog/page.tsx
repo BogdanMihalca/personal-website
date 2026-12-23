@@ -39,7 +39,7 @@ export async function generateMetadata({
 
 export default async function BlogPage({ searchParams }: BlogPageProps) {
   const filter = await readFilter(searchParams);
-  // Only the first, unfiltered page starts with the hand-picked notes
+  // Only the first, unfiltered page starts with the newest notes as cards
   const front =
     filter.page === 1 &&
     !filter.query &&
