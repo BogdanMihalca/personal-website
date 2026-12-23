@@ -84,8 +84,9 @@ export async function Hero() {
           <Link prefetch={false} href="/work" className="btn btn-primary">
             See the work
           </Link>
-          <a href="/cv.pdf" className="btn">
+          <a href="/cv.pdf" target="_blank" rel="noopener" className="btn">
             Download CV
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
           <Link prefetch={false} href="/contact" className="text-link md:ml-3">
             Work with me

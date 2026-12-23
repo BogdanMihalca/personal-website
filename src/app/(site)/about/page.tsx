@@ -140,8 +140,14 @@ export default async function AboutPage() {
               technology goes next. I still look up when the ISS goes over.
             </p>
             <p className="flex flex-wrap gap-3 pt-2">
-              <a href="/cv.pdf" className="btn btn-primary">
+              <a
+                href="/cv.pdf"
+                target="_blank"
+                rel="noopener"
+                className="btn btn-primary"
+              >
                 Download CV
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
               <Link prefetch={false} href="/contact" className="btn">
                 Work with me

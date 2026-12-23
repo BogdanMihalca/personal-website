@@ -135,9 +135,7 @@ export function Palette({ onClose }: { onClose: () => void }) {
       "Download CV",
       () => {
         track("cv_download", { place: "palette" });
-        // A file, not a page
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-        location.assign("/cv.pdf");
+        window.open("/cv.pdf", "_blank", "noopener");
       },
       "resume pdf",
     ],
