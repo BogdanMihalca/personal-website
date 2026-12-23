@@ -1,4 +1,6 @@
 import { NextRequest } from "next/server";
+import { getCurrentUser, isStaff } from "@/lib/auth-guards";
+import { isBot } from "@/lib/bots";
 import { createPostView } from "@/lib/data/posts";
 import { clientIp, isRateLimited, tooManyRequests } from "@/lib/rate-limit";
 import { getRealUserAgent } from "@/lib/utils";
@@ -11,7 +13,10 @@ function referringHost(referrer: unknown, ownHost: string | null) {
   return external ? host.slice(0, 253) : undefined;
 }
 
-/** Records one view per visitor and post; createPostView ignores repeats. */
+/**
+ * Records one view per visitor, post and day; createPostView ignores repeats.
+ * Bots and the people who write here are left out.
+ */
 export async function POST(request: NextRequest) {
   const ip = clientIp(request.headers);
   if (isRateLimited(`view:${ip}`, 60, 60_000)) {
@@ -24,9 +29,14 @@ export async function POST(request: NextRequest) {
     return new Response("Invalid post", { status: 400 });
   }
 
+  const userAgent = getRealUserAgent(request.headers);
+  if (isBot(userAgent) || isStaff(await getCurrentUser())) {
+    return new Response(null, { status: 204 });
+  }
+
   await createPostView(postId, {
     ip,
-    userAgent: getRealUserAgent(request.headers).slice(0, 500),
+    userAgent,
     referrer: referringHost(body.referrer, request.headers.get("host")),
   });
   return new Response(null, { status: 204 });

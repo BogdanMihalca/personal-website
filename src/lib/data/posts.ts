@@ -152,34 +152,33 @@ async function deletePost(postId: number) {
 }
 
 
+/** One view per visitor, note and day: the hash changes every day. */
 async function createPostView(postId: number, { ip, userAgent, referrer }: { ip: string, userAgent: string, referrer?: string }) {
+    const ipAddress = hashViewerIp(ip);
     try {
-        const post = await prisma.post.findUnique({
-            where: { id: postId, ...publishedPostWhere },
+        return await prisma.$transaction(async (tx) => {
+            // Two requests at the same moment wait for each other here
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(${postId}::int, hashtext(${ipAddress}))`;
+            const [post, counted] = await Promise.all([
+                tx.post.findUnique({
+                    where: { id: postId, ...publishedPostWhere },
+                    select: { id: true },
+                }),
+                tx.postView.findFirst({
+                    where: { postId, ipAddress },
+                    select: { id: true },
+                }),
+            ]);
+            if (!post || counted) return null;
+            return tx.postView.create({
+                data: {
+                    postId,
+                    ipAddress,
+                    userAgent: userAgent.slice(0, 256),
+                    referrer: referrer?.slice(0, 500),
+                },
+            });
         });
-        if (!post) {
-            throw new Error("Post not found");
-        }
-        const hashedIp = hashViewerIp(ip);
-        const existingView = await prisma.postView.findFirst({
-            where: {
-                postId,
-                ipAddress: hashedIp,
-            },
-        });
-        if (existingView) {
-            return null;
-        }
-        const newView = await prisma.postView.create({
-            data: {
-                postId,
-                ipAddress: hashedIp,
-                userAgent: userAgent.slice(0, 256),
-                referrer: referrer?.slice(0, 500),
-            },
-        });
-
-        return newView;
     } catch (error) {
         console.error("Error creating post view:", error);
         return null;

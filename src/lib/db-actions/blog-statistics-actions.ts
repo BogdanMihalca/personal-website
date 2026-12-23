@@ -3,6 +3,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { PostStatus } from "@prisma/client";
 import { publishedPostWhere } from "@/lib/data/notes";
+import { sourceOf } from "@/lib/referrer";
 
 export async function getBlogSummaryStats() {
   const [
@@ -243,60 +244,22 @@ export async function getCommentStats() {
   }));
 }
 
-export async function getReferralStats(limit = 30) {
+export async function getReferralStats(days = 30) {
   const startDate = new Date();
-  startDate.setDate(startDate.getDate() - limit);
+  startDate.setDate(startDate.getDate() - days);
 
   const referrals = await prisma.postView.groupBy({
     by: ["referrer"],
-    _count: {
-      id: true,
-    },
+    _count: { id: true },
     where: {
-      createdAt: {
-        gte: startDate,
-      },
-      referrer: {
-        not: null,
-      },
+      createdAt: { gte: startDate },
+      referrer: { not: null },
     },
-    orderBy: {
-      _count: {
-        id: "desc",
-      },
-    },
-    take: 10,
   });
 
-  return referrals.map((ref) => {
-    const referrer = ref.referrer || "direct";
-    let source = "Other";
-
-    if (
-      referrer.includes("google") ||
-      referrer.includes("bing") ||
-      referrer.includes("yahoo") ||
-      referrer.includes("duckduckgo")
-    ) {
-      source = "Search";
-    } else if (
-      referrer.includes("twitter") ||
-      referrer.includes("facebook") ||
-      referrer.includes("instagram") ||
-      referrer.includes("linkedin") ||
-      referrer.includes("reddit") ||
-      referrer.includes("t.co")
-    ) {
-      source = "Social";
-    } else if (!referrer || referrer === "direct") {
-      source = "Direct";
-    }
-
-    return {
-      source: source,
-      count: ref._count.id,
-    };
-  });
+  return referrals.flatMap(({ referrer, _count }) =>
+    referrer ? [{ source: sourceOf(referrer), count: _count.id }] : []
+  );
 }
 
 /**

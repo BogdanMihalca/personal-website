@@ -76,6 +76,10 @@ async function Numbers({ user }: { user: CurrentUser }) {
         />
         <Figure name="Likes" value={summary.totalLikes} trend={growth.likes} />
       </dl>
+      <p className="max-w-[70ch] text-[15px] text-muted">
+        One view is one reader, on one note, on one day, after five seconds on
+        the page. Known bots and signed-in staff are left out.
+      </p>
 
       <Block title={`Views per day, last ${DAYS} days`}>
         <ViewsChart data={views} />

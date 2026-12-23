@@ -7,6 +7,8 @@ import {
   coverId,
   signUpload,
 } from "../src/lib/cloudinary.ts";
+import { botPattern, isBot } from "../src/lib/bots.ts";
+import { sourceOf } from "../src/lib/referrer.ts";
 import { markdownToNote } from "../src/lib/markdown-to-note.ts";
 import { open, sign } from "../src/lib/signed-message.ts";
 
@@ -222,4 +224,49 @@ test("signUpload signs every field the way Cloudinary checks it", () => {
   );
   assert.equal(signed.public_id, "BLOG/upload-1");
   assert.ok(!JSON.stringify(fields).includes("abcd\""));
+});
+
+test("isBot knows programs from people, as the clean-up did", () => {
+  for (const program of [
+    "",
+    "unknown",
+    "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    "Mozilla/5.0 AppleWebKit/537.36 (compatible; GPTBot/1.2)",
+    "Mozilla/5.0 (X11; Linux x86_64) HeadlessChrome/140.0 Safari/537.36",
+    "facebookexternalhit/1.1",
+    "WhatsApp/2.23.20",
+    "python-requests/2.32",
+    "curl/8.7.1",
+    "panscient.com",
+    "Mozilla/5.0 (compatible; Dataprovider.com)",
+    "meta-externalagent/1.1",
+  ])
+    assert.ok(isBot(program), program);
+  for (const person of [
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Safari/605.1.15",
+    "Mozilla/5.0 (Linux; Android 11; CUBOT X30) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 350.0",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 [FBAN/FBIOS;FBAV/450.0]",
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 GSA/350.0 Mobile/15E148 Safari/604.1",
+  ])
+    assert.ok(!isBot(person), person);
+  const sql = readFileSync(
+    "prisma/migrations/20261223120000_remove_bot_views/migration.sql",
+    "utf8"
+  );
+  assert.ok(sql.includes(`~* '${botPattern.source}'`));
+});
+
+test("sourceOf goes by the host, not by letters inside it", () => {
+  for (const [referrer, source] of [
+    ["www.google.com", "Search"],
+    ["https://duckduckgo.com/?q=x", "Search"],
+    ["t.co", "Social"],
+    ["x.com", "Social"],
+    ["out.reddit.com", "Social"],
+    ["learn.microsoft.com", "Other"],
+    ["netflix.com", "Other"],
+    ["not a host", "Other"],
+  ])
+    assert.equal(sourceOf(referrer), source, referrer);
 });
