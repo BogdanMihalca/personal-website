@@ -26,9 +26,21 @@ export function BehindDraft({
 }) {
   const { plan, facts, dropped_facts, checks, post } = object(report);
   const readerGets = text(object(plan).reader_gets);
-  const { unknown_numbers, bad_links } = object(checks);
+  const { unknown_numbers, bad_links, last_editor_notes } = object(checks);
+  const notes = object(last_editor_notes);
+  // What the editor still objected to when the rewrites ran out
+  const left = (key: string, label: string) =>
+    list(notes[key]).map((note) => {
+      const { quote, problem, question } = object(note);
+      const why = text(problem) || text(question);
+      return `${label}: “${text(quote)}”${why && ` ${why}`}`;
+    });
   const { share_text, share_community, share_why } = object(post);
   const toCheck = [
+    ...left("unsupported_claims", "Not backed by a source"),
+    ...left("invented_experience", "Not something you said"),
+    ...left("lost_reader", "Could lose a reader"),
+    ...left("story_breaks", "Breaks the flow"),
     ...list(unknown_numbers).map(
       (value) => `Number without a source: ${text(value)}`,
     ),
