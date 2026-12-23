@@ -12,6 +12,8 @@ import {
   startWeekly,
 } from "@/lib/data/ideas";
 import { reportCover } from "@/lib/data/covers";
+import { notLearned, reportLessons } from "@/lib/data/lessons";
+import { reportText } from "@/lib/data/text-changes";
 import { open } from "@/lib/signed-message";
 import { siteUrl } from "@/site.config";
 
@@ -69,6 +71,37 @@ const messageSchema = z.discriminatedUnion("event", [
     event: z.literal("cover"),
     run_id,
     cover: picture.optional(),
+    reason: z.string().max(1000).optional(),
+  }),
+  // A changed text, for an editor that waits for it
+  z.object({
+    event: z.literal("text"),
+    run_id,
+    post: z
+      .object({
+        title: text(200),
+        standfirst: z.string().trim().max(1000),
+        body_md: text(60_000),
+        changed: z.string().trim().max(1000).catch(""),
+        check: z.array(text(500)).max(10).catch([]),
+      })
+      .optional(),
+    reason: z.string().max(1000).optional(),
+  }),
+  // What the author's edits to a published note say about their taste
+  z.object({
+    event: z.literal("lessons"),
+    run_id,
+    lessons: z
+      .array(
+        z.object({
+          text: text(400),
+          example: z.string().trim().max(600).catch(""),
+          same_as: z.number().int().min(0).max(2_147_483_647).catch(0),
+        }),
+      )
+      .max(5)
+      .optional(),
     reason: z.string().max(1000).optional(),
   }),
   z.object({ event: z.literal("weekly") }),
@@ -129,12 +162,19 @@ export async function POST(request: Request) {
       case "suggest":
         return answer(await addSuggestions(message.ideas));
       case "cover":
-        return reportCover(message.run_id, {
-          url: message.cover,
-          error: message.reason,
-        })
+        return reportCover(message.run_id, message.cover, message.reason)
           ? answer({ ok: true })
           : answer({ error: "Nobody is waiting for this cover" }, 409);
+      case "text":
+        return reportText(message.run_id, message.post, message.reason)
+          ? answer({ ok: true })
+          : answer({ error: "Nobody is waiting for this text" }, 409);
+      case "lessons":
+        return (await (message.lessons
+          ? reportLessons(message.run_id, message.lessons)
+          : notLearned(message.run_id)))
+          ? answer({ ok: true })
+          : answer({ error: "Nobody is waiting for these lessons" }, 409);
       case "draft": {
         const { post, cover, ...rest } = message;
         const id = await reportDraft(message.run_id, {

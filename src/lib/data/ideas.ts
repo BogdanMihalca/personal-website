@@ -3,6 +3,8 @@ import "server-only";
 import { after } from "next/server";
 import { IdeaState, PostStatus, type Prisma } from "@prisma/client";
 import { removeUnusedCovers, reportedCovers } from "@/lib/data/covers";
+import { acceptedLessons } from "@/lib/data/lessons";
+import { publishedPostWhere } from "@/lib/data/notes";
 import { createPost } from "@/lib/data/posts";
 import { getCategoryBySlug } from "@/lib/data/taxonomy";
 import { markdownToNote } from "@/lib/markdown-to-note";
@@ -29,6 +31,12 @@ export const questionsOf = (idea: { questions: Prisma.JsonValue }) =>
 
 const answered = (questions: Question[]) =>
   questions.filter(({ answer }) => answer.trim());
+
+/** What the author answered, as the workflow reads it. */
+export const answersOf = (idea: { questions: Prisma.JsonValue }) =>
+  answered(questionsOf(idea))
+    .map(({ question, answer }) => `Q: ${question}\nA: ${answer}`)
+    .join("\n\n");
 
 /** It asked something and got no answer yet. */
 export const isWaiting = (idea: { questions: Prisma.JsonValue }) => {
@@ -64,6 +72,22 @@ export const stopSilentRuns = () =>
     "No news from the workflow for 20 minutes.",
   );
 
+/** The states of an idea, and what happened to its note after that. */
+export type IdeaFilter = IdeaState | "PUBLISHED";
+
+function whereState(state?: IdeaFilter): Prisma.IdeaWhereInput {
+  if (state === "PUBLISHED") {
+    return { runs: { some: { post: publishedPostWhere } } };
+  }
+  if (state === IdeaState.DRAFT_READY) {
+    return {
+      state,
+      runs: { none: { post: { status: { not: PostStatus.DRAFT } } } },
+    };
+  }
+  return { state: state ?? { not: IdeaState.DISMISSED } };
+}
+
 export async function getIdeas({
   skip,
   take,
@@ -73,11 +97,11 @@ export async function getIdeas({
   skip: number;
   take: number;
   searchQuery: string;
-  state?: IdeaState;
+  state?: IdeaFilter;
 }) {
   await stopSilentRuns();
   const where: Prisma.IdeaWhereInput = {
-    state: state ?? { not: IdeaState.DISMISSED },
+    ...whereState(state),
     ...(searchQuery && {
       OR: [
         { text: { contains: searchQuery, mode: "insensitive" } },
@@ -99,7 +123,9 @@ export async function getIdeas({
             step: true,
             error: true,
             startedAt: true,
-            post: { select: { id: true, title: true, status: true } },
+            post: {
+              select: { id: true, title: true, slug: true, status: true },
+            },
           },
         },
       },
@@ -144,7 +170,6 @@ export async function startIdea(
   if (!idea) return no("This idea no longer exists.");
   if (idea.runs.length) return no("This idea already has a draft.");
   if (isWaiting(idea)) return no("Answer at least one of its questions first.");
-  const answers = answered(questionsOf(idea));
   const today = await prisma.blogRun.count({
     where: {
       step: { not: NOT_STARTED },
@@ -167,7 +192,7 @@ export async function startIdea(
   if (!run) return no("It is already being written.");
 
   try {
-    const [posts, tags, past, shelves] = await Promise.all([
+    const [posts, tags, past, shelves, lessons] = await Promise.all([
       prisma.post.findMany({
         select: { title: true },
         orderBy: { id: "desc" },
@@ -181,6 +206,7 @@ export async function startIdea(
         take: 4,
       }),
       getShelves(),
+      acceptedLessons(),
     ]);
     const response = await fetch(hook, {
       method: "POST",
@@ -193,9 +219,8 @@ export async function startIdea(
             know: idea.know ?? "",
             links: idea.links,
             shelf: idea.shelf ?? "",
-            answers: answers
-              .map(({ question, answer }) => `Q: ${question}\nA: ${answer}`)
-              .join("\n\n"),
+            answers: answersOf(idea),
+            lessons,
             recent_titles: posts.map(({ title }) => title),
             recent_formats: past.flatMap(({ report }) => {
               const plan = (report as { plan?: { format?: string } } | null)

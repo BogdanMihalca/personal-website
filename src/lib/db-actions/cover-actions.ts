@@ -1,11 +1,15 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { UserRole } from "@prisma/client";
 import { z } from "zod";
-import { requirePostAccess, requireStaff } from "@/lib/auth-guards";
+import {
+  requireAdmin,
+  requirePostAccess,
+  requireStaff,
+} from "@/lib/auth-guards";
 import { cloudinaryAccount, noteTag, signUpload } from "@/lib/cloudinary";
 import * as covers from "@/lib/data/covers";
+import type { DeskStart } from "@/lib/data/editor-desk";
 import { isRateLimited } from "@/lib/rate-limit";
 
 const postIdSchema = z.number().int().positive().max(2_147_483_647);
@@ -26,16 +30,11 @@ export async function signCoverUpload(postId: number | null) {
   });
 }
 
-// Admins only: it costs money, the same rule as writing an idea
-async function requireAdmin() {
-  const user = await requireStaff();
-  if (user.role !== UserRole.ADMIN) throw new Error("Unauthorized");
-}
-
+/** Admins only: it costs money, the same rule as writing an idea. */
 export async function makeCover(
   postId: number,
   wish: string,
-): Promise<covers.CoverStart> {
+): Promise<DeskStart> {
   await requireAdmin();
   postIdSchema.parse(postId);
   const wanted = z.string().trim().max(500).parse(wish);
@@ -51,5 +50,5 @@ export async function makeCover(
 /** Null when the server no longer knows this cover. */
 export async function getCover(postId: number, job: string) {
   await requireAdmin();
-  return covers.coverJob(jobSchema.parse(job), postIdSchema.parse(postId));
+  return covers.coverAnswer(jobSchema.parse(job), postIdSchema.parse(postId));
 }

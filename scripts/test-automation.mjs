@@ -426,3 +426,63 @@ test("daily limit: no more than eight runs in a day", async () => {
   assert.equal((await report({ event: "weekly" })).data.started, false);
   assert.equal(hooked.length, 0);
 });
+
+test("weekly: accepted lessons go along, others don't", async () => {
+  await reset();
+  await db.lesson.deleteMany();
+  await db.lesson.createMany({
+    data: [
+      { text: "Say how it felt", state: "ACTIVE" },
+      { text: "Only suggested" },
+      { text: "Turned down", state: "DISMISSED" },
+    ],
+  });
+  await db.idea.create({ data: { text: "Queued", state: "QUEUED", links: [] } });
+  await report({ event: "weekly" });
+  assert.deepEqual(open(hooked[0], secret).lessons, ["Say how it felt"]);
+});
+
+test("runs: lessons are kept as suggestions, once, and never in use by themselves", async () => {
+  await db.lesson.deleteMany();
+  const known = await db.lesson.create({
+    data: { text: "Known", state: "DISMISSED" },
+  });
+  const { run_id } = await newRun({}, { lessonsAskedAt: new Date() });
+  const lessons = {
+    event: "lessons",
+    run_id,
+    lessons: [
+      { text: "End on the feeling", example: "You added one", same_as: 0 },
+      { text: "Known, in other words", example: "", same_as: known.id },
+    ],
+  };
+  assert.equal((await report(lessons)).status, 200);
+  assert.equal((await report(lessons)).status, 409);
+  const kept = await db.lesson.findMany({ orderBy: { id: "asc" } });
+  assert.deepEqual(
+    kept.map(({ text, state, seen }) => [text, state, seen]),
+    [
+      ["Known", "DISMISSED", 2],
+      ["End on the feeling", "SUGGESTED", 1],
+    ],
+  );
+});
+
+test("runs: a lesson that failed can be asked for again", async () => {
+  const { run_id } = await newRun({}, { lessonsAskedAt: new Date() });
+  const failed = { event: "lessons", run_id, reason: "No credit" };
+  assert.equal((await report(failed)).status, 200);
+  const run = await db.blogRun.findUnique({ where: { id: run_id } });
+  assert.equal(run.lessonsAskedAt, null);
+  assert.equal(run.learnedAt, null);
+});
+
+test("runs: a changed text that nobody waits for is refused", async () => {
+  const post = { title: "T", standfirst: "", body_md: "Text" };
+  const text = { event: "text", run_id: "a".repeat(32), post };
+  assert.equal((await report(text)).status, 409);
+  assert.equal(
+    (await report({ ...text, post: { ...post, body_md: "" } })).status,
+    400,
+  );
+});

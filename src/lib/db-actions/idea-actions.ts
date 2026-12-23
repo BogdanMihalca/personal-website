@@ -1,21 +1,18 @@
 "use server";
 
-import { IdeaState, UserRole } from "@prisma/client";
+import { IdeaState } from "@prisma/client";
 import { z } from "zod";
-import { requireStaff } from "@/lib/auth-guards";
+import { requireAdmin } from "@/lib/auth-guards";
 import * as ideas from "@/lib/data/ideas";
 import { prisma } from "@/lib/prisma";
 import { getCategoryBySlug } from "@/lib/data/taxonomy";
 
 // Admins only: each run costs money, and ideas hold private notes
-async function requireAdmin() {
-  const user = await requireStaff();
-  if (user.role !== UserRole.ADMIN) throw new Error("Unauthorized");
-}
 
 const idSchema = z.number().int().positive().max(2_147_483_647);
 const nextSchema = z.enum(["write", "queue", "save"]);
 export type Next = z.infer<typeof nextSchema>;
+const filterSchema = z.enum(IdeaState).or(z.literal("PUBLISHED"));
 
 const ideaSchema = z.object({
   text: z.string().trim().min(5, "Say a little more about it.").max(2000),
@@ -46,14 +43,14 @@ export async function getIdeas(params: {
   skip: number;
   take: number;
   searchQuery: string;
-  state?: IdeaState;
+  state?: ideas.IdeaFilter;
 }) {
   await requireAdmin();
   return ideas.getIdeas({
     skip: Math.max(0, Math.trunc(params.skip) || 0),
     take: Math.min(100, Math.max(1, Math.trunc(params.take) || 10)),
     searchQuery: String(params.searchQuery ?? "").slice(0, 200),
-    state: params.state && z.enum(IdeaState).parse(params.state),
+    state: params.state && filterSchema.parse(params.state),
   });
 }
 

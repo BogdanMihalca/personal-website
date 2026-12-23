@@ -40,6 +40,13 @@ export async function requireStaff(): Promise<CurrentUser> {
   return user;
 }
 
+/** For what costs money at the blog workflow, or shows its private notes. */
+export async function requireAdmin(): Promise<CurrentUser> {
+  const user = await requireStaff();
+  if (user.role !== UserRole.ADMIN) throw new Error("Unauthorized");
+  return user;
+}
+
 export async function canManageTaxonomy(): Promise<boolean> {
   const user = await getCurrentUser();
   return !!user && TAXONOMY_ROLES.includes(user.role);

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import { toast } from "sonner";
 import {
   getCover,
   makeCover,
   signCoverUpload,
 } from "@/lib/db-actions/cover-actions";
+import { useDeskJob } from "./use-desk-job";
 
 /** What this person and this server can do with covers. */
 export interface CoverTools {
@@ -24,8 +25,6 @@ interface CoverPanelProps {
 
 const TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
 const MAX_BYTES = 10_000_000;
-const ASK_EVERY_MS = 4000;
-const GIVE_UP_MS = 6 * 60_000;
 
 async function send(file: File, postId: number | null) {
   const signed = await signCoverUpload(postId);
@@ -50,43 +49,17 @@ export function CoverPanel({
   const file = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [wish, setWish] = useState("");
-  const [job, setJob] = useState<{ id: string; since: number } | null>(null);
-  const [starting, setStarting] = useState(false);
   const [found, setFound] = useState("");
-  const [problem, setProblem] = useState("");
-  const making = starting || !!job;
-
-  useEffect(() => {
-    if (!job || !postId) return;
-    let stopped = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const end = (message: string) => {
-      setProblem(message);
-      setJob(null);
-    };
-    const ask = async () => {
-      // A failed call is no answer: ask again until it takes too long
-      const state = await getCover(postId, job.id).catch(() => undefined);
-      if (stopped) return;
-      if (state?.url) {
-        setFound(state.url);
-        setJob(null);
-      } else if (state?.error) {
-        end(`No new cover. ${state.error}`);
-      } else if (state === null) {
-        end("The site restarted and lost track of this cover. Try again.");
-      } else if (Date.now() - job.since > GIVE_UP_MS) {
-        end("No cover after six minutes. Try again.");
-      } else {
-        timer = setTimeout(ask, ASK_EVERY_MS);
-      }
-    };
-    timer = setTimeout(ask, ASK_EVERY_MS);
-    return () => {
-      stopped = true;
-      clearTimeout(timer);
-    };
-  }, [job, postId]);
+  const {
+    working: making,
+    problem,
+    setProblem,
+    start,
+  } = useDeskJob<string>({
+    noun: "cover",
+    ask: (job) => getCover(postId!, job),
+    onResult: setFound,
+  });
 
   async function upload({ target }: ChangeEvent<HTMLInputElement>) {
     const picked = target.files?.[0];
@@ -108,19 +81,6 @@ export function CoverPanel({
     } finally {
       setUploading(false);
     }
-  }
-
-  async function make() {
-    if (!postId) return;
-    setProblem("");
-    setStarting(true);
-    const result = await makeCover(postId, wish).catch(() => ({
-      ok: false as const,
-      message: "That didn't work. Try again.",
-    }));
-    setStarting(false);
-    if (result.ok) setJob({ id: result.job, since: Date.now() });
-    else setProblem(result.message);
   }
 
   return (
@@ -193,7 +153,7 @@ export function CoverPanel({
             type="button"
             className="chip"
             disabled={making}
-            onClick={() => void make()}
+            onClick={() => void start(() => makeCover(postId, wish))}
           >
             {making ? "Making a cover…" : "Make a new cover"}
           </button>

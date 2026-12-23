@@ -4,6 +4,7 @@ import { createHmac } from "node:crypto";
 import { after } from "next/server";
 import { noteTag } from "@/lib/cloudinary";
 import { removeUnusedCovers, reportedCovers } from "@/lib/data/covers";
+import { learnFrom } from "@/lib/data/lessons";
 import { publishedPostWhere, refreshNote, refreshNotes } from "@/lib/data/notes";
 import { prisma } from "@/lib/prisma";
 import { PostStatus } from "@prisma/client";
@@ -108,6 +109,7 @@ async function updatePostStatus(postId: number, status: PostStatus) {
         });
 
         refreshNotes(post.slug);
+        if (status === PostStatus.PUBLISHED) after(() => learnFrom(postId));
         return updatedPost;
     } catch (error) {
         console.error("Error updating post status:", error);
@@ -468,6 +470,7 @@ async function updatePost({
         });
 
         refreshNotes(currentPost?.slug, updatedPost.slug);
+        if (status === PostStatus.PUBLISHED) after(() => learnFrom(id));
         return updatedPost;
     } catch (error) {
         console.error("Error updating post:", error);

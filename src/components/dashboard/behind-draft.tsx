@@ -1,11 +1,5 @@
-/** The report comes from a language model, so nothing in it is certain. */
-type Loose = Record<string, unknown>;
-
-const object = (value: unknown): Loose =>
-  value && typeof value === "object" ? (value as Loose) : {};
-const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
-const text = (value: unknown) =>
-  typeof value === "string" || typeof value === "number" ? String(value) : "";
+import { openChecks, checksOf } from "@/lib/draft-checks";
+import { list, object, text } from "@/lib/loose";
 
 function webAddress(value: unknown) {
   try {
@@ -20,34 +14,18 @@ function webAddress(value: unknown) {
 export function BehindDraft({
   idea,
   report,
+  current,
 }: {
   idea: string;
   report: unknown;
+  /** The note as it is now, as Markdown */
+  current: string;
 }) {
-  const { plan, facts, dropped_facts, checks, post } = object(report);
+  const { plan, facts, dropped_facts, post } = object(report);
   const readerGets = text(object(plan).reader_gets);
-  const { unknown_numbers, bad_links, last_editor_notes } = object(checks);
-  const notes = object(last_editor_notes);
-  // What the editor still objected to when the rewrites ran out
-  const left = (key: string, label: string) =>
-    list(notes[key]).map((note) => {
-      const { quote, problem, question } = object(note);
-      const why = text(problem) || text(question);
-      return `${label}: “${text(quote)}”${why && ` ${why}`}`;
-    });
   const { share_text, share_community, share_why } = object(post);
-  const toCheck = [
-    ...left("unsupported_claims", "Not backed by a source"),
-    ...left("invented_experience", "Not something you said"),
-    ...left("lost_reader", "Could lose a reader"),
-    ...left("story_breaks", "Breaks the flow"),
-    ...list(unknown_numbers).map(
-      (value) => `Number without a source: ${text(value)}`,
-    ),
-    ...list(bad_links).map(
-      (value) => `Link not among the sources: ${text(value)}`,
-    ),
-  ];
+  // What was rewritten since is settled
+  const toCheck = openChecks(checksOf(report), current);
 
   return (
     <details className="panel mb-9 p-4 md:px-6">
@@ -68,8 +46,10 @@ export function BehindDraft({
         {toCheck.length > 0 && (
           <Part title="Check these yourself">
             <ul className="list-disc space-y-1 pl-5 text-danger">
-              {toCheck.map((line, i) => (
-                <li key={i}>{line}</li>
+              {toCheck.map(({ label, quote, why }, i) => (
+                <li key={i}>
+                  {label}: “{quote}” {why}
+                </li>
               ))}
             </ul>
           </Part>

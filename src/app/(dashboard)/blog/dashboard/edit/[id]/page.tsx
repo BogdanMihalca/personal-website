@@ -5,10 +5,12 @@ import { BehindDraft } from "@/components/dashboard/behind-draft";
 import { PostEditor } from "@/components/dashboard/post-editor";
 import { getCurrentUser, isStaff } from "@/lib/auth-guards";
 import { cloudinaryAccount } from "@/lib/cloudinary";
-import { canMakeCovers } from "@/lib/data/covers";
+import { hasEditorDesk } from "@/lib/data/editor-desk";
 import { getRunForPost } from "@/lib/data/ideas";
 import { getPostById } from "@/lib/data/posts";
 import { getAllCategories, getAllTags } from "@/lib/data/taxonomy";
+import { checksOf } from "@/lib/draft-checks";
+import { toMarkdown } from "@/lib/to-markdown";
 
 interface EditPostPageProps {
   params: Promise<{ id: string }>;
@@ -51,18 +53,29 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
     getRunForPost(post.id),
   ]);
   const { seo } = post;
+  const canAsk = user.role === UserRole.ADMIN && hasEditorDesk();
 
   return (
     <>
-      {run && <BehindDraft idea={run.idea.text} report={run.report} />}
+      {run && (
+        <BehindDraft
+          idea={run.idea.text}
+          report={run.report}
+          current={[post.title, post.shortDesc, toMarkdown(post.content)].join(
+            "\n",
+          )}
+        />
+      )}
       <PostEditor
         key={post.id}
         categories={categories}
         tags={tags}
         coverTools={{
           upload: !!cloudinaryAccount(),
-          make: user.role === UserRole.ADMIN && canMakeCovers(),
+          make: canAsk,
         }}
+        canChangeText={canAsk}
+        checks={checksOf(run?.report)}
         post={{
           id: post.id,
           title: post.title,

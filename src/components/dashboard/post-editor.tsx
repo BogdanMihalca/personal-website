@@ -6,10 +6,13 @@ import { useState, type ChangeEvent, type ReactNode } from "react";
 import { PostStatus } from "@prisma/client";
 import { toast } from "sonner";
 import { ContentRenderer } from "@/lib/content-renderer";
+import type { NoteText } from "@/lib/data/text-changes";
 import { createPost, updatePost } from "@/lib/db-actions/post-actions";
 import { upsertSEOData } from "@/lib/db-actions/seo-actions";
+import type { DraftCheck } from "@/lib/draft-checks";
 import type { SEOData } from "@/lib/types/form-types";
 import { slugify } from "@/lib/utils";
+import { ChangePanel } from "./change-panel";
 import { CoverPanel, type CoverTools } from "./cover-panel";
 import { RichText } from "./rich-text";
 import { shareToSocial } from "./share";
@@ -40,6 +43,10 @@ interface PostEditorProps {
   categories: Option[];
   tags: Option[];
   coverTools: CoverTools;
+  /** Whether this person and this server can ask for another text */
+  canChangeText?: boolean;
+  /** What the workflow was not sure about in its draft */
+  checks?: DraftCheck[];
 }
 
 const blank: Omit<EditorPost, "id"> = {
@@ -78,6 +85,8 @@ export function PostEditor({
   categories,
   tags,
   coverTools,
+  canChangeText,
+  checks = [],
 }: PostEditorProps) {
   const router = useRouter();
   const [values, setValues] = useState(post ?? blank);
@@ -87,9 +96,16 @@ export function PostEditor({
   const [busy, setBusy] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [slugTaken, setSlugTaken] = useState(false);
+  // The text field reads its content once, so another text needs a new field
+  const [textVersion, setTextVersion] = useState(0);
 
   const set = (change: Partial<typeof values>) =>
     setValues((current) => ({ ...current, ...change }));
+
+  function replaceText({ title, shortDesc, content }: NoteText) {
+    set({ title, shortDesc, content });
+    setTextVersion((version) => version + 1);
+  }
 
   async function save() {
     setBusy(true);
@@ -220,6 +236,15 @@ export function PostEditor({
             />
           </label>
 
+          {post && canChangeText && (
+            <ChangePanel
+              postId={post.id}
+              note={values}
+              checks={checks}
+              onUse={replaceText}
+            />
+          )}
+
           <div>
             <div className="mb-3 flex gap-2" role="group" aria-label="View">
               {(["write", "preview"] as const).map((name) => (
@@ -236,6 +261,7 @@ export function PostEditor({
             </div>
             {view === "write" ? (
               <RichText
+                key={textVersion}
                 content={values.content}
                 onChange={(content) => set({ content })}
               />

@@ -32,6 +32,7 @@ model Post {
   views       PostView[]
   tags        TagsOnPosts[]
   runs        BlogRun[]
+  lessons     Lesson[]
 }
 
 model PostView {
@@ -262,22 +263,28 @@ model Idea {
 
 /// One attempt by the n8n workflow to write an idea.
 model BlogRun {
-  id        String    @id @default(cuid())
-  ideaId    Int
+  id             String    @id @default(cuid())
+  ideaId         Int
   /// "manual" or "weekly"
-  trigger   String
-  step      String
+  trigger        String
+  step           String
   /// Why it stopped, in words for the dashboard
-  error     String?
+  error          String?
   /// Plan, facts, checks, share text and the original draft
-  report    Json?
-  postId    Int?
-  startedAt DateTime  @default(now())
+  report         Json?
+  postId         Int?
+  startedAt      DateTime  @default(now())
   /// Last sign of life
-  updatedAt DateTime  @updatedAt
-  endedAt   DateTime?
-  idea      Idea      @relation(fields: [ideaId], references: [id], onDelete: Cascade)
-  post      Post?     @relation(fields: [postId], references: [id], onDelete: SetNull)
+  updatedAt      DateTime  @updatedAt
+  endedAt        DateTime?
+  /// What the author asked to change in the text; each is a hint at their taste
+  wishes         String[]  @default([])
+  /// Sent to the editor desk to learn from; empty again when that failed
+  lessonsAskedAt DateTime?
+  /// The author's edits were compared with the draft
+  learnedAt      DateTime?
+  idea           Idea      @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  post           Post?     @relation(fields: [postId], references: [id], onDelete: SetNull)
 
   @@index([ideaId, startedAt])
   @@index([postId])
@@ -292,5 +299,29 @@ enum IdeaState {
   WRITING
   DRAFT_READY
   STOPPED
+  DISMISSED
+}
+
+/// How the author likes a post, learned from their edits. Only an accepted one
+/// is sent along with the next idea.
+model Lesson {
+  id        Int         @id @default(autoincrement())
+  text      String
+  /// The change that showed it
+  example   String?
+  state     LessonState @default(SUGGESTED)
+  /// How many notes showed the same
+  seen      Int         @default(1)
+  postId    Int?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  post      Post?       @relation(fields: [postId], references: [id], onDelete: SetNull)
+
+  @@index([state, createdAt])
+}
+
+enum LessonState {
+  SUGGESTED
+  ACTIVE
   DISMISSED
 }

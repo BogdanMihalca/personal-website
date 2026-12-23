@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import test from "node:test";
+import { build } from "esbuild";
 import {
   cloudinaryAccount,
   coverId,
@@ -269,4 +272,111 @@ test("sourceOf goes by the host, not by letters inside it", () => {
     ["not a host", "Other"],
   ])
     assert.equal(sourceOf(referrer), source, referrer);
+});
+
+/** For modules that import others by "@/": bundled first, styles left out. */
+async function load(path) {
+  const outfile = resolve(`node_modules/.cache/test-unit/${path}.mjs`);
+  mkdirSync(resolve(outfile, ".."), { recursive: true });
+  await build({
+    entryPoints: [`src/${path}`],
+    outfile,
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    packages: "external",
+    jsx: "automatic",
+    loader: { ".css": "empty" },
+    alias: { "@": resolve("src"), "next/image": "next/image.js" },
+    logLevel: "error",
+  });
+  return import(pathToFileURL(outfile).href);
+}
+
+const paragraph = (text, marks, attrs) => ({
+  type: "paragraph",
+  ...(attrs && { attrs }),
+  content: [{ type: "text", text, ...(marks && { marks }) }],
+});
+
+test("a changed text keeps what was not touched, pictures and all", async () => {
+  const { noteForDesk, noteFromDesk } = await load("lib/text-change.ts");
+  const image = {
+    type: "image",
+    attrs: { src: "https://example.com/a.png", alt: "A" },
+  };
+  const centred = paragraph("Stays, 2 * 3 * 4.", [{ type: "highlight" }], {
+    textAlign: "center",
+  });
+  const note = {
+    type: "doc",
+    content: [centred, image, paragraph("Goes."), paragraph("Same"), image],
+  };
+  assert.equal(
+    noteForDesk(JSON.stringify(note)),
+    "Stays, 2 * 3 * 4.\n\n[[picture 1]]\n\nGoes.\n\nSame\n\n[[picture 2]]",
+  );
+
+  const { content, lostPictures, newLinks } = noteFromDesk(
+    note,
+    "Stays, 2 * 3 * 4.\n\nNew [words](https://new.example/x). [[picture 1]]\n\nSame\n\n[[picture 1]]\n\n[[picture 9]]",
+  );
+  assert.deepEqual(content.content[0], centred);
+  assert.match(JSON.stringify(content.content[1]), /New /);
+  assert.deepEqual(content.content[2], image);
+  assert.deepEqual(content.content[3], paragraph("Same"));
+  assert.equal(content.content.length, 4);
+  assert.equal(lostPictures, 1);
+  assert.deepEqual(newLinks, ["https://new.example/x"]);
+});
+
+test("diff says what went and what came, in order", async () => {
+  const { diff } = await load("lib/diff.ts");
+  assert.deepEqual(diff(["a", "b", "c"], ["a", "x", "c", "d"]), [
+    { kind: "same", items: ["a"] },
+    { kind: "gone", items: ["b"] },
+    { kind: "new", items: ["x"] },
+    { kind: "same", items: ["c"] },
+    { kind: "new", items: ["d"] },
+  ]);
+  assert.deepEqual(diff([], []), []);
+});
+
+test("a reworded paragraph stands next to its new wording", async () => {
+  const { reworded } = await load("lib/diff.ts");
+  assert.deepEqual(
+    reworded(
+      ["The bill was boring. I was curious.", "Gone for good"],
+      ["A fresh opening line", "The bill was boring.", "Something else"],
+    ),
+    [
+      { after: "A fresh opening line" },
+      { before: "The bill was boring. I was curious.", after: "The bill was boring." },
+      { before: "Gone for good" },
+      { after: "Something else" },
+    ],
+  );
+});
+
+test("a check is settled once its words are gone, and only then", async () => {
+  const { checksOf, openChecks } = await load("lib/draft-checks.ts");
+  const checks = checksOf({
+    post: { title: "T", body_md: "I\u2019m **sure** it is 40 metres." },
+    checks: {
+      unknown_numbers: [40],
+      last_editor_notes: {
+        lost_reader: [
+          { quote: "I'm sure it is", problem: "Who says so?" },
+          { quote: "not in the draft", problem: "?" },
+        ],
+      },
+    },
+  });
+  assert.equal(checks.length, 3);
+  assert.equal(openChecks(checks, "I'm sure it is 40 metres").length, 3);
+  assert.deepEqual(
+    openChecks(checks, "Rewritten.").map(({ quote }) => quote),
+    ["not in the draft"],
+  );
+  assert.deepEqual(checksOf(null), []);
 });
