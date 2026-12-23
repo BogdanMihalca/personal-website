@@ -218,6 +218,19 @@ test("runs: a cover from anywhere else is refused", async () => {
   assert.equal((await report({ ...draft, run_id, cover })).status, 400);
 });
 
+test("runs: a cover nobody asked for, or from elsewhere, is refused", async () => {
+  const cover = {
+    event: "cover",
+    run_id: "0123456789abcdef0123456789abcdef",
+    cover: draft.cover,
+  };
+  assert.equal((await report(cover)).status, 409);
+  assert.equal(
+    (await report({ ...cover, cover: "https://evil.com/a.jpg" })).status,
+    400,
+  );
+});
+
 test("runs: a draft without a cover is kept, tables in code too", async () => {
   const { run_id } = await newRun();
   const table = "| a | b |\n| --- | --- |\n| 1 | 2 |";

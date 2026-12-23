@@ -1,6 +1,8 @@
 import "server-only";
 
+import { after } from "next/server";
 import { IdeaState, PostStatus, type Prisma } from "@prisma/client";
+import { removeUnusedCovers, reportedCovers } from "@/lib/data/covers";
 import { createPost } from "@/lib/data/posts";
 import { getCategoryBySlug } from "@/lib/data/taxonomy";
 import { markdownToNote } from "@/lib/markdown-to-note";
@@ -501,7 +503,11 @@ export async function reportDraft(
     },
     { state: IdeaState.DRAFT_READY },
   );
-  if (finished) return saved.id;
+  if (finished) {
+    // The note uses its cover by now, so only the refused attempts go
+    after(() => removeUnusedCovers(reportedCovers(report)));
+    return saved.id;
+  }
   // The run ended while this was being saved, so this copy belongs to nothing
   await prisma.post.delete({ where: { id: saved.id } });
   return (await runEnd(runId))?.postId ?? null;

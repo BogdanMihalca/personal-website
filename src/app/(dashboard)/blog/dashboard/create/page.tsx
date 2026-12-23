@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { PostEditor } from "@/components/dashboard/post-editor";
 import { getCurrentUser, isStaff } from "@/lib/auth-guards";
+import { cloudinaryAccount } from "@/lib/cloudinary";
 import { getAllCategories, getAllTags } from "@/lib/data/taxonomy";
 
 export default async function CreatePostPage() {
@@ -9,5 +10,11 @@ export default async function CreatePostPage() {
     getAllCategories({ returnAll: true }),
     getAllTags({ returnAll: true }),
   ]);
-  return <PostEditor categories={categories} tags={tags} />;
+  return (
+    <PostEditor
+      categories={categories}
+      tags={tags}
+      coverTools={{ upload: !!cloudinaryAccount(), make: false }}
+    />
+  );
 }

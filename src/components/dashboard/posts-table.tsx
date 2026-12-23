@@ -183,7 +183,7 @@ export function PostsTable() {
       {deleting && (
         <ConfirmDelete
           title="Delete this note?"
-          text={`“${deleting.title}” goes for good, with its comments, likes and views.`}
+          text={`“${deleting.title}” goes for good, with its cover, comments, likes and views.`}
           busy={busy}
           onClose={() => setDeleting(null)}
           onConfirm={() => run(() => deletePost(deleting.id), "Deleted")}

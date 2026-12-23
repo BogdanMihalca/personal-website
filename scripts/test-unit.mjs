@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import test from "node:test";
+import {
+  cloudinaryAccount,
+  coverId,
+  signUpload,
+} from "../src/lib/cloudinary.ts";
 import { markdownToNote } from "../src/lib/markdown-to-note.ts";
 import { open, sign } from "../src/lib/signed-message.ts";
 
@@ -169,4 +175,51 @@ test("the workflow route can never publish", () => {
   const src = readFileSync("src/lib/data/ideas.ts", "utf8");
   assert.match(src, /status: PostStatus\.DRAFT/);
   assert.doesNotMatch(src, /PostStatus\.PUBLISHED/);
+});
+
+const account = { cloud: "demo", key: "123", secret: "abcd" };
+
+test("cloudinaryAccount reads the address and refuses anything else", () => {
+  assert.deepEqual(cloudinaryAccount("cloudinary://123:abcd@demo"), account);
+  for (const wrong of ["", undefined, "https://123:abcd@demo", "cloudinary://demo"]) {
+    assert.equal(cloudinaryAccount(wrong ?? ""), null);
+  }
+});
+
+test("coverId only names our own covers", () => {
+  const base = "https://res.cloudinary.com/demo/image/upload/";
+  assert.equal(coverId(`${base}v179/BLOG/data_x1.png`, account), "BLOG/data_x1");
+  assert.equal(coverId(`${base}w_10,q_auto/v1/BLOG/a-b.jpg`, account), "BLOG/a-b");
+  for (const other of [
+    `${base}v1/portfolio/me.png`,
+    `${base}sample.jpg`,
+    `${base}v1/MYBLOG/x.png`,
+    `${base}v1/BLOG/sub/x.png`,
+    "https://res.cloudinary.com/other/image/upload/v1/BLOG/x.png",
+    "https://evil.com/https://res.cloudinary.com/demo/image/upload/v1/BLOG/x.png",
+    null,
+  ]) {
+    assert.equal(coverId(other, account), null, String(other));
+  }
+});
+
+test("signUpload signs every field the way Cloudinary checks it", () => {
+  const { address, fields } = signUpload(account, {
+    name: "upload-1",
+    tag: "note-7",
+    now: 1_315_060_510_000,
+  });
+  assert.equal(address, "https://api.cloudinary.com/v1_1/demo/image/upload");
+  const { api_key, signature, ...signed } = fields;
+  assert.equal(api_key, "123");
+  assert.equal(
+    signature,
+    createHash("sha1")
+      .update(
+        "allowed_formats=avif,jpg,png,webp&public_id=BLOG/upload-1&tags=note-7&timestamp=1315060510abcd",
+      )
+      .digest("hex"),
+  );
+  assert.equal(signed.public_id, "BLOG/upload-1");
+  assert.ok(!JSON.stringify(fields).includes("abcd\""));
 });

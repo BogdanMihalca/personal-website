@@ -4,6 +4,8 @@ import { UserRole } from "@prisma/client";
 import { BehindDraft } from "@/components/dashboard/behind-draft";
 import { PostEditor } from "@/components/dashboard/post-editor";
 import { getCurrentUser, isStaff } from "@/lib/auth-guards";
+import { cloudinaryAccount } from "@/lib/cloudinary";
+import { canMakeCovers } from "@/lib/data/covers";
 import { getRunForPost } from "@/lib/data/ideas";
 import { getPostById } from "@/lib/data/posts";
 import { getAllCategories, getAllTags } from "@/lib/data/taxonomy";
@@ -57,6 +59,10 @@ export default async function EditPostPage({ params }: EditPostPageProps) {
         key={post.id}
         categories={categories}
         tags={tags}
+        coverTools={{
+          upload: !!cloudinaryAccount(),
+          make: user.role === UserRole.ADMIN && canMakeCovers(),
+        }}
         post={{
           id: post.id,
           title: post.title,

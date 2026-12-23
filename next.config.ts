@@ -13,7 +13,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: https://res.cloudinary.com https://widgets.astronomyapi.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net https://lh3.googleusercontent.com https://avatars.githubusercontent.com ${googleCountryHosts.join(" ")}`,
   "font-src 'self'",
-  "connect-src 'self' https://challenges.cloudflare.com https://cloudflareinsights.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net https://www.google.com",
+  "connect-src 'self' https://api.cloudinary.com https://challenges.cloudflare.com https://cloudflareinsights.com https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://*.g.doubleclick.net https://www.google.com",
   "frame-src https://challenges.cloudflare.com https://td.doubleclick.net https://www.googletagmanager.com",
   "worker-src 'self' blob:",
   "form-action 'self' https://accounts.google.com https://github.com mailto:",

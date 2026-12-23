@@ -10,6 +10,7 @@ import { createPost, updatePost } from "@/lib/db-actions/post-actions";
 import { upsertSEOData } from "@/lib/db-actions/seo-actions";
 import type { SEOData } from "@/lib/types/form-types";
 import { slugify } from "@/lib/utils";
+import { CoverPanel, type CoverTools } from "./cover-panel";
 import { RichText } from "./rich-text";
 import { shareToSocial } from "./share";
 import { statusName } from "./status-name";
@@ -38,6 +39,7 @@ interface PostEditorProps {
   post?: EditorPost;
   categories: Option[];
   tags: Option[];
+  coverTools: CoverTools;
 }
 
 const blank: Omit<EditorPost, "id"> = {
@@ -71,7 +73,12 @@ const saveLabels: Record<PostStatus, string> = {
 };
 
 /** One form for new and existing notes. */
-export function PostEditor({ post, categories, tags }: PostEditorProps) {
+export function PostEditor({
+  post,
+  categories,
+  tags,
+  coverTools,
+}: PostEditorProps) {
   const router = useRouter();
   const [values, setValues] = useState(post ?? blank);
   // A new note's slug follows its title until someone types a slug
@@ -323,36 +330,12 @@ export function PostEditor({ post, categories, tags }: PostEditorProps) {
           </Panel>
 
           <Panel title="Image">
-            <label className="field">
-              Image URL
-              <input
-                name="mainImage"
-                type="url"
-                placeholder="https://"
-                value={values.mainImage}
-                onChange={({ target }) => set({ mainImage: target.value })}
-              />
-            </label>
-            <p className="text-[14px] text-muted">
-              Goes along when the note is shared to social media.
-            </p>
-            {values.mainImage && (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={values.mainImage}
-                  alt="Preview"
-                  className="aspect-video w-full rounded-lg border border-line object-cover"
-                />
-                <button
-                  type="button"
-                  className="chip"
-                  onClick={() => set({ mainImage: "" })}
-                >
-                  Remove
-                </button>
-              </>
-            )}
+            <CoverPanel
+              postId={post?.id}
+              value={values.mainImage}
+              onChange={(mainImage) => set({ mainImage })}
+              tools={coverTools}
+            />
           </Panel>
         </div>
       </div>

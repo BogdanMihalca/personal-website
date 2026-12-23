@@ -1,6 +1,9 @@
 import "server-only";
 
 import { createHmac } from "node:crypto";
+import { after } from "next/server";
+import { noteTag } from "@/lib/cloudinary";
+import { removeUnusedCovers, reportedCovers } from "@/lib/data/covers";
 import { publishedPostWhere, refreshNote, refreshNotes } from "@/lib/data/notes";
 import { prisma } from "@/lib/prisma";
 import { PostStatus } from "@prisma/client";
@@ -116,6 +119,7 @@ async function deletePost(postId: number) {
     try {
         const post = await prisma.post.findUnique({
             where: { id: postId },
+            include: { seo: true, runs: { select: { report: true } } },
         });
 
         if (!post) {
@@ -130,6 +134,14 @@ async function deletePost(postId: number) {
             prisma.tagsOnPosts.deleteMany({ where: { postId } }),
             prisma.post.delete({ where: { id: postId } }),
         ]);
+
+        // Only once the note is gone: what another note still uses stays
+        const covers = [
+            post.mainImage,
+            post.seo?.ogImage,
+            ...post.runs.flatMap(({ report }) => reportedCovers(report)),
+        ];
+        after(() => removeUnusedCovers(covers, noteTag(postId)));
 
         refreshNotes(post.slug);
         return { success: true };

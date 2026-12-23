@@ -11,6 +11,7 @@ import {
   reportStopped,
   startWeekly,
 } from "@/lib/data/ideas";
+import { reportCover } from "@/lib/data/covers";
 import { open } from "@/lib/signed-message";
 import { siteUrl } from "@/site.config";
 
@@ -25,6 +26,11 @@ const shelf = z.string().max(120).optional().catch(undefined);
 // Extras for search engines: a bad one is dropped, the article is kept
 const searchText = (max: number) =>
   z.string().trim().max(max).optional().catch(undefined);
+
+const picture = z.url({
+  protocol: /^https$/,
+  hostname: /^res\.cloudinary\.com$/,
+});
 
 const messageSchema = z.discriminatedUnion("event", [
   z.object({ event: z.literal("step"), run_id, step: text(80) }),
@@ -42,10 +48,7 @@ const messageSchema = z.discriminatedUnion("event", [
     event: z.literal("draft"),
     run_id,
     shelf,
-    cover: z
-      .url({ protocol: /^https$/, hostname: /^res\.cloudinary\.com$/ })
-      .or(z.literal(""))
-      .nullish(),
+    cover: picture.or(z.literal("")).nullish(),
     post: z.looseObject({
       title: text(200),
       standfirst: z.string().trim().max(1000),
@@ -60,6 +63,13 @@ const messageSchema = z.discriminatedUnion("event", [
         .transform((tags) => tags.slice(0, 5)),
     }),
     report: z.record(z.string(), z.unknown()),
+  }),
+  // Another cover for a note that exists; run_id is the editor's request
+  z.object({
+    event: z.literal("cover"),
+    run_id,
+    cover: picture.optional(),
+    reason: z.string().max(1000).optional(),
   }),
   z.object({ event: z.literal("weekly") }),
   z.object({
@@ -118,6 +128,13 @@ export async function POST(request: Request) {
         });
       case "suggest":
         return answer(await addSuggestions(message.ideas));
+      case "cover":
+        return reportCover(message.run_id, {
+          url: message.cover,
+          error: message.reason,
+        })
+          ? answer({ ok: true })
+          : answer({ error: "Nobody is waiting for this cover" }, 409);
       case "draft": {
         const { post, cover, ...rest } = message;
         const id = await reportDraft(message.run_id, {
