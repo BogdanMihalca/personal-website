@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { IdeaState } from "@prisma/client";
+import { IdeaState, PostStatus } from "@prisma/client";
 import { toast } from "sonner";
 import {
   answerIdea,
@@ -11,6 +11,7 @@ import {
   saveIdea,
   type Next,
 } from "@/lib/db-actions/idea-actions";
+import { statusName } from "./status-name";
 import { ConfirmDelete, ListFrame, Modal, RowMenu, type Action } from "./ui";
 import { useList, type PageRequest } from "./use-list";
 
@@ -26,6 +27,14 @@ const stateNames: Record<IdeaState, string> = {
   STOPPED: "Stopped",
   DISMISSED: "Dismissed",
 };
+
+/** Once its note is out of draft, an idea shows where the note stands. */
+const stateName = ({ state, run }: Idea) =>
+  state === IdeaState.DRAFT_READY &&
+  run?.post &&
+  run.post.status !== PostStatus.DRAFT
+    ? statusName(run.post.status)
+    : stateNames[state];
 
 const done: Record<Next, string> = {
   write: "Started. It takes about five to ten minutes.",
@@ -60,7 +69,7 @@ export function IdeasTable({ shelves }: { shelves: Shelf[] }) {
       async (request: PageRequest) => {
         const { ideas, total } = await getIdeas({
           ...request,
-          state: (state as IdeaState) || undefined,
+          state: (state as IdeaState | "PUBLISHED") || undefined,
         });
         return { items: ideas, total };
       },
@@ -108,6 +117,9 @@ export function IdeasTable({ shelves }: { shelves: Shelf[] }) {
     if (draft) {
       return [
         { label: "Open the note", href: `/blog/dashboard/edit/${draft.id}` },
+        ...(draft.status === PostStatus.PUBLISHED
+          ? [{ label: "View on the site", href: `/blog/${draft.slug}` }]
+          : []),
       ];
     }
     const waiting = isWaiting(idea);
@@ -175,6 +187,7 @@ export function IdeasTable({ shelves }: { shelves: Shelf[] }) {
                   {name}
                 </option>
               ))}
+              <option value="PUBLISHED">Published</option>
             </select>
             <button
               type="button"
@@ -209,7 +222,7 @@ export function IdeasTable({ shelves }: { shelves: Shelf[] }) {
                     <Progress idea={idea} onAnswer={() => setAnswering(idea)} />
                   </td>
                   <td>
-                    <State value={idea.state} />
+                    <State idea={idea} />
                   </td>
                   <td className="text-body">
                     {shelves.find(({ slug }) => slug === idea.shelf)?.name ??
@@ -267,7 +280,8 @@ export function IdeasTable({ shelves }: { shelves: Shelf[] }) {
   );
 }
 
-function State({ value }: { value: IdeaState }) {
+function State({ idea }: { idea: Idea }) {
+  const value = idea.state;
   const mark =
     value === IdeaState.WRITING || value === IdeaState.DRAFT_READY
       ? "dot"
@@ -277,7 +291,7 @@ function State({ value }: { value: IdeaState }) {
   return (
     <span className="label inline-flex items-center gap-2 whitespace-nowrap">
       <span className={mark} />
-      {stateNames[value]}
+      {stateName(idea)}
     </span>
   );
 }

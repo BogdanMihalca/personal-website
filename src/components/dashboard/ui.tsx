@@ -1,7 +1,7 @@
 "use client";
 
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
-import { Check, MoreHorizontal, RefreshCw } from "lucide-react";
+import { Check, MoreHorizontal, RefreshCw, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { statusName } from "./status-name";
 import { PAGE_SIZE, type List } from "./use-list";
@@ -257,11 +257,22 @@ export function Modal({ title, onClose, children }: ModalProps) {
     >
       <h2
         id={titleId}
-        className="mb-4 text-[22px] leading-tight font-semibold tracking-[-0.02em]"
+        className="mb-4 pr-10 text-[22px] leading-tight font-semibold tracking-[-0.02em]"
       >
         {title}
       </h2>
       {children}
+      {/* Last, so the first field gets the focus when it opens. A click
+          outside does nothing: it would lose what was typed. */}
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close"
+        title="Close"
+        className="chip absolute top-4 right-4 w-[34px] px-0"
+      >
+        <X size={16} aria-hidden />
+      </button>
     </dialog>
   );
 }
